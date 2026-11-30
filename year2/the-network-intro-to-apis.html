@@ -346,9 +346,20 @@ console.log(str);
         </div>
 
         <!-- LAB 1 CARD -->
-        <div class="card border-success shadow-sm my-4 mt-5 text-start">
-            <div class="card-header bg-success text-white fw-bold">Milestone 1: The JSON Blueprint Lab [25 pts]</div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc13-json-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Anna&#x27;s Mission File [25 pts]</div>
             <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this takes the place of Milestone 1. It runs right in the browser against a practice version of Anna's API, so it works on a Chromebook. No laptop, Git Bash, or GitHub needed.</p>
+                <p class="mb-3">An intern typed Anna's <code>mission.json</code> by hand, and her app can't read any of it: single quotes, a key without quotes, numbers and true/false written as text, a missing comma, and extra commas. Fix the file until the preview shows what her app reads and all 7 checks are ✅.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch13-mission-json">Open Fix the Code: Anna&#x27;s Mission File</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 7 checks ✅, in the Notebook Day 3 dropbox.</p>
+                <a href="/student/notes.html?chapter=13&amp;day=3&amp;turnin=Fix%20the%20Code%3A%20Anna%27s%20Mission%20File%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 3</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start">
+            <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 1: The JSON Blueprint Lab (not graded for the class this year)</div>
+            <div class="card-body small p-4">
+                <details><summary class="fw-bold text-primary mb-2">Show the laptop + Git Bash steps (only for the Real-Time App project option)</summary>
                 <p><strong>Objective:</strong> Architect a valid data structure matching JSON syntax rules for a client application.</p>
                 <p class="mb-3"><strong>Time:</strong> about 36 minutes · <strong>You need:</strong> a laptop with Git Bash and your GitHub login · <strong>Turn in:</strong> your <code>movie.json</code> file</p>
 
@@ -413,7 +424,7 @@ git push -u origin main</code></pre>
                 </details>
 
                 <h6 class="fw-bold mt-3">Step 5 · Turn in</h6>
-                <p class="mb-2">Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Desktop → <code>astro-anna-app</code> → <code>movie.json</code> → <strong>Upload to Teacher Server</strong>.</p>
+                <p class="mb-2">Independent-study project path: nothing to upload for this step this year.</p>
                 <p class="mb-2"><strong>✋ Sign out (last 4 minutes, every laptop day this chapter):</strong></p>
                 <ol class="mb-2">
                     <li class="mb-1">On github.com, click your picture (top right) → <strong>Sign out</strong> → <strong>Sign out from all accounts</strong>.</li>
@@ -422,8 +433,8 @@ git push -u origin main</code></pre>
                     <li class="mb-1">Close Git Bash. Show Mr. Miller the signed-out screen, then put the laptop back on the cart.</li>
                 </ol>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ <code>movie.json</code> is valid JSON with a string, a number, and an array · ☐ <code>api_reference.json</code> has real JSON from your API · ☐ both files are in your public <code>astro-anna-app</code> repo on GitHub</p>
-                <p class="mb-3 text-danger fw-bold">Turn In: Upload your movie.json file.</p>
-                <a href="/student/notes.html?chapter=13&amp;day=3&amp;turnin=Milestone%201%3A%20The%20JSON%20Blueprint%20Lab%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 3</a>
+                <p class="mb-3 text-muted fw-bold">Not graded for the class this year (independent-study project path only).</p>
+            </details>
             </div>
         </div>
       </div>
@@ -525,9 +536,20 @@ console.log("3. The rest of my code kept running!");
         <p class="small mb-4">Line 2 is in the middle of the code but prints <strong>last</strong>, because the fetch is <strong>asynchronous</strong>: JavaScript starts the request, moves on, and runs the <code>.then()</code> only when the answer arrives. That is also why <code>await</code> is easier to read than chained <code>.then()</code> calls: inside an <code>async</code> function, <code>await</code> lets the code read top to bottom, like regular code.</p>
 
         <!-- LAB 2 CARD -->
-        <div class="card border-success shadow-sm my-4 mt-5 text-start">
-            <div class="card-header bg-success text-white fw-bold">Milestone 2: The Fetch Connection [25 pts]</div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc13-fetch-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Anna&#x27;s Mission Tracker [25 pts]</div>
             <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this takes the place of Milestone 2. It runs right in the browser against a practice version of Anna's API, so it works on a Chromebook. No laptop, Git Bash, or GitHub needed.</p>
+                <p class="mb-3">Anna's Load Today's Mission button does nothing, and the last fix made the page say <i>undefined</i>. Add the missing <code>async</code> and <code>await</code>s and fix the button's id so the mission loads from her API.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch13-fetch">Open Fix the Code: Anna&#x27;s Mission Tracker</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 6 checks ✅, in the Notebook Day 4 dropbox.</p>
+                <a href="/student/notes.html?chapter=13&amp;day=4&amp;turnin=Fix%20the%20Code%3A%20Anna%27s%20Mission%20Tracker%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 4</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start">
+            <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 2: The Fetch Connection (not graded for the class this year)</div>
+            <div class="card-body small p-4">
+                <details><summary class="fw-bold text-primary mb-2">Show the laptop + Git Bash steps (only for the Real-Time App project option)</summary>
                 <p><strong>Objective:</strong> Engineer an asynchronous network request to retrieve JSON data for your client app.</p>
                 <p class="mb-3"><strong>Time:</strong> about 30 minutes · <strong>You need:</strong> your <code>astro-anna-app</code> from Milestone 1 and your API endpoint · <strong>Turn in:</strong> your <code>js/script.js</code> file</p>
                 <details class="mb-3"><summary class="fw-bold text-primary" style="cursor: pointer;">💻 On a different laptop? (no <code>astro-anna-app</code> on the Desktop, or it isn't yours)</summary>
@@ -583,10 +605,10 @@ git push</code></pre>
                 <p class="mb-2"><strong>Push Station checklist</strong> (your reviewer opens your Console and clicks Load Data): ☐ the function is named <code>getData</code> and starts with <code>async</code> · ☐ there's an <code>await</code> before <code>fetch</code> and before <code>response.json()</code> · ☐ clicking Load Data prints an object, not "Promise pending" · ☐ the last commit on GitHub says "Milestone 2"</p>
 
                 <h6 class="fw-bold mt-3">Step 5 · Turn in</h6>
-                <p class="mb-2">Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Desktop → <code>astro-anna-app</code> → <code>js</code> → <code>script.js</code> → <strong>Upload to Teacher Server</strong>. Then sign out (Milestone 1, Step 5).</p>
+                <p class="mb-2">Independent-study project path: nothing to upload for this step this year.</p>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ <code>async function getData()</code> · ☐ <code>await fetch(...)</code> and <code>await response.json()</code> · ☐ the data object prints in the Console when you click Load Data · ☐ pushed to GitHub</p>
-                <p class="mb-3 text-danger fw-bold">Turn In: Upload your script.js file showing your async fetch.</p>
-                <a href="/student/notes.html?chapter=13&amp;day=4&amp;turnin=Milestone%202%3A%20The%20Fetch%20Connection%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 4</a>
+                <p class="mb-3 text-muted fw-bold">Not graded for the class this year (independent-study project path only).</p>
+            </details>
             </div>
         </div>
       </div>
@@ -794,9 +816,20 @@ API_KEY=abc123yoursecretkey</pre>
         </table>
 
         <!-- LAB 3 CARD -->
-        <div class="card border-success shadow-sm my-4 mt-5 text-start">
-            <div class="card-header bg-success text-white fw-bold">Milestone 3: Dynamic Search Lab [25 pts]</div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc13-search-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Anna&#x27;s Planet Search [25 pts]</div>
             <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this takes the place of Milestone 3. It runs right in the browser against a practice version of Anna's API, so it works on a Chromebook. No laptop, Git Bash, or GitHub needed.</p>
+                <p class="mb-3">Kids type a planet into Anna's search box and nothing happens. Fix the button id, turn the address into a template literal, clean up what the user typed, and give the planet picture alt text.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch13-search">Open Fix the Code: Anna&#x27;s Planet Search</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 6 checks ✅, in the Notebook Day 5 dropbox.</p>
+                <a href="/student/notes.html?chapter=13&amp;day=5&amp;turnin=Fix%20the%20Code%3A%20Anna%27s%20Planet%20Search%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 5</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start">
+            <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 3: Dynamic Search Lab (not graded for the class this year)</div>
+            <div class="card-body small p-4">
+                <details><summary class="fw-bold text-primary mb-2">Show the laptop + Git Bash steps (only for the Real-Time App project option)</summary>
                 <p><strong>Objective:</strong> Construct dynamic API endpoints using Template Literals and user input.</p>
                 <p class="mb-3"><strong>Time:</strong> about 25 minutes · <strong>You need:</strong> your <code>astro-anna-app</code> from Milestone 2 · <strong>Turn in:</strong> your <code>js/script.js</code> file</p>
                 <p class="mb-2">Start in Git Bash: <code>cd ~/Desktop/astro-anna-app</code>, then <code>git pull</code>.</p>
@@ -856,10 +889,10 @@ searchBtn.addEventListener("click", function () {
 git commit -m "Milestone 3: dynamic search"
 git push</code></pre>
                 <p class="mb-2"><strong>Push Station:</strong> your reviewer searches a name you didn't try, and it works.</p>
-                <p class="mb-2">Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Desktop → <code>astro-anna-app</code> → <code>js</code> → <code>script.js</code> → <strong>Upload to Teacher Server</strong>. Then sign out (Milestone 1, Step 5).</p>
+                <p class="mb-2">Independent-study project path: nothing to upload for this step this year.</p>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ a text box and a Search button · ☐ a click listener that reads the box's <code>.value</code> · ☐ a template literal puts it in the API address · ☐ the result shows on the page · ☐ pushed to GitHub</p>
-                <p class="mb-3 text-danger fw-bold">Turn In: Upload your script.js.</p>
-                <a href="/student/notes.html?chapter=13&amp;day=5&amp;turnin=Milestone%203%3A%20Dynamic%20Search%20Lab%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 5</a>
+                <p class="mb-3 text-muted fw-bold">Not graded for the class this year (independent-study project path only).</p>
+            </details>
             </div>
         </div>
       </div>
@@ -919,9 +952,21 @@ git push</code></pre>
         <p class="small mb-4">Why must an app tell users when something fails? Because a <strong>silent failure</strong> looks broken, or worse, lies: a blank screen tells the user "there's nothing here" when really the request failed. Users need to know what happened so they can try again.</p>
 
         <!-- LAB 4 CARD -->
-        <div class="card border-success shadow-sm my-4 mt-5 text-start">
-            <div class="card-header bg-success text-white fw-bold">Milestone 4: UX States Lab [25 pts]</div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="ws13-card">
+            <div class="card-header bg-success text-white fw-bold">Worksheet: APIs, Status Codes &amp; the Four UI States [25 pts]</div>
             <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this worksheet takes the place of Milestone 4. It works on a Chromebook, at home, or on paper.</p>
+                <p class="mb-2"><strong>Where:</strong> type your answers in your <strong>Guided Notebook, Day 6</strong> (they save as you type), or ask Mr. Miller for the paper copy.</p>
+                <p class="mb-2">Use the chapter page (the Waiter Analogy, CRUD, Query Parameters &amp; Security, and Status Codes &amp; try/catch) and your Fix the Code work. Answer in complete sentences. Questions 1–10 are 2 points each; question 11 is 5 points.</p>
+                <ol class="mb-3"><li class="mb-1">In the waiter analogy, what is the waiter, the kitchen, your order, and your food? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is an API endpoint? Write one endpoint from Anna&#x27;s app. <span class="text-muted">(2 pts)</span></li><li class="mb-1">Match each HTTP method to its CRUD action: GET, POST, PUT/PATCH, DELETE. <span class="text-muted">(2 pts)</span></li><li class="mb-1">Why does fetch() need await? What did Anna&#x27;s page show when the await was missing? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a query parameter? In ...?limit=10&amp;sort=desc, what do the ? and the &amp; do? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is an API key? Why must a private key (like a client&#x27;s payment key) never go in front-end JavaScript? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What does each status code mean: 200, 404, 401, 500? <span class="text-muted">(2 pts)</span></li><li class="mb-1">A user searches &quot;plutoo&quot; and the server answers 404, but fetch() does NOT jump to catch. Why not? What line makes the code handle it? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Name the four UI states. For each one, write what a user of Anna&#x27;s planet search sees. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is rate limiting? Which status code tells you that you hit the limit? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Anna&#x27;s brand test (5 pts): In plain English or code, list the steps getData() should take so the user always sees the right state: when they click, when the planet is found, and when it isn&#x27;t or the Wi-Fi drops. Then write 1 sentence on why a blank screen or an endless &quot;Loading...&quot; hurts Anna&#x27;s business. <span class="text-muted">(5 pts)</span></li></ol>
+                <p class="mb-3 text-danger fw-bold">Turn In: one screenshot of your finished worksheet (or a photo of the paper copy) in the Notebook Day 6 dropbox.</p>
+                <a href="/student/notes.html?chapter=13&amp;day=6&amp;turnin=Worksheet%3A%20APIs%2C%20Status%20Codes%20%26%20the%20Four%20UI%20States%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 6</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start">
+            <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 4: UX States Lab (not graded for the class this year)</div>
+            <div class="card-body small p-4">
+                <details><summary class="fw-bold text-primary mb-2">Show the laptop + Git Bash steps (only for the Real-Time App project option)</summary>
                 <p><strong>Objective:</strong> Engineer professional error handling and loading feedback states to protect the client's brand reputation.</p>
                 <p class="mb-3"><strong>Time:</strong> about 25 minutes · <strong>You need:</strong> your <code>astro-anna-app</code> from Milestone 3 and an elbow partner · <strong>Turn in:</strong> your <code>js/script.js</code> file</p>
                 <p class="mb-2">Start in Git Bash: <code>cd ~/Desktop/astro-anna-app</code>, then <code>git pull</code>. (Different laptop? Use the box in Milestone 3.)</p>
@@ -975,10 +1020,10 @@ git push</code></pre>
                 <pre class="p-3 rounded no-copy mb-2"><code>git add .
 git commit -m "Milestone 4: try/catch and status states"
 git push</code></pre>
-                <p class="mb-2">Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Desktop → <code>astro-anna-app</code> → <code>js</code> → <code>script.js</code> → <strong>Upload to Teacher Server</strong>. Then sign out (Milestone 1, Step 5).</p>
+                <p class="mb-2">Independent-study project path: nothing to upload for this step this year.</p>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ "Loading..." shows before the fetch · ☐ the fetch is inside <code>try { }</code> · ☐ <code>if (!response.ok) throw new Error(...)</code> · ☐ the <code>catch</code> shows "Error: Item not found" · ☐ the loading text clears on success · ☐ all 3 tests pass</p>
-                <p class="mb-3 text-danger fw-bold">Turn In: Upload your robust script.js.</p>
-                <a href="/student/notes.html?chapter=13&amp;day=6&amp;turnin=Milestone%204%3A%20UX%20States%20Lab%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 6</a>
+                <p class="mb-3 text-muted fw-bold">Not graded for the class this year (independent-study project path only).</p>
+            </details>
             </div>
         </div>
 
@@ -1086,6 +1131,7 @@ git push</code></pre>
                 🏆 Project: The Client Real-Time App [100 pts]
             </div>
             <div class="card-body small p-4">
+                <p class="alert alert-warning py-2 mb-3"><strong>This year: independent-study option only.</strong> The class does the three Fix the Code assignments and the worksheet instead of this project. Only do this if Mr. Miller gave you the project option.</p>
                 <p><strong>Objective:</strong> Synthesize your knowledge of Asynchronous JavaScript, JSON parsing, and DOM manipulation to build a live data application for your agency client.</p>
                 <p class="mb-3"><strong>Time:</strong> one class · <strong>You need:</strong> your <code>astro-anna-app</code> with Milestones 1–4 done · <strong>Turn in:</strong> your whole <code>astro-anna-app</code> folder</p>
 
@@ -1184,11 +1230,11 @@ resultsSection.append(title, pic);</code></pre>
         <div class="card-body p-4 text-start">
             <p class="mb-3">Turn-ins for this chapter are in your <strong>Guided Notebook</strong> (My Notebook &rarr; <strong>13: The &quot;Network&quot;</strong>), on the day you do each one. You can upload a single file, several files, or a whole folder there. The instructions and rubrics stay right here on this page.</p>
             <ul class="list-group mb-0">
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 1: The JSON Blueprint Lab (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=3">Notebook Day 3 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 2: The Fetch Connection (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=4">Notebook Day 4 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 3: Dynamic Search Lab (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=5">Notebook Day 5 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 4: UX States Lab (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=6">Notebook Day 6 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Project: Real-Time Data App (100 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=7">Notebook Day 7 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Anna's Mission File (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=3">Notebook Day 3 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Anna's Mission Tracker (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=4">Notebook Day 4 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Anna's Planet Search (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=5">Notebook Day 5 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Worksheet: APIs, Status Codes &amp; the Four UI States (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=6">Notebook Day 6 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Project: Real-Time Data App (100 pts) · independent-study option only</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=13&amp;day=7">Notebook Day 7 &raquo;</a></li>
             </ul>
         </div>
     </div>

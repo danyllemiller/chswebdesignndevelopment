@@ -4,7 +4,7 @@
 // a Chromebook (no Notepad, github.com and WordPress blocked). Saves to the student's login
 // (server/routes/fixCode.js) with a localStorage backup. Labs live in js/fix-the-code-labs.js.
 import { getLoggedInUser } from '/js/modules/user-session.js';
-import { LABS } from '/js/fix-the-code-labs.js';
+import { LABS } from '/js/fix-the-code-labs.js?v=2';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,7 +21,52 @@ const LOCAL_KEY = `fixCode:${labId}:${studentId}`;
 const ed = $('#fc-editor'), gutter = $('#fc-gutter'), frame = $('#fc-preview');
 let checkedOnce = false, saveT = null, pvT = null, lastPassed = 0;
 
-const pageFor = code => LAB.type === 'css' ? LAB.template.replace('{{CSS}}', () => code) : code;
+// type 'json': the preview shows what an app reading the file gets (or the parse error).
+function jsonPage(code) {
+    let body;
+    try {
+        body = `<p class="ok">✅ Valid JSON. This is what Anna's app reads:</p><pre>${esc(JSON.stringify(JSON.parse(code), null, 2))}</pre>`;
+    } catch (e) {
+        body = `<p class="bad">❌ Not valid JSON yet. Anna's app can't read any of it.</p><pre>${esc(e.message)}</pre><p class="tip">The position in the message counts characters from the top. The real mistake is often just before it.</p>`;
+    }
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;margin:14px;color:#1f2328}pre{background:#f6f8fa;padding:10px;border-radius:6px;white-space:pre-wrap}.ok{color:#1a7f37;font-weight:700}.bad{color:#cf222e;font-weight:700}.tip{color:#57606a;font-size:13px}</style></head><body>${body}</body></html>`;
+}
+
+// type 'js': the student's script runs on the lab's page against a pretend API (LAB.mockData,
+// url -> JSON), so it works offline and on a Chromebook. For checks, LAB.scenario (lab-authored)
+// then clicks/types like a user and the page reports back: every fetch() URL, Console errors,
+// and the HTML/text of each LAB.watch selector. The frame has no same-origin access to this page.
+function jsPage(code, test) {
+    const harness = `<script>
+window.__state = { calls: [], errors: [] };
+addEventListener('error', e => __state.errors.push(String(e.message || e)));
+addEventListener('unhandledrejection', e => __state.errors.push(String((e.reason && e.reason.message) || e.reason)));
+const __db = ${JSON.stringify(LAB.mockData || {}).replace(/</g, '\\u003c')};
+window.fetch = function (url) {
+  url = String(url); __state.calls.push(url);
+  const key = Object.keys(__db).find(k => k.toLowerCase() === url.toLowerCase()), body = key ? __db[key] : null;
+  return new Promise(res => setTimeout(() => res({ ok: !!body, status: body ? 200 : 404, statusText: body ? 'OK' : 'Not Found',
+    json: async () => JSON.parse(JSON.stringify(body || { error: 'Not found' })) }), 120));
+};
+<\/script>`;
+    const report = !test ? '' : `<script>
+(async () => {
+  try { ${LAB.scenario || ''} } catch (e) { __state.errors.push(String(e.message)); }
+  await new Promise(r => setTimeout(r, 600));
+  const watch = {};
+  ${JSON.stringify(LAB.watch || [])}.forEach(s => { const el = document.querySelector(s);
+    watch[s] = el ? { html: el.innerHTML, text: el.textContent, alts: [...el.querySelectorAll('img')].map(i => i.getAttribute('alt')) } : null; });
+  parent.postMessage({ fixCodeState: { calls: __state.calls, errors: __state.errors, watch } }, '*');
+})();
+<\/script>`;
+    const safe = String(code).replace(/<\/script/gi, '<\\/script');
+    return LAB.template.replace('{{JS}}', () => `${harness}<script>\n${safe}\n<\/script>${report}`);
+}
+
+const pageFor = code => LAB.type === 'css' ? LAB.template.replace('{{CSS}}', () => code)
+    : LAB.type === 'json' ? jsonPage(code)
+    : LAB.type === 'js' ? jsPage(code, false)
+    : code;
 
 function renderGutter() {
     const n = ed.value.split('\n').length;
@@ -33,11 +78,32 @@ function renderPreview() { frame.srcdoc = pageFor(ed.value); }
 // Checks run against a hidden copy of the page: same-origin so styles can be measured,
 // with no allow-scripts so nothing a student types can run on the class site.
 function runChecks() {
+    const code = ed.value;
+    if (LAB.type === 'json') {
+        let data; try { data = JSON.parse(code); } catch (e) { data = undefined; }
+        return Promise.resolve(LAB.checks.map(c => { try { return !!c.test({ code, data }); } catch (e) { return false; } }));
+    }
+    if (LAB.type === 'js') return new Promise(resolve => {
+        // Scripts only, no same-origin: the student's code can't reach this page. It reports by postMessage.
+        const box = document.createElement('iframe');
+        box.setAttribute('sandbox', 'allow-scripts');
+        box.style.cssText = 'position:absolute;left:-9999px;width:800px;height:600px;border:0';
+        let done = false;
+        const finish = state => {
+            if (done) return; done = true;
+            removeEventListener('message', onMsg); clearTimeout(timer); box.remove();
+            resolve(LAB.checks.map(c => { try { return !!c.test({ code, state }); } catch (e) { return false; } }));
+        };
+        const onMsg = e => { if (e.source === box.contentWindow && e.data && e.data.fixCodeState) finish(e.data.fixCodeState); };
+        const timer = setTimeout(() => finish({ calls: [], errors: ['The page took too long. Is there an endless loop?'], watch: {} }), 4000);
+        addEventListener('message', onMsg);
+        box.srcdoc = jsPage(code, true);
+        document.body.appendChild(box);
+    });
     return new Promise(resolve => {
         const box = document.createElement('iframe');
         box.setAttribute('sandbox', 'allow-same-origin');
         box.style.cssText = 'position:absolute;left:-9999px;width:1024px;height:700px;border:0';
-        const code = ed.value;
         box.srcdoc = pageFor(code);   // set before inserting, so the first load is this page, not about:blank
         box.onload = () => {
             const doc = box.contentDocument, win = box.contentWindow;
@@ -110,7 +176,7 @@ async function init() {
     });
     $('#fc-download').addEventListener('click', () => {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([ed.value], { type: LAB.type === 'css' ? 'text/css' : 'text/html' }));
+        a.href = URL.createObjectURL(new Blob([ed.value], { type: { css: 'text/css', json: 'application/json', js: 'text/javascript' }[LAB.type] || 'text/html' }));
         a.download = LAB.filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     document.addEventListener('visibilitychange', () => {
