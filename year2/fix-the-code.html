@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Fix the Code | Web Design 2</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet"/>
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=29"></script>
+  <style>
+    .fc-codewrap { display:flex; border:1px solid #30363d; border-radius:8px; overflow:hidden; background:#0d1117; height:62vh; min-height:360px; }
+    #fc-gutter { margin:0; padding:10px 8px; color:#6e7681; background:#0d1117; text-align:right; user-select:none; overflow:hidden; font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace; min-width:3ch; border-right:1px solid #21262d; }
+    #fc-editor { flex:1; margin:0; padding:10px 12px; border:0; outline:0; resize:none; background:#0d1117; color:#e6edf3; caret-color:#fff; font:13.5px/1.5 Consolas,"Cascadia Mono",Menlo,monospace; white-space:pre; overflow:auto; tab-size:2; }
+    #fc-preview { width:100%; height:62vh; min-height:360px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+    .fc-check { font-size:14px; padding:3px 0; } .fc-check.done { color:#1a7f37; }
+    .fc-hint { color:#9a6700; font-size:12.5px; margin:2px 0 4px 1.6rem; }
+    .fc-label { font-size:12px; font-weight:700; color:#57606a; text-transform:uppercase; letter-spacing:.04em; }
+  </style>
+</head>
+<body class="bg-white">
+  <div class="container-fluid sticky-top px-0 no-print"><div id="nav-placeholder"></div></div>
+
+  <section class="container-ultrawide my-4" id="fc-main">
+    <a href="#" id="fc-back" class="small fw-bold text-decoration-none">&laquo; Back</a>
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+      <h1 class="text-primary fw-bold mb-0">Fix the Code: <span id="fc-title"></span></h1>
+      <span id="fc-score" class="badge bg-secondary"></span>
+    </div>
+    <p class="text-secondary mb-3" id="fc-sub"></p>
+
+    <div class="row g-3">
+      <div class="col-xl-4">
+        <div class="border rounded p-3 small mb-3" id="fc-intro"></div>
+        <div class="border rounded p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2"><b>Checks</b><button class="btn btn-sm btn-success fw-bold" id="fc-check">Check my fixes</button></div>
+          <div id="fc-checks"></div>
+          <div id="fc-done" class="alert alert-success small mt-2 mb-0" hidden><b>All fixed!</b> <span id="fc-turnin"></span></div>
+        </div>
+      </div>
+      <div class="col-xl-4 col-md-6">
+        <div class="d-flex justify-content-between align-items-end mb-1"><span class="fc-label">Your file: <span id="fc-file"></span></span><span id="fc-status" class="small text-muted"></span></div>
+        <div class="fc-codewrap"><pre id="fc-gutter" aria-hidden="true"></pre><textarea id="fc-editor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code editor"></textarea></div>
+        <div class="d-flex gap-2 mt-2">
+          <button class="btn btn-sm btn-outline-secondary" id="fc-download">Download my file</button>
+          <button class="btn btn-sm btn-outline-danger ms-auto" id="fc-reset">Start over</button>
+        </div>
+      </div>
+      <div class="col-xl-4 col-md-6">
+        <div class="fc-label mb-1">Live preview</div>
+        <iframe id="fc-preview" sandbox="allow-scripts" title="Live preview of your file"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <div id="footer-placeholder"></div>
+  <script type="module" src="/js/fix-the-code.js?v=1"></script>
+</body>
+</html>
