@@ -400,12 +400,17 @@ git commit -m "Resolve rebrand conflicts"</code></pre>
         </ol>
         <p class="small mb-4">A pull request is also a written record of <em>why</em> a change was made and who approved it. That is how an agency knows exactly when a bug entered the client's code.</p>
 
+        <!-- Nov 30: Chromebook / no-laptop path -->
+        <div class="alert alert-primary border-primary shadow-sm my-4 text-start small" id="git-terminal-callout">
+          <strong>💻 No laptop? Working on a Chromebook at home?</strong> Use the <a href="/year2/git-terminal.html" class="fw-bold">Git Terminal (practice)</a>. It's Git Bash and GitHub in your browser: type the same commands as these milestones, and push to its built-in <strong>Practice GitHub</strong> (github.com is blocked on school Chromebooks). Your work saves to your class login, so you can start at school and finish at home. Its <strong>Milestone checks</strong> tab shows what's done; screenshot your terminal and that list, and upload it to the same dropbox.
+        </div>
+
         <!-- LAB 1 CARD -->
         <div class="card border-success shadow-sm my-4 text-start">
             <div class="card-header bg-success text-white fw-bold">Milestone 1: Agency File Architecture Setup [25 pts]</div>
             <div class="card-body small p-4">
                 <p><strong>Objective:</strong> Navigate and construct client file architecture using only a Command Line Interface.</p>
-                <p class="mb-3"><strong>Time:</strong> about 8 minutes · <strong>You need:</strong> a laptop with Git Bash · <strong>Turn in:</strong> 1 screenshot</p>
+                <p class="mb-3"><strong>Time:</strong> about 8 minutes · <strong>You need:</strong> a laptop with Git Bash · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> · <strong>Turn in:</strong> 1 screenshot</p>
 
                 <h6 class="fw-bold mt-3">Step 1 · Open Git Bash</h6>
                 <p class="mb-2">Click <strong>Start</strong>, type <strong>Git Bash</strong>, and press <strong>Enter</strong>. Use Git Bash, not Command Prompt. Commands like <code>touch</code> and <code>ls</code> only work in Git Bash.</p>
@@ -517,7 +522,7 @@ main.js</code></pre>
             <div class="card-header bg-success text-white fw-bold">Milestone 2: Local Agency Backup [25 pts]</div>
             <div class="card-body small p-4">
                 <p><strong>Objective:</strong> Initialize local version control to protect client assets and execute a commit.</p>
-                <p class="mb-3"><strong>Time:</strong> about 12 minutes · <strong>You need:</strong> Git Bash and your <code>portfolio-repo</code> folder from Milestone 1 · <strong>Turn in:</strong> 1 screenshot</p>
+                <p class="mb-3"><strong>Time:</strong> about 12 minutes · <strong>You need:</strong> Git Bash and your <code>portfolio-repo</code> folder from Milestone 1 · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> · <strong>Turn in:</strong> 1 screenshot</p>
 
                 <h6 class="fw-bold mt-3">Step 1 · Go to your folder</h6>
                 <pre class="p-3 rounded no-copy mb-2"><code>cd ~/Desktop/portfolio-repo
@@ -794,7 +799,7 @@ Date:   Tue Nov 17 10:35:02 2026 -0800
             <div class="card-header bg-success text-white fw-bold">Milestone 3: Syncing with the Agency Hub [25 pts]</div>
             <div class="card-body small p-4">
                 <p><strong>Objective:</strong> Synchronize a local Git repository with a remote GitHub cloud hub for the PixelPioneers account.</p>
-                <p class="mb-3"><strong>Time:</strong> about 10 minutes · <strong>You need:</strong> your GitHub username and password (on your GitHub Account card) and your <code>portfolio-repo</code> with 3 commits from Milestone 2 · <strong>Turn in:</strong> 1 screenshot</p>
+                <p class="mb-3"><strong>Time:</strong> about 10 minutes · <strong>You need:</strong> your GitHub username and password (on your GitHub Account card) and your <code>portfolio-repo</code> with 3 commits from Milestone 2 · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> (it has Practice GitHub built in) · <strong>Turn in:</strong> 1 screenshot</p>
 
                 <h6 class="fw-bold mt-3">Step 1 · Make an empty repo on GitHub</h6>
                 <ol>
@@ -1058,7 +1063,7 @@ MIT License — Copyright (c) 2026 CHS Web Design Agency</code></pre>
             <div class="card-header bg-success text-white fw-bold">Milestone 4: Client Infrastructure Proposal [25 pts]</div>
             <div class="card-body small p-4">
                 <p><strong>Objective:</strong> Document project infrastructure using standard Markdown practices for a client hand-off.</p>
-                <p class="mb-3"><strong>Time:</strong> about 20 minutes · <strong>You need:</strong> Git Bash, your <code>portfolio-repo</code> from Milestones 1–3, and your GitHub login · <strong>Turn in:</strong> 1 screenshot</p>
+                <p class="mb-3"><strong>Time:</strong> about 20 minutes · <strong>You need:</strong> Git Bash, your <code>portfolio-repo</code> from Milestones 1–3, and your GitHub login · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> · <strong>Turn in:</strong> 1 screenshot</p>
 
                 <h6 class="fw-bold mt-3">Step 1 · Pick your client</h6>
                 <p class="mb-2">Read all three and pick <strong>one</strong>. (In class we used Sweet Crumb Bakery. You can keep that one.)</p>
@@ -1441,6 +1446,7 @@ git push</code></pre>
                     <li class="mb-2"><strong>Integration:</strong> Ensure your best Year 1 code (HTML/CSS files from previous chapters) is moved into your <code>portfolio-repo</code> folder.</li>
                     <li class="mb-2"><strong>Commit &amp; Push:</strong> Run a final <code>git add .</code>, <code>git commit -m "Finalized Portfolio V1"</code>, and <code>git push</code>.</li>
                     <li class="mb-2"><strong>Peer Code Review:</strong> Partner up. Go to your partner's GitHub page. You must <code>git clone</code> your peer's public repository to your own laptop to verify that their cloud setup works perfectly.</li>
+                    <li class="mb-2"><strong>No laptop?</strong> Do the whole project in the <a href="/year2/git-terminal.html">Git Terminal (practice)</a>: download your Year 1 files from Google Drive, click <strong>⬆ Upload files into this folder</strong> inside <code>portfolio-repo</code>, rename them with <code>mv</code>, then commit and push to Practice GitHub. For the peer review, clone your partner's practice repo: <code>git clone https://github.com/PARTNERS-USERNAME/portfolio-repo.git peer-review</code>, then <code>start peer-review/index.html</code>.</li>
                     <li class="mb-2">A shared repository promotes which WRS skill? <strong>Inclusive Collaboration</strong>!</li>
                 </ol>
                 <p class="mb-3 text-danger fw-bold mt-4">Turn In: Upload a screenshot of your terminal successfully cloning your partner's repository!</p>
