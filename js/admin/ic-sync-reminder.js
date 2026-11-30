@@ -5,6 +5,10 @@ const pendingBody = document.getElementById('pendingBody');
 const markAllBtn = document.getElementById('markAllBtn');
 const markSelectedBtn = document.getElementById('markSelectedBtn');
 
+function fmtTime(d) {
+    return new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
 function fmtDate(d) {
     return new Date(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 }
@@ -24,11 +28,19 @@ async function load() {
             // present, not tardy -- so this has to read as the opposite of
             // the ordinary tardy badge, not a footnote on it.
             const isExcused = r.status === 'tardy' && r.had_pass === 'yes';
+            // More than 15 minutes late is an EXTENDED tardy in Infinite Campus (teacher 2026-11-30).
+            // The time is when the late pass was filled out (or the tardy scan if there was no pass).
+            const isExtended = r.status === 'tardy' && !isExcused && r.extended;
+            const lateLine = r.status === 'tardy' && r.late_at
+                ? `<div class="late-note${isExtended ? ' extended' : ''}">${r.form_at ? 'Late pass filled out' : 'Scanned'} at ${fmtTime(r.late_at)}${r.minutes_late == null ? '' : r.minutes_late < 1 ? ' · on time / under 1 min' : ` · ${r.minutes_late} min late`}</div>`
+                : '';
             const actionHtml = isExcused
-                ? `<span class="status-badge status-excused"><i class="fas fa-circle-check me-1"></i>Mark PRESENT</span><div class="excused-note">Signed pass on file -- excused</div>`
-                : `<span class="status-badge status-${r.status}">Mark ${r.status[0].toUpperCase() + r.status.slice(1)}</span>`;
+                ? `<span class="status-badge status-excused"><i class="fas fa-circle-check me-1"></i>Mark PRESENT</span><div class="excused-note">Signed pass on file -- excused</div>${lateLine}`
+                : isExtended
+                    ? `<span class="status-badge status-extended"><i class="fas fa-clock me-1"></i>Mark EXTENDED TARDY</span>${lateLine}`
+                    : `<span class="status-badge status-${r.status}">Mark ${r.status[0].toUpperCase() + r.status.slice(1)}</span>${lateLine}`;
             return `
-            <tr class="${isExcused ? 'excused-row' : ''}">
+            <tr class="${isExcused ? 'excused-row' : isExtended ? 'extended-row' : ''}">
                 <td><input type="checkbox" class="form-check-input row-check" value="${r.id}"></td>
                 <td class="fw-bold">${r.first_name} ${r.last_name}</td>
                 <td>${r.section_id}</td>

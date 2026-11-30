@@ -322,6 +322,32 @@ router.post('/admin/attendance/clear', requireStaff, async (req, res) => {
     }
 });
 
+// How late a tardy was (teacher 2026-11-30): more than 15 minutes late is an
+// EXTENDED tardy, which is entered differently in Infinite Campus. Late kids
+// aren't scanned -- they fill out the late pass -- so the time is when the late
+// pass was submitted (tardy_form_pending.submitted_at), or the tardy scan if
+// there's no pass, minus that period's start on that date's bell schedule
+// (delay days included).
+const EXTENDED_TARDY_MINUTES = 15;
+async function addLateInfo(connection, rows) {
+    if (!rows.length) return rows;
+    const dayTypes = await getDayTypes(connection);
+    const [bell] = await connection.execute('SELECT schedule_type, period_label, start_time FROM bell_schedule');
+    return rows.map(r => {
+        const at = r.form_at || r.scanned_at;
+        if (r.status !== 'tardy' || !at) return { ...r, late_at: at || null, minutes_late: null, extended: false };
+        const dateStr = r.date instanceof Date ? getLocalDateStr(r.date) : String(r.date).slice(0, 10);
+        const key = getBellScheduleKeyForDate(dayTypes, dateStr);
+        const slot = key && bell.find(b => b.schedule_type === key && b.period_label === realPeriod(r.period || r.section_id));
+        if (!slot) return { ...r, late_at: at, minutes_late: null, extended: false };
+        const start = new Date(`${dateStr}T${String(slot.start_time).slice(0, 8)}`);
+        const minutes = Math.floor((new Date(at) - start) / 60000);
+        // a hand-marked tardy can carry a blank (zero) time: don't report a nonsense number for it
+        if (!Number.isFinite(minutes) || Math.abs(minutes) > 12 * 60) return { ...r, late_at: null, minutes_late: null, extended: false };
+        return { ...r, late_at: at, minutes_late: minutes, extended: minutes > EXTENDED_TARDY_MINUTES };
+    });
+}
+
 // GET /admin/attendance/ic-pending -- every tardy/absent row not yet
 // flagged as re-entered in Infinite Campus. Nothing here talks to IC
 // itself (no API access to it exists) -- this just tracks what still
@@ -334,14 +360,15 @@ router.get('/admin/attendance/ic-pending', requireStaff, async (req, res) => {
             // mark PRESENT in IC" distinctly from an ordinary tardy -- those are
             // opposite IC actions, not a detail to bury in a separate form view.
             const [rows] = await connection.execute(
-                `SELECT a.id, a.student_id, a.section_id, a.date, a.status, a.scanned_at, s.first_name, s.last_name, tfp.had_pass
+                `SELECT a.id, a.student_id, a.section_id, a.date, a.status, a.scanned_at, s.first_name, s.last_name, tfp.had_pass,
+                        tfp.submitted_at AS form_at
                  FROM attendance a
                  JOIN students s ON s.student_id = a.student_id
                  LEFT JOIN tardy_form_pending tfp ON tfp.student_id = a.student_id AND tfp.date = a.date
                  WHERE a.status IN ('tardy', 'absent') AND (a.ic_synced IS NULL OR a.ic_synced = 0)
                  ORDER BY a.section_id ASC, s.last_name ASC`
             );
-            return rows;
+            return addLateInfo(connection, rows);
         });
         res.json({ count: rows.length, rows });
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to load IC-pending attendance.' }); }
@@ -496,21 +523,23 @@ router.get('/admin/attendance/summary', requireStaff, async (req, res) => {
             attendanceRows.forEach(r => { byStudent[r.student_id] = r; });
             const formByStudent = {};
             formRows.forEach(r => { formByStudent[r.student_id] = r; });
-            return roster
+            const out = roster
                 .map(s => {
                     const form = formByStudent[s.student_id];
                     return {
                         student_id: s.student_id, first_name: s.first_name, last_name: s.last_name, section_id: s.section_id,
+                        date, form_at: form ? form.submitted_at : null,
                         status: byStudent[s.student_id]?.status || null,
                         scanned_at: byStudent[s.student_id]?.scanned_at || null,
                         tardy_form: form ? {
-                            reason: form.reason, had_pass: form.had_pass, notes: form.notes,
+                            reason: form.reason, had_pass: form.had_pass, notes: form.notes, submitted_at: form.submitted_at,
                             reflection_1: form.reflection_1, reflection_2: form.reflection_2,
                             reflection_3: form.reflection_3, reflection_4: form.reflection_4
                         } : null
                     };
                 })
                 .sort((a, b) => a.last_name.localeCompare(b.last_name));
+            return addLateInfo(connection, out.map(r => ({ ...r, period: section_id })));
         });
         res.json({ date, section_id, rows });
     } catch (err) {

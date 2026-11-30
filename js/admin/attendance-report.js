@@ -79,7 +79,10 @@ function showFormModal(studentId) {
             <div class="form-q">4. Anything staff could do to help?</div>
             <div class="form-a mb-0">${form.reflection_4 || '<em class="text-muted">(blank)</em>'}</div>
         ` : '';
+        const when = form.submitted_at ? new Date(form.submitted_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : null;
         body.innerHTML = `
+            <div class="form-q">Filled out at</div>
+            <div class="form-a">${when || '<em class="text-muted">(unknown)</em>'}${row.minutes_late != null && row.minutes_late >= 1 ? ` · ${row.minutes_late} min late` : ''}${row.extended ? ' · <b class="text-danger">EXTENDED TARDY (more than 15 min)</b>' : ''}</div>
             <div class="form-q">Reason for being late</div>
             <div class="form-a">${form.reason || '<em class="text-muted">(blank)</em>'}</div>
             <div class="form-q">Signed pass?</div>
@@ -113,7 +116,11 @@ async function loadReport() {
         reportBody.innerHTML = rows.map(r => {
             const statusClass = r.status ? `status-${r.status}` : 'status-none';
             const statusText = r.status ? r.status[0].toUpperCase() + r.status.slice(1) : 'Not marked';
-            const time = r.scanned_at ? new Date(r.scanned_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '—';
+            // A tardy shows when the late pass was filled out and how late that was; over 15 min = extended (IC)
+            const t = d => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            const time = r.status === 'tardy' && r.late_at
+                ? `${t(r.late_at)}${r.minutes_late != null && r.minutes_late >= 1 ? ` <span class="small text-muted">(${r.minutes_late} min late)</span>` : ''}${r.extended ? ' <span class="badge bg-danger">Extended</span>' : ''}`
+                : r.scanned_at ? t(r.scanned_at) : '—';
             const formBtn = r.tardy_form
                 ? `<button type="button" class="btn btn-sm btn-outline-primary view-form-btn" data-student-id="${r.student_id}"><i class="fas fa-file-lines"></i></button>`
                 : '<span class="text-muted">—</span>';
