@@ -324,5 +324,116 @@ searchBtn.addEventListener("click", function () {
               hint: 'Fix the id first; a wrong id stops the whole script.',
               test: ({ state }) => state.errors.length === 0 }
         ]
+    },
+    // ---- Chapter 14: The Brain (ByteBox Arcade / Competitive Cody). type 'sql' (sql.js in the browser). ----
+    'ch14-schema': {
+        chapter: 14, chapterTitle: 'Chapter 14: The Brain', chapterUrl: '/year2/the-brain-databases.html',
+        title: "Cody's Leaderboard Tables", points: 25, replaces: 'Milestone 2', dropbox: 'Guided Notebook Day 3',
+        filename: 'leaderboard.sql', type: 'sql', setup: '',
+        intro: `<p><b>Message from ByteBox Arcade:</b> "Our new developer wrote the tables for Competitive Cody's online leaderboard, and the database won't even build them. Every score has to belong to a real player."</p>
+            <p class="mb-1"><b>What you need to know:</b></p>
+            <ul class="mb-0">
+              <li>A <b>primary key</b> is each row's unique ID: <code>user_id INTEGER PRIMARY KEY</code>.</li>
+              <li>A <b>foreign key</b> holds another table's primary key. That's how a score knows its player: <code>FOREIGN KEY (user_id) REFERENCES Users(user_id)</code>.</li>
+              <li>The table a foreign key points to has to be <b>created first</b>.</li>
+              <li>Columns are separated by commas, but there's <b>no comma</b> after the last one, right before the <code>)</code>.</li>
+              <li>The preview runs your SQL in a real database and shows ✅ or the error for each statement.</li>
+            </ul>`,
+        code: `-- ByteBox Arcade leaderboard: every score belongs to one user.
+CREATE TABLE HighScores (
+  score_id INTEGER PRIMARY KEY,
+  game_title TEXT NOT NULL,
+  score_value INTEGER,
+  user_id INTEGER,
+  FOREIGN KEY (user_id) REFERENCES Users(user_id)
+);
+
+CREATE TABLE Users (
+  user_id INTEGER,
+  username TEXT NOT NULL
+  city TEXT,
+  joined_year INTEGER,
+);
+`,
+        checks: [
+            { label: 'Both tables build with no errors',
+              hint: 'Look at the Users table: one line is missing a comma, and one has a comma it shouldn\'t.',
+              test: ({ runs, q }) => runs.every(r => !r.error) && q("SELECT name FROM sqlite_master WHERE type = 'table'").map(r => r[0]).filter(n => /^(Users|HighScores)$/.test(n)).length === 2 },
+            { label: 'Users is created first (a foreign key has to point at a table that already exists)',
+              hint: 'Move the whole CREATE TABLE Users statement above CREATE TABLE HighScores.',
+              test: ({ code }) => { const u = code.search(/CREATE\s+TABLE\s+Users\b/i), h = code.search(/CREATE\s+TABLE\s+HighScores\b/i); return u >= 0 && h >= 0 && u < h; } },
+            { label: 'user_id is the PRIMARY KEY of Users',
+              hint: 'Each user needs a unique ID. Add PRIMARY KEY after user_id INTEGER in Users.',
+              test: ({ q }) => q('PRAGMA table_info(Users)').some(r => r[1] === 'user_id' && r[5] === 1) },
+            { label: 'Every user must have a username (NOT NULL)',
+              hint: 'Keep NOT NULL on username. Fix the commas so this table builds.',
+              test: ({ q }) => q('PRAGMA table_info(Users)').some(r => r[1] === 'username' && r[3] === 1) },
+            { label: 'HighScores links to Users with a FOREIGN KEY on user_id',
+              hint: 'Keep the FOREIGN KEY line as the last line of HighScores.',
+              test: ({ q }) => q('PRAGMA foreign_key_list(HighScores)').some(r => r[2] === 'Users' && r[3] === 'user_id' && r[4] === 'user_id') },
+            { label: "The link works: a score for a real player saves, and a score for a player who doesn't exist is rejected",
+              hint: 'This works once user_id is the PRIMARY KEY of Users and the foreign key points to it.',
+              test: ({ db }) => {
+                  db.exec('SAVEPOINT t');
+                  try {
+                      db.exec("INSERT INTO Users (user_id, username) VALUES (1, 'CompetitiveCody')");
+                      db.exec("INSERT INTO HighScores (score_id, game_title, score_value, user_id) VALUES (101, 'Cosmic Comet', 985000, 1)");
+                      try { db.exec("INSERT INTO HighScores (score_id, game_title, score_value, user_id) VALUES (102, 'Neon Racers', 45200, 99)"); return false; }
+                      catch (e) { return /FOREIGN KEY/i.test(String(e.message || e)); }
+                  } catch (e) { return false; } finally { db.exec('ROLLBACK TO t'); }
+              } }
+        ]
+    },
+
+    'ch14-queries': {
+        chapter: 14, chapterTitle: 'Chapter 14: The Brain', chapterUrl: '/year2/the-brain-databases.html',
+        title: "Cody's Leaderboard Queries", points: 25, replaces: 'Milestone 3', dropbox: 'Guided Notebook Day 5',
+        filename: 'queries.sql', type: 'sql',
+        setup: `CREATE TABLE Users (user_id INTEGER PRIMARY KEY, username TEXT NOT NULL, city TEXT);
+CREATE TABLE HighScores (score_id INTEGER PRIMARY KEY, game_title TEXT NOT NULL, score_value INTEGER, user_id INTEGER, FOREIGN KEY (user_id) REFERENCES Users(user_id));
+INSERT INTO Users VALUES (1, 'CompetitiveCody', 'Carson City'), (2, 'PixelPenny', 'Reno'), (3, 'NeonNate', 'Carson City'), (4, 'ByteBella', 'Minden');
+INSERT INTO HighScores VALUES (101, 'Cosmic Comet', 985000, 1), (102, 'Neon Racers', 45200, 1), (103, 'Cosmic Comet', 612500, 2), (104, 'Neon Racers', 71000, 3), (105, 'Pixel Pong', 1200, 4), (106, 'Cosmic Comet', 990500, 3), (107, 'Pixel Pong', 3400, 2);`,
+        intro: `<p><b>Message from ByteBox Arcade:</b> "The leaderboard database is full of real scores, but none of the 4 queries for our scoreboard screen work right. Can you fix them?"</p>
+            <p class="mb-1"><b>What you need to know:</b></p>
+            <ul class="mb-0">
+              <li>The tables are already built and filled: <b>Users</b> (user_id, username, city) and <b>HighScores</b> (score_id, game_title, score_value, user_id).</li>
+              <li><code>WHERE</code> filters rows. Text in single quotes has to match <b>exactly</b>, capitals included. Greater than or equal is <code>&gt;=</code>.</li>
+              <li><code>ORDER BY</code> sorts smallest first; add <code>DESC</code> for highest first.</li>
+              <li>A <b>JOIN</b> combines two tables using the key they share: <code>FROM HighScores JOIN Users ON HighScores.user_id = Users.user_id</code>.</li>
+              <li><code>COUNT(*)</code> with <code>GROUP BY</code> counts each group separately.</li>
+              <li>Keep the 4 queries in order. To look at a table, add <code>SELECT * FROM Users;</code> at the very bottom.</li>
+            </ul>`,
+        code: `-- 1. Every score of 50,000 points or more
+SELECT * FROM HighScores WHERE score_value => 50000;
+
+-- 2. Every player from Carson City
+SELECT * FROM Users WHERE city = 'carson city';
+
+-- 3. The leaderboard: each username with their score, highest first
+SELECT username, score_value FROM HighScores ORDER BY score_value;
+
+-- 4. How many scores each game has
+SELECT game_title, COUNT(*) FROM HighScores;
+`,
+        checks: [
+            { label: 'Query 1 finds every score of 50,000 or more',
+              hint: '=> is not a SQL operator. Greater than or equal to is >=.',
+              test: ({ runs }) => { const r = runs[0]; if (!r || r.error || !r.result) return false; const i = r.result.columns.indexOf('score_value'); return r.result.values.length === 4 && r.result.values.every(v => v[i] >= 50000); } },
+            { label: 'Query 2 finds both players from Carson City',
+              hint: 'Text has to match exactly, capitals included. Add SELECT * FROM Users; at the bottom to see how the city is spelled.',
+              test: ({ runs }) => { const r = runs[1]; return !!r && !r.error && !!r.result && r.result.values.length === 2; } },
+            { label: 'Query 3 shows each username next to their score (JOIN)',
+              hint: 'username is in Users, not HighScores. FROM HighScores JOIN Users ON HighScores.user_id = Users.user_id',
+              test: ({ runs }) => { const r = runs[2]; return !!r && !r.error && !!r.result && r.result.columns.includes('username') && r.result.columns.includes('score_value') && r.result.values.length === 7; } },
+            { label: 'Query 3 is sorted highest score first',
+              hint: 'ORDER BY sorts smallest first unless you add DESC.',
+              test: ({ runs }) => { const r = runs[2]; if (!r || r.error || !r.result) return false; const i = r.result.columns.indexOf('score_value'); const v = r.result.values.map(x => x[i]); return v.length === 7 && v.every((x, k) => k === 0 || v[k - 1] >= x) && v[0] === 990500; } },
+            { label: 'Query 4 counts the scores for each game',
+              hint: 'COUNT(*) needs GROUP BY game_title at the end to count each game on its own row.',
+              test: ({ runs }) => { const r = runs[3]; return !!r && !r.error && !!r.result && r.result.values.length === 3 && r.result.values.reduce((t, x) => t + Number(x[x.length - 1]), 0) === 7; } },
+            { label: 'All 4 queries run with no errors',
+              hint: 'Fix the red ❌ errors in the preview, top to bottom.',
+              test: ({ runs }) => runs.length >= 4 && runs.slice(0, 4).every(r => !r.error) }
+        ]
     }
 };

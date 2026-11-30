@@ -4,7 +4,7 @@
 // a Chromebook (no Notepad, github.com and WordPress blocked). Saves to the student's login
 // (server/routes/fixCode.js) with a localStorage backup. Labs live in js/fix-the-code-labs.js.
 import { getLoggedInUser } from '/js/modules/user-session.js';
-import { LABS } from '/js/fix-the-code-labs.js?v=2';
+import { LABS } from '/js/fix-the-code-labs.js?v=3';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -63,6 +63,44 @@ window.fetch = function (url) {
     return LAB.template.replace('{{JS}}', () => `${harness}<script>\n${safe}\n<\/script>${report}`);
 }
 
+// type 'sql': a real SQLite database in the browser (sql.js, js/vendor/sql-js). LAB.setup builds the
+// starting tables/data, then each of the student's statements runs on its own, so one broken query
+// doesn't hide the others. SQL can't reach the page; the database lives only in memory.
+let sqlReady = null;
+function loadSql() {
+    if (!sqlReady) sqlReady = new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = '/js/vendor/sql-js/sql-wasm.js';
+        s.onload = () => window.initSqlJs({ locateFile: f => '/js/vendor/sql-js/' + f }).then(res, rej);
+        s.onerror = () => rej(new Error('The SQL engine did not load. Refresh the page.'));
+        document.head.appendChild(s);
+    });
+    return sqlReady;
+}
+const sqlStatements = code => String(code).split(';').map(s => s.trim()).filter(s => s.replace(/--[^\n]*/g, '').trim()).map(s => s + ';');
+async function runSql(code) {
+    const SQL = await loadSql();
+    const db = new SQL.Database();
+    db.run('PRAGMA foreign_keys = ON;');
+    if (LAB.setup) db.exec(LAB.setup);
+    const runs = sqlStatements(code).map(sql => {
+        try { const r = db.exec(sql); return { sql, result: r[r.length - 1] || null, error: null }; }
+        catch (e) { return { sql, result: null, error: String(e.message || e) }; }
+    });
+    return { db, runs };
+}
+async function sqlPage(code) {
+    const firstLine = sql => (sql.split('\n').map(l => l.trim()).find(l => l && !l.startsWith('--')) || sql).slice(0, 90);
+    const table = r => `<table><tr>${r.columns.map(c => `<th>${esc(c)}</th>`).join('')}</tr>${r.values.slice(0, 50).map(row => `<tr>${row.map(v => `<td>${esc(v === null ? 'NULL' : v)}</td>`).join('')}</tr>`).join('')}</table><p class="n">${r.values.length} row${r.values.length === 1 ? '' : 's'}</p>`;
+    let body;
+    try {
+        const { db, runs } = await runSql(code);
+        db.close();
+        body = runs.length ? runs.map((r, i) => `<div class="run"><div class="q">${i + 1}. ${esc(firstLine(r.sql))}</div>${r.error ? `<p class="bad">❌ ${esc(r.error)}</p>` : r.result ? table(r.result) : '<p class="ok">✅ Ran. (Nothing to show: it doesn\'t SELECT anything.)</p>'}</div>`).join('') : '<p>Type some SQL.</p>';
+    } catch (e) { body = `<p class="bad">${esc(e.message || e)}</p>`; }
+    return `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-family:system-ui,sans-serif;margin:12px;color:#1f2328;font-size:14px}.run{margin-bottom:14px}.q{font-family:Consolas,Menlo,monospace;font-size:12.5px;background:#f6f8fa;padding:4px 8px;border-radius:4px}table{border-collapse:collapse;margin-top:6px}th,td{border:1px solid #d0d7de;padding:3px 8px;text-align:left}th{background:#f6f8fa}.ok{color:#1a7f37;font-weight:700;margin:4px 0}.bad{color:#cf222e;font-weight:700;margin:4px 0}.n{color:#57606a;font-size:12px;margin:2px 0}</style></head><body>${body}</body></html>`;
+}
+
 const pageFor = code => LAB.type === 'css' ? LAB.template.replace('{{CSS}}', () => code)
     : LAB.type === 'json' ? jsonPage(code)
     : LAB.type === 'js' ? jsPage(code, false)
@@ -73,7 +111,10 @@ function renderGutter() {
     gutter.textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
     gutter.scrollTop = ed.scrollTop;
 }
-function renderPreview() { frame.srcdoc = pageFor(ed.value); }
+function renderPreview() {
+    if (LAB.type === 'sql') { const code = ed.value; sqlPage(code).then(h => { if (ed.value === code) frame.srcdoc = h; }); return; }
+    frame.srcdoc = pageFor(ed.value);
+}
 
 // Checks run against a hidden copy of the page: same-origin so styles can be measured,
 // with no allow-scripts so nothing a student types can run on the class site.
@@ -83,6 +124,12 @@ function runChecks() {
         let data; try { data = JSON.parse(code); } catch (e) { data = undefined; }
         return Promise.resolve(LAB.checks.map(c => { try { return !!c.test({ code, data }); } catch (e) { return false; } }));
     }
+    if (LAB.type === 'sql') return runSql(code).then(({ db, runs }) => {
+        const q = s => { const r = db.exec(s); return r[0] ? r[0].values : []; };
+        const out = LAB.checks.map(c => { try { return !!c.test({ code, runs, db, q }); } catch (e) { return false; } });
+        db.close();
+        return out;
+    }).catch(() => LAB.checks.map(() => false));
     if (LAB.type === 'js') return new Promise(resolve => {
         // Scripts only, no same-origin: the student's code can't reach this page. It reports by postMessage.
         const box = document.createElement('iframe');
@@ -176,7 +223,7 @@ async function init() {
     });
     $('#fc-download').addEventListener('click', () => {
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([ed.value], { type: { css: 'text/css', json: 'application/json', js: 'text/javascript' }[LAB.type] || 'text/html' }));
+        a.href = URL.createObjectURL(new Blob([ed.value], { type: { css: 'text/css', json: 'application/json', js: 'text/javascript', sql: 'application/sql' }[LAB.type] || 'text/html' }));
         a.download = LAB.filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     document.addEventListener('visibilitychange', () => {
