@@ -62,6 +62,43 @@
     .fm-pair .fm-logo,.fm-pair .fm-h{font-family:'Playfair Display',Georgia,serif;font-weight:700}
     .fm-pair .fm-nav span:last-child,.fm-pair .fm-p,.fm-pair .fm-btn{font-family:'Open Sans',Arial,sans-serif}
     .fm-pair .fm-btn{font-weight:600}
+
+    /* "Cramped vs. Spacious" example sign-up cards (white space section): same words, only the spacing changes */
+    .ws-page{background:#F4F6F8;padding:14px}
+    .ws-card{background:#FFFFFF;color:#1F2A44;border:1px solid #DDE3EA;border-radius:8px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.8rem}
+    .ws-logo{font-weight:800;letter-spacing:.03em}
+    .ws-h{font-weight:800;color:#1F2A44}
+    .ws-p{color:#4A5568}
+    .ws-label{font-weight:600;color:#1F2A44}
+    .ws-input{border:1px solid #8A94A6;border-radius:4px;background:#FFFFFF}
+    .ws-cta{background:#14B8A6;color:#1F2A44;font-weight:700;border-radius:6px;white-space:nowrap}
+    .ws-links{color:#4A5568;text-decoration:underline}
+    .ws-gap{display:block}
+    .ws-a .ws-card{padding:3px 4px;line-height:1.05}
+    .ws-a .ws-h{font-size:.95rem}
+    .ws-a .ws-gap.macro{height:1px}
+    .ws-a .ws-gap.micro{height:0}
+    .ws-a .ws-field{display:flex;align-items:center}
+    .ws-a .ws-input{flex:1;height:16px}
+    .ws-a .ws-actions .ws-gap{display:inline}
+    .ws-a .ws-cta{padding:0 3px}
+    .ws-b .ws-card{padding:22px 24px;line-height:1.6}
+    .ws-b .ws-top{display:flex;justify-content:space-between;gap:8px}
+    .ws-b .ws-h{font-size:1.2rem;line-height:1.25}
+    .ws-b .ws-gap.macro{height:22px}
+    .ws-b .ws-gap.micro{height:12px}
+    .ws-b .ws-gap.micro.sm{height:4px}
+    .ws-b .ws-input{height:28px}
+    .ws-b .ws-actions{text-align:center}
+    .ws-b .ws-cta{display:inline-block;padding:8px 26px}
+    .ws-b .ws-links{font-size:.72rem}
+    .ws-show .ws-gap.macro{background:repeating-linear-gradient(45deg,rgba(20,184,166,.55) 0 6px,rgba(20,184,166,.2) 6px 12px)}
+    .ws-show .ws-gap.micro{background:repeating-linear-gradient(45deg,rgba(234,88,12,.6) 0 4px,rgba(234,88,12,.25) 4px 8px)}
+    .ws-legend{display:none;flex-wrap:wrap;gap:6px 18px;align-items:center}
+    .ws-show .ws-legend{display:flex}
+    .ws-legend .sw{display:inline-block;width:26px;height:12px;border-radius:2px;vertical-align:middle;margin-right:6px}
+    .ws-legend .sw-macro{background:repeating-linear-gradient(45deg,rgba(20,184,166,.55) 0 6px,rgba(20,184,166,.2) 6px 12px)}
+    .ws-legend .sw-micro{background:repeating-linear-gradient(45deg,rgba(234,88,12,.6) 0 4px,rgba(234,88,12,.25) 4px 8px)}
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Pacifico&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
 
@@ -881,6 +918,83 @@
           <p><strong>The Why:</strong> New designers treat empty space as wasted space and try to fill every pixel. Professionals treat it as one of the most powerful tools available — it's the reason expensive brands "feel" expensive.</p>
           <p><strong>The What:</strong> <strong>White space</strong> (or negative space) is the empty area around and between elements — it's the Space element from earlier, applied deliberately. There are two scales: <strong>Macro white space</strong> — the large gaps between major sections of a page — and <strong>Micro white space</strong> — the small gaps between a label and its input, or between a line of text and the next.</p>
           <p><strong>The How:</strong> <strong>Evaluate</strong> white space the way a professional critique does: does the primary CTA have enough clear space around it that nothing competes for attention? Is there consistent micro spacing between form labels and fields, or does it vary randomly page to page? Cramped micro spacing (a button hugging its label text) reads as cheap; generous, consistent spacing reads as premium — this is the entire visual reason luxury brand sites feel different from bargain sites with identical content.</p>
+
+          <!-- Nov 30: cramped vs. spacious example sign-up cards (matches the P4 White Space Critique printout) -->
+          <div class="card border-info shadow-sm my-4 text-start" id="white-space-demo">
+            <div class="card-header bg-site-secondary fw-bold text-info">Cramped vs. Spacious: Same Words, Different Space</div>
+            <div class="card-body small">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <p class="mb-0" style="max-width:36rem;">The same Glacier Bank sign-up card twice. Same words, same colors. Only the spacing changed. Which one feels more expensive? Where does your eye go first? Then press <strong>Show the white space</strong>.</p>
+                <button type="button" class="btn btn-dark btn-sm fw-bold shadow-sm" id="ws-toggle-btn" aria-pressed="false" aria-controls="white-space-demo">Show the white space</button>
+              </div>
+              <div class="ws-legend mb-3" aria-hidden="true">
+                <span><span class="sw sw-macro"></span><strong>Macro</strong> white space: big gaps between sections</span>
+                <span><span class="sw sw-micro"></span><strong>Micro</strong> white space: small gaps between a label, its box, and the next field</span>
+              </div>
+
+              <div class="row g-4">
+                <!-- Version A: cramped -->
+                <div class="col-md-6 ws-a">
+                  <div class="site-mock">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Glacier Bank · Open an Account</div></div>
+                    <div class="ws-page">
+                      <div class="ws-card">
+                        <div class="ws-top"><span class="ws-logo">GLACIER BANK</span> <span>Rates | Loans | Help | Log in</span></div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-h">Open an account today</div>
+                        <div class="ws-gap micro"></div>
+                        <div class="ws-p">Earn 2% interest. No monthly fees. Free debit card.</div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-field"><span class="ws-label">Name</span><div class="ws-gap micro sm"></div><div class="ws-input"></div></div>
+                        <div class="ws-gap micro"></div>
+                        <div class="ws-field"><span class="ws-label">Email</span><div class="ws-gap micro sm"></div><div class="ws-input"></div></div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-actions"><span class="ws-cta">Open an Account</span><div class="ws-gap macro"></div> <span class="ws-links">Learn more · Compare accounts · Call us · Terms apply · Find a branch</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="mt-2 mb-0"><strong>Version A · cramped:</strong> the labels touch their boxes, the lines of text stack tight, and five links crowd right up against the button.</p>
+                </div>
+
+                <!-- Version B: spacious -->
+                <div class="col-md-6 ws-b">
+                  <div class="site-mock">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Glacier Bank · Open an Account</div></div>
+                    <div class="ws-page">
+                      <div class="ws-card">
+                        <div class="ws-top"><span class="ws-logo">GLACIER BANK</span> <span>Rates &nbsp; Loans &nbsp; Help &nbsp; Log in</span></div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-h">Open an account today</div>
+                        <div class="ws-gap micro sm"></div>
+                        <div class="ws-p">Earn 2% interest. No monthly fees. Free debit card.</div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-field"><span class="ws-label">Name</span><div class="ws-gap micro sm"></div><div class="ws-input"></div></div>
+                        <div class="ws-gap micro"></div>
+                        <div class="ws-field"><span class="ws-label">Email</span><div class="ws-gap micro sm"></div><div class="ws-input"></div></div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-actions"><span class="ws-cta">Open an Account</span><div class="ws-gap macro"></div><span class="ws-links">Learn more · Compare accounts · Call us · Terms apply · Find a branch</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="mt-2 mb-0"><strong>Version B · spacious:</strong> big gaps between sections, small steady gaps between each label and its box, and clear space all around the button.</p>
+                </div>
+              </div>
+
+              <p class="mt-4 mb-0"><strong>Macro</strong> white space is the big gaps between sections. <strong>Micro</strong> white space is the small gaps: a label and its box, one line of text and the next. Version B isn't unfinished. Its empty space reduces <strong>cognitive load</strong> and creates <strong>focus</strong>, so the card feels calm and premium and "Open an Account" is easy to find.</p>
+            </div>
+          </div>
+          <script>
+            (function () {
+              var demo = document.getElementById('white-space-demo');
+              var btn = document.getElementById('ws-toggle-btn');
+              if (!demo || !btn) return;
+              btn.addEventListener('click', function () {
+                var on = demo.classList.toggle('ws-show');
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                btn.textContent = on ? 'Hide the white space' : 'Show the white space';
+              });
+            })();
+          </script>
 
           <div class="alert alert-warning small border-warning border mb-0">
             <strong>Where Everyone Gets Ambushed:</strong> Students often fill white space with a "just in case" element — an extra icon, an extra sentence, a decorative border — because empty space feels unfinished. Deliberately empty space is not unfinished; it's doing real work: separating unrelated content (Gestalt Proximity) and making the CTA the obvious next click.
