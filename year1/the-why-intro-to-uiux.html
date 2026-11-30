@@ -49,7 +49,21 @@
     .brands-swapped .when-swapped{display:inline}
     .brands-swapped .when-normal{display:none}
     @media (prefers-reduced-motion:reduce){.site-mock div,.site-mock span,.mock-palette div{transition:none}}
+
+    /* "Curly vs. Clear: The 2-Font Rule" example websites (typography section) */
+    .fm-body{background:#FFFFFF;color:#2D2A26}
+    .fm-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #EEE7DC;font-size:.78rem}
+    .fm-logo{font-size:1.05rem;color:#7A4E2D}
+    .fm-main{padding:18px 16px 20px}
+    .fm-h{font-size:1.55rem;line-height:1.25;color:#2D2A26;margin-bottom:8px}
+    .fm-p{font-size:.88rem;line-height:1.6;color:#3F3A34;margin-bottom:14px}
+    .fm-btn{display:inline-block;background:#7A4E2D;color:#FFFFFF;font-size:.85rem;padding:7px 18px;border-radius:6px}
+    .fm-script .fm-nav,.fm-script .fm-h,.fm-script .fm-p,.fm-script .fm-btn{font-family:'Pacifico',cursive;font-weight:400}
+    .fm-pair .fm-logo,.fm-pair .fm-h{font-family:'Playfair Display',Georgia,serif;font-weight:700}
+    .fm-pair .fm-nav span:last-child,.fm-pair .fm-p,.fm-pair .fm-btn{font-family:'Open Sans',Arial,sans-serif}
+    .fm-pair .fm-btn{font-weight:600}
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Pacifico&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
 
   <!-- Security Guard: Kicks out anyone not logged in -->
   <script type="module" src="/js/auth-guard.js?v=2"></script>
@@ -805,6 +819,52 @@
           <p><strong>The Why:</strong> Text makes up most of what's actually on a web page. A gorgeous color palette on unreadable type is still a failed design — typography is doing the heavy lifting of communication.</p>
           <p><strong>The What:</strong> Typefaces fall into a few families: <strong>Serif</strong> (has small decorative feet, e.g. Times New Roman — reads as traditional, trustworthy), <strong>Sans-Serif</strong> (no feet, clean lines, e.g. Helvetica — reads as modern, minimal), and <strong>Display/Script</strong> fonts (decorative, expressive — readable only in small doses, never for body text).</p>
           <p><strong>The How:</strong> Professional practice limits a design to <strong>two font families</strong>: a Heading font (to grab attention and set personality) and a highly readable Paragraph font. A safe, reliable pairing rule: pick <em>contrast</em>, not <em>similarity</em> — pair a bold Display or Serif heading font with a clean Sans-Serif body font. Two similar-looking sans-serif fonts together just look like a mistake, not an intentional choice.</p>
+
+          <!-- Nov 30: two example websites for the 2-font rule (same words, only the fonts change) -->
+          <div class="card border-info shadow-sm my-4 text-start" id="two-fonts">
+            <div class="card-header bg-site-secondary fw-bold text-info">Curly vs. Clear: The 2-Font Rule</div>
+            <div class="card-body small">
+              <p class="mb-3">Same café, same words, same colors. The only thing that changes is the fonts. Try reading the whole paragraph on each one.</p>
+
+              <div class="row g-4">
+                <!-- Example 1: one script font for everything -->
+                <div class="col-md-6">
+                  <div class="site-mock fm-script">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Sagebrush Café · Home</div></div>
+                    <div class="fm-body">
+                      <div class="fm-nav"><span class="fm-logo">Sagebrush Café</span><span>Menu &nbsp; Catering &nbsp; Visit</span></div>
+                      <div class="fm-main">
+                        <div class="fm-h">Fresh Bread Every Morning</div>
+                        <p class="fm-p">We open at 6 a.m. so you can grab a warm cinnamon roll on the way to school or work. Every loaf is mixed by hand the night before and baked slowly in our stone oven, so the crust stays crisp and the inside stays soft. Ask about our weekly specials, our gluten-free muffins, and catering for birthdays, team dinners, and graduation parties.</p>
+                        <span class="fm-btn">See the Menu</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="mt-2 mb-1"><strong>All curly:</strong> heading <strong style="font-family:'Pacifico',cursive;font-weight:400;">Pacifico</strong> · paragraph <strong style="font-family:'Pacifico',cursive;font-weight:400;">Pacifico</strong></p>
+                  <p class="mb-0 fst-italic">Could you read a whole page of the curly one?</p>
+                </div>
+
+                <!-- Example 2: a good pair -->
+                <div class="col-md-6">
+                  <div class="site-mock fm-pair">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Sagebrush Café · Home</div></div>
+                    <div class="fm-body">
+                      <div class="fm-nav"><span class="fm-logo">Sagebrush Café</span><span>Menu &nbsp; Catering &nbsp; Visit</span></div>
+                      <div class="fm-main">
+                        <div class="fm-h">Fresh Bread Every Morning</div>
+                        <p class="fm-p">We open at 6 a.m. so you can grab a warm cinnamon roll on the way to school or work. Every loaf is mixed by hand the night before and baked slowly in our stone oven, so the crust stays crisp and the inside stays soft. Ask about our weekly specials, our gluten-free muffins, and catering for birthdays, team dinners, and graduation parties.</p>
+                        <span class="fm-btn">See the Menu</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="mt-2 mb-1"><strong>A good pair:</strong> heading <strong style="font-family:'Playfair Display',Georgia,serif;">Playfair Display</strong> (personality) · paragraph <strong style="font-family:'Open Sans',Arial,sans-serif;">Open Sans</strong> (easy to read)</p>
+                  <p class="mb-0 fst-italic">The heading has personality. The paragraph just gets out of the way.</p>
+                </div>
+              </div>
+
+              <p class="mt-4 mb-0"><strong>One rule for fonts: two fonts, max.</strong> One heading font with personality. One plain, easy-to-read font for paragraphs. A script font like Pacifico is fine for a logo or one short heading, but never for a paragraph. All three of these fonts are free on <strong>fonts.google.com</strong>.</p>
+            </div>
+          </div>
 
           <div class="alert alert-warning small border-warning border mb-4">
             <strong>Where Everyone Gets Ambushed:</strong> Students confuse <strong>legibility</strong> (can you tell each letter apart — a font property) with <strong>readability</strong> (can you comfortably read a full paragraph — a layout property, driven by line-height/leading and line length). A perfectly legible font set at 1.1 line-height in a 100-character-wide column is still unreadable.
