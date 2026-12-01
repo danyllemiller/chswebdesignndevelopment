@@ -78,6 +78,9 @@ const secondsFor = (session, st) => session.untimed ? Infinity : Math.round(sess
 // (POST /wpr/session/:code/supports), and the time a test sat closed before the teacher let the student back in
 // (closedMs, POST /wpr/session/:code/reopen) doesn't count either.
 const usedSeconds = (st, now = Date.now()) => (now - st.startedAt - (st.pausedMs || 0) - (st.closedMs || 0) - (st.pausedAt ? now - st.pausedAt : 0)) / 1000;
+// Time used, for the reports (teacher request 2026-12-01): start to submit (or now, while testing), without breaks or
+// time out before a let-back-in, never more than the time allowed. Null until the student starts.
+const usedFor = (session, st) => st.startedAt ? Math.max(0, Math.min(Math.round(usedSeconds(st, st.submittedAt || Date.now())), secondsFor(session, st))) : null;
 const pausedSeconds = (st, now = Date.now()) => Math.round(((st.pausedMs || 0) + (st.pausedAt ? now - st.pausedAt : 0)) / 1000);
 // Seconds a student has left, or null on an untimed test
 const secondsLeft = (session, st, now = Date.now()) => session.untimed ? null : Math.max(0, Math.round(secondsFor(session, st) - usedSeconds(st, now)));
@@ -170,7 +173,8 @@ const scoreOnly = r => ({ answered: r.answered, correct: r.correct, total: r.tot
 const initials = st => [st.firstName, st.lastName].map(n => (String(n || '').trim()[0] || '').toUpperCase()).filter(Boolean).map(c => c + '.').join('');
 const reportFor = (s, st) => ({
     initials: initials(st), teacher: s.teacher, code: s.code, label: s.label,
-    submittedAt: st.submittedAt, violations: st.violations, endReason: st.endReason, availableUntil: s.expiresAt
+    submittedAt: st.submittedAt, violations: st.violations, endReason: st.endReason, availableUntil: s.expiresAt,
+    secondsUsed: usedFor(s, st), secondsAllowed: s.untimed ? null : secondsFor(s, st)
 });
 function cleanAnswers(raw, total) {
     const out = {};
@@ -301,7 +305,8 @@ router.get('/wpr/session/:code', (req, res) => {
         status: st.submittedAt ? 'submitted' : st.startedAt ? 'testing' : 'joined',
         secondsLeft: st.startedAt && !st.submittedAt ? secondsLeft(s, st, now) : null,
         timeX: st.timeX || 1, secondsAllowed: s.untimed ? null : secondsFor(s, st),
-        readAloud: !!st.readAloud, paused: !!(st.pausedAt && !st.submittedAt), pausedSeconds: st.startedAt ? pausedSeconds(st, now) : 0,
+        readAloud: !!st.readAloud, paused: !!(st.pausedAt && !st.submittedAt), pausedSeconds: st.startedAt ? pausedSeconds(st, st.submittedAt || now) : 0,
+        secondsUsed: usedFor(s, st),
         answeredSoFar: st.submittedAt ? st.result.answered : Object.keys(st.answers || {}).length,
         violations: st.violations, endReason: st.endReason || '', submittedAt: st.submittedAt || null, reopened: st.reopened || 0,
         result: st.submittedAt ? scoreOnly(st.result) : null,
