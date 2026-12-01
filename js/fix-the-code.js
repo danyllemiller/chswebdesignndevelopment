@@ -4,7 +4,7 @@
 // a Chromebook (no Notepad, github.com and WordPress blocked). Saves to the student's login
 // (server/routes/fixCode.js) with a localStorage backup. Labs live in js/fix-the-code-labs.js.
 import { getLoggedInUser } from '/js/modules/user-session.js';
-import { LABS } from '/js/fix-the-code-labs.js?v=3';
+import { LABS } from '/js/fix-the-code-labs.js?v=4';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

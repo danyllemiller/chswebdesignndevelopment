@@ -435,5 +435,69 @@ SELECT game_title, COUNT(*) FROM HighScores;
               hint: 'Fix the red ❌ errors in the preview, top to bottom.',
               test: ({ runs }) => runs.length >= 4 && runs.slice(0, 4).every(r => !r.error) }
         ]
+    },
+    // ---- Chapter 15: The Game Never Ends (Visionary Victor). type 'json': a smart device's settings. ----
+    'ch15-iot-config': {
+        chapter: 15, chapterTitle: 'Chapter 15: The Game Never Ends', chapterUrl: '/year2/the-game-never-ends.html',
+        title: "The Smart Pill Bottle's Settings", points: 25, replaces: 'Milestone 4', dropbox: 'Guided Notebook Day 5',
+        filename: 'pill-bottle-settings.json', type: 'json',
+        intro: `<p><b>From Visionary Victor's Future-Cast Expo:</b> "A clinic wants to use the <b>MedMinder smart pill bottle</b>: it tells a nurse's app when a patient misses a dose. Before I recommend it, audit its settings file. Right now it would be easy to hack, and the attacker could see which patients take which medicine."</p>
+            <p class="mb-1"><b>What you need to know (Ch 15 page: The Security Nightmare):</b></p>
+            <ul class="mb-0">
+              <li><b>Weak default passwords:</b> <code>admin</code> / <code>password</code> logins get guessed by scripts in minutes. Use a long, unique password and two-factor login.</li>
+              <li><b>No automatic updates:</b> a device that never gets patches stays hackable forever.</li>
+              <li><b>Large attack surface:</b> every device on the same network as the clinic's computers is another way in. Put it on its own IoT network and don't leave remote access on all the time.</li>
+              <li>Patient data should be <b>encrypted</b> (https, encrypted storage) and never <b>sold</b>. That's data minimization from Chapter 14.</li>
+              <li>Keep it valid JSON: double quotes, <code>true</code>/<code>false</code> with no quotes, commas between items.</li>
+            </ul>`,
+        code: `{
+  "device": "MedMinder Smart Pill Bottle",
+  "owner": "Riverside Clinic",
+  "login": {
+    "username": "admin",
+    "password": "admin",
+    "twoFactor": false
+  },
+  "firmware": {
+    "version": "1.0.2",
+    "autoUpdate": false
+  },
+  "network": {
+    "wifi": "ClinicMain",
+    "separateIoTNetwork": false,
+    "remoteAccess": "always",
+    "protocol": "http"
+  },
+  "dataSharing": {
+    "sendToNurseApp": true,
+    "sellToAdvertisers": true,
+    "encryptData": false
+  }
+}
+`,
+        checks: [
+            { label: 'The device can still read it: the file is valid JSON',
+              hint: 'Double quotes on every key and text value; true/false with no quotes; no comma after the last item.',
+              test: ({ data }) => data !== undefined },
+            { label: 'The default login is gone: the username isn\'t "admin" and the password is 12+ characters and not a common one',
+              hint: 'Weak default passwords are risk #1. Change both. A long passphrase works: "Riverside-Pill-Bottle-2027!"',
+              test: ({ data }) => { const l = data && data.login; if (!l) return false; const p = String(l.password || ''), u = String(l.username || '').toLowerCase();
+                  return u && u !== 'admin' && p.length >= 12 && !/^(admin|password|123|1234|12345|123456|qwerty|letmein)/i.test(p) && p.toLowerCase() !== u; } },
+            { label: 'Two-factor login is on',
+              hint: 'Even a strong password can leak. Set twoFactor to true (no quotes).',
+              test: ({ data }) => !!data && !!data.login && data.login.twoFactor === true },
+            { label: 'Firmware updates itself',
+              hint: 'No automatic updates is risk #2. Set autoUpdate to true.',
+              test: ({ data }) => !!data && !!data.firmware && data.firmware.autoUpdate === true },
+            { label: 'Smaller attack surface: its own IoT network, and remote access is not always on',
+              hint: 'Risk #3: set separateIoTNetwork to true, and change remoteAccess from "always" to "app-only" (or "off").',
+              test: ({ data }) => { const n = data && data.network; return !!n && n.separateIoTNetwork === true && !!n.remoteAccess && n.remoteAccess !== 'always'; } },
+            { label: 'Patient data is encrypted (https, and encryptData is on)',
+              hint: 'http sends everything in plain text. Use "https" and set encryptData to true.',
+              test: ({ data }) => !!data && !!data.network && data.network.protocol === 'https' && !!data.dataSharing && data.dataSharing.encryptData === true },
+            { label: 'Patient data is never sold',
+              hint: 'Data minimization (Chapter 14): the nurse needs the alert; advertisers don\'t. Set sellToAdvertisers to false.',
+              test: ({ data }) => !!data && !!data.dataSharing && data.dataSharing.sellToAdvertisers === false && data.dataSharing.sendToNurseApp === true }
+        ]
     }
 };
