@@ -135,6 +135,7 @@
     margin: 0;
   }
   .clock-date { color: var(--text-muted); font-size: .7rem; margin-top: .2rem; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .break-countdown { color: var(--text-main); font-size: .72rem; font-weight: 700; margin-top: .15rem; text-shadow: 0 1px 4px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
 
   /* Visible tag brackets for the top-bar headings (date / title / clock),
      kept separate from .section-label so the CS comment-style JS (which
@@ -564,6 +565,7 @@
       <div class="clock-block">
         <h2 id="clockFace" class="clock-face tag-label" data-tag="h2">--:--:--</h2>
         <div id="clockDate" class="clock-date"></div>
+        <div id="breakCountdown" class="break-countdown d-none"></div>
         <button type="button" id="autoAdvanceBtn" class="auto-advance-btn" title="Turn off to stay on this class instead of jumping to whichever period is happening now"></button>
         <button type="button" id="fullscreenBtn" class="auto-advance-btn no-print ms-1" title="Hide the browser's tabs and address bar. Press Esc to get them back."></button>
       </div>
@@ -645,6 +647,7 @@
 <div id="toolBeltBar" class="no-print"></div>
 
 <script src="/js/bootstrap.bundle.js"></script>
+<script src="/js/break-countdown.js?v=1"></script>
 <script>
 // A "why is everything gone" report on this page traced back to data that
 // was actually fully intact server-side -- meaning whatever failed,
@@ -1558,6 +1561,13 @@ if (!courseCfg) {
     const now = new Date();
     document.getElementById('clockFace').textContent = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' });
     document.getElementById('clockDate').textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    // Holiday countdown, same dates as the site navbar (js/break-countdown.js).
+    const bc = document.getElementById('breakCountdown');
+    const next = typeof window.chsNextBreak === 'function' ? window.chsNextBreak(now.getTime()) : null;
+    if (bc) {
+      bc.classList.toggle('d-none', !next);
+      if (next) bc.textContent = `${next.label} in ${next.days}d ${next.hours}h ${next.minutes}m`;
+    }
     updateNoPassBanner(now);
     checkAutoAdvance();
   }

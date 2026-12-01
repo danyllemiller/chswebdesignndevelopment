@@ -256,38 +256,29 @@ console.log("1. Loader.js is active and running!");
 // SUMMER COUNTDOWN LOGIC (STACKED VERSION)
 // ==========================================
 function initSummerCountdown() {
-    // Rolling sequence of break countdowns, each targeting end-of-school-day on
-    // the last attendance day before that break (times sourced from the live
-    // bell schedule: 14:07 for a regular day, 12:50 for the Jun 3 minimum day).
-    // Once a target passes, the countdown automatically advances to the next one.
-    const breakTargets = [
-        { label: 'Thanksgiving Break', date: '2026-11-20T14:07:00' },
-        { label: 'Winter Break',       date: '2026-12-17T14:07:00' },
-        { label: 'Spring Break',       date: '2027-03-26T14:07:00' },
-        { label: 'Summer Break',       date: '2027-06-03T12:50:00' }
-    ];
+    // The break dates live in ONE place, js/break-countdown.js (shared with the Daily Agenda
+    // slides). It's injected below; until it arrives, the countdown just waits a tick.
+    if (!document.getElementById('break-countdown-script')) {
+        const s = document.createElement('script');
+        s.id = 'break-countdown-script';
+        s.src = '/js/break-countdown.js?v=1';
+        document.head.appendChild(s);
+    }
 
     const updateTimer = () => {
         const countdownEl = document.getElementById('summer-countdown');
-        if (!countdownEl) return;
+        if (!countdownEl || typeof window.chsNextBreak !== 'function') return;
 
-        const now = new Date().getTime();
-        const target = breakTargets.find(t => new Date(t.date).getTime() - now > 0);
-
-        if (!target) {
+        const next = window.chsNextBreak();
+        if (!next) {
             countdownEl.innerHTML = "Enjoy your Summer! 🏖️";
             return;
         }
 
-        const distance = new Date(target.date).getTime() - now;
-        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-
         // Stacked HTML format for better spacing
         countdownEl.innerHTML = `
-            <div style="font-size: 0.75rem; line-height: 1; margin-bottom: 2px; opacity: 0.9;">${target.label} In:</div>
-            <div style="font-size: 0.9rem; line-height: 1; letter-spacing: 0.5px;">${days}d ${hours}h ${minutes}m</div>
+            <div style="font-size: 0.75rem; line-height: 1; margin-bottom: 2px; opacity: 0.9;">${next.label} In:</div>
+            <div style="font-size: 0.9rem; line-height: 1; letter-spacing: 0.5px;">${next.days}d ${next.hours}h ${next.minutes}m</div>
         `;
     };
 
