@@ -499,5 +499,137 @@ SELECT game_title, COUNT(*) FROM HighScores;
               hint: 'Data minimization (Chapter 14): the nurse needs the alert; advertisers don\'t. Set sellToAdvertisers to false.',
               test: ({ data }) => !!data && !!data.dataSharing && data.dataSharing.sellToAdvertisers === false && data.dataSharing.sendToNurseApp === true }
         ]
+    },
+    // ---- Chapter 16: The Final Boss (Hireable Hannah). type 'html'. ----
+    'ch16-launch-errors': {
+        chapter: 16, chapterTitle: 'Chapter 16: The Final Boss', chapterUrl: '/year2/the-final-boss-going-live.html',
+        title: "Hannah's Launch Errors", points: 25, replaces: 'Milestone 2', dropbox: 'Guided Notebook Day 2',
+        filename: 'index.html', type: 'html',
+        intro: `<p><b>Message from Hireable Hannah:</b> "My portfolio looks perfect on my laptop. On the live server, the logo and my photo are broken, the page has no styling, Home shows a folder list, and the Console is full of 404s. A recruiter is looking tomorrow!"</p>
+            <p class="mb-1"><b>Files on the live server</b> (it's Linux, so capital letters count):</p>
+            <p class="mb-2"><code>index.html · about.html · projects.html · css/style.css · js/app.js · images/logo.png · images/hannah.jpg · images/game-screenshot.png</code></p>
+            <p class="mb-1"><b>What you need to know (Ch 16 page: Debugging the Build):</b></p>
+            <ul class="mb-0">
+              <li>A path like <code>C:/Users/Hannah/…</code> only exists on her laptop. Use <b>relative paths</b>.</li>
+              <li>Servers open <code>index.html</code> as the homepage automatically. A link to a file that isn't there is a <b>404</b>.</li>
+              <li><code>Images/Logo.png</code> and <code>images/logo.png</code> are different files on a Linux server. Windows and Mac don't care, which is why it worked on her laptop.</li>
+              <li>Links that leave your portfolio should open in a new tab: <code>target="_blank" rel="noopener"</code>.</li>
+              <li>The preview has no image files, so pictures show their alt text there.</li>
+            </ul>`,
+        code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hannah Lee | Web Developer</title>
+  <link rel="stylesheet" href="CSS/Style.css">
+</head>
+<body>
+  <header>
+    <img src="C:/Users/Hannah/Desktop/portfolio/images/logo.png" alt="Hannah Lee logo">
+    <nav>
+      <a href="main.html">Home</a>
+      <a href="About.html">About</a>
+      <a href="projects.html">Projects</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Hi, I'm Hannah. I build websites people can actually use.</h1>
+    <img src="Images/Hannah.JPG" alt="Hannah smiling at her laptop">
+    <h2>Featured Project</h2>
+    <img src="images/game-screenshot.png" alt="Screenshot of Hannah's arcade game">
+    <p>See the code on <a href="https://github.com/hannah-lee/arcade-game">GitHub</a>.</p>
+  </main>
+  <script src="js/main.js"></script>
+</body>
+</html>
+`,
+        checks: [
+            { label: "No paths from Hannah's laptop (nothing starting with C:/ or file:)",
+              hint: 'The logo points at a folder on her laptop. The server only has images/logo.png.',
+              test: ({ code }) => !/(["'])\s*(?:[a-z]:[\\/]|file:|\/Users\/)/i.test(code) },
+            { label: 'Home goes to the homepage file the server opens: index.html',
+              hint: 'There is no main.html on the server. Which file is the default homepage?',
+              test: ({ doc }) => { const a = [...doc.querySelectorAll('nav a')].find(x => /home/i.test(x.textContent)); return !!a && /^(\.\/)?index\.html$/.test(a.getAttribute('href') || ''); } },
+            { label: 'The stylesheet path matches the server exactly: css/style.css',
+              hint: 'Capital letters count on the server. Compare it to the file list.',
+              test: ({ doc }) => [...doc.querySelectorAll('link[rel="stylesheet"]')].some(l => l.getAttribute('href') === 'css/style.css') },
+            { label: 'Every image path matches a file on the server, capital letters and all',
+              hint: 'Check each img src against the file list: images/logo.png, images/hannah.jpg, images/game-screenshot.png.',
+              test: ({ doc }) => { const ok = ['images/logo.png', 'images/hannah.jpg', 'images/game-screenshot.png']; const imgs = [...doc.querySelectorAll('img')]; return imgs.length >= 3 && imgs.every(i => ok.includes(i.getAttribute('src'))); } },
+            { label: 'Every menu link goes to a page that exists on the server',
+              hint: 'About.html isn\'t on the server; about.html is.',
+              test: ({ doc }) => { const ok = ['index.html', './index.html', 'about.html', 'projects.html']; const a = [...doc.querySelectorAll('nav a')]; return a.length === 3 && a.every(x => ok.includes(x.getAttribute('href'))); } },
+            { label: 'The script file exists on the server (no 404 in the Console)',
+              hint: 'There is no js/main.js on the server. Which JavaScript file is in the list?',
+              test: ({ doc }) => { const s = [...doc.querySelectorAll('script[src]')]; return s.length >= 1 && s.every(x => x.getAttribute('src') === 'js/app.js'); } },
+            { label: 'The GitHub link opens in a new tab safely',
+              hint: 'Add target="_blank" rel="noopener" so a recruiter doesn\'t leave your portfolio.',
+              test: ({ doc }) => { const a = [...doc.querySelectorAll('a[href^="http"]')]; return a.length >= 1 && a.every(x => x.getAttribute('target') === '_blank' && /noopener/.test(x.getAttribute('rel') || '')); } }
+        ]
+    },
+
+    'ch16-lighthouse': {
+        chapter: 16, chapterTitle: 'Chapter 16: The Final Boss', chapterUrl: '/year2/the-final-boss-going-live.html',
+        title: "Hannah's Lighthouse Polish", points: 25, replaces: 'Milestone 4', dropbox: 'Guided Notebook Day 7',
+        filename: 'index.html', type: 'html',
+        intro: `<p><b>Message from Hireable Hannah:</b> "I ran Lighthouse on my homepage and got low Accessibility and SEO scores. The page looks fine to me! Can you fix everything it flagged before I send the link to recruiters?"</p>
+            <p class="mb-1"><b>What Lighthouse checks here (Ch 16 page: QA, Lighthouse, and the Pre-Launch Checklist):</b></p>
+            <ul class="mb-0">
+              <li><b>SEO:</b> a descriptive <code>&lt;title&gt;</code>, a meta description (about 150 characters), a <code>lang</code> on <code>&lt;html&gt;</code>, and a viewport tag so it works on phones.</li>
+              <li><b>Accessibility:</b> descriptive <b>alt text</b> on every image, text with enough <b>contrast</b> (4.5:1 or better), and headings in order (h1, then h2, not a jump to h3).</li>
+              <li><b>Polish:</b> a favicon: <code>&lt;link rel="icon" href="favicon.svg"&gt;</code>.</li>
+            </ul>`,
+        code: `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Home</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #ffffff; color: #333333; margin: 0; padding: 0 1.5rem; }
+    .tagline { color: #bbbbbb; font-size: 1.1rem; }
+    .btn { display: inline-block; background: #1f6feb; color: #ffffff; padding: .6rem 1rem; border-radius: 6px; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <h1>Hannah Lee</h1>
+  <p class="tagline">Web developer who builds fast, accessible sites.</p>
+  <img src="images/hannah.jpg" width="320" height="240">
+  <h3>Projects</h3>
+  <img src="images/game-screenshot.png" width="320" height="200" alt="">
+  <p><a class="btn" href="projects.html">See my work</a></p>
+</body>
+</html>
+`,
+        checks: [
+            { label: 'The page says what language it is in (lang="en")',
+              hint: 'Screen readers need it. Add lang="en" to the <html> tag.',
+              test: ({ doc }) => /^en/i.test(doc.documentElement.getAttribute('lang') || '') },
+            { label: 'The title describes the page, not just "Home"',
+              hint: 'Search results show the title. Try: Hannah Lee | Web Developer Portfolio',
+              test: ({ doc }) => { const t = (doc.title || '').trim(); return t.length >= 15 && /hannah/i.test(t); } },
+            { label: 'A meta description of about 150 characters (50 to 160)',
+              hint: '<meta name="description" content="..."> inside <head>. Say who Hannah is and what she builds.',
+              test: ({ doc }) => { const m = doc.querySelector('meta[name="description"]'); const c = (m && m.getAttribute('content') || '').trim(); return c.length >= 50 && c.length <= 160; } },
+            { label: 'A viewport tag so it works on phones',
+              hint: '<meta name="viewport" content="width=device-width, initial-scale=1">',
+              test: ({ doc }) => { const m = doc.querySelector('meta[name="viewport"]'); return !!m && /width=device-width/i.test(m.getAttribute('content') || ''); } },
+            { label: 'Every image has alt text that describes it',
+              hint: 'One image has no alt, and one has alt="". Describe each picture in a few words.',
+              test: ({ doc }) => { const imgs = [...doc.querySelectorAll('img')]; return imgs.length >= 2 && imgs.every(i => (i.getAttribute('alt') || '').trim().length >= 5); } },
+            { label: 'The tagline has enough contrast (4.5:1 or better on white)',
+              hint: '#bbbbbb on white is about 1.9:1. A darker gray like #595959 (7:1) passes.',
+              test: ({ css }) => {
+                  const rgb = v => (String(v).match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
+                  const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+                  const fg = rgb(css('.tagline', 'color')); if (fg.length < 3) return false;
+                  const L1 = lum(fg), L2 = lum([255, 255, 255]);
+                  return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05) >= 4.5; } },
+            { label: 'Headings go in order (Projects is an h2, not a jump to h3)',
+              hint: 'After an h1, the next level is h2.',
+              test: ({ doc }) => { const lv = [...doc.querySelectorAll('h1,h2,h3,h4,h5,h6')].map(h => Number(h.tagName[1])); return lv.length >= 2 && lv.every((l, i) => i === 0 || l <= lv[i - 1] + 1); } },
+            { label: 'A favicon shows in the browser tab',
+              hint: 'Add <link rel="icon" href="favicon.svg"> inside <head>.',
+              test: ({ doc }) => !!doc.querySelector('link[rel~="icon"][href]') }
+        ]
     }
 };

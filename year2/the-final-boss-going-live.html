@@ -167,12 +167,26 @@
           <strong>Automation Warning:</strong> A CI/CD pipeline does exactly what you tell it to do. If you push a broken <code>index.html</code> file to GitHub, what will the CI/CD pipeline do? <strong>Automatically deploy the broken code to the live site.</strong>
         </div>
 
-        <!-- LAB 1 & 2 CARDS -->
+        <!-- GRADED THIS YEAR: Worksheet A (replaces Milestone 1) -->
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="ws16a-card">
+            <div class="card-header bg-success text-white fw-bold">Worksheet: Publishing by Hand vs. Push-to-Deploy [25 pts] <span class="fw-normal">(Milestone 1)</span></div>
+            <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this worksheet takes the place of Milestone 1. It works on a Chromebook, at home, or on paper.</p>
+                <p class="mb-2"><strong>Where:</strong> type your answers in your <strong>Guided Notebook, Day 2</strong> (they save as you type), or ask your teacher for the paper copy.</p>
+                <p class="mb-2">Use the chapter page (Meet the User: Hireable Hannah, The &quot;Old School&quot; Way: FTP Uploads, and The &quot;New School&quot; Way: Git &amp; CI/CD). Answer in complete sentences. Questions 1–10 are 2 points each; question 11 is 5 points.</p>
+                <ol class="mb-3"><li class="mb-1">What does FTP stand for, and what is it used for? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is FileZilla, and which folder on the server do the website&#x27;s files go into? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Why is the &quot;old school&quot; FTP method dangerous for a team? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is the critical security difference between FTP and SFTP? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Which port does FTP use, and which does SFTP use? Which one belongs on a live server? <span class="text-muted">(2 pts)</span></li><li class="mb-1">The page says plain FTP is like &quot;mailing your house key with the address written on the envelope.&quot; Explain that in your own words for someone on public Wi-Fi. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What does CI/CD stand for, and what is its main benefit? <span class="text-muted">(2 pts)</span></li><li class="mb-1">How does a host like Netlify know you pushed new code, and what does it do next? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Why is continuous deployment safer than manual FTP? And what happens if you push a broken index.html? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Hannah&#x27;s teammate drags an old version of the homepage onto the live server by FTP. What happens, and how would Git + CI/CD have helped? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Recommendation (5 pts): In 4–5 sentences to Hannah&#x27;s boss, recommend how the agency should publish sites: manual SFTP or Git + CI/CD. Give 2 reasons from the page, and one situation where a manual upload is still OK. <span class="text-muted">(5 pts)</span></li></ol>
+                <p class="mb-3 text-danger fw-bold">Turn In: in the Notebook Day 2 worksheet, click Turn in my answers from this page (or upload a photo of the paper copy there).</p>
+                <a href="/student/notes.html?chapter=16&amp;day=2&amp;turnin=Worksheet%3A%20Publishing%20by%20Hand%20vs.%20Push-to-Deploy%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 2</a>
+            </div>
+        </div>
+
+        <!-- LAB 1 & 2 CARDS (independent-study path this year) -->
         <div class="row g-4 mt-2 text-start">
             <div class="col-md-6">
                 <div class="card border-success shadow-sm h-100">
-                    <div class="card-header bg-success text-white fw-bold">Milestone 1: Manual FTP Upload [25 pts]</div>
+                    <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 1: Manual FTP Upload (not graded for the class this year)</div>
                     <div class="card-body small p-4">
+                        <details><summary class="fw-bold text-primary mb-2">Show the steps (capstone option only · needs a borrowed laptop, since GitHub and Netlify are blocked on Chromebooks)</summary>
                         <p><strong>Objective:</strong> Experience publishing by hand, the way FTP-era developers did: upload your actual Portfolio project manually, so you can honestly compare this method to Milestone 2's modern push-to-deploy.</p>
                         <p class="mb-3"><strong>Time:</strong> about 25 minutes · <strong>You need:</strong> your <code>portfolio-repo</code> folder and your GitHub login · <strong>Turn in:</strong> 1 screenshot</p>
                         <p class="mb-2"><em>Why not real FTP?</em> FTP needs a server with student logins and passwords. Netlify's drag-and-drop upload works the same way: you copy files to a server by hand, with no Git and no automation.</p>
@@ -205,17 +219,18 @@
                         </ol>
 
                         <h6 class="fw-bold mt-3">Step 4 · Turn in</h6>
-                        <p class="mb-2">On your live site, with your change and the address bar showing, press <strong>Windows + PrtScn</strong>. Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Pictures → Screenshots → the newest one → <strong>Upload to Teacher Server</strong>. Before the laptop goes back, log out of Netlify and GitHub.</p>
+                        <p class="mb-2">On your live site, with your change and the address bar showing, press <strong>Windows + PrtScn</strong>. Capstone option: keep this screenshot. Before the laptop goes back, log out of Netlify and GitHub.</p>
                         <p class="mb-2"><strong>Full credit checklist:</strong> ☐ your portfolio is live from a manual upload · ☐ every image shows (file names match exactly) · ☐ you re-uploaded a change and timed it · ☐ the screenshot shows your change and the address bar</p>
-                        <p class="mb-3 text-danger fw-bold">Turn In: A screenshot of your live site showing your change and the address bar.</p>
-                        <a href="/student/notes.html?chapter=16&amp;day=1&amp;turnin=Milestone%201%3A%20Manual%20FTP%20Upload%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold w-100 shadow-sm mt-auto">⬇️ Dropbox: Notebook Day 1</a>
+                                                <p class="mb-0 text-muted fw-bold">Not graded for the class this year (capstone option practice only).</p>
+                        </details>
                     </div>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="card border-success shadow-sm h-100">
-                    <div class="card-header bg-success text-white fw-bold">Milestone 2: Automated Cloud Launch [25 pts]</div>
+                    <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 2: Automated Cloud Launch (not graded for the class this year)</div>
                     <div class="card-body small p-4">
+                        <details><summary class="fw-bold text-primary mb-2">Show the steps (capstone option only · needs a borrowed laptop, since GitHub and Netlify are blocked on Chromebooks)</summary>
                         <p><strong>Objective:</strong> Set up a modern CI/CD deployment pipeline.</p>
                         <p class="mb-3"><strong>Time:</strong> about 30 minutes · <strong>You need:</strong> your GitHub login and your <code>portfolio-repo</code> on GitHub (from Chapter 11) · <strong>Turn in:</strong> 1 screenshot</p>
 
@@ -250,11 +265,11 @@ git push</code></pre>
                         </details>
 
                         <h6 class="fw-bold mt-3">Step 3 · Turn in</h6>
-                        <p class="mb-2">On Netlify's <strong>Deploys</strong> page, with both deploys showing, press <strong>Windows + PrtScn</strong> (saves to Pictures → Screenshots). Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → pick the newest screenshot → <strong>Upload to Teacher Server</strong>.</p>
+                        <p class="mb-2">On Netlify's <strong>Deploys</strong> page, with both deploys showing, press <strong>Windows + PrtScn</strong> (saves to Pictures → Screenshots). Capstone option: keep this screenshot.</p>
                         <p class="mb-2"><strong>Before the laptop goes back:</strong> log out of Netlify and GitHub, close Chrome, and remove any <code>git:https://github.com</code> login in Credential Manager.</p>
                         <p class="mb-2"><strong>Full credit checklist:</strong> ☐ Netlify is connected to your GitHub repo · ☐ the first deploy is Published and the site is live · ☐ a pushed change deployed by itself (2 deploys) · ☐ the screenshot shows both deploys</p>
-                        <p class="mb-3 text-danger fw-bold">Turn In: A screenshot of your Netlify Deploys page showing both deploys.</p>
-                        <a href="/student/notes.html?chapter=16&amp;day=2&amp;turnin=Milestone%202%3A%20Automated%20Cloud%20Launch%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold w-100 shadow-sm mt-auto">⬇️ Dropbox: Notebook Day 2</a>
+                                                <p class="mb-0 text-muted fw-bold">Not graded for the class this year (capstone option practice only).</p>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -462,6 +477,18 @@ git push</code></pre>
           </tbody>
         </table>
 
+        <!-- GRADED THIS YEAR: Fix the Code (replaces Milestone 2) -->
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc16-launch-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Hannah&#x27;s Launch Errors [25 pts] <span class="fw-normal">(Milestone 2)</span></div>
+            <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this takes the place of Milestone 2. It works on a Chromebook: no laptop, GitHub, or Netlify needed.</p>
+                <p class="mb-3">Hannah's portfolio works on her laptop, but on the live server the logo and photo are broken, there's no styling, Home shows a folder list, and the Console is full of 404s. Use the Path Paradox, Index &amp; Missing Files, and Case Sensitivity tips above to fix her <code>index.html</code> so every path matches the files on the server.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch16-launch-errors">Open Fix the Code: Hannah&#x27;s Launch Errors</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 7 checks ✅, in the Notebook Day 3 dropbox.</p>
+                <a href="/student/notes.html?chapter=16&amp;day=3&amp;turnin=Fix%20the%20Code%3A%20Hannah%27s%20Launch%20Errors%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 3</a>
+            </div>
+        </div>
+
         <div class="card border-success shadow-sm mt-4 mb-4">
             <div class="card-header bg-success text-white fw-bold">Quick Check: FTP vs. CI/CD &amp; Launch Errors</div>
             <div class="card-body small">
@@ -610,12 +637,36 @@ git push</code></pre>
           <strong>Helping search engines:</strong> a <code>sitemap.xml</code> file lists every page on your site so search engines can find them all, and a <code>robots.txt</code> file tells search crawlers which folders <em>not</em> to crawl (it's a polite request, not security). Lighthouse checks four categories: performance, accessibility, best practices, and SEO. Google's <strong>Core Web Vitals</strong> measure three things real users feel: <strong>LCP</strong> (Largest Contentful Paint: how fast the main content appears, the big one for image-heavy sites), <strong>INP</strong> (Interaction to Next Paint: how fast the page responds to a tap or click), and <strong>CLS</strong> (Cumulative Layout Shift: whether things jump around while loading).
         </div>
 
-        <!-- LAB 3 & 4 CARDS -->
+        <!-- GRADED THIS YEAR: Worksheet B (replaces Milestone 3) + Fix the Code (replaces Milestone 4) -->
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="ws16b-card">
+            <div class="card-header bg-success text-white fw-bold">Worksheet: QA Audit [25 pts] <span class="fw-normal">(Milestone 3)</span></div>
+            <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this worksheet takes the place of Milestone 3. It works on a Chromebook, at home, or on paper.</p>
+                <p class="mb-2"><strong>Where:</strong> type your answers in your <strong>Guided Notebook, Day 6</strong> (they save as you type), or ask your teacher for the paper copy.</p>
+                <p class="mb-2">Same idea as Milestone 3, on a real website instead of a partner&#x27;s: pick a site you can open (a local business, a club, a restaurant) and test it. Use the chapter page (Quality Assurance &amp; Auditing, the Testing Tools, and the Pre-Launch Security &amp; Quality Checklist below). Questions 1–10 are 2 points each; question 11 is 5 points.</p>
+                <ol class="mb-3"><li class="mb-1">What does QA stand for? Why should you never send an untested site to an employer or client? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What does the resize test check? How can you run it? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Your QA shows the site needs horizontal scrolling on a phone. What do you fix? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is link rot? Which attribute keeps an outside link from pulling the visitor away from the site? <span class="text-muted">(2 pts)</span></li><li class="mb-1">In an alt audit, what are you checking? In a console audit, what are you looking for? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Name one testing tool from the page and what it does. <span class="text-muted">(2 pts)</span></li><li class="mb-1">Why does the page say Safari is the most critical browser to test? <span class="text-muted">(2 pts)</span></li><li class="mb-1">The site you tested: its name and link, and which 3 tests you ran (link rot, resize, console, alt). <span class="text-muted">(2 pts)</span></li><li class="mb-1">Bug report #1: page or link · steps to see it · what should happen · what actually happens · how serious (High, Medium, or Low). <span class="text-muted">(2 pts)</span></li><li class="mb-1">Bug report #2, in the same 5 parts. <span class="text-muted">(2 pts)</span></li><li class="mb-1">QA summary (5 pts): Which bug would you fix first, and why? Then pick 3 items from the Pre-Launch Security &amp; Quality Checklist and say exactly how you&#x27;d check each one before this site relaunches. <span class="text-muted">(5 pts)</span></li></ol>
+                <p class="mb-3 text-danger fw-bold">Turn In: in the Notebook Day 6 worksheet, click Turn in my answers from this page (or upload a photo of the paper copy there).</p>
+                <a href="/student/notes.html?chapter=16&amp;day=6&amp;turnin=Worksheet%3A%20QA%20Audit%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 6</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc16-lighthouse-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Hannah&#x27;s Lighthouse Polish [25 pts] <span class="fw-normal">(Milestone 4)</span></div>
+            <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this takes the place of Milestone 4. It works on a Chromebook: no laptop, GitHub, or Netlify needed.</p>
+                <p class="mb-3">Lighthouse gave Hannah's homepage low Accessibility and SEO scores: no page language, a title that just says &quot;Home,&quot; no meta description or viewport tag, images with missing or empty <code>alt</code>, light gray text that fails contrast, headings that skip a level, and no favicon. Fix the page until all 8 checks are ✅.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch16-lighthouse">Open Fix the Code: Hannah&#x27;s Lighthouse Polish</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 8 checks ✅, in the Notebook Day 7 dropbox.</p>
+                <a href="/student/notes.html?chapter=16&amp;day=7&amp;turnin=Fix%20the%20Code%3A%20Hannah%27s%20Lighthouse%20Polish%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 7</a>
+            </div>
+        </div>
+
+        <!-- LAB 3 & 4 CARDS (independent-study path this year) -->
         <div class="row g-4 mt-4 text-start">
             <div class="col-md-6">
                 <div class="card border-success shadow-sm h-100">
-                    <div class="card-header bg-success text-white fw-bold">Milestone 3: The QA Audit [25 pts]</div>
+                    <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 3: The QA Audit (not graded for the class this year)</div>
                     <div class="card-body small p-4">
+                        <details><summary class="fw-bold text-primary mb-2">Show the steps (capstone option only · needs a borrowed laptop, since GitHub and Netlify are blocked on Chromebooks)</summary>
                         <p><strong>Objective:</strong> Perform professional Quality Assurance on a peer's project — and receive the same for your own, since the bugs your partner finds are exactly what you'll fix in Lab 4.</p>
                         <p class="mb-3"><strong>Time:</strong> about 30 minutes · <strong>You need:</strong> your partner's live link and a Google Doc · <strong>Turn in:</strong> 1 PDF</p>
 
@@ -645,17 +696,18 @@ Screenshot: (paste one)</code></pre>
                         <p class="mb-2">Your partner gives you the 2 bugs they found on <strong>your</strong> site. Copy them into your notebook. You'll fix at least one in Milestone 4.</p>
 
                         <h6 class="fw-bold mt-3">Step 5 · Turn in</h6>
-                        <p class="mb-2"><strong>File → Download → PDF Document (.pdf)</strong>. Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Downloads → your PDF → <strong>Upload to Teacher Server</strong>.</p>
+                        <p class="mb-2"><strong>File → Download → PDF Document (.pdf)</strong>. Capstone option: keep this PDF.</p>
                         <p class="mb-2"><strong>Full credit checklist:</strong> ☐ all 3 tests run on your partner's site · ☐ 2 bugs, each with the page, steps, expected vs. actual, and how serious · ☐ a screenshot for each bug · ☐ professional wording · ☐ you wrote down the 2 bugs found on your site</p>
-                        <p class="mb-3 text-danger fw-bold">Turn In: Upload your QA Audit Report as a PDF.</p>
-                        <a href="/student/notes.html?chapter=16&amp;day=6&amp;turnin=Milestone%203%3A%20The%20QA%20Audit%20Report%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold w-100 shadow-sm mt-auto">⬇️ Dropbox: Notebook Day 6</a>
+                                                <p class="mb-0 text-muted fw-bold">Not graded for the class this year (capstone option practice only).</p>
+                        </details>
                     </div>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="card border-success shadow-sm h-100">
-                    <div class="card-header bg-success text-white fw-bold">Milestone 4: Lighthouse Polish [25 pts]</div>
+                    <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 4: Lighthouse Polish (not graded for the class this year)</div>
                     <div class="card-body small p-4">
+                        <details><summary class="fw-bold text-primary mb-2">Show the steps (capstone option only · needs a borrowed laptop, since GitHub and Netlify are blocked on Chromebooks)</summary>
                         <p><strong>Objective:</strong> Analyze performance metrics and optimize assets — closing out the bugs your partner reported in Lab 3.</p>
                         <p class="mb-3"><strong>Time:</strong> about 40 minutes · <strong>You need:</strong> your live Netlify link, your <code>portfolio-repo</code>, and the 2 bugs from Milestone 3 · <strong>Turn in:</strong> 1 PDF</p>
 
@@ -695,8 +747,8 @@ git push</code></pre>
                         <h6 class="fw-bold mt-3">Step 4 · Turn in</h6>
                         <p class="mb-2">Make a Google Doc named <strong>Lighthouse Polish, First Last</strong>. Add both score screenshots (<strong>Insert → Image → Upload from computer</strong> → Pictures → Screenshots), then list your 3 fixes: the partner bug, the Lighthouse fix, and the favicon. <strong>File → Download → PDF</strong>, then <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Downloads → your PDF → <strong>Upload to Teacher Server</strong>.</p>
                         <p class="mb-2"><strong>Full credit checklist:</strong> ☐ Lighthouse run on your <strong>live</strong> link, before and after · ☐ one partner bug fixed · ☐ one Lighthouse fix · ☐ a favicon shows in the tab · ☐ pushed and live on Netlify</p>
-                        <p class="mb-3 text-danger fw-bold">Turn In: A PDF with your before and after Lighthouse scores and your list of fixes.</p>
-                        <a href="/student/notes.html?chapter=16&amp;day=7&amp;turnin=Milestone%204%3A%20Lighthouse%20Polish%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold w-100 shadow-sm mt-auto">⬇️ Dropbox: Notebook Day 7</a>
+                                                <p class="mb-0 text-muted fw-bold">Not graded for the class this year (capstone option practice only).</p>
+                        </details>
                     </div>
                 </div>
             </div>
@@ -888,6 +940,7 @@ git push</code></pre>
                 🏆 Capstone: The Live Portfolio Launch [100 pts]
             </div>
             <div class="card-body small p-4">
+                <p class="alert alert-warning py-2 mb-3"><strong>This year: independent-study option only.</strong> The class does the two worksheets and the two Fix the Code assignments instead of this capstone. Only do this if your teacher gave you the capstone option. It needs a borrowed laptop (GitHub and Netlify are blocked on Chromebooks).</p>
                 <p><strong>Objective:</strong> Deploy a professional, optimized, and secure live app for public consumption.</p>
                 <p class="mb-3"><strong>Time:</strong> one class · <strong>You need:</strong> your best Year 2 project (or your portfolio) on GitHub · <strong>Turn in:</strong> a text file with your links</p>
 
@@ -975,11 +1028,11 @@ git push</code></pre>
         <div class="card-body p-4 text-start">
             <p class="mb-3">Turn-ins for this chapter are in your <strong>Guided Notebook</strong> (My Notebook &rarr; <strong>16: The &quot;Launch&quot;</strong>), on the day you do each one. You can upload a single file, several files, or a whole folder there. The instructions and rubrics stay right here on this page.</p>
             <ul class="list-group mb-0">
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 1: Manual FTP Upload (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=1">Notebook Day 1 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 2: Automated Cloud Launch (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=2">Notebook Day 2 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 3: The QA Audit Report (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=6">Notebook Day 6 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 4: Lighthouse Polish (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=7">Notebook Day 7 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Capstone: Live Portfolio Launch (100 pts)</span><span class="d-flex gap-2 flex-wrap justify-content-end"><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=9">Notebook Day 9 &raquo;</a><a class="btn btn-sm btn-outline-info fw-bold text-nowrap" href="#project-grading-panel">Self + Peer Grade &raquo;</a></span></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Worksheet: Publishing by Hand vs. Push-to-Deploy (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=2">Notebook Day 2 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Hannah's Launch Errors (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=3">Notebook Day 3 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Worksheet: QA Audit (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=6">Notebook Day 6 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Hannah's Lighthouse Polish (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=7">Notebook Day 7 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Capstone: Live Portfolio Launch (100 pts) · independent-study option only</span><span class="d-flex gap-2 flex-wrap justify-content-end"><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=16&amp;day=9">Notebook Day 9 &raquo;</a><a class="btn btn-sm btn-outline-info fw-bold text-nowrap" href="#project-grading-panel">Self + Peer Grade &raquo;</a></span></li>
             </ul>
         </div>
     </div>
