@@ -270,6 +270,49 @@
             if (b.type === 'sort') paintSort(b);
             if (b.type === 'order') paintOrder(b);
         });
+        mountProjectGrading();
+    }
+
+    // ---------- project self-assessment + peer review ----------
+    // Teacher 2026-12-01: students can grade their chapter project wherever they turned it in, so
+    // the same panel that sits near the end of the chapter page also appears right under the
+    // project's Turn In box here. Its settings (project id, rubric, label) are read from the
+    // chapter page's own panel, so there is one rubric to maintain.
+    const CHAPTER_PAGES = {
+        2: '/year1/the-rules-how-not-to-get-sued.html', 3: '/year1/the-blueprint.html', 4: '/year1/the-why-intro-to-uiux.html',
+        5: '/year1/the-bones-intro-to-html.html', 6: '/year1/the-clothes-intro-to-css.html', 7: '/year1/the-style-advanced-css-layout.html',
+        8: '/year1/sights-sounds-making-it-pop-html-media.html', 10: '/year2/the-game-dev-advanced-js-game-logic.html',
+        11: '/year2/the-cloud-collaboration-hosting.html', 12: '/year2/the-manager-cms-platforms.html', 13: '/year2/the-network-intro-to-apis.html',
+        14: '/year2/the-brain-databases.html', 15: '/year2/the-game-never-ends.html', 16: '/year2/the-final-boss-going-live.html'
+    };
+    let gradeSeq = 0;
+    async function mountProjectGrading() {
+        const seq = ++gradeSeq;
+        const turnins = day.blocks.filter(x => x.type === 'turnin');
+        const tb = turnins.find(x => /^ch\d+_milestone$/.test(x.examId || ''));
+        if (!tb || inTest) return;
+        const anchor = pageBox.querySelectorAll('.gn-turnin')[turnins.indexOf(tb)];
+        if (!anchor) return;
+        const page = String(tb.page || CHAPTER_PAGES[chapterData.chapter] || '').split(/[?#]/)[0];
+        const host = document.createElement('div');
+        host.className = 'gn-block';
+        host.innerHTML = '<div class="small text-muted"><i class="fas fa-spinner fa-spin me-1"></i>Loading the project grading tool&hellip;</div>';
+        anchor.after(host);
+        try {
+            if (!page) throw new Error('no chapter page');
+            const html = await (await fetch(page, { credentials: 'same-origin' })).text();
+            const src = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-chapter-project-id]');
+            if (!src) throw new Error('no grading panel on the chapter page');
+            const mod = await import('/js/student/project-grading.js?v=12');
+            if (seq !== gradeSeq || !host.isConnected) return; // the student switched days
+            host.className = src.className + ' mb-3';
+            host.removeAttribute('style');
+            [...src.attributes].filter(a => a.name.startsWith('data-')).forEach(a => host.setAttribute(a.name, a.value));
+            await mod.initProjectGrading(host);
+        } catch (e) {
+            if (!host.isConnected) return;
+            host.innerHTML = `<p class="small mb-0"><b>Grade your project:</b> do your Self-Assessment and Peer Review at the bottom of the <a href="${esc(page || '#')}#project-grading-panel">chapter page</a>.</p>`;
+        }
     }
 
     // ---------- drag & drop: word bank blanks ----------
@@ -446,7 +489,8 @@
                 if (!r.ok) throw new Error('gradebook');
                 blockData(blockId).turnedIn = { at: new Date().toISOString(), files: ok };
                 changed();
-                say(`✅ Turned in ${ok} file${ok === 1 ? '' : 's'}${lastErr ? ` (some failed: ${lastErr})` : ''}.${held ? ' Next: on the chapter page, do your Self-Assessment and a Peer Review. Your grade shows PENDING until both are in.' : ''}`, 'text-success');
+                say(`✅ Turned in ${ok} file${ok === 1 ? '' : 's'}${lastErr ? ` (some failed: ${lastErr})` : ''}.${held ? (/^ch\d+_milestone$/.test(b.examId || '') ? ' Next: do your Self-Assessment and a Peer Review in the grading box right below this one (it is also at the end of the chapter page).' : ' Next: on the chapter page, do your Self-Assessment and a Peer Review.') + ' Your grade shows PENDING until both are in.' : ''}`, 'text-success');
+                window.dispatchEvent(new CustomEvent('assignment-uploaded', { detail: { examId: b.examId } }));
             } catch (e) { say('⚠️ Files uploaded, but the gradebook did not record it. Tell your teacher.', 'text-warning'); }
         } else {
             say(`❌ Upload failed: ${lastErr || 'unknown error'}. If it says "Not authorized," log out and back in, then try again.`, 'text-danger');
