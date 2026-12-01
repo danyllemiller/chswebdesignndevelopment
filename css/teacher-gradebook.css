@@ -109,7 +109,7 @@ table.table-spreadsheet thead th.header-summary {
     min-width: 2.75rem !important; 
     max-width: 2.75rem !important;
     height: auto !important; 
-    min-height: 12rem !important;
+    min-height: 0 !important; /* was 12rem; the header now sizes to its names + icons (12/1) */
     vertical-align: bottom;
 }
 
@@ -117,7 +117,7 @@ table.table-spreadsheet thead th.header-main-blue {
     background-color: var(--primary-color);
     color: white;
     height: auto !important;
-    min-height: 12rem !important;
+    min-height: 0 !important; /* was 12rem; the header now sizes to its names + icons (12/1) */
     /* Widened from 2.75rem to fit 3 icons (copy/edit/delete) on unit test
        columns without wrapping or overflowing -- intentionally wider
        rather than adding horizontal scroll. */
@@ -147,8 +147,9 @@ table.table-spreadsheet thead th.header-main-blue {
     transition: color 0.2s ease;
 }
 /* Assignment-name headers: wrap onto at most two tight lines instead of
-   one long one, so the header row is about half as tall. The longest
-   names (~48 chars) still fit in two lines; anything longer is clipped,
+   one long one, so the header row is about half as tall. 12/1: up to three
+   lines of 7rem (the column is wide enough), so the header row is shorter
+   still and about 20 students fit on screen; anything longer is clipped,
    and the full title is always in the hover tooltip. In vertical writing
    mode max-height is the line LENGTH and max-width is the two lines. */
 table.table-spreadsheet thead th.header-main-blue .vertical-text {
@@ -156,8 +157,8 @@ table.table-spreadsheet thead th.header-main-blue .vertical-text {
     white-space: normal !important;
     overflow-wrap: anywhere;
     line-height: 1.05;
-    max-height: 10.5rem !important;
-    max-width: calc(2 * 1.05em);
+    max-height: 7rem !important;
+    max-width: calc(3 * 1.05em);
     overflow: hidden !important;
     text-align: start;
 }
@@ -225,3 +226,22 @@ table.table-spreadsheet tbody tr:nth-child(even) { background-color: #ffffff; }
     font-weight: 700;
     text-decoration: underline solid #ffc107 !important;
 }
+/* =========================================
+   COMPACT ROWS: ABOUT 20 STUDENTS ON SCREEN (12/1)
+   ========================================= */
+/* Column icons (history, copy, IC, edit, delete) sit in a small grid
+   instead of one tall stack, which made the whole header row taller. */
+.gb-col-icons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem 0.35rem;
+    width: 100%;
+    padding: 0 0.15rem;
+}
+/* Tighter student rows: less padding, a smaller check mark and sticker button. */
+table.table-spreadsheet tbody td { padding-top: 0.05rem; padding-bottom: 0.05rem; line-height: 1.25; }
+table.table-spreadsheet tbody td.student-info-cell,
+table.table-spreadsheet tr.calc-row td { padding-top: 0.1rem !important; padding-bottom: 0.1rem !important; }
+.grade-cell .check-mark { font-size: 1rem; line-height: 1; }
+.award-sticker-btn { padding: 0 0.3rem !important; font-size: 0.7rem !important; line-height: 1.35 !important; }
