@@ -503,7 +503,7 @@ SELECT game_title, COUNT(*) FROM HighScores;
     // ---- Chapter 16: The Final Boss (Hireable Hannah). type 'html'. ----
     'ch16-launch-errors': {
         chapter: 16, chapterTitle: 'Chapter 16: The Final Boss', chapterUrl: '/year2/the-final-boss-going-live.html',
-        title: "Hannah's Launch Errors", points: 25, replaces: 'Milestone 2', dropbox: 'Guided Notebook Day 2',
+        title: "Hannah's Launch Errors", points: 25, replaces: 'Milestone 2', dropbox: 'Guided Notebook Day 3',
         filename: 'index.html', type: 'html',
         intro: `<p><b>Message from Hireable Hannah:</b> "My portfolio looks perfect on my laptop. On the live server, the logo and my photo are broken, the page has no styling, Home shows a folder list, and the Console is full of 404s. A recruiter is looking tomorrow!"</p>
             <p class="mb-1"><b>Files on the live server</b> (it's Linux, so capital letters count):</p>
