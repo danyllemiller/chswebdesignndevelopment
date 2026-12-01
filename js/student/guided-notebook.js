@@ -237,6 +237,8 @@
                     <input type="radio" class="btn-check" name="tk-${b.id}" id="tk-${b.id}-file" value="file" checked><label class="btn btn-outline-success fw-bold" for="tk-${b.id}-file"><i class="fas fa-file me-1"></i>File(s)</label>
                     <input type="radio" class="btn-check" name="tk-${b.id}" id="tk-${b.id}-folder" value="folder"><label class="btn btn-outline-success fw-bold" for="tk-${b.id}-folder"><i class="fas fa-folder me-1"></i>Whole folder</label>
                 </div>
+                ${day.blocks.some(x => x.type === 'fields') ? `<div class="mb-2"><button type="button" class="btn btn-primary btn-sm fw-bold" data-turnin-answers="${b.id}"><i class="fas fa-file-signature me-1"></i>Turn in my answers from this page</button>
+                <div class="form-text small">Did the worksheet here in the notebook? This turns in your typed answers; no Google Doc needed. Did it in a Google Doc instead? Download it as a PDF and upload it below.</div></div>` : ''}
                 <input type="file" class="form-control form-control-sm mb-1 gn-file" data-turnin="${b.id}" multiple>
                 <input type="file" class="form-control form-control-sm mb-1 gn-folder d-none" data-turnin="${b.id}" webkitdirectory directory multiple>
                 <div class="form-text small mb-2 gn-folder-note d-none">Uploads every file and sub-folder inside the folder you pick, so your website links keep working.</div>
@@ -393,10 +395,10 @@
     // (chN_milestone) shows PENDING instead: its grade comes from the
     // self-assessment + signed peer review on the chapter page
     // (server/lib/csProjectGate.js, teacher 2026-11-19).
-    async function uploadTurnin(blockId, blk) {
+    async function uploadTurnin(blockId, blk, generated) {
         const b = day.blocks.find(x => x.id === blockId);
-        const folderMode = blk.querySelector(`#tk-${blockId}-folder`).checked;
-        const files = [...(folderMode ? blk.querySelector('.gn-folder') : blk.querySelector('.gn-file')).files]
+        const folderMode = !generated && blk.querySelector(`#tk-${blockId}-folder`).checked;
+        const files = (generated || [...(folderMode ? blk.querySelector('.gn-folder') : blk.querySelector('.gn-file')).files])
             .filter(f => f.name !== '.DS_Store' && !f.name.startsWith('._') && f.name !== 'Thumbs.db');
         const status = blk.querySelector('.gn-upload-status');
         const bar = blk.querySelector('.progress');
@@ -451,6 +453,32 @@
         }
         btn.disabled = false;
         setTimeout(() => bar.classList.add('d-none'), 2500);
+    }
+
+    // "Turn in my answers from this page" (teacher 2026-12-01): a worksheet done in the notebook
+    // is turned in as a small web page of the student's typed answers, through the same dropbox
+    // path as any file, so it lands in Needs Grading without a Google Doc or a screenshot.
+    function answersFile() {
+        const name = [user.first_name || user.firstName, user.last_name || user.lastName].filter(Boolean).join(' ') || studentId;
+        const parts = day.blocks.filter(x => x.type === 'fields').map(fb => {
+            const d = blockData(fb.id);
+            return `<h2>${esc(fb.title || fb.label || 'Worksheet')}</h2>` + fb.fields.map((f, i) => {
+                const a = String(d['f' + i] || '').trim();
+                return `<h3>${esc(f.label)}</h3><p class="${a ? '' : 'blank'}">${a ? esc(a).replace(/\n/g, '<br>') : '(blank)'}</p>`;
+            }).join('');
+        }).join('');
+        const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(name)} · Ch ${chapterData.chapter} Day ${day.day} answers</title>
+<style>body{font-family:system-ui,Arial,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1f2328}h1{font-size:22px}h2{font-size:18px;border-bottom:2px solid #1f2a44;padding-bottom:4px;margin-top:24px}h3{font-size:14px;color:#57606a;margin:16px 0 4px}p{margin:0 0 8px;white-space:normal}.blank{color:#cf222e}</style></head>
+<body><h1>${esc(chapterData.title || ('Chapter ' + chapterData.chapter))} · Day ${day.day}</h1><p><b>${esc(name)}</b> (${esc(studentId)}) · turned in ${esc(new Date().toLocaleString())}</p>${parts}</body></html>`;
+        return new File([html], `ch${chapterData.chapter}-day${day.day}-worksheet-answers.html`, { type: 'text/html' });
+    }
+    function turnInAnswers(blockId, blk) {
+        const fieldsBlocks = day.blocks.filter(x => x.type === 'fields');
+        const total = fieldsBlocks.reduce((n, fb) => n + fb.fields.length, 0);
+        const blank = fieldsBlocks.reduce((n, fb) => n + fb.fields.filter((f, i) => !String(blockData(fb.id)['f' + i] || '').trim()).length, 0);
+        if (blank && !confirm(`${blank} of your ${total} answers ${blank === 1 ? 'is' : 'are'} still blank.\n\nOK = turn it in anyway\nCancel = keep working`)) return;
+        changed();
+        uploadTurnin(blockId, blk, [answersFile()]);
     }
 
     // ---------- speech-to-text ----------
@@ -515,6 +543,8 @@
             rate.parentElement.querySelectorAll('button').forEach(x => { const on = x === rate; x.classList.toggle('btn-dark', on); x.classList.toggle('btn-outline-dark', !on); });
             return;
         }
+        const ans = t.closest('[data-turnin-answers]');
+        if (ans) { turnInAnswers(ans.dataset.turninAnswers, ans.closest('.gn-block')); return; }
         const up = t.closest('[data-upload]');
         if (up) { uploadTurnin(up.dataset.upload, up.closest('.gn-block')); return; }
         const add = t.closest('[data-addrow]');
