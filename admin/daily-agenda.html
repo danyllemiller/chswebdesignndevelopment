@@ -98,20 +98,23 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
+    gap: 1.333vw;
     padding: 0 2%;
     z-index: 2;
   }
-  .date-block h2 { color: var(--text-muted); font-weight: 600; font-size: 1rem; margin: 0; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+  .date-block { flex: 0 0 auto; }
+  .date-block h2 { color: var(--text-muted); font-weight: 600; font-size: max(14px, 1.333vw); margin: 0; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .min-day-note { color: var(--tasks-title); font-size: .75rem; font-style: italic; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .sprint-note { display: inline-block; margin-top: .2rem; background: #ffc107; color: #000; font-weight: 800; font-size: .8rem; border-radius: 999px; padding: .1rem .6rem; }
-  .title-block { flex: 1; text-align: center; }
+  .title-block { flex: 1 1 auto; min-width: 0; text-align: center; }
+  /* The top bar is sized in vw (it matches the 1920x1080 design at 1920 and scales down evenly). */
   .agenda-title {
     color: var(--h1-color);
     font-weight: 800;
-    font-size: 2rem;
+    font-size: max(16px, 2.15vw);
     line-height: 1.25;
     margin: 0;
+    white-space: nowrap;
     text-shadow: 0 1px 6px rgba(0,0,0,.8);
   }
   .course-subtitle {
@@ -121,21 +124,25 @@
     margin-top: .1rem;
     text-shadow: 0 1px 4px rgba(0,0,0,.7);
   }
-  .clock-block { text-align: right; min-width: 140px; }
+  .clock-block { text-align: right; flex: 0 0 auto; }
   .clock-face {
     font-variant-numeric: tabular-nums;
-    font-size: 1.3rem;
+    font-size: max(16px, 1.733vw);
     font-weight: 700;
+    white-space: nowrap;
     color: var(--text-main);
     border: 1.5px solid var(--box-border);
     border-radius: .5rem;
-    padding: .3rem .6rem;
+    padding: .23em .46em;
     background: rgba(0,0,0,.25);
     display: inline-block;
     margin: 0;
   }
   .clock-date { color: var(--text-muted); font-size: .7rem; margin-top: .2rem; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
-  .break-countdown { color: var(--text-main); font-size: .72rem; font-weight: 700; margin-top: .15rem; text-shadow: 0 1px 4px rgba(0,0,0,.7); font-variant-numeric: tabular-nums; }
+  .date-row { display: flex; align-items: center; gap: .65vw; flex-wrap: nowrap; }
+  .break-countdown { color: var(--text-main); font: 700 max(11px, .98vw) system-ui, -apple-system, "Segoe UI", sans-serif; text-shadow: 0 1px 4px rgba(0,0,0,.7); font-variant-numeric: tabular-nums;
+    border: 1px solid var(--box-border); border-radius: 999px; padding: .25em .75em; background: rgba(0,0,0,.25); white-space: nowrap; }
+  .clock-row { display: flex; align-items: center; justify-content: flex-end; gap: .45vw; flex-wrap: nowrap; }
 
   /* Visible tag brackets for the top-bar headings (date / title / clock),
      kept separate from .section-label so the CS comment-style JS (which
@@ -523,9 +530,9 @@
   body.editing .edit-hint { display: inline; color: var(--tasks-title); font-size: .75rem; }
 
   .course-picker-card { max-width: 520px; margin: 4rem auto; }
-  .auto-advance-btn { margin-top: .3rem; border: 1px solid currentColor; background: transparent; color: inherit;
-    border-radius: 999px; padding: .1rem .65rem; font-size: .75rem; font-weight: 700; opacity: .75; }
-  .auto-advance-btn:hover { opacity: 1; }
+  .auto-advance-btn { border: 1px solid var(--box-border); background: rgba(255,255,255,.16); color: var(--text-main);
+    border-radius: 999px; padding: .25em .75em; font: 700 max(11px, .98vw) system-ui, -apple-system, "Segoe UI", sans-serif; white-space: nowrap; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+  .auto-advance-btn:hover, .auto-advance-btn:focus-visible { background: rgba(255,255,255,.3); }
   .auto-advance-btn.off { background: #dc3545; border-color: #dc3545; color: #fff; opacity: 1; }
 </style>
 </head>
@@ -553,7 +560,10 @@
   <div class="agenda-canvas">
     <div class="top-bar">
       <div class="date-block">
-        <h2 id="dateLabel" class="tag-label" data-tag="h2">—</h2>
+        <div class="date-row">
+          <h2 id="dateLabel" class="tag-label" data-tag="h2">—</h2>
+          <div id="breakCountdown" class="break-countdown d-none"></div>
+        </div>
         <div id="minDayNote" class="min-day-note d-none">45-minute minimum day</div>
         <div id="alsoNote" class="min-day-note d-none"></div>
         <div id="sprintNote" class="sprint-note d-none"><i class="fas fa-bolt me-1"></i>Monday WRS Sprint: 10 min</div>
@@ -563,11 +573,12 @@
         <div id="courseSubtitle" class="course-subtitle"></div>
       </div>
       <div class="clock-block">
-        <h2 id="clockFace" class="clock-face tag-label" data-tag="h2">--:--:--</h2>
-        <div id="clockDate" class="clock-date"></div>
-        <div id="breakCountdown" class="break-countdown d-none"></div>
-        <button type="button" id="autoAdvanceBtn" class="auto-advance-btn" title="Turn off to stay on this class instead of jumping to whichever period is happening now"></button>
-        <button type="button" id="fullscreenBtn" class="auto-advance-btn no-print ms-1" title="Hide the browser's tabs and address bar. Press Esc to get them back."></button>
+        <div class="clock-row">
+          <button type="button" id="autoAdvanceBtn" class="auto-advance-btn" title="Turn off to stay on this class instead of jumping to whichever period is happening now"></button>
+          <button type="button" id="fullscreenBtn" class="auto-advance-btn no-print" title="Hide the browser's tabs and address bar. Press Esc to get them back."></button>
+          <h2 id="clockFace" class="clock-face tag-label" data-tag="h2">--:--:--</h2>
+        </div>
+        <div id="clockDate" class="clock-date d-none"></div>
       </div>
     </div>
 
@@ -1515,7 +1526,7 @@ if (!courseCfg) {
     if (!btn) return;
     const off = autoAdvanceOff();
     btn.classList.toggle('off', off);
-    btn.textContent = off ? 'Auto-switch: OFF (today)' : 'Auto-switch: On';
+    btn.textContent = off ? 'Auto-switch: OFF' : 'Auto-switch: On';
   }
   document.getElementById('autoAdvanceBtn')?.addEventListener('click', () => {
     try {
@@ -1566,7 +1577,7 @@ if (!courseCfg) {
     const next = typeof window.chsNextBreak === 'function' ? window.chsNextBreak(now.getTime()) : null;
     if (bc) {
       bc.classList.toggle('d-none', !next);
-      if (next) bc.textContent = `${next.label} in ${next.days}d ${next.hours}h ${next.minutes}m`;
+      if (next) bc.textContent = `${next.label} · ${next.days}d ${next.hours}h ${next.minutes}m`;
     }
     updateNoPassBanner(now);
     checkAutoAdvance();
