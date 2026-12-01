@@ -208,7 +208,7 @@ const toggleHtml = `
         </button>
     </div>`;
     
-    const filterContainer = document.getElementById('gbToolbar') || document.querySelector('.d-flex.flex-wrap.align-items-center.no-print');
+    const filterContainer = document.querySelector('.d-flex.flex-wrap.gap-3.align-items-center.no-print');
     if (filterContainer) {
         const printBtn = filterContainer.querySelector('button[onclick="window.print()"]');
         if(printBtn) printBtn.insertAdjacentHTML('beforebegin', toggleHtml);
@@ -1735,7 +1735,7 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
         const CATEGORY_TAG_TITLE = { project_quiz: 'Project/Test/Quiz', final: 'Final Exam', assignment: 'Assignment', career: 'Career Readiness' };
         const tagLetter = CATEGORY_TAG[catForTag] || '';
         const tagBadge = tagLetter
-            ? `<span class="badge bg-light text-dark border fw-bold" style="font-size:.6rem;padding:.1rem .25rem;" title="${CATEGORY_TAG_TITLE[catForTag]}">${tagLetter}</span>`
+            ? `<span class="badge bg-light text-dark border fw-bold mb-1" style="font-size:.62rem;" title="${CATEGORY_TAG_TITLE[catForTag]}">${tagLetter}</span>`
             : '';
         // Per-column IC marker: click to mark just THIS assignment entered
         // in IC, instead of needing "Needs IC Entry Only" + "Verified in IC"
@@ -1754,8 +1754,9 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
             ? `<i class="fas fa-clock-rotate-left text-white-50 x-small test-history-btn" data-assignment="${key}" title="Test history: first date taken, every retake, and each score"></i>`
             : '';
         headHtml += `<th class="header-main-blue" data-col-index="${i}"><div class="h-100 d-flex flex-column align-items-center justify-content-end pb-2">
+            ${tagBadge}
             <span class="vertical-text analytics-trigger text-white fw-bold" title="${tooltip.replace(/"/g, "'")}" data-assignment="${key}">${escapeHtml(displayTitle(key))}</span>
-            <div class="gb-col-icons">${tagBadge}${historyBtn}${copyBtn}${icIcon}<i class="fas fa-edit text-white-50 x-small edit-col-btn" data-assignment="${key}"></i><i class="fas fa-trash-alt text-white-50 x-small delete-col-btn" data-assignment="${key}"></i></div></div></th>`;
+            <div class="d-flex flex-column gap-1 align-items-center w-100">${historyBtn}${copyBtn}${icIcon}<i class="fas fa-edit text-white-50 x-small edit-col-btn" data-assignment="${key}"></i><i class="fas fa-trash-alt text-white-50 x-small delete-col-btn" data-assignment="${key}"></i></div></div></th>`;
     });
     thead.innerHTML = headHtml + '</tr>';
 
@@ -2119,27 +2120,11 @@ let score = "", display = '', bg = "";
 
     lastOrderedStudents = orderedStudents;
     lastGrades = grades;
-    fitGradebookPane();
     lastSortedKeys = sortedKeys;
 
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.map(function (tooltipTriggerEl) { return new bootstrap.Tooltip(tooltipTriggerEl); });
 }
-
-// Sizes the grade table to end at the bottom of the window, so the page
-// itself doesn't need scrolling too: the table is the only scroll, and on a
-// 1080p screen about 20 students show at once.
-function fitGradebookPane() {
-    const pane = document.querySelector('.gradebook-container .table-responsive');
-    if (!pane) return;
-    // Per-page zoom (js/page-zoom.js) scales the whole page, so convert the
-    // on-screen room back into the page's own pixels.
-    const zoom = parseFloat(document.documentElement.style.zoom) || 1;
-    const top = pane.getBoundingClientRect().top + window.scrollY;
-    pane.style.maxHeight = Math.max(320, (window.innerHeight - top - 12) / zoom) + 'px';
-}
-window.addEventListener('resize', fitGradebookPane);
-new MutationObserver(fitGradebookPane).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
 
 // Pins the Due Date / Possible Points / Class Average rows directly beneath
 // the sticky assignment-name header, so scrolling only moves student rows.
