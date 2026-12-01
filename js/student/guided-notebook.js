@@ -279,9 +279,10 @@
     // project's Turn In box here. Its settings (project id, rubric, label) are read from the
     // chapter page's own panel, so there is one rubric to maintain.
     const CHAPTER_PAGES = {
-        2: '/year1/the-rules-how-not-to-get-sued.html', 3: '/year1/the-blueprint.html', 4: '/year1/the-why-intro-to-uiux.html',
-        5: '/year1/the-bones-intro-to-html.html', 6: '/year1/the-clothes-intro-to-css.html', 7: '/year1/the-style-advanced-css-layout.html',
-        8: '/year1/sights-sounds-making-it-pop-html-media.html', 10: '/year2/the-game-dev-advanced-js-game-logic.html',
+        1: '/year1/join-the-developers-guild.html', 2: '/year1/the-rules-how-not-to-get-sued.html', 3: '/year1/the-blueprint.html',
+        4: '/year1/the-why-intro-to-uiux.html', 5: '/year1/the-bones-intro-to-html.html', 6: '/year1/the-clothes-intro-to-css.html',
+        7: '/year1/the-style-advanced-css-layout.html', 8: '/year1/sights-sounds-making-it-pop-html-media.html',
+        9: '/year2/the-brains-intro-to-javascript.html', 10: '/year2/the-game-dev-advanced-js-game-logic.html',
         11: '/year2/the-cloud-collaboration-hosting.html', 12: '/year2/the-manager-cms-platforms.html', 13: '/year2/the-network-intro-to-apis.html',
         14: '/year2/the-brain-databases.html', 15: '/year2/the-game-never-ends.html', 16: '/year2/the-final-boss-going-live.html'
     };
@@ -289,29 +290,36 @@
     async function mountProjectGrading() {
         const seq = ++gradeSeq;
         const turnins = day.blocks.filter(x => x.type === 'turnin');
-        const tb = turnins.find(x => /^ch\d+_milestone$/.test(x.examId || ''));
-        if (!tb || inTest) return;
+        // A project day: it has the project sheet, or a chN_milestone turn-in. Older chapters name
+        // their project differently (Ch 1: ch1_milestone_setup, Ch 9: "Ch9-Profile App Assembly"),
+        // so the turn-in to grade is whichever one matches the chapter page's own grading panel.
+        if (inTest || !turnins.length || !(day.blocks.some(x => x.type === 'projectSheet') || turnins.some(x => /^ch\d+_milestone/i.test(x.examId || '')))) return;
+        const projectTurnin = turnins.find(x => /^ch\d+_milestone/i.test(x.examId || '')) || turnins[turnins.length - 1];
+        const page = String(projectTurnin.page || CHAPTER_PAGES[chapterData.chapter] || '').split(/[?#]/)[0];
+        if (!page) return;
+        let src = null;
+        try {
+            const html = await (await fetch(page, { credentials: 'same-origin' })).text();
+            src = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-chapter-project-id]');
+        } catch (e) { /* offline: no panel */ }
+        if (seq !== gradeSeq) return; // the student switched days
+        const tb = src && turnins.find(x => x.examId === src.dataset.examId);
+        if (!tb) return;
         const anchor = pageBox.querySelectorAll('.gn-turnin')[turnins.indexOf(tb)];
         if (!anchor) return;
-        const page = String(tb.page || CHAPTER_PAGES[chapterData.chapter] || '').split(/[?#]/)[0];
         const host = document.createElement('div');
         host.className = 'gn-block';
         host.innerHTML = '<div class="small text-muted"><i class="fas fa-spinner fa-spin me-1"></i>Loading the project grading tool&hellip;</div>';
         anchor.after(host);
         try {
-            if (!page) throw new Error('no chapter page');
-            const html = await (await fetch(page, { credentials: 'same-origin' })).text();
-            const src = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-chapter-project-id]');
-            if (!src) throw new Error('no grading panel on the chapter page');
             const mod = await import('/js/student/project-grading.js?v=12');
-            if (seq !== gradeSeq || !host.isConnected) return; // the student switched days
+            if (seq !== gradeSeq || !host.isConnected) return;
             host.className = src.className + ' mb-3';
-            host.removeAttribute('style');
             [...src.attributes].filter(a => a.name.startsWith('data-')).forEach(a => host.setAttribute(a.name, a.value));
             await mod.initProjectGrading(host);
         } catch (e) {
             if (!host.isConnected) return;
-            host.innerHTML = `<p class="small mb-0"><b>Grade your project:</b> do your Self-Assessment and Peer Review at the bottom of the <a href="${esc(page || '#')}#project-grading-panel">chapter page</a>.</p>`;
+            host.innerHTML = `<p class="small mb-0"><b>Grade your project:</b> do your Self-Assessment and Peer Review at the end of the <a href="${esc(page)}#project-grading-panel">chapter page</a>.</p>`;
         }
     }
 
@@ -489,7 +497,7 @@
                 if (!r.ok) throw new Error('gradebook');
                 blockData(blockId).turnedIn = { at: new Date().toISOString(), files: ok };
                 changed();
-                say(`✅ Turned in ${ok} file${ok === 1 ? '' : 's'}${lastErr ? ` (some failed: ${lastErr})` : ''}.${held ? (/^ch\d+_milestone$/.test(b.examId || '') ? ' Next: do your Self-Assessment and a Peer Review in the grading box right below this one (it is also at the end of the chapter page).' : ' Next: on the chapter page, do your Self-Assessment and a Peer Review.') + ' Your grade shows PENDING until both are in.' : ''}`, 'text-success');
+                say(`✅ Turned in ${ok} file${ok === 1 ? '' : 's'}${lastErr ? ` (some failed: ${lastErr})` : ''}.${held ? (pageBox.querySelector(`[data-chapter-project-id][data-exam-id="${CSS.escape(b.examId || '')}"]`) ? ' Next: do your Self-Assessment and a Peer Review in the grading box right below this one (it is also at the end of the chapter page).' : ' Next: on the chapter page, do your Self-Assessment and a Peer Review.') + ' Your grade shows PENDING until both are in.' : ''}`, 'text-success');
                 window.dispatchEvent(new CustomEvent('assignment-uploaded', { detail: { examId: b.examId } }));
             } catch (e) { say('⚠️ Files uploaded, but the gradebook did not record it. Tell your teacher.', 'text-warning'); }
         } else {
