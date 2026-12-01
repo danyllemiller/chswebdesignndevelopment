@@ -2120,11 +2120,27 @@ let score = "", display = '', bg = "";
 
     lastOrderedStudents = orderedStudents;
     lastGrades = grades;
+    fitGradebookPane();
     lastSortedKeys = sortedKeys;
 
     const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
     tooltipTriggerList.map(function (tooltipTriggerEl) { return new bootstrap.Tooltip(tooltipTriggerEl); });
 }
+
+// The grade table's box is as tall as the window, even though #gbMain is drawn
+// at 80% (css/teacher-gradebook.css) and the teacher may also use per-page
+// zoom (js/page-zoom.js): divide the window height by both scales.
+function fitGradebookPane() {
+    const pane = document.querySelector('.gradebook-container .table-responsive');
+    if (!pane) return;
+    const main = document.getElementById('gbMain');
+    const scale = (main && parseFloat(getComputedStyle(main).zoom)) || 1;
+    const pageZoom = parseFloat(document.documentElement.style.zoom) || 1;
+    pane.style.maxHeight = Math.max(300, (window.innerHeight - 4) / (scale * pageZoom)) + 'px';
+}
+window.addEventListener('resize', fitGradebookPane);
+window.addEventListener('DOMContentLoaded', fitGradebookPane);
+new MutationObserver(fitGradebookPane).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
 
 // Pins the Due Date / Possible Points / Class Average rows directly beneath
 // the sticky assignment-name header, so scrolling only moves student rows.

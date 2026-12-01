@@ -25,7 +25,7 @@
     /* Full window height (was 92vh). On the gradebook page the top menu bar
        scrolls away instead of staying pinned (admin/gradebook.html), so once
        you scroll down to the grades this pane fills the whole screen. */
-    max-height: calc(100vh - 0.25rem);
+    max-height: calc((100vh - 0.25rem) / 0.8); /* #gbMain is at 80%; js fitGradebookPane() refines it */
     overflow-x: auto !important;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
@@ -228,3 +228,11 @@ table.table-spreadsheet tbody tr:nth-child(even) { background-color: #ffffff; }
     font-weight: 700;
     text-decoration: underline solid #ffc107 !important;
 }
+/* =========================================
+   80% SIZE, FULL-SIZE BOX (teacher 12/1)
+   ========================================= */
+/* Everything in the gradebook (title, toolbar, table text, rows, columns)
+   is drawn at 80%, like browser zoom at 80%, but the table's box still
+   fills the window: its max-height is divided by the same 0.8 (CSS above,
+   and exactly in js/admin/gradebook.js fitGradebookPane()). */
+#gbMain { zoom: 0.8; }

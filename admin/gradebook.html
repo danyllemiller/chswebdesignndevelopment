@@ -16,7 +16,12 @@
   <link rel="stylesheet" href="/css/fontawesome.min.css">
   
   <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet" />
-  <link href="/css/teacher-gradebook.css?v=111.0" rel="stylesheet" />
+  <link href="/css/teacher-gradebook.css?v=112.0" rel="stylesheet" />
+  <script>
+    // 12/1: the gradebook now has its 80% size built in, so clear the old
+    // per-page 80% zoom once (js/page-zoom.js) instead of shrinking twice.
+    try { if (!localStorage.getItem('gbScale80')) { localStorage.removeItem('pageZoom:' + location.pathname); localStorage.setItem('gbScale80', '1'); } } catch (e) { /* storage blocked */ }
+  </script>
   
   <!-- Loader for Navigation & Auth Guard -->
   <script src="/js/loader.js?v=29"></script>
@@ -36,7 +41,8 @@
     <button id="discardPendingBtn" type="button" class="btn btn-outline-light btn-sm fw-bold"><i class="fas fa-rotate-left me-1"></i>Discard</button>
   </div>
 
-  <div class="container-fluid my-4 px-4">
+  <!-- #gbMain is drawn at 80% (teacher 12/1: smaller text, rows and columns, same size box); see css/teacher-gradebook.css -->
+  <div id="gbMain" class="container-fluid my-4 px-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
         <h2 class="gochi text-primary mb-0">Master Gradebook View</h2>
         
@@ -83,6 +89,6 @@
   <script src="/js/chart.min.js"></script>
   
   <!-- Cache buster updated to ensure new dynamic dropdown JS loads -->
-  <script type="module" src="/js/admin/gradebook.js?v=168"></script>
+  <script type="module" src="/js/admin/gradebook.js?v=169"></script>
 </body>
 </html>
