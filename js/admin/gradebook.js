@@ -54,6 +54,9 @@ let allStudents = [];
 let allGrades = {};
 let allAssignments = {};
 let pendingProjects = new Set(); // `${studentId}::${examId}` for CS unit / WD chapter projects awaiting upload + peer review
+// Every attempt at a unit/chapter test or final, from the server's
+// exam_attempts log: { studentId: { examId: [[score, total, 'YYYY-MM-DD HH:MM'], ...] } }, oldest first.
+let testAttempts = {};
 let calendarConfig = null;
 let privacyMode = false;
 let showSummaryColumns = true;
@@ -93,6 +96,31 @@ const STICKERS = [
 ];
 function stickerImgUrl(name) { return STICKER_DIR + encodeURIComponent(name + '.png'); }
 window.earliestSubmissions = {}; 
+
+// ---- Test history: first date taken, each retake, the last date ----
+const isTestColumn = key => /Exam/i.test(key);
+function attemptsFor(studentId, key) {
+    const byExam = testAttempts[studentId];
+    if (!byExam) return [];
+    const k = Object.keys(byExam).find(x => cleanKey(x) === cleanKey(key));
+    return k ? byExam[k] : [];
+}
+// 'YYYY-MM-DD HH:MM' -> '10/14/26' (or '10/14/26 9:42 AM' with the time)
+function fmtTaken(t, withTime) {
+    if (!t) return '';
+    const [d, tm] = String(t).split(' ');
+    const [y, m, dd] = d.split('-');
+    let out = `${Number(m)}/${Number(dd)}/${y.slice(2)}`;
+    if (withTime && tm) {
+        let [h, mi] = tm.split(':').map(Number);
+        const ap = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        out += ` ${h}:${String(mi).padStart(2, '0')} ${ap}`;
+    }
+    return out;
+}
+const ordinal = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+const attemptScore = a => (a[0] === null ? '?' : `${a[0]}/${a[1] ?? '?'}`) + (a[0] !== null && a[1] ? ` (${Math.round(a[0] / a[1] * 100)}%)` : '');
 
 function escapeHtml(str) {
     if (typeof str !== 'string') return str;
@@ -239,7 +267,7 @@ const toggleHtml = `
             const v = cell.dataset.currentScore;
             if (cell.querySelector('input')) return; // mid-edit
             if (v === '' || v === 'EX' || v === undefined || isNaN(Number(v))) return;
-            const extras = [...cell.querySelectorAll('.late-badge, .raw-score-marker')];
+            const extras = [...cell.querySelectorAll('.late-badge, .raw-score-marker, .retake-marker')];
             cell.innerHTML = formatScore(v, cell.dataset.currentMax);
             extras.forEach(x => cell.appendChild(x));
         });
@@ -1365,6 +1393,7 @@ async function loadData(period) {
         // CS unit projects started (file uploaded or a review submitted) but
         // not yet graded: shown as PENDING (server/lib/csProjectGate.js).
         pendingProjects = new Set((Array.isArray(data.pending) ? data.pending : []).map(p => `${p.student_id}::${p.exam_id}`));
+        testAttempts = (data.testAttempts && typeof data.testAttempts === 'object') ? data.testAttempts : {};
 
         allGrades = {};
         if (gradesRaw && typeof gradesRaw === 'object' && !Array.isArray(gradesRaw)) {
@@ -1720,10 +1749,14 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
             : icStatus === 'pending'
             ? `<i class="far fa-circle-check text-white-50 x-small mark-ic-col-btn" data-assignment="${key}" title="Mark this assignment entered in IC"></i>`
             : '';
+        // Test history: unit/chapter tests and finals that anyone in this view has taken
+        const historyBtn = (isTestColumn(key) && students.some(s => attemptsFor(s.studentId, key).length))
+            ? `<i class="fas fa-clock-rotate-left text-white-50 x-small test-history-btn" data-assignment="${key}" title="Test history: first date taken, every retake, and each score"></i>`
+            : '';
         headHtml += `<th class="header-main-blue" data-col-index="${i}"><div class="h-100 d-flex flex-column align-items-center justify-content-end pb-2">
             ${tagBadge}
             <span class="vertical-text analytics-trigger text-white fw-bold" title="${tooltip.replace(/"/g, "'")}" data-assignment="${key}">${escapeHtml(displayTitle(key))}</span>
-            <div class="d-flex flex-column gap-1 align-items-center w-100">${copyBtn}${icIcon}<i class="fas fa-edit text-white-50 x-small edit-col-btn" data-assignment="${key}"></i><i class="fas fa-trash-alt text-white-50 x-small delete-col-btn" data-assignment="${key}"></i></div></div></th>`;
+            <div class="d-flex flex-column gap-1 align-items-center w-100">${historyBtn}${copyBtn}${icIcon}<i class="fas fa-edit text-white-50 x-small edit-col-btn" data-assignment="${key}"></i><i class="fas fa-trash-alt text-white-50 x-small delete-col-btn" data-assignment="${key}"></i></div></div></th>`;
     });
     thead.innerHTML = headHtml + '</tr>';
 
@@ -2069,7 +2102,16 @@ let score = "", display = '', bg = "";
                 display += `<sup class="raw-score-marker text-muted ms-1" style="font-size:0.6em;cursor:pointer;text-decoration:underline dotted;${hasRaw ? '' : 'opacity:.5;'}" title="${markerTitle}" data-raw-key="${rawKey}" data-raw-score="${hasRaw ? rawScore : ''}" data-raw-max="${rawMax}" data-student-id="${s.studentId}">${markerLabel}</sup>`;
             }
 
-            html += `<td class="grade-cell text-center border-end" style="${bg}" data-student-id="${s.studentId}" data-assignment="${key}" data-current-score="${score}" data-current-max="${info.maxPoints}" data-row-index="${rowIndex}" data-col-index="${colIndex}">${display}</td>`;
+            // Hover a test cell for its attempts; a small ×N means it was taken N times.
+            let cellTitle = '';
+            if (isTestColumn(key)) {
+                const atts = attemptsFor(s.studentId, key);
+                if (atts.length) {
+                    cellTitle = atts.map((a, n) => `${ordinal(n + 1)} try ${fmtTaken(a[2])}: ${attemptScore(a)}`).join('\n');
+                    if (atts.length > 1) display += `<sup class="retake-marker text-muted ms-1" style="font-size:0.6em;">×${atts.length}</sup>`;
+                }
+            }
+            html += `<td class="grade-cell text-center border-end" style="${bg}"${cellTitle ? ` title="${escapeHtml(cellTitle)}"` : ''} data-student-id="${s.studentId}" data-assignment="${key}" data-current-score="${score}" data-current-max="${info.maxPoints}" data-row-index="${rowIndex}" data-col-index="${colIndex}">${display}</td>`;
         });
         html += '</tr>';
     });
@@ -2288,6 +2330,8 @@ document.addEventListener('click', (e) => {
     if (target.closest('#btnTogglePrivacy')) { privacyMode = !privacyMode; applyFiltersAndRender(); return; }
     if (target.closest('.analytics-trigger')) { const t = target.closest('.analytics-trigger'); showAnalytics(t.dataset.assignment, t.innerText); return; }
 
+    if (target.closest('.test-history-btn')) { showTestHistory(target.closest('.test-history-btn').dataset.assignment); return; }
+
     if (target.closest('.mark-ic-col-btn')) {
         markColumnEnteredIc(target.closest('.mark-ic-col-btn').dataset.assignment);
         return;
@@ -2461,6 +2505,82 @@ document.addEventListener('click', (e) => {
         };
     }
 });
+
+// Test history window (clock icon on a test column): for every student in the
+// current view, the first date taken, each attempt's date and score, and the
+// last date taken; plus the first date the test was given in each period.
+function showTestHistory(key) {
+    const max = allAssignments[key]?.maxPoints;
+    const rows = lastOrderedStudents.map((s, i) => {
+        const sGrades = lastGrades[s.studentId] || {};
+        const gk = Object.keys(sGrades).find(k => cleanKey(k) === cleanKey(key));
+        const g = gk ? sGrades[gk] : null;
+        return {
+            name: privacyMode ? `Student ${i + 1}` : `${s.lastName.toUpperCase()}, ${s.firstName}`,
+            period: s.matchedPeriod || s.period || '',
+            atts: attemptsFor(s.studentId, key),
+            best: g ? (typeof g === 'object' ? g.score : g) : ''
+        };
+    });
+    const firstByPeriod = {};
+    rows.forEach(r => {
+        if (!r.atts.length) return;
+        const d = r.atts[0][2];
+        if (!firstByPeriod[r.period] || d < firstByPeriod[r.period]) firstByPeriod[r.period] = d;
+    });
+    const given = Object.keys(firstByPeriod).sort()
+        .map(p => `<span class="badge bg-light text-dark border me-1">${escapeHtml(p)}: ${fmtTaken(firstByPeriod[p])}</span>`).join('') || '<span class="text-muted">No one in this view has taken it yet.</span>';
+    const taken = rows.filter(r => r.atts.length).length;
+    const retook = rows.filter(r => r.atts.length > 1).length;
+
+    const body = rows.map(r => {
+        if (!r.atts.length) return `<tr class="text-muted"><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.period)}</td><td colspan="4">Not taken yet</td><td class="text-center">${r.best === '' ? '' : escapeHtml(String(r.best))}</td></tr>`;
+        const list = r.atts.map((a, n) => {
+            const pct = (a[0] !== null && a[1]) ? a[0] / a[1] : null;
+            const color = pct === null ? '' : pct >= 0.8 ? 'text-success' : pct >= 0.6 ? 'text-warning-emphasis' : 'text-danger';
+            return `<div class="text-nowrap"><b>${ordinal(n + 1)}</b> ${fmtTaken(a[2], true)} · <span class="fw-bold ${color}">${attemptScore(a)}</span></div>`;
+        }).join('');
+        const last = r.atts.length > 1 ? fmtTaken(r.atts[r.atts.length - 1][2]) : '<span class="text-muted">No retake</span>';
+        return `<tr><td class="fw-bold">${escapeHtml(r.name)}</td><td>${escapeHtml(r.period)}</td><td class="text-center">${r.atts.length}</td><td>${fmtTaken(r.atts[0][2])}</td><td>${list}</td><td>${last}</td><td class="text-center fw-bold">${r.best === '' ? '' : escapeHtml(String(r.best))}${(max && r.best !== '' && !isNaN(Number(r.best))) ? `<span class="text-muted fw-normal">/${max}</span>` : ''}</td></tr>`;
+    }).join('');
+
+    let modal = document.getElementById('testHistoryModal');
+    if (!modal) {
+        document.body.insertAdjacentHTML('beforeend', `
+        <div class="modal fade" id="testHistoryModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-xl modal-dialog-scrollable"><div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title fw-bold" id="testHistoryTitle"></h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+            <div class="modal-body" id="testHistoryBody"></div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-primary btn-sm fw-bold" id="testHistoryCopy"><i class="fas fa-copy me-1"></i>Copy for a spreadsheet</button><button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button></div>
+        </div></div></div>`);
+        modal = document.getElementById('testHistoryModal');
+    }
+    document.getElementById('testHistoryTitle').textContent = `Test history · ${displayTitle(key)}`;
+    document.getElementById('testHistoryBody').innerHTML = `
+        <p class="mb-1"><b>First given:</b> ${given}</p>
+        <p class="small text-muted mb-3">${taken} of ${rows.length} students in this view have taken it; ${retook} retook it. Dates are when each student submitted. The gradebook keeps each student's best score.</p>
+        <div class="table-responsive"><table class="table table-sm table-striped align-middle small mb-0">
+            <thead class="table-light"><tr><th>Student</th><th>Period</th><th class="text-center">Tries</th><th>First taken</th><th>Every attempt (date · score)</th><th>Last taken</th><th class="text-center">In gradebook</th></tr></thead>
+            <tbody>${body}</tbody></table></div>`;
+
+    // Tab-separated, one row per student, one date + score pair per attempt.
+    const most = Math.max(1, ...rows.map(r => r.atts.length));
+    const head = ['Student', 'Period', 'Tries', 'First taken', 'Last taken', 'In gradebook'];
+    for (let n = 1; n <= most; n++) head.push(`Try ${n} date`, `Try ${n} score`);
+    const tsv = [head.join('\t'), ...rows.map(r => {
+        const cols = [r.name, r.period, r.atts.length, r.atts.length ? fmtTaken(r.atts[0][2]) : 'Not taken',
+            r.atts.length > 1 ? fmtTaken(r.atts[r.atts.length - 1][2]) : '', r.best];
+        r.atts.forEach(a => cols.push(fmtTaken(a[2], true), a[0] === null ? '' : `${a[0]}/${a[1] ?? ''}`));
+        return cols.join('\t');
+    })].join('\n');
+    document.getElementById('testHistoryCopy').onclick = (e) => {
+        const btn = e.currentTarget;
+        navigator.clipboard.writeText(tsv).then(() => {
+            const html = btn.innerHTML; btn.innerHTML = '<i class="fas fa-check me-1"></i>Copied';
+            setTimeout(() => { btn.innerHTML = html; }, 1500);
+        }).catch(() => alert('Could not copy to clipboard. Try again.'));
+    };
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+}
 
 async function saveAddCol() {
     const name = document.getElementById('addColName').value.trim();

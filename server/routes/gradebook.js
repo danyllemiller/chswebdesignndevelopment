@@ -883,7 +883,23 @@ router.get('/admin/master-gradebook-data', async (req, res) => {
         const late = await lateEnrollment.lateMap(connection);
         const joined = {};
         scopedStudents.forEach(s => { const j = late.get(String(s.student_id)); if (j) joined[s.student_id] = j; });
-        return { students: scopedStudents, assignments: registry, grades, pending, extensions, joined,
+        // Every attempt at a unit/chapter test or final, for the gradebook's
+        // test history (first date taken, each retake's date and score, last
+        // date). responses keeps only the best score; exam_attempts logs each
+        // student submission (teacher-typed scores never add a row).
+        // { studentId: { examId: [[score, total, 'YYYY-MM-DD HH:MM'], ...] } }, oldest first.
+        const [attemptRows] = scopedIds.length === 0 ? [[]] : await connection.execute(
+            `SELECT student_id, exam_id, score, total_points, DATE_FORMAT(timestamp, '%Y-%m-%d %H:%i') AS taken
+             FROM exam_attempts WHERE exam_id LIKE '%Exam%'
+             ORDER BY timestamp ASC, attempt_number ASC, id ASC`);
+        const testAttempts = {};
+        attemptRows.forEach(r => {
+            if (!scopedSet.has(String(r.student_id))) return;
+            const byExam = testAttempts[r.student_id] || (testAttempts[r.student_id] = {});
+            (byExam[r.exam_id] || (byExam[r.exam_id] = [])).push([
+                r.score === null ? null : Number(r.score), r.total_points === null ? null : Number(r.total_points), r.taken]);
+        });
+        return { students: scopedStudents, assignments: registry, grades, pending, extensions, joined, testAttempts,
             offDays: Object.keys(extensions).length ? [...accommodations.offDays()] : [] };
         });
         res.json(result);
