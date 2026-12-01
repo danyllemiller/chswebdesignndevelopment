@@ -57,6 +57,18 @@ let pendingProjects = new Set(); // `${studentId}::${examId}` for CS unit / WD c
 let calendarConfig = null;
 let privacyMode = false;
 let showSummaryColumns = true;
+// Points or percent in the score cells (the "Show %" toolbar button). Display
+// only: typing in a cell is always points, and Copy Scores still copies points
+// for IC. Remembered on this computer.
+let showPercent = (() => { try { return localStorage.getItem('gbScoreMode') === 'pct'; } catch (e) { return false; } })();
+
+// What a score cell shows: a check for full credit, otherwise the points or,
+// in percent mode, the score out of the column's possible points.
+function formatScore(val, max) {
+    if (Number(val) === Number(max)) return '<span class="check-mark">✔</span>';
+    if (!showPercent || !Number(max)) return escapeHtml(String(val));
+    return `${Math.round((Number(val) / Number(max)) * 100)}%`;
+}
 let currentSortMode = 'lastName';
 let assignmentSortMode = 'dueDate'; // 'dueDate' | 'weight' | 'alpha'
 let assignmentSortDir = 'desc';
@@ -163,6 +175,9 @@ const toggleHtml = `
         <button type="button" id="btnToggleSummaries" class="btn btn-sm btn-outline-primary active fw-bold shadow-sm" title="Toggle Summary Columns">
             <i class="fas fa-table-columns me-1"></i> Summaries
         </button>
+        <button type="button" id="btnToggleScoreMode" class="btn btn-sm btn-outline-primary fw-bold shadow-sm" title="Show scores as points or as percents (display only: you still type points)">
+            <i class="fas fa-percent me-1"></i> <span id="scoreModeLabel">Show %</span>
+        </button>
     </div>`;
     
     const filterContainer = document.querySelector('.d-flex.flex-wrap.gap-3.align-items-center.no-print');
@@ -207,6 +222,31 @@ const toggleHtml = `
             applyFiltersAndRender();
         });
     }
+
+    const btnToggleScoreMode = document.getElementById('btnToggleScoreMode');
+    const paintScoreMode = () => {
+        btnToggleScoreMode?.classList.toggle('active', showPercent);
+        const label = document.getElementById('scoreModeLabel');
+        if (label) label.textContent = showPercent ? 'Show Points' : 'Show %';
+    };
+    paintScoreMode();
+    btnToggleScoreMode?.addEventListener('click', () => {
+        showPercent = !showPercent;
+        try { localStorage.setItem('gbScoreMode', showPercent ? 'pct' : 'pts'); } catch (e) { /* not remembered */ }
+        paintScoreMode();
+        // Redraw only the cells, not the whole table, so unsaved edits stay put.
+        document.querySelectorAll('#gradebookBody .grade-cell').forEach(cell => {
+            const v = cell.dataset.currentScore;
+            if (cell.querySelector('input')) return; // mid-edit
+            if (v === '' || v === 'EX' || v === undefined || isNaN(Number(v))) return;
+            const extras = [...cell.querySelectorAll('.late-badge, .raw-score-marker')];
+            cell.innerHTML = formatScore(v, cell.dataset.currentMax);
+            extras.forEach(x => cell.appendChild(x));
+        });
+        document.querySelectorAll('#gradebookBody .class-avg-val').forEach(td => {
+            td.textContent = showPercent ? td.dataset.avgPct : td.dataset.avgPts;
+        });
+    });
 
 const btnAddAssignment = document.getElementById('btnAddAssignment');
     if (btnAddAssignment) {
@@ -1712,7 +1752,8 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
             const score = g ? (typeof g === 'object' ? g.score : g) : "";
             if (score !== "" && score !== "EX" && !isNaN(Number(score))) { sum += Number(score); count++; }
         });
-        return { avg: count > 0 ? (sum / count).toFixed(1) : '-', max: info.maxPoints };
+        const avgPct = (count > 0 && info.maxPoints) ? `${Math.round((sum / count) / info.maxPoints * 100)}%` : '-';
+        return { avg: count > 0 ? (sum / count).toFixed(1) : '-', avgPct, max: info.maxPoints };
     });
 
     html += '<tr class="calc-row"><td class="sticky-col p-2 bg-light text-dark fw-bold border-bottom">Possible Points</td>';
@@ -1724,7 +1765,7 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
     html += '<tr class="calc-row"><td class="sticky-col p-2 bg-secondary text-white fw-bold">Class Average</td>';
     if(showSummaryColumns) html += `<td colspan="4" class="bg-secondary border-bottom text-center text-white-50 border-right-heavy">-</td>`;
     html += `<td class="bg-secondary border-right-heavy">-</td>`;
-    averages.forEach(a => html += `<td class="calc-val bg-secondary text-white fw-bold text-center">${a.avg}</td>`);
+    averages.forEach(a => html += `<td class="calc-val class-avg-val bg-secondary text-white fw-bold text-center" data-avg-pts="${a.avg}" data-avg-pct="${a.avgPct}">${showPercent ? a.avgPct : a.avg}</td>`);
     html += '</tr>';
 
     // Viewing a grouped course (e.g. "All Comp Sci") clusters students by
@@ -1887,7 +1928,7 @@ let score = "", display = '', bg = "";
                 score = typeof g === 'object' ? g.score : g;
                 if (score === "EX") display = '<span class="badge bg-secondary px-1 text-white shadow-sm">EX</span>';
                 else {
-                    display = (Number(score) === info.maxPoints) ? '<span class="check-mark">✔</span>' : score;
+                    display = formatScore(score, info.maxPoints);
                     const pct = Number(score) / info.maxPoints;
                     // Only exams get a score-based color: red under 60%,
                     // orange 60-70%, yellow 70-80%, nothing at 80%+ (also the
@@ -2161,7 +2202,7 @@ const pendingChanges = new Map(); // `${studentId}::${assignment}` -> { studentI
 function renderGradeCellValue(cell, val, max) {
     if (val === "EX") cell.innerHTML = '<span class="badge bg-secondary px-1 text-white shadow-sm">EX</span>';
     else if (val === "" || val === undefined || val === null) cell.innerHTML = '<span class="text-danger small fw-bold">MISSING</span>';
-    else cell.innerHTML = (val == max ? '<span class="check-mark">✔</span>' : val);
+    else cell.innerHTML = formatScore(val, max);
 }
 
 function updatePendingChangesBar() {
@@ -2365,6 +2406,8 @@ document.addEventListener('click', (e) => {
         input.type = 'text';
         input.className = 'form-control inline-edit-input text-center fw-bold border-warning shadow-sm';
         input.style.height = '24px';
+        input.placeholder = 'pts';
+        input.title = `Type points (out of ${currentMax})`;
         input.value = (currentScore === "MISSING" || !currentScore) ? "" : currentScore;
         cell.innerHTML = ''; cell.appendChild(input); input.focus();
 
@@ -2373,7 +2416,7 @@ document.addEventListener('click', (e) => {
             if (isSaving) return; isSaving = true;
             const val = input.value.trim().toUpperCase();
             let final = val === "EX" ? "EX" : (val === "" ? "" : Number(val));
-            if (val !== "" && val !== "EX" && isNaN(final)) { cell.innerHTML = currentScore || '<span class="text-danger small fw-bold">MISSING</span>'; return; }
+            if (val !== "" && val !== "EX" && isNaN(final)) { renderGradeCellValue(cell, currentScore, currentMax); return; }
 
             if (String(final) !== String(currentScore)) {
                 // Stage the change locally instead of saving immediately --
@@ -2398,7 +2441,7 @@ document.addEventListener('click', (e) => {
                 cell.dataset.currentScore = final;
                 renderGradeCellValue(cell, final, currentMax);
                 updatePendingChangesBar();
-            } else cell.innerHTML = currentScore || '<span class="text-danger small fw-bold">MISSING</span>';
+            } else renderGradeCellValue(cell, currentScore, currentMax);
         };
 
         const nav = (rd, cd) => {
@@ -2414,7 +2457,7 @@ document.addEventListener('click', (e) => {
                 e.preventDefault(); save(); setTimeout(() => nav(0, e.shiftKey ? -1 : 1), 40); 
             } else if (e.key === 'ArrowDown') { e.preventDefault(); save(); setTimeout(() => nav(1, 0), 40); 
             } else if (e.key === 'ArrowUp') { e.preventDefault(); save(); setTimeout(() => nav(-1, 0), 40); 
-            } else if (e.key === 'Escape') { isSaving = true; cell.innerHTML = currentScore || '<span class="text-danger small fw-bold">MISSING</span>'; }
+            } else if (e.key === 'Escape') { isSaving = true; renderGradeCellValue(cell, currentScore, currentMax); }
         };
     }
 });
