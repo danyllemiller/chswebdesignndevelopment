@@ -109,6 +109,18 @@
 })();
 
 // ==========================================
+// PAGE ZOOM (sitewide; self-guards to teacher/admin accounts): Ctrl/Cmd +/- zooms only the
+// current page instead of every page on the site. See js/page-zoom.js.
+// ==========================================
+(function injectPageZoom() {
+  if (document.getElementById('page-zoom-script')) return;
+  const script = document.createElement('script');
+  script.id = 'page-zoom-script';
+  script.src = '/js/page-zoom.js?v=1';
+  document.body ? document.body.appendChild(script) : document.head.appendChild(script);
+})();
+
+// ==========================================
 // STEP READ-ALOUD (sitewide helper -- defines window.createStepReadAloud,
 // used by js/examLogicWD.js and js/examLogicCS.js's exam question
 // rendering). Cheap no-op on every page that never calls it; injected
