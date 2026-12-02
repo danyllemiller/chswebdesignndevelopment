@@ -530,6 +530,10 @@ async function initProjectGradingInner(container) {
 
 document.querySelectorAll('[data-chapter-project-id]').forEach(initProjectGrading);
 
+// The Guided Notebook mounts this same panel under a chapter project's Turn In box
+// (js/student/guided-notebook.js, teacher 2026-12-01), so it needs to call it directly.
+export { initProjectGrading };
+
 // A file just went in through this page's Dropbox (js/assignment-uploader.js):
 // redraw the grading tool for that project so the STOP banner clears and the
 // peer review opens up without a page reload.

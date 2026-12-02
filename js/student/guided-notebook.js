@@ -237,6 +237,8 @@
                     <input type="radio" class="btn-check" name="tk-${b.id}" id="tk-${b.id}-file" value="file" checked><label class="btn btn-outline-success fw-bold" for="tk-${b.id}-file"><i class="fas fa-file me-1"></i>File(s)</label>
                     <input type="radio" class="btn-check" name="tk-${b.id}" id="tk-${b.id}-folder" value="folder"><label class="btn btn-outline-success fw-bold" for="tk-${b.id}-folder"><i class="fas fa-folder me-1"></i>Whole folder</label>
                 </div>
+                ${day.blocks.some(x => x.type === 'fields') ? `<div class="mb-2"><button type="button" class="btn btn-primary btn-sm fw-bold" data-turnin-answers="${b.id}"><i class="fas fa-file-signature me-1"></i>Turn in my answers from this page</button>
+                <div class="form-text small">Did the worksheet here in the notebook? This turns in your typed answers; no Google Doc needed. Did it in a Google Doc instead? Download it as a PDF and upload it below.</div></div>` : ''}
                 <input type="file" class="form-control form-control-sm mb-1 gn-file" data-turnin="${b.id}" multiple>
                 <input type="file" class="form-control form-control-sm mb-1 gn-folder d-none" data-turnin="${b.id}" webkitdirectory directory multiple>
                 <div class="form-text small mb-2 gn-folder-note d-none">Uploads every file and sub-folder inside the folder you pick, so your website links keep working.</div>
@@ -268,6 +270,57 @@
             if (b.type === 'sort') paintSort(b);
             if (b.type === 'order') paintOrder(b);
         });
+        mountProjectGrading();
+    }
+
+    // ---------- project self-assessment + peer review ----------
+    // Teacher 2026-12-01: students can grade their chapter project wherever they turned it in, so
+    // the same panel that sits near the end of the chapter page also appears right under the
+    // project's Turn In box here. Its settings (project id, rubric, label) are read from the
+    // chapter page's own panel, so there is one rubric to maintain.
+    const CHAPTER_PAGES = {
+        1: '/year1/join-the-developers-guild.html', 2: '/year1/the-rules-how-not-to-get-sued.html', 3: '/year1/the-blueprint.html',
+        4: '/year1/the-why-intro-to-uiux.html', 5: '/year1/the-bones-intro-to-html.html', 6: '/year1/the-clothes-intro-to-css.html',
+        7: '/year1/the-style-advanced-css-layout.html', 8: '/year1/sights-sounds-making-it-pop-html-media.html',
+        9: '/year2/the-brains-intro-to-javascript.html', 10: '/year2/the-game-dev-advanced-js-game-logic.html',
+        11: '/year2/the-cloud-collaboration-hosting.html', 12: '/year2/the-manager-cms-platforms.html', 13: '/year2/the-network-intro-to-apis.html',
+        14: '/year2/the-brain-databases.html', 15: '/year2/the-game-never-ends.html', 16: '/year2/the-final-boss-going-live.html'
+    };
+    let gradeSeq = 0;
+    async function mountProjectGrading() {
+        const seq = ++gradeSeq;
+        const turnins = day.blocks.filter(x => x.type === 'turnin');
+        // A project day: it has the project sheet, or a chN_milestone turn-in. Older chapters name
+        // their project differently (Ch 1: ch1_milestone_setup, Ch 9: "Ch9-Profile App Assembly"),
+        // so the turn-in to grade is whichever one matches the chapter page's own grading panel.
+        if (inTest || !turnins.length || !(day.blocks.some(x => x.type === 'projectSheet') || turnins.some(x => /^ch\d+_milestone/i.test(x.examId || '')))) return;
+        const projectTurnin = turnins.find(x => /^ch\d+_milestone/i.test(x.examId || '')) || turnins[turnins.length - 1];
+        const page = String(projectTurnin.page || CHAPTER_PAGES[chapterData.chapter] || '').split(/[?#]/)[0];
+        if (!page) return;
+        let src = null;
+        try {
+            const html = await (await fetch(page, { credentials: 'same-origin' })).text();
+            src = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-chapter-project-id]');
+        } catch (e) { /* offline: no panel */ }
+        if (seq !== gradeSeq) return; // the student switched days
+        const tb = src && turnins.find(x => x.examId === src.dataset.examId);
+        if (!tb) return;
+        const anchor = pageBox.querySelectorAll('.gn-turnin')[turnins.indexOf(tb)];
+        if (!anchor) return;
+        const host = document.createElement('div');
+        host.className = 'gn-block';
+        host.innerHTML = '<div class="small text-muted"><i class="fas fa-spinner fa-spin me-1"></i>Loading the project grading tool&hellip;</div>';
+        anchor.after(host);
+        try {
+            const mod = await import('/js/student/project-grading.js?v=12');
+            if (seq !== gradeSeq || !host.isConnected) return;
+            host.className = src.className + ' mb-3';
+            [...src.attributes].filter(a => a.name.startsWith('data-')).forEach(a => host.setAttribute(a.name, a.value));
+            await mod.initProjectGrading(host);
+        } catch (e) {
+            if (!host.isConnected) return;
+            host.innerHTML = `<p class="small mb-0"><b>Grade your project:</b> do your Self-Assessment and Peer Review at the end of the <a href="${esc(page)}#project-grading-panel">chapter page</a>.</p>`;
+        }
     }
 
     // ---------- drag & drop: word bank blanks ----------
@@ -393,10 +446,10 @@
     // (chN_milestone) shows PENDING instead: its grade comes from the
     // self-assessment + signed peer review on the chapter page
     // (server/lib/csProjectGate.js, teacher 2026-11-19).
-    async function uploadTurnin(blockId, blk) {
+    async function uploadTurnin(blockId, blk, generated) {
         const b = day.blocks.find(x => x.id === blockId);
-        const folderMode = blk.querySelector(`#tk-${blockId}-folder`).checked;
-        const files = [...(folderMode ? blk.querySelector('.gn-folder') : blk.querySelector('.gn-file')).files]
+        const folderMode = !generated && blk.querySelector(`#tk-${blockId}-folder`).checked;
+        const files = (generated || [...(folderMode ? blk.querySelector('.gn-folder') : blk.querySelector('.gn-file')).files])
             .filter(f => f.name !== '.DS_Store' && !f.name.startsWith('._') && f.name !== 'Thumbs.db');
         const status = blk.querySelector('.gn-upload-status');
         const bar = blk.querySelector('.progress');
@@ -444,13 +497,40 @@
                 if (!r.ok) throw new Error('gradebook');
                 blockData(blockId).turnedIn = { at: new Date().toISOString(), files: ok };
                 changed();
-                say(`✅ Turned in ${ok} file${ok === 1 ? '' : 's'}${lastErr ? ` (some failed: ${lastErr})` : ''}.${held ? ' Next: on the chapter page, do your Self-Assessment and a Peer Review. Your grade shows PENDING until both are in.' : ''}`, 'text-success');
+                say(`✅ Turned in ${ok} file${ok === 1 ? '' : 's'}${lastErr ? ` (some failed: ${lastErr})` : ''}.${held ? (pageBox.querySelector(`[data-chapter-project-id][data-exam-id="${CSS.escape(b.examId || '')}"]`) ? ' Next: do your Self-Assessment and a Peer Review in the grading box right below this one (it is also at the end of the chapter page).' : ' Next: on the chapter page, do your Self-Assessment and a Peer Review.') + ' Your grade shows PENDING until both are in.' : ''}`, 'text-success');
+                window.dispatchEvent(new CustomEvent('assignment-uploaded', { detail: { examId: b.examId } }));
             } catch (e) { say('⚠️ Files uploaded, but the gradebook did not record it. Tell your teacher.', 'text-warning'); }
         } else {
             say(`❌ Upload failed: ${lastErr || 'unknown error'}. If it says "Not authorized," log out and back in, then try again.`, 'text-danger');
         }
         btn.disabled = false;
         setTimeout(() => bar.classList.add('d-none'), 2500);
+    }
+
+    // "Turn in my answers from this page" (teacher 2026-12-01): a worksheet done in the notebook
+    // is turned in as a small web page of the student's typed answers, through the same dropbox
+    // path as any file, so it lands in Needs Grading without a Google Doc or a screenshot.
+    function answersFile() {
+        const name = [user.first_name || user.firstName, user.last_name || user.lastName].filter(Boolean).join(' ') || studentId;
+        const parts = day.blocks.filter(x => x.type === 'fields').map(fb => {
+            const d = blockData(fb.id);
+            return `<h2>${esc(fb.title || fb.label || 'Worksheet')}</h2>` + fb.fields.map((f, i) => {
+                const a = String(d['f' + i] || '').trim();
+                return `<h3>${esc(f.label)}</h3><p class="${a ? '' : 'blank'}">${a ? esc(a).replace(/\n/g, '<br>') : '(blank)'}</p>`;
+            }).join('');
+        }).join('');
+        const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(name)} · Ch ${chapterData.chapter} Day ${day.day} answers</title>
+<style>body{font-family:system-ui,Arial,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1f2328}h1{font-size:22px}h2{font-size:18px;border-bottom:2px solid #1f2a44;padding-bottom:4px;margin-top:24px}h3{font-size:14px;color:#57606a;margin:16px 0 4px}p{margin:0 0 8px;white-space:normal}.blank{color:#cf222e}</style></head>
+<body><h1>${esc(chapterData.title || ('Chapter ' + chapterData.chapter))} · Day ${day.day}</h1><p><b>${esc(name)}</b> (${esc(studentId)}) · turned in ${esc(new Date().toLocaleString())}</p>${parts}</body></html>`;
+        return new File([html], `ch${chapterData.chapter}-day${day.day}-worksheet-answers.html`, { type: 'text/html' });
+    }
+    function turnInAnswers(blockId, blk) {
+        const fieldsBlocks = day.blocks.filter(x => x.type === 'fields');
+        const total = fieldsBlocks.reduce((n, fb) => n + fb.fields.length, 0);
+        const blank = fieldsBlocks.reduce((n, fb) => n + fb.fields.filter((f, i) => !String(blockData(fb.id)['f' + i] || '').trim()).length, 0);
+        if (blank && !confirm(`${blank} of your ${total} answers ${blank === 1 ? 'is' : 'are'} still blank.\n\nOK = turn it in anyway\nCancel = keep working`)) return;
+        changed();
+        uploadTurnin(blockId, blk, [answersFile()]);
     }
 
     // ---------- speech-to-text ----------
@@ -515,6 +595,8 @@
             rate.parentElement.querySelectorAll('button').forEach(x => { const on = x === rate; x.classList.toggle('btn-dark', on); x.classList.toggle('btn-outline-dark', !on); });
             return;
         }
+        const ans = t.closest('[data-turnin-answers]');
+        if (ans) { turnInAnswers(ans.dataset.turninAnswers, ans.closest('.gn-block')); return; }
         const up = t.closest('[data-upload]');
         if (up) { uploadTurnin(up.dataset.upload, up.closest('.gn-block')); return; }
         const add = t.closest('[data-addrow]');

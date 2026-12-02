@@ -10,7 +10,7 @@
   <link href="/css/bootstrap.min.css" rel="stylesheet"/>
   <link rel="stylesheet" href="/css/fontawesome.min.css">
   <script src="/wpr-practice/assets/standards.js?v=2"></script>
-  <script src="/wpr-practice/assets/report-pdf.js?v=4"></script>
+  <script src="/wpr-practice/assets/report-pdf.js?v=5"></script>
   <style>
     body { background: #eef1f5; min-height: 100vh; }
     .wrap { max-width: 1050px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
@@ -22,6 +22,9 @@
     .pill { font-size: .75rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; }
     .pill.joined { background: #e9ecef; color: #495057; } .pill.testing { background: #fff3cd; color: #7a5b00; } .pill.submitted { background: #d1f2e0; color: #0f5132; }
     .pill.paused { background: #cff4fc; color: #055160; } .pill.waiting { background: #fff; color: #6c757d; border: 1px dashed #adb5bd; }
+    .used { display: inline-grid; gap: 3px; justify-items: center; } .meter { width: 84px; height: 5px; background: #e3e7ee; border-radius: 3px; overflow: hidden; }
+    .meter i { display: block; height: 100%; background: #4c7cf0; border-radius: 3px; } .meter i.full { background: #c2410c; } .meter i.fast { background: #a21caf; }
+    .chip-fast { font-size: .7rem; font-weight: 800; padding: .05rem .45rem; border-radius: 999px; background: #fae8ff; color: #86198f; margin-left: .3rem; }
   </style>
 </head>
 <body>
@@ -348,6 +351,16 @@ Answer: False"></textarea>
   const isSafety = it => it.topic === 'safety' || it.indicator === '1.2.4';
   const mins = sec => `${Math.round(sec / 60)} min`;
   const TIME_LABEL = { 1: 'Standard time', 1.5: 'Time and a half', 2: 'Double time' };
+  // Time used (teacher request 2026-12-01): start to submit, without breaks. "Very fast" = the student submitted
+  // after using under a quarter of their time, which often means guessing. Untimed tests show the time only.
+  const veryFast = s => s.status === 'submitted' && s.endReason === 'student' && s.secondsAllowed > 0 && s.secondsUsed != null && s.secondsUsed < s.secondsAllowed / 4;
+  const FAST_CHIP = '<span class="chip-fast" title="Submitted after using under a quarter of their time">very fast</span>';
+  function usedCell(s) {
+    if (s.secondsUsed == null || (s.status !== 'testing' && s.status !== 'submitted')) return '';
+    const p = s.secondsAllowed ? Math.min(100, Math.round(100 * s.secondsUsed / s.secondsAllowed)) : null;
+    const top = s.status === 'testing' ? `<b>${fmtLeft(s.secondsUsed)}</b> <span class="small text-muted">so far</span>` : `<b>${fmtLeft(s.secondsUsed)}</b>${veryFast(s) ? FAST_CHIP : ''}`;
+    return `<span class="used"><span>${top}</span>${p == null ? '' : `<span class="meter"><i class="${p >= 100 ? 'full' : veryFast(s) ? 'fast' : ''}" style="width:${p}%"></i></span>`}${s.pausedSeconds ? `<span class="small text-muted">+ ${fmtLeft(s.pausedSeconds)} break, not counted</span>` : ''}</span>`;
+  }
   // A student's time button, and under their row the choices, while it's open (untimed tests have neither)
   function timeCell(s) {
     if (s.status === 'submitted') return `<span class="small text-muted">${mins(s.secondsAllowed)}</span>`;
@@ -397,7 +410,7 @@ Answer: False"></textarea>
     const done = st.filter(s => s.status === 'submitted');
     // On a class list, the students who haven't joined yet are in the list too (status 'waiting')
     const sorted = [...st, ...(data.notJoined || [])].sort((a, b) => (a.lastName + a.firstName).localeCompare(b.lastName + b.firstName));
-    const timed = data.timed !== false, cols = timed ? 10 : 8;
+    const timed = data.timed !== false, cols = timed ? 11 : 9;
     const testing = st.filter(s => s.status === 'testing').length;
     screen.innerHTML = `
       ${data.endedAt ? `<div class="alert alert-warning"><i class="fas fa-hourglass-half me-1"></i><strong>Test ended at ${clock(data.endedAt)}.</strong> Students can see their answers and save their report until <strong>${clock(data.expiresAt)}</strong>. Then everything is erased, including this page. Download what you need now.</div>` : ''}
@@ -431,12 +444,13 @@ Answer: False"></textarea>
         ${done.length ? `<div><span class="fs-3 fw-bold">${Math.round(done.reduce((s, x) => s + scoreOf(x.result), 0) / done.length)}%</span> class average</div>` : ''}
       </div>
       <div class="table-responsive mb-3"><table class="table table-sm align-middle mb-0">
-        <thead class="table-light"><tr><th>Student</th><th>ID</th><th class="num">Status</th>${timed ? '<th class="num">Time left</th><th class="num">Time allowed</th>' : ''}<th class="num">Supports</th><th class="num">Answered</th><th class="num">Correct</th><th class="num">Score</th><th class="num">Left test</th></tr></thead>
+        <thead class="table-light"><tr><th>Student</th><th>ID</th><th class="num">Status</th>${timed ? '<th class="num">Time left</th><th class="num">Time allowed</th>' : ''}<th class="num" title="Start to submit. Breaks and time out of the test don't count.">Time used</th><th class="num">Supports</th><th class="num">Answered</th><th class="num">Correct</th><th class="num">Score</th><th class="num">Left test</th></tr></thead>
         <tbody>${sorted.length ? sorted.map(s => `<tr>
           <td class="fw-bold">${esc(s.lastName)}, ${esc(s.firstName)}</td><td>${esc(s.studentId)}</td>
           <td class="num"><span class="pill ${s.paused ? 'paused' : s.status}">${s.paused ? 'paused' : s.status === 'waiting' ? 'not joined' : s.status}</span></td>
           ${timed ? `<td class="num">${s.status === 'testing' ? fmtLeft(s.secondsLeft) : ''}</td>` : ''}
           ${timed ? `<td class="num">${timeCell(s)}</td>` : ''}
+          <td class="num">${usedCell(s)}</td>
           <td class="num">${supCell(s)}</td>
           <td class="num">${s.result ? s.result.answered : s.status === 'waiting' ? '' : s.answeredSoFar}</td>
           <td class="num">${s.result ? s.result.correct : ''}</td>
@@ -474,12 +488,12 @@ Answer: False"></textarea>
   const allowed = s => data.timed === false ? 'Untimed' : `${Math.round(s.secondsAllowed / 60)} minutes`;
 
   function summaryCsv() {
-    const rows = [['Last name', 'First name', 'Student ID', 'Answered', 'Correct', 'Total questions', 'Score %', 'Accuracy % (of answered)', 'Times left test', 'How it ended', 'Time allowed', 'Read aloud', 'Break time', 'Let back in']];
+    const rows = [['Last name', 'First name', 'Student ID', 'Answered', 'Correct', 'Total questions', 'Score %', 'Accuracy % (of answered)', 'Times left test', 'How it ended', 'Time allowed', 'Time used (minutes)', 'Very fast', 'Read aloud', 'Break time', 'Let back in']];
     finished().forEach(s => rows.push([s.lastName, s.firstName, s.studentId, s.result.answered, s.result.correct, s.result.total, scoreOf(s.result), pct(s.result.correct, s.result.answered), s.violations, endedBy(s), allowed(s),
-      s.readAloud ? 'Yes' : 'No', s.pausedSeconds ? fmtLeft(s.pausedSeconds) : '', s.reopened || '']));
+      s.secondsUsed == null ? '' : (s.secondsUsed / 60).toFixed(1), veryFast(s) ? 'Yes' : '', s.readAloud ? 'Yes' : 'No', s.pausedSeconds ? fmtLeft(s.pausedSeconds) : '', s.reopened || '']));
     // On a class list, who still needs to take it (makeups)
     [...(data.notJoined || [])].sort((a, b) => (a.lastName + a.firstName).localeCompare(b.lastName + b.firstName))
-      .forEach(s => rows.push([s.lastName, s.firstName, s.studentId, '', '', '', '', '', '', 'Did not take the test', '', '', '', '']));
+      .forEach(s => rows.push([s.lastName, s.firstName, s.studentId, '', '', '', '', '', '', 'Did not take the test', '', '', '', '', '', '']));
     download(`wpr-practice-summary-${data.code}-${stamp()}.csv`, csv(rows), 'text/csv');
   }
   function itemsCsv() {
@@ -546,7 +560,7 @@ Answer: False"></textarea>
     btn.disabled = true; btn.textContent = 'Making the reports…';
     try {
       const list = finished().map(s => ({
-        report: { initials: initialsOf(s), teacher: data.teacher, code: data.code, label: data.label, submittedAt: s.submittedAt, violations: s.violations, endReason: s.endReason },
+        report: { initials: initialsOf(s), teacher: data.teacher, code: data.code, label: data.label, submittedAt: s.submittedAt, violations: s.violations, endReason: s.endReason, secondsUsed: s.secondsUsed, secondsAllowed: s.secondsAllowed },
         result: { answered: s.result.answered, correct: s.result.correct, total: s.result.total, review: s.items.filter(it => it.right !== null) }
       }));
       (await WprReport.build(list)).save(`wpr-practice-student-reports-${data.code}-${stamp()}.pdf`);
@@ -562,6 +576,8 @@ Answer: False"></textarea>
     const sortedScores = [...scores].sort((a, b) => a - b);
     const median = sortedScores.length ? sortedScores[Math.floor((sortedScores.length - 1) / 2)] : 0;
     const passing = scores.filter(x => x >= 75).length;
+    const usedList = st.map(s => s.secondsUsed).filter(x => x != null).sort((a, b) => a - b);
+    const medUsed = usedList.length ? usedList[Math.floor((usedList.length - 1) / 2)] : null;
     // Score histogram: 10-point bins, with the 70s split at 75 so green starts at passing (teacher 2026-11-17)
     const RANGES = [[0, 9], [10, 19], [20, 29], [30, 39], [40, 49], [50, 59], [60, 69], [70, 74], [75, 79], [80, 89], [90, 100]];
     const bins = RANGES.map(() => 0);
@@ -593,7 +609,7 @@ Answer: False"></textarea>
     return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>WPR Practice Report ${esc(data.code)}</title>
       <style>body{font-family:Arial,Helvetica,sans-serif;color:#212529;margin:28px;max-width:800px} h1{font-size:22px;margin:0} h2{font-size:16px;margin:24px 0 8px;border-bottom:2px solid #1f2a44;padding-bottom:4px}
       .stats{display:flex;gap:28px;flex-wrap:wrap;margin:14px 0} .stats b{display:block;font-size:26px} table{border-collapse:collapse;width:100%;font-size:12px} th,td{border:1px solid #dee2e6;padding:5px 7px;text-align:left;vertical-align:top} th{background:#f1f3f5}
-      .num{text-align:center} .noprint{margin-bottom:16px} @media print{.noprint{display:none}} tr{page-break-inside:avoid} ${CHIP_CSS}
+      .num{text-align:center} .noprint{margin-bottom:16px} @media print{.noprint{display:none}} tr{page-break-inside:avoid} ${CHIP_CSS} .chip-fast{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;background:#fae8ff;color:#86198f;margin-left:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .grow{display:flex;align-items:center;gap:10px;margin:4px 0;font-size:12px;page-break-inside:avoid} .glabel{flex:1} .gcount{width:62px;text-align:right;color:#6c757d;font-size:11px}
       .gbar{position:relative;width:230px;height:17px;border:1px solid #9aa4b2;flex:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .gfill{position:absolute;inset:0;background:${STD.GRADIENT_CSS};-webkit-print-color-adjust:exact;print-color-adjust:exact} .gempty{position:absolute;top:0;bottom:0;right:0;background:#fff}
@@ -602,15 +618,16 @@ Answer: False"></textarea>
       <div class="noprint"><button onclick="window.print()" style="font-size:15px;padding:8px 16px;font-weight:700">Print or save as PDF</button></div>
       <h1>WPR Practice Test: Class Report</h1>
       <div style="color:#6c757d;font-size:13px">${esc(data.teacher || '')}${data.teacher ? ' · ' : ''}${new Date(data.createdAt).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · ${esc(data.label)} · Class code ${esc(data.code)}</div>
-      <div class="stats"><div><b>${st.length}</b>students finished</div><div><b>${avg}%</b>class average</div><div><b>${median}%</b>median</div><div><b>${passing} of ${st.length}</b>scored 75% or higher</div></div>
+      <div class="stats"><div><b>${st.length}</b>students finished</div><div><b>${avg}%</b>class average</div><div><b>${median}%</b>median</div><div><b>${passing} of ${st.length}</b>scored 75% or higher</div>${medUsed == null ? '' : `<div><b>${Math.round(medUsed / 60)} min</b>median time used</div>`}</div>
       <h2>Score distribution</h2>${hist}<div style="font-size:11px;color:#6c757d">${scoreNote()} Green bars are 75% and up (passing).</div>
       <h2>By state standard</h2><div class="glegend">Percent right of all the answers your class gave. Bars run red (failing) to green (passing); the dark line is 75%, passing. If your printout has no color, turn on "Background graphics" in the print settings.</div>
       ${byStd.filter(x => x.seen).map(x => `<div class="gstd">${gbar(`${x.id} ${esc(x.name)}`, x.right, x.seen, 0, true)}` + x.indicators.filter(i => i.seen).map(i => gbar(`${i.id} ${esc(i.name)}`, i.right, i.seen, 22, false)).join('') + '</div>').join('')}
       <div style="margin-top:14px">${standardsTable(byStd)}</div>
       <h2>Most-missed questions</h2>${missed.length ? `<table><thead><tr><th>Question</th><th>Correct answer</th><th class="num">Missed</th></tr></thead><tbody>${missed.map(m => `<tr><td>${esc(m.q)}</td><td>${esc(m.answer)}</td><td class="num">${m.wrong} of ${m.seen}</td></tr>`).join('')}</tbody></table>` : '<p style="font-size:13px">Not enough overlap yet. Each student gets a different random set of questions, so this fills in with larger classes.</p>'}
-      <h2>Students</h2><table><thead><tr><th>Student</th><th>ID</th><th class="num">Answered</th><th class="num">Correct</th><th class="num">Score</th><th class="num">Left test</th><th>How it ended</th><th class="num">Time allowed</th></tr></thead><tbody>
-      ${st.map(s => `<tr><td>${esc(s.lastName)}, ${esc(s.firstName)}</td><td>${esc(s.studentId)}</td><td class="num">${s.result.answered}</td><td class="num">${s.result.correct}</td><td class="num"><b>${scoreOf(s.result)}%</b></td><td class="num">${s.violations}</td><td>${endedBy(s)}</td><td class="num">${allowed(s)}</td></tr>`).join('')}
-      </tbody></table></body></html>`;
+      <h2>Students</h2><table><thead><tr><th>Student</th><th>ID</th><th class="num">Answered</th><th class="num">Correct</th><th class="num">Score</th><th class="num">Left test</th><th>How it ended</th><th class="num">Time allowed</th><th class="num">Time used</th></tr></thead><tbody>
+      ${st.map(s => `<tr><td>${esc(s.lastName)}, ${esc(s.firstName)}</td><td>${esc(s.studentId)}</td><td class="num">${s.result.answered}</td><td class="num">${s.result.correct}</td><td class="num"><b>${scoreOf(s.result)}%</b></td><td class="num">${s.violations}</td><td>${endedBy(s)}</td><td class="num">${allowed(s)}</td><td class="num">${s.secondsUsed == null ? '' : fmtLeft(s.secondsUsed)}${veryFast(s) ? FAST_CHIP : ''}</td></tr>`).join('')}
+      </tbody></table>
+      <div style="font-size:11px;color:#6c757d;margin-top:4px">Time used runs from start to submit; breaks and time out of the test don't count.${st.some(veryFast) ? ' <i>Very fast</i> means the student submitted after using under a quarter of their time, which often means guessing.' : ''}</div></body></html>`;
   }
 
   screen.addEventListener('click', async (e) => {

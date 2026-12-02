@@ -155,7 +155,9 @@ async function loadCurrentPeriod() {
         if (resume) { startHeadcount(false); return; }
         refreshTally();
     } catch (e) {
-        periodLabel.textContent = 'Failed to load period';
+        periodLabel.textContent = /not authorized|401/i.test(e.message) ? 'Login expired: log in again' : 'Failed to load period';
+        rosterError = e.message || 'network error';
+        renderNameList();
     }
 }
 
@@ -168,10 +170,11 @@ async function refreshTally() {
         document.getElementById('tallyPresent').textContent = rows.filter(r => r.status === 'present').length;
         document.getElementById('tallyTardy').textContent = rows.filter(r => r.status === 'tardy').length;
         document.getElementById('tallyAbsent').textContent = rows.filter(r => !r.status).length;
+        rosterError = null;
         renderNameList();
         renderRosterTable();
         renderHeadcount();
-    } catch (e) { /* tally is a convenience, not critical */ }
+    } catch (e) { rosterError = e.message || 'network error'; renderNameList(); }
 }
 
 function renderRosterTable() {
@@ -191,7 +194,17 @@ function renderRosterTable() {
     }).join('');
 }
 
+// Why the list is empty, shown in the list itself (teacher 2026-11-30: on her phone the names just didn't
+// show up -- a failed roster load used to leave it silently blank).
+let rosterError = null;
 function renderNameList() {
+    if (!currentPeriod) { nameList.innerHTML = '<div class="list-group-item text-muted small">Pick a period at the top first.</div>'; return; }
+    if (rosterError) {
+        nameList.innerHTML = /not authorized|401/i.test(rosterError)
+            ? '<div class="list-group-item small text-danger fw-bold">Your login expired on this device. <a href="/login.html">Log in again</a>, then come back.</div>'
+            : `<div class="list-group-item small text-danger">Couldn't load the names (${rosterError}). <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="rosterRetry">Try again</button></div>`;
+        return;
+    }
     const q = nameSearch.value.trim().toLowerCase();
     const filtered = q
         ? currentRoster.filter(r => `${r.first_name} ${r.last_name}`.toLowerCase().includes(q))
@@ -270,7 +283,12 @@ input.addEventListener('keydown', (e) => {
 // An iPad, iPhone or laptop camera can read the ID instead of a scanner
 addCameraScan(input, handleScan);
 
+// A phone or tablet has no USB scanner: keeping the scan box focused would hold the on-screen keyboard
+// up over the name list. On touch screens, skip the refocusing and open the name list right away.
+const TOUCH = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 document.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'rosterRetry') { rosterError = null; nameList.innerHTML = '<div class="list-group-item text-muted small">Loading…</div>'; loadCurrentPeriod(); return; }
+    if (TOUCH) return;
     if (noIdPanelOpen || noIdPanel.contains(e.target) || e.target === noIdToggle) return;
     if (rosterPanel.contains(e.target) || e.target === rosterToggle) return;
     if (hcPanel.contains(e.target)) return;
@@ -278,7 +296,7 @@ document.addEventListener('click', (e) => {
     if (document.activeElement !== input) focusInput();
 });
 setInterval(() => {
-    if (noIdPanelOpen || pendingOverrideStudentId) return;
+    if (TOUCH || noIdPanelOpen || pendingOverrideStudentId) return;
     if (document.activeElement !== input) focusInput();
 }, 2000);
 
@@ -366,4 +384,10 @@ rosterToggle.addEventListener('click', () => {
 });
 
 loadCurrentPeriod();
-focusInput();
+if (TOUCH) {
+    noIdPanelOpen = true;
+    noIdPanel.classList.remove('d-none');
+    nameList.innerHTML = '<div class="list-group-item text-muted small">Loading names…</div>';
+} else {
+    focusInput();
+}

@@ -666,12 +666,18 @@ code, .code, .font-monospace {
   color: var(--tertiary-color) !important; 
   font-family: var(--font-family-monospace) !important;
 }
+/* Code students TYPE from (no copy/paste): the Git Bash look of the practice
+   Git Terminal (year2/git-terminal.html), near-black with light text. Teacher
+   2026-12-02: the old pale sage-on-lavender was hard to read. Colored spans
+   inside a block (VS Code dark-theme colors) keep their own color. */
 pre {
-  font-family: var(--font-family-monospace) !important;
+  font-family: Consolas, "Cascadia Mono", "Lucida Console", Menlo, var(--font-family-monospace) !important;
   -webkit-user-select: none;
   user-select: none;
-  background-color: var(--accent-slate-10) !important;
-  color: var(--tertiary-color) !important;
+  background-color: #0c0c0c !important;
+  color: #e6e6e6 !important;
+  border-color: #3a3a3a !important;
+  line-height: 1.5;
 }
 
 /* Enforce code-block look everywhere (override any Bootstrap utility classes like .bg-dark/.text-light) */
@@ -679,9 +685,25 @@ pre,
 pre code,
 pre[class],
 pre[class] code {
-  background-color: var(--accent-slate-10) !important;
-  color: var(--tertiary-color) !important;
+  background-color: #0c0c0c !important;
+  color: #e6e6e6 !important;
 }
+pre code { font-family: inherit !important; }
+
+/* Dark "terminal" panels written as .bg-dark.font-monospace (Ch 11's CLI Crash
+   Course and a few WD1 examples): .font-monospace's transparent background above
+   was beating .bg-dark, leaving pale text on white. Same look as the pre blocks,
+   with the practice terminal's blue for // comments and green for commands. */
+.bg-dark.font-monospace {
+  background-color: #0c0c0c !important;
+  color: #e6e6e6 !important;
+  font-family: Consolas, "Cascadia Mono", "Lucida Console", Menlo, var(--font-family-monospace) !important;
+  line-height: 1.55;
+}
+.bg-dark.font-monospace * { color: #e6e6e6 !important; font-family: inherit !important; }
+.bg-dark.font-monospace .text-info { color: #3a96dd !important; }
+.bg-dark.font-monospace .text-warning { color: #16c60c !important; }
+.bg-dark.font-monospace.text-warning, .bg-dark.font-monospace.text-warning * { color: #f9f1a5 !important; }
 
 
 

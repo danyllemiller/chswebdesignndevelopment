@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Git Terminal (practice) | Web Design 2</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="/css/dacStyleSheets.css?v=2.1" rel="stylesheet"/>
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=29"></script>
+  <style>
+    #gt-term { background:#0c0c0c; color:#cccccc; font:14px/1.45 Consolas,"Cascadia Mono","Lucida Console",Menlo,monospace; border-radius:8px; padding:10px 12px; height:62vh; min-height:380px; overflow-y:auto; cursor:text; }
+    .gt-line { white-space:pre-wrap; word-break:break-word; min-height:1.45em; }
+    .gt-user { color:#16c60c; } .gt-mingw { color:#b148c6; } .gt-path { color:#c19c00; } .gt-branch { color:#3a96dd; }
+    .gt-dir { color:#3b78ff; font-weight:600; } .gt-err { color:#e74856; } .gt-ok { color:#16c60c; } .gt-hint { color:#c19c00; } .gt-head { color:#3a96dd; }
+    .gt-tip { color:#9cdcfe; font-style:italic; } .gt-dollar { color:#cccccc; }
+    #gt-inputrow { display:flex; gap:.5ch; } #gt-input { flex:1; background:transparent; border:0; outline:0; color:#fff; font:inherit; padding:0; caret-color:#fff; }
+    .gt-overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:2000; display:flex; align-items:center; justify-content:center; padding:2vh 2vw; }
+    .gt-overlay[hidden] { display:none; }
+    .gt-win { background:#fff; border-radius:8px; width:min(900px,96vw); max-height:94vh; display:flex; flex-direction:column; box-shadow:0 10px 40px rgba(0,0,0,.35); overflow:hidden; }
+    .gt-win-head { background:#f3f3f3; border-bottom:1px solid #ddd; padding:6px 10px; display:flex; align-items:center; gap:8px; font-size:13px; }
+    #gt-ed-text { width:100%; height:62vh; border:0; resize:none; font:14px/1.45 Consolas,"Lucida Console",Menlo,monospace; padding:10px; outline:0; }
+    #gt-pv-frame { width:100%; height:78vh; border:0; background:#fff; }
+    .gh-avatar { display:inline-flex; width:26px; height:26px; border-radius:50%; background:#24292f; color:#fff; align-items:center; justify-content:center; font-size:13px; font-weight:700; }
+    .gh-repo-row { border-bottom:1px solid #e5e7eb; padding:8px 2px; cursor:pointer; } .gh-repo-row:hover { background:#f6f8fa; }
+    .gh-file { border:1px solid #d0d7de; border-radius:6px; overflow:hidden; } .gh-file-head { background:#f6f8fa; border-bottom:1px solid #d0d7de; padding:6px 10px; }
+    .gh-row { padding:5px 10px; border-top:1px solid #eaeef2; font-size:14px; cursor:pointer; } .gh-row:hover { background:#f6f8fa; }
+    .gh-code { background:#f6f8fa; padding:8px 10px; font-size:12.5px; white-space:pre-wrap; border-radius:6px; }
+    .gh-md h3,.gh-md h4,.gh-md h5 { font-weight:700; margin:.6rem 0 .3rem; } .gh-md h3 { font-size:1.2rem; border-bottom:1px solid #eaeef2; padding-bottom:.2rem; } .gh-md h4 { font-size:1.05rem; }
+    .gh-quick { border:1px solid #54aeff; background:#ddf4ff; border-radius:6px; padding:10px; }
+    .gh-commit { border-bottom:1px solid #eaeef2; padding:6px 2px; }
+    .gt-check { font-size:14px; padding:2px 0; } .gt-check.done { color:#1a7f37; }
+    .gt-cheat code { font-size:12.5px; } .gt-cheat pre { background:#0c0c0c; color:#ddd; padding:8px 10px; border-radius:6px; font-size:12.5px; white-space:pre-wrap; }
+  </style>
+</head>
+<body class="bg-white">
+  <div class="container-fluid sticky-top px-0 no-print"><div id="nav-placeholder"></div></div>
+
+  <section class="container-ultrawide my-4">
+    <a href="/year2/the-cloud-collaboration-hosting.html" class="small fw-bold text-decoration-none">&laquo; Back to Chapter 11: The Cloud</a>
+    <h1 class="text-primary fw-bold mt-2 mb-1">Git Terminal <span class="fs-5 text-secondary fw-normal">(practice)</span></h1>
+    <p class="text-secondary mb-3">Git Bash and GitHub in your browser, so you can do the Chapter 11 milestones on a Chromebook or any classroom computer. Your work saves to your class login: start at school, finish at home.</p>
+    <div class="alert alert-info small py-2">
+      <b>Practice GitHub:</b> github.com is blocked on school Chromebooks, so this page has its own pretend GitHub (the tab on the right). Type the same commands as the chapter page; any <code>https://github.com/…</code> address you type here goes to Practice GitHub. Paste works with <b>Ctrl + V</b> here.
+    </div>
+
+    <div class="row g-3">
+      <div class="col-xl-7">
+        <div id="gt-term" aria-label="Git Bash practice terminal">
+          <div id="gt-out"></div>
+          <div class="gt-line" id="gt-prompt"></div>
+          <div id="gt-inputrow"><span class="gt-dollar">$</span><input id="gt-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type a command"></div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+          <button class="btn btn-sm btn-outline-primary" id="gt-upload-btn" title="Adds files from your Chromebook or computer into the folder the terminal is in right now">⬆ Upload files into this folder</button>
+          <input type="file" id="gt-upload" multiple hidden>
+          <button class="btn btn-sm btn-outline-secondary" id="gt-reset">Start over</button>
+          <span id="gt-status" class="small text-muted"></span>
+        </div>
+      </div>
+
+      <div class="col-xl-5">
+        <ul class="nav nav-tabs" role="tablist">
+          <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-gh" type="button">Practice GitHub</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-checks" type="button">Milestone checks</button></li>
+          <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-help" type="button">Commands</button></li>
+        </ul>
+        <div class="tab-content border border-top-0 rounded-bottom p-3" style="min-height:62vh;">
+          <div class="tab-pane fade show active" id="tab-gh"><div id="gh-body"></div></div>
+          <div class="tab-pane fade" id="tab-checks">
+            <p class="small text-muted mb-2">These update by themselves as you work. <b>To turn in a milestone:</b> take a screenshot that shows your terminal and this list, then upload it to that milestone's dropbox on the Chapter 11 page.<br>
+              <b>Chromebook:</b> Ctrl + Shift + <span title="the Show windows key (a rectangle with two lines), above the 6">Show windows</span>, then drag a box. <b>Windows:</b> Windows + Shift + S.</p>
+            <div id="gt-checks"></div>
+          </div>
+          <div class="tab-pane fade gt-cheat small" id="tab-help">
+            <p class="mb-2">Every step is also on the <a href="/year2/the-cloud-collaboration-hosting.html">Chapter 11 page</a>. Use <b>↑</b> for your last command and <b>Tab</b> to finish a file name.</p>
+            <h6 class="fw-bold">Milestone 1 · build the folder</h6>
+<pre>cd ~/Desktop
+git clone https://github.com/danyllemiller/web2-agency-starter.git
+cp -r web2-agency-starter/ch11-the-cloud/day1-portfolio-repo portfolio-repo
+cd portfolio-repo
+mkdir js
+touch js/main.js
+ls -R</pre>
+            <h6 class="fw-bold">Milestone 2 · 3 commits with your name</h6>
+<pre>git init
+git config user.name "Your First Last"
+git config user.email "the email you used for GitHub"
+git add .
+git commit -m "Add js folder and main.js"
+notepad index.html        (change the h1 to your name, Save)
+git add .
+git commit -m "Change headline to Your Name"
+notepad js/main.js        (line 1: // main script by First L.)
+git add .
+git commit -m "Sign main.js with my name"
+git log</pre>
+            <h6 class="fw-bold">Milestone 3 · push to Practice GitHub</h6>
+            <p class="mb-1">Practice GitHub tab → sign in → <b>New</b> → name it <code>portfolio-repo</code>, Public, nothing checked → <b>Create repository</b> → <b>Copy</b> the address. Then:</p>
+<pre>git remote add origin https://github.com/YOUR-USERNAME/portfolio-repo.git
+git branch -M main
+git push -u origin main</pre>
+            <h6 class="fw-bold">Milestone 4 · the Hosting Recommendation README</h6>
+<pre>cd ~/Desktop/web2-agency-starter
+git pull
+cp ch11-the-cloud/day5-readme/README.md ~/Desktop/portfolio-repo/
+cd ~/Desktop/portfolio-repo
+notepad README.md         (fill in the 3 ______ lines, Save)
+git add README.md
+git commit -m "Add hosting recommendation to README"
+git push</pre>
+            <h6 class="fw-bold">Project · Part A (your 3 Year 1 files)</h6>
+            <p class="mb-1">Download 3 Year 1 files from Google Drive to your Chromebook. In the terminal, <code>cd ~/Desktop/portfolio-repo</code>, then click <b>⬆ Upload files into this folder</b>. Rename and sort them:</p>
+<pre>mv "About Me.html" about-me.html
+mv My-Logo.PNG assets/my-logo.png
+git add .
+git commit -m "Finalized Portfolio V1"
+git push</pre>
+            <p class="mb-1">No Year 1 files? Use the 3 pages in <code>~/Desktop/web2-agency-starter/ch11-the-cloud/day4-link-hunt</code> (cp them in, then rename).</p>
+            <h6 class="fw-bold">Project · Part B (peer clone)</h6>
+<pre>cd ~/Desktop
+git clone https://github.com/PARTNERS-USERNAME/portfolio-repo.git peer-review
+start peer-review/index.html</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="gt-overlay" id="gt-editor" hidden>
+    <div class="gt-win" role="dialog" aria-label="Notepad">
+      <div class="gt-win-head"><b id="gt-ed-title">Notepad</b><span id="gt-ed-msg" class="text-success ms-2"></span>
+        <span class="ms-auto"></span><button class="btn btn-sm btn-primary" id="gt-ed-save">Save (Ctrl+S)</button><button class="btn btn-sm btn-outline-secondary" id="gt-ed-close">Save and close</button></div>
+      <textarea id="gt-ed-text" spellcheck="false"></textarea>
+    </div>
+  </div>
+  <div class="gt-overlay" id="gt-preview" hidden>
+    <div class="gt-win" role="dialog" aria-label="Page preview">
+      <div class="gt-win-head"><b id="gt-pv-title">Preview</b><span class="ms-auto"></span><button class="btn btn-sm btn-outline-secondary" id="gt-pv-close">Close</button></div>
+      <iframe id="gt-pv-frame" sandbox="allow-scripts" title="Page preview"></iframe>
+    </div>
+  </div>
+
+  <div id="footer-placeholder"></div>
+  <script type="module" src="/js/git-terminal.js?v=1"></script>
+</body>
+</html>

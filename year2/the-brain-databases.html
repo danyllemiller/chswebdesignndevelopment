@@ -17,7 +17,7 @@
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400;500;600;700&family=Source+Code+Pro:wght@400;600&family=Gochi+Hand&display=swap" rel="stylesheet"/>
   
-  <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet"/>
+  <link href="/css/dacStyleSheets.css?v=2.1" rel="stylesheet"/>
   <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
   
   <!-- Security Guard: Kicks out anyone not logged in -->
@@ -478,9 +478,21 @@ if (savedScore !== null) {
         </div>
 
         <!-- GRADED LAB 1 CARD -->
-        <div class="card border-success shadow-sm my-4 text-start">
-            <div class="card-header bg-success text-white fw-bold">Milestone 1: The CRUD App Audit [25 pts]</div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="ws14a-card">
+            <div class="card-header bg-success text-white fw-bold">Worksheet: CRUD &amp; Describing the Database [25 pts]</div>
             <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this worksheet takes the place of Milestone 1. It works on a Chromebook, at home, or on paper.</p>
+                <p class="mb-2"><strong>Where:</strong> type your answers in your <strong>Guided Notebook, Day 2</strong> (they save as you type), or ask Ms. Miller for the paper copy.</p>
+                <p class="mb-2">Use the chapter page (The Amnesia Problem, Describing the Database, Analyzing Database Types, and Bridging the Gap) and your notes. Answer in complete sentences. Questions 1–10 are 2 points each; question 11 is 5 points.</p>
+                <ol class="mb-3"><li class="mb-1">Cody&#x27;s Chapter 10 high score lived in a JavaScript variable. What happens to it when he reloads the page, and why? What solves this &quot;amnesia problem&quot;? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Local Storage keeps Cody&#x27;s score after a reload. Why is it still not good enough for ByteBox&#x27;s leaderboard? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What does each letter of CRUD stand for? Give one real action from an app you use for each. <span class="text-muted">(2 pts)</span></li><li class="mb-1">In a library system, who does each CRUD action (a librarian or a patron), and what do they do? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a database schema? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Pick the best data type for each: a username, a high score, a date of birth, and &quot;is a premium member.&quot; <span class="text-muted">(2 pts)</span></li><li class="mb-1">What are the two rules for a primary key? Give a real-life example of one. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a foreign key? How does a row in HighScores &quot;know&quot; which player earned it? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Give one strength and one good use for a SQL (relational) database and for a NoSQL (document) database. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a cloud-hosted database or Backend-as-a-Service (like Firebase or Supabase)? Why would ByteBox use one? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Design check (5 pts): Describe the two tables for Cody&#x27;s leaderboard. For each table give its name, at least 3 columns with data types, and its primary key. Then name the foreign key that links them and which table it points to. <span class="text-muted">(5 pts)</span></li></ol>
+                <p class="mb-3 text-danger fw-bold">Turn In: in the Notebook Day 2 Turn In box, click Turn in my answers from this page. Did it on paper? Upload a photo of it there instead.</p>
+                <a href="/student/notes.html?chapter=14&amp;day=2&amp;turnin=Worksheet%3A%20CRUD%20%26%20Describing%20the%20Database%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 2</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 text-start">
+            <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 1: The CRUD App Audit (not graded for the class this year)</div>
+            <div class="card-body small p-4">
+                <details><summary class="fw-bold text-primary mb-2">Show the steps (only for the Library Database project option)</summary>
                 <p><strong>Objective:</strong> Define the four pillars of data using real-world platform analysis — then apply the same four actions to the Library Database system your labs build across this chapter.</p>
                 <p class="mb-3"><strong>Time:</strong> about 25 minutes · <strong>You need:</strong> a Google Doc · <strong>Turn in:</strong> 1 PDF</p>
 
@@ -513,10 +525,10 @@ if (savedScore !== null) {
                 </table></div>
 
                 <h6 class="fw-bold mt-3">Step 4 · Turn in</h6>
-                <p class="mb-2">In your doc: <strong>File → Download → PDF Document (.pdf)</strong>. Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Downloads → your PDF → <strong>Upload to Teacher Server</strong>.</p>
+                <p class="mb-1">In your doc: <strong>File → Download → PDF Document (.pdf)</strong>. Independent-study project path: nothing to upload for this step this year.</p>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ all 4 CRUD rows filled in for your app, each a real user action · ☐ all 4 rows filled in for the Library, with who and what · ☐ every action matches the right letter (Create adds, Read looks, Update changes, Delete removes)</p>
-                <p class="mb-3 text-danger fw-bold">Turn In: Upload your Google Doc as a PDF (both CRUD tables).</p>
-                <a href="/student/notes.html?chapter=14&amp;day=2&amp;turnin=Milestone%201%3A%20The%20CRUD%20App%20Audit%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 2</a>
+                <p class="mb-3 text-muted fw-bold">Not graded for the class this year (independent-study project path only).</p>
+            </details>
             </div>
         </div>
 
@@ -736,9 +748,20 @@ WHERE id = 101;
         </div>
 
         <!-- GRADED LAB 2 CARD -->
-        <div class="card border-success shadow-sm my-4 text-start">
-            <div class="card-header bg-success text-white fw-bold">Milestone 2: The Schema Architect Lab [25 pts]</div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc14-schema-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Cody&#x27;s Leaderboard Tables [25 pts]</div>
             <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this takes the place of Milestone 2. It runs a real database right in your browser, so it works on a Chromebook. No Notepad or DB Fiddle needed.</p>
+                <p class="mb-3">ByteBox's new developer wrote the tables for Competitive Cody's online leaderboard, and the database won't build them: a missing primary key, tables in the wrong order, and comma mistakes. Fix the <code>CREATE TABLE</code> statements until every score has to belong to a real player.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch14-schema">Open Fix the Code: Cody&#x27;s Leaderboard Tables</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 6 checks ✅, in the Notebook Day 3 dropbox.</p>
+                <a href="/student/notes.html?chapter=14&amp;day=3&amp;turnin=Fix%20the%20Code%3A%20Cody%27s%20Leaderboard%20Tables%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 3</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 text-start">
+            <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 2: The Schema Architect Lab (not graded for the class this year)</div>
+            <div class="card-body small p-4">
+                <details><summary class="fw-bold text-primary mb-2">Show the steps (only for the Library Database project option)</summary>
                 <p><strong>Objective:</strong> Design a database schema with proper relational connections for an agency client — this is the real schema your Project's Library Database is built from, not a practice draft.</p>
                 <p class="mb-3"><strong>Time:</strong> about 30 minutes · <strong>You need:</strong> Notepad and Chrome · <strong>Turn in:</strong> your <code>library.sql</code> file</p>
 
@@ -788,17 +811,28 @@ CREATE TABLE Books (
 
                 <h6 class="fw-bold mt-3">Step 4 · Keep it and turn it in</h6>
                 <p class="mb-2">You'll add to this file in Milestones 3 and 4 and the Project. Save a copy in Google Drive: <strong>drive.google.com → New → File upload → Desktop → library.sql</strong>.</p>
-                <p class="mb-2">Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Desktop → <code>library.sql</code> → <strong>Upload to Teacher Server</strong>.</p>
+                <p class="mb-1">Independent-study project path: nothing to upload for this step this year.</p>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ CREATE TABLE for both Authors and Books · ☐ 4 columns in each · ☐ a PRIMARY KEY in both · ☐ a FOREIGN KEY linking <code>Books.author_id</code> to <code>Authors.author_id</code> · ☐ it runs in DB Fiddle with no error</p>
-                <p class="mb-3 text-danger fw-bold">Turn In: Upload your library.sql file with both CREATE TABLE statements. Keep it: Milestones 3 and 4 run against this exact schema.</p>
-                <a href="/student/notes.html?chapter=14&amp;day=3&amp;turnin=Milestone%202%3A%20The%20Schema%20Architect%20Lab%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 3</a>
+                <p class="mb-3 text-muted fw-bold">Not graded for the class this year (independent-study project path only).</p>
+            </details>
             </div>
         </div>
 
         <!-- GRADED LAB 3 CARD -->
-        <div class="card border-success shadow-sm my-4 text-start">
-            <div class="card-header bg-success text-white fw-bold">Milestone 3: The Data Detective Lab [25 pts]</div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc14-queries-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Cody&#x27;s Leaderboard Queries [25 pts]</div>
             <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this takes the place of Milestone 3. It runs a real database right in your browser, so it works on a Chromebook. No Notepad or DB Fiddle needed.</p>
+                <p class="mb-3">The leaderboard database is full of real scores, but none of the 4 scoreboard queries work: a wrong operator, a text match that's off, a leaderboard that needs a <code>JOIN</code> and <code>DESC</code>, and a count that needs <code>GROUP BY</code>.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch14-queries">Open Fix the Code: Cody&#x27;s Leaderboard Queries</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 6 checks ✅, in the Notebook Day 5 dropbox.</p>
+                <a href="/student/notes.html?chapter=14&amp;day=5&amp;turnin=Fix%20the%20Code%3A%20Cody%27s%20Leaderboard%20Queries%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 5</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 text-start">
+            <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 3: The Data Detective Lab (not graded for the class this year)</div>
+            <div class="card-body small p-4">
+                <details><summary class="fw-bold text-primary mb-2">Show the steps (only for the Library Database project option)</summary>
                 <p><strong>Objective:</strong> Execute filtering read operations using standard SQL query language — against your own Milestone 2 schema, not a generic practice database.</p>
                 <p class="mb-3"><strong>Time:</strong> about 30 minutes · <strong>You need:</strong> your <code>library.sql</code> from Milestone 2 (Desktop or Google Drive) · <strong>Turn in:</strong> your <code>library.sql</code> file</p>
 
@@ -846,10 +880,10 @@ SELECT * FROM Games ORDER BY release_year DESC;   -- sort, newest first</code></
                 </details>
 
                 <h6 class="fw-bold mt-3">Step 5 · Save and turn in</h6>
-                <p class="mb-2">Save <code>library.sql</code> and upload the new copy to Google Drive. Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Desktop → <code>library.sql</code> → <strong>Upload to Teacher Server</strong>.</p>
+                <p class="mb-1">Save <code>library.sql</code> and upload the new copy to Google Drive. Independent-study project path: nothing to upload for this step this year.</p>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ 3+ authors and 5+ books inserted · ☐ Query 1 filters by year with WHERE · ☐ Query 2 filters authors by nationality · ☐ Query 3 sorts newest first with ORDER BY ... DESC · ☐ all 3 run with no errors</p>
-                <p class="mb-3 text-danger fw-bold">Turn In: Upload your library.sql with your sample data and your three working queries.</p>
-                <a href="/student/notes.html?chapter=14&amp;day=5&amp;turnin=Milestone%203%3A%20The%20Data%20Detective%20Lab%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 5</a>
+                <p class="mb-3 text-muted fw-bold">Not graded for the class this year (independent-study project path only).</p>
+            </details>
             </div>
         </div>
 
@@ -911,9 +945,21 @@ SELECT * FROM Games ORDER BY release_year DESC;   -- sort, newest first</code></
         </div>
 
         <!-- GRADED LAB 4 CARD -->
-        <div class="card border-success shadow-sm my-4 mt-5 text-start">
-            <div class="card-header bg-success text-white fw-bold">Milestone 4: Secure Data Entry Lab [25 pts]</div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="ws14b-card">
+            <div class="card-header bg-success text-white fw-bold">Worksheet: Security, Liability &amp; the Law [25 pts]</div>
             <div class="card-body small p-4">
+                <p class="mb-2"><strong>This year:</strong> this worksheet takes the place of Milestone 4. It works on a Chromebook, at home, or on paper.</p>
+                <p class="mb-2"><strong>Where:</strong> type your answers in your <strong>Guided Notebook, Day 6</strong> (they save as you type), or ask Ms. Miller for the paper copy.</p>
+                <p class="mb-2">Use the chapter page (Security and the Database, Legal Obligations: GDPR &amp; CCPA, and The Safest Data Is the Data You Never Collect) and your Fix the Code work. Answer in complete sentences. Questions 1–10 are 2 points each; question 11 is 5 points.</p>
+                <ol class="mb-3"><li class="mb-1">Why must every UPDATE and DELETE end with a WHERE? What happens without it? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Write a DELETE statement that removes only the score with score_id 105 from HighScores. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is data validation? Where should it happen, and why there? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a SQL injection attack? <span class="text-muted">(2 pts)</span></li><li class="mb-1">How do professional developers prevent SQL injection? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Why is storing passwords in plain text a &quot;cardinal sin&quot;? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is password hashing? If the server only stores the hash, how does it check a login? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Why should a web app never connect to its database with the root (admin) account? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Who does GDPR protect, and who does CCPA protect? Name one right from each law. <span class="text-muted">(2 pts)</span></li><li class="mb-1">A gym&#x27;s sign-up form asks for name, email, phone, home address, birthday, Social Security number, driver&#x27;s license number, and an emergency contact. Which two would you cut first, and why? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Agency liability (5 pts): ByteBox wants every player&#x27;s full name, email, birth date, home address, and phone number for the leaderboard. Write 3–4 sentences to the client: which fields to keep, which to cut and why, and two specific security steps your agency will use to protect what you keep. <span class="text-muted">(5 pts)</span></li></ol>
+                <p class="mb-3 text-danger fw-bold">Turn In: in the Notebook Day 6 Turn In box, click Turn in my answers from this page. Did it on paper? Upload a photo of it there instead.</p>
+                <a href="/student/notes.html?chapter=14&amp;day=6&amp;turnin=Worksheet%3A%20Security%2C%20Liability%20%26%20the%20Law%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 6</a>
+            </div>
+        </div>
+        <div class="card border-success shadow-sm my-4 mt-5 text-start">
+            <div class="card-header bg-light text-dark fw-bold">Independent-study path · Milestone 4: Secure Data Entry Lab (not graded for the class this year)</div>
+            <div class="card-body small p-4">
+                <details><summary class="fw-bold text-primary mb-2">Show the steps (only for the Library Database project option)</summary>
                 <p><strong>Objective:</strong> Safely manipulate database records using conditional constraints — on the same Books/Authors tables you've been building all chapter.</p>
                 <p class="mb-3"><strong>Time:</strong> about 25 minutes · <strong>You need:</strong> your <code>library.sql</code> from Milestone 3 · <strong>Turn in:</strong> your <code>library.sql</code> file</p>
 
@@ -947,10 +993,10 @@ SELECT * FROM Books;</code></pre>
 -- ...</code></pre>
 
                 <h6 class="fw-bold mt-3">Step 5 · Save and turn in</h6>
-                <p class="mb-2">Save, upload the new copy to Google Drive, then click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → Desktop → <code>library.sql</code> → <strong>Upload to Teacher Server</strong>.</p>
+                <p class="mb-2">Save, upload the new copy to Google Drive. (Independent-study project path: nothing to upload for this step this year.)</p>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ an INSERT adds a new book · ☐ an UPDATE changes that book's title with a WHERE · ☐ a DELETE removes one book by <code>book_id</code> with a WHERE · ☐ it all runs with no errors · ☐ a 2-sentence reflection on the missing WHERE</p>
-                <p class="mb-3 text-danger fw-bold">Turn In: Upload your library.sql with your queries and reflection. Milestones 2–4 together become the master file your Project assembles.</p>
-                <a href="/student/notes.html?chapter=14&amp;day=6&amp;turnin=Milestone%204%3A%20Secure%20Data%20Entry%20Lab%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 6</a>
+                <p class="mb-3 text-muted fw-bold">Not graded for the class this year (independent-study project path only).</p>
+            </details>
             </div>
         </div>
       </div>
@@ -1172,6 +1218,7 @@ SELECT * FROM Books;</code></pre>
                 🏆 Project: The Library Database [100 pts]
             </div>
             <div class="card-body small p-4">
+                <p class="alert alert-warning py-2 mb-3"><strong>This year: independent-study option only.</strong> The class does the two worksheets and the two Fix the Code assignments instead of this project. Only do this if Ms. Miller gave you the project option.</p>
                 <p><strong>Objective:</strong> Synthesize all database skills to architect and query a professional relational system — by assembling the exact same Books/Authors schema you've been building across Labs 1-4.</p>
                 <p class="mb-3"><strong>Time:</strong> one class · <strong>You need:</strong> your <code>library.sql</code> from Milestone 4 · <strong>Turn in:</strong> your <code>master.sql</code> file</p>
 
@@ -1256,11 +1303,11 @@ JOIN Studios ON Games.studio_id = Studios.studio_id;</code></pre>
         <div class="card-body p-4 text-start">
             <p class="mb-3">Turn-ins for this chapter are in your <strong>Guided Notebook</strong> (My Notebook &rarr; <strong>14: The &quot;Brain&quot;</strong>), on the day you do each one. You can upload a single file, several files, or a whole folder there. The instructions and rubrics stay right here on this page.</p>
             <ul class="list-group mb-0">
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 1: The CRUD App Audit (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=2">Notebook Day 2 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 2: The Schema Architect Lab (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=3">Notebook Day 3 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 3: The Data Detective Lab (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=5">Notebook Day 5 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Milestone 4: Secure Data Entry Lab (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=6">Notebook Day 6 &raquo;</a></li>
-                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Project: The Library Database (100 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=7">Notebook Day 7 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Worksheet: CRUD &amp; Describing the Database (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=2">Notebook Day 2 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Cody's Leaderboard Tables (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=3">Notebook Day 3 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Cody's Leaderboard Queries (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=5">Notebook Day 5 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Worksheet: Security, Liability &amp; the Law (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=6">Notebook Day 6 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Project: The Library Database (100 pts) · independent-study option only</span><span class="d-flex gap-2 flex-wrap justify-content-end"><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=14&amp;day=7">Notebook Day 7 &raquo;</a><a class="btn btn-sm btn-outline-info fw-bold text-nowrap" href="#project-grading-panel">Self + Peer Grade &raquo;</a></span></li>
             </ul>
         </div>
     </div>
@@ -1276,5 +1323,8 @@ JOIN Studios ON Games.studio_id = Studios.studio_id;</code></pre>
 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
     <script type="module" src="/js/student/project-grading.js?v=11"></script>
+  <!-- Code students type: VS Code / Git Bash windows (js/code-window.js) -->
+  <link href="/css/code-window.css?v=1" rel="stylesheet"/>
+  <script src="/js/code-window.js?v=1" defer></script>
 </body>
 </html>

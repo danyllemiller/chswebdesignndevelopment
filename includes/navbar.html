@@ -1,6 +1,12 @@
 <!-- /include/navbar.html -->
 <!-- Bulletproof FontAwesome CDN (Bypasses 403 Forbidden Kit Errors) -->
 <link rel="stylesheet" href="/css/fontawesome.min.css">
+<style>
+  /* Admin menu groups slide out like Web Design's; let a 9-item group show without scrolling. */
+  @media all and (min-width: 992px) {
+    #adminMenu .dropdown:hover > .dropdown-menu { max-height: 85vh; width: 19rem; }
+  }
+</style>
 
 <nav class="navbar navbar-expand-lg navbar-light bg-light sticky-top shadow-sm border-bottom border-primary border-2">
   <div class="container-fluid">
@@ -105,21 +111,103 @@
           </ul>
         </li>
 
-        <!-- ADMIN MENU (Hidden by default) -->
+        <!-- ADMIN MENU (Hidden by default). Grouped into slide-outs like the Web Design menu (teacher 12/1):
+             everyday pages on top, then one group per kind of tool. Every admin page is here, so
+             admin/tools.html ("All Admin Tools") is optional. Keep the badge ids: js/messages-badge.js,
+             js/ic-reminder-badge.js. -->
         <li class="nav-item dropdown d-none" id="admin-menu-item">
-          <a aria-expanded="false" class="nav-link dropdown-toggle text-danger" data-bs-toggle="dropdown" href="javascript:void(0);" id="navbarAdmin" role="button"><i class="fas fa-shield-alt me-1"></i> Admin<span class="badge rounded-pill bg-danger ms-1 d-none" id="msg-badge-admin">0</span><span class="badge rounded-pill bg-warning text-dark ms-1 d-none" id="ic-badge-admin" title="Needs Infinite Campus update">0</span></a>
-          <ul aria-labelledby="navbarAdmin" class="dropdown-menu dropdown-menu-end shadow border-danger">
-            <li><a class="nav-link dropdown-item" href="/admin/roster.html"><i class="fas fa-users me-2 text-primary"></i> Roster Management</a></li>
-            <li><a class="nav-link dropdown-item" href="/admin/accommodations.html"><i class="fas fa-universal-access me-2 text-success"></i> Accommodations</a></li>
-            <li><a class="nav-link dropdown-item" href="/admin/gradebook.html"><i class="fas fa-graduation-cap me-2 text-primary"></i> Master Gradebook</a></li>
-            <li><a class="nav-link dropdown-item" href="/admin/notebooks.html"><i class="fas fa-book-open me-2 text-info"></i> Digital Notebooks</a></li>
-            <li><a class="nav-link dropdown-item" href="/admin/answer-keys.html"><i class="fas fa-key me-2 text-warning"></i> Answer Keys</a></li>
-            <li><a class="nav-link dropdown-item" href="/admin/messages.html"><i class="fas fa-envelope me-2 text-primary"></i> Messages<span class="badge rounded-pill bg-danger ms-1 d-none" id="msg-badge-admin-item" style="color:#000099;">0</span></a></li>
-            <li><a class="nav-link dropdown-item" href="/admin/ic-sync-reminder.html"><i class="fas fa-right-left me-2 text-warning"></i> Infinite Campus Sync<span class="badge rounded-pill bg-warning text-dark ms-1 d-none" id="ic-badge-admin-item">0</span></a></li>
-            <li><a class="nav-link dropdown-item" href="/calendar.html"><i class="fas fa-calendar-alt me-2 text-secondary"></i> Calendar</a></li>
-            <li><a class="nav-link dropdown-item" href="/admin/daily-agenda.html"><i class="fas fa-chalkboard me-2 text-primary"></i> Daily Agenda</a></li>
-            <li><a class="nav-link dropdown-item" href="/admin/tools.html"><i class="fas fa-toolbox me-2 text-danger"></i> More Tools</a></li>
+          <a aria-expanded="false" class="nav-link dropdown-toggle text-danger" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);" id="navbarAdmin" role="button"><i class="fas fa-shield-alt me-1"></i> Admin<span class="badge rounded-pill bg-danger ms-1 d-none" id="msg-badge-admin">0</span><span class="badge rounded-pill bg-warning text-dark ms-1 d-none" id="ic-badge-admin" title="Needs Infinite Campus update">0</span></a>
+          <ul aria-labelledby="navbarAdmin" class="dropdown-menu dropdown-menu-end shadow border-danger" id="adminMenu">
+            <li><a class="nav-link dropdown-item fw-bold" href="/admin/gradebook.html"><i class="fas fa-graduation-cap me-2 text-primary"></i> Master Gradebook</a></li>
+            <li><a class="nav-link dropdown-item fw-bold" href="/admin/daily-agenda.html"><i class="fas fa-chalkboard me-2 text-primary"></i> Daily Agenda</a></li>
+            <li><a class="nav-link dropdown-item fw-bold" href="/admin/messages.html"><i class="fas fa-envelope me-2 text-primary"></i> Messages<span class="badge rounded-pill bg-danger ms-1 d-none" id="msg-badge-admin-item" style="color:#000099;">0</span></a></li>
             <li><hr class="dropdown-divider border-danger"></li>
+            <li class="dropdown dropdown-item">
+              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-pen-to-square me-2 text-success"></i> Grading &amp; Student Work</a>
+              <ul class="dropdown-menu shadow border-danger">
+                <li><a class="nav-link dropdown-item" href="/admin/needs-grading.html"><i class="fas fa-inbox me-2 text-primary"></i> Needs Grading</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/ic-sync-reminder.html"><i class="fas fa-right-left me-2 text-warning"></i> Infinite Campus Sync<span class="badge rounded-pill bg-warning text-dark ms-1 d-none" id="ic-badge-admin-item">0</span></a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/notebooks.html"><i class="fas fa-book-open me-2 text-info"></i> Digital Notebooks</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/guided-notebook.html"><i class="fas fa-book-open-reader me-2 text-success"></i> Guided Notebook Responses</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/files.html"><i class="fas fa-folder me-2 text-warning"></i> Student Files</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/wd-journal.html"><i class="fas fa-book me-2 text-info"></i> WD Daily Journals</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/answer-keys.html"><i class="fas fa-key me-2 text-warning"></i> Answer Keys</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/rubrics.html"><i class="fas fa-list-check me-2 text-success"></i> Rubric Manager</a></li>
+              </ul>
+            </li>
+            <li class="dropdown dropdown-item">
+              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-users me-2 text-primary"></i> Students &amp; Attendance</a>
+              <ul class="dropdown-menu shadow border-danger">
+                <li><a class="nav-link dropdown-item" href="/admin/roster.html"><i class="fas fa-users me-2 text-primary"></i> Roster Management</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/accommodations.html"><i class="fas fa-universal-access me-2 text-success"></i> Accommodations</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/attendance-scan.html"><i class="fas fa-id-card me-2 text-primary"></i> Attendance Scan Station</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/attendance-report.html"><i class="fas fa-clipboard-check me-2 text-primary"></i> Attendance Report</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/attendance-history.html"><i class="fas fa-table-cells me-2 text-primary"></i> Attendance by Period</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/tardy-tracker.html"><i class="fas fa-stopwatch me-2 text-warning"></i> Tardy Tracker</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/help-requests.html"><i class="fas fa-hand me-2 text-danger"></i> &ldquo;I&rsquo;m Stuck&rdquo; Requests</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/headphone-checkout.html"><i class="fas fa-headphones me-2 text-primary"></i> Headphone Checkout</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/intervention.html"><i class="fas fa-seedling me-2 text-success"></i> Intervention (Growth Mindset)</a></li>
+              </ul>
+            </li>
+            <li class="dropdown dropdown-item">
+              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-calendar-days me-2 text-info"></i> Planning &amp; Calendar</a>
+              <ul class="dropdown-menu shadow border-danger">
+                <li><a class="nav-link dropdown-item" href="/calendar.html"><i class="fas fa-calendar-alt me-2 text-secondary"></i> Calendar</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/due-dates.html"><i class="fas fa-calendar-check me-2 text-info"></i> Due Date Manager</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/off-days.html"><i class="fas fa-umbrella-beach me-2 text-info"></i> Off Days</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/lesson-plan-binder.html"><i class="fas fa-book me-2 text-primary"></i> Two-Year Lesson Plan Binder</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/checklist.html"><i class="fas fa-clipboard-check me-2 text-success"></i> Teacher Checklist</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/curriculum-documentation.html"><i class="fas fa-clipboard-list me-2 text-primary"></i> Curriculum Documentation</a></li>
+              </ul>
+            </li>
+            <li class="dropdown dropdown-item">
+              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-wand-magic-sparkles me-2 text-warning"></i> In-Class Tools</a>
+              <ul class="dropdown-menu shadow border-danger">
+                <li><a class="nav-link dropdown-item" href="/admin/tools/random-name-picker.html"><i class="fas fa-shuffle me-2 text-primary"></i> Random Name Picker</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/group-maker.html"><i class="fas fa-people-group me-2 text-primary"></i> Group Maker</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/partner-dots.html"><i class="fas fa-circle-dot me-2 text-primary"></i> Partner Dots</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/dice.html"><i class="fas fa-dice me-2 text-primary"></i> Dice</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/scoreboard.html"><i class="fas fa-trophy me-2 text-warning"></i> Scoreboard</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/polls.html"><i class="fas fa-square-poll-vertical me-2 text-primary"></i> Polls</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/word-cloud.html"><i class="fas fa-cloud me-2 text-info"></i> Word Cloud</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/song-requests.html"><i class="fas fa-music me-2 text-success"></i> Song Requests</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/game-chat.html"><i class="fas fa-comments me-2 text-primary"></i> Review Game Chat</a></li>
+              </ul>
+            </li>
+            <li class="dropdown dropdown-item">
+              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-chart-column me-2 text-info"></i> Data &amp; Reports</a>
+              <ul class="dropdown-menu shadow border-danger">
+                <li><a class="nav-link dropdown-item" href="/admin/tools/daily-activity.html"><i class="fas fa-clipboard-list me-2 text-primary"></i> Daily Activity</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/attempt-analytics.html"><i class="fas fa-chart-line me-2 text-primary"></i> Attempt Analytics</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/missed-questions.html"><i class="fas fa-magnifying-glass-chart me-2 text-primary"></i> Most Missed Questions</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/activity-time.html"><i class="fas fa-stopwatch me-2 text-primary"></i> Reading &amp; Notes Time</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/wrs-sprint.html"><i class="fas fa-bolt me-2 text-warning"></i> Monday WRS Sprint Results (WD2)</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/timeclock-answers.html"><i class="fas fa-comments me-2 text-primary"></i> Timeclock Answers</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/survey-results.html"><i class="fas fa-clipboard-question me-2 text-info"></i> Survey Results</a></li>
+              </ul>
+            </li>
+            <li class="dropdown dropdown-item">
+              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-money-check-dollar me-2 text-success"></i> Payroll &amp; The Paycheck</a>
+              <ul class="dropdown-menu shadow border-danger">
+                <li><a class="nav-link dropdown-item" href="/admin/payroll.html"><i class="fas fa-money-check-alt me-2 text-primary"></i> Payroll &amp; Timeclock</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/run-payroll.html"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i> Run Payroll</a></li>
+                <li><a class="nav-link dropdown-item" href="/student/budget-game.html"><i class="fas fa-piggy-bank me-2 text-primary"></i> The Paycheck (Staff Preview)</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/budget-game-leaderboard.html"><i class="fas fa-trophy me-2 text-warning"></i> The Paycheck: Quarterly Winner</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/budget-game-store.html"><i class="fas fa-store me-2 text-primary"></i> The Paycheck: Store Manager</a></li>
+              </ul>
+            </li>
+            <li class="dropdown dropdown-item">
+              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-briefcase me-2 text-primary"></i> Careers, Families &amp; Feedback</a>
+              <ul class="dropdown-menu shadow border-danger">
+                <li><a class="nav-link dropdown-item" href="/admin/job-applications.html"><i class="fas fa-file-signature me-2 text-primary"></i> Job Applications</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/interview-schedule.html"><i class="fas fa-calendar-check me-2 text-success"></i> Mock Interview Schedule</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/newsletter.html"><i class="fas fa-newspaper me-2 text-primary"></i> Parent Newsletter</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/site-reports.html"><i class="fas fa-bug me-2 text-danger"></i> Bug Reports &amp; Requests</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/tools/wpr-feedback.html"><i class="fas fa-comment-dots me-2 text-primary"></i> WPR Practice Pro Feedback</a></li>
+              </ul>
+            </li>
+            <li><hr class="dropdown-divider border-danger"></li>
+            <li><a class="nav-link dropdown-item" href="/admin/tools.html"><i class="fas fa-toolbox me-2 text-danger"></i> All Admin Tools (one page)</a></li>
             <li><a class="nav-link dropdown-item text-danger" href="/logout.html"><i class="fas fa-sign-out-alt me-2"></i> Logout</a></li>
           </ul>
         </li>

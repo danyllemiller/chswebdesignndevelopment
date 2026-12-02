@@ -87,10 +87,14 @@
         font(11, 'normal', [255, 255, 255]); doc.text('Student report', R, 38, { align: 'right' });
         y = 98;
         font(20, 'bold', NAVY); doc.text(`Practice test results for ${plain(report.initials) || 'a student'}`, M, y); y += 22;
+        // Start to submit, without breaks (teacher request 2026-12-01); reports made before then have no time
+        const mm = sec => `${Math.floor(sec / 60)} min${sec % 60 ? ` ${sec % 60} sec` : ''}`;
+        const timeUsed = r => r.secondsUsed == null ? '' : `${mm(r.secondsUsed)}${r.secondsAllowed ? ` of the ${mm(r.secondsAllowed)} allowed` : ''}`;
         const when = report.submittedAt ? new Date(report.submittedAt).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
         const facts = [
             ['Test', report.label], ['Teacher', report.teacher], ['Class code', report.code], ['Finished', when],
             ['How it ended', ENDED[report.endReason] || ENDED.student],
+            ['Time used', timeUsed(report)],
             ['Left the test screen', `${report.violations || 0} time${report.violations === 1 ? '' : 's'}`]
         ].filter(f => f[1]);
         facts.forEach(([k, v]) => { font(10, 'bold', MUTED); doc.text(k, M, y); lines(v, M + 120, R - M - 120, 10, 'normal', INK); });
