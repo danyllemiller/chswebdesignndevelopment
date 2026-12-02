@@ -952,11 +952,11 @@ if (!courseCfg) {
   track = courseCfg.hasTracks ? (params.get('track') === 'B' ? 'B' : 'A') : 'main';
   document.documentElement.setAttribute('data-track', track);
 
-  // Seasonal background (teacher 12/2): winter for the last week before winter break. It ends
+  // Seasonal background (teacher 12/2): winter from 12/2 until winter break. It ends
   // when the Winter Break countdown hits zero (the date in js/break-countdown.js), and it's checked
   // again every 10 minutes so a slide left open over the weekend switches on its own.
   // ?season=winter previews it on any day; ?season=off turns it off.
-  const SEASON_THEMES = [{ name: 'winter', from: '2026-12-14T00:00:00', until: 'Winter Break' }];
+  const SEASON_THEMES = [{ name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break' }]; // teacher 12/2: "I want them now"
   const applySeason = () => {
     const asked = params.get('season');
     const now = Date.now();
