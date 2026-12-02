@@ -50,7 +50,7 @@
   html[data-season="winter"][data-course] {
     --bg: #081329;
     --grid-line: rgba(200,225,255,0.05);
-    --bg-image: url('/images/agenda-backgrounds/winter.svg?v=3');
+    --bg-image: url('/images/agenda-backgrounds/winter.svg?v=4');
   }
   /* New Year (teacher 12/2): 12/26 through 1/31, or any day with ?season=newyear. Same six boxes; a gold
      2027 behind Objective (20) and Standards (27), fireworks, bunting and a city skyline. */
@@ -70,7 +70,29 @@
      setFalling() in the script. Each flake falls (.sf) and sways (.sf i); only transforms animate, so
      it's light on the projector laptop. It shows even when Windows has animation effects turned off
      (school computers often do, and Chrome then asks pages for reduced motion); &snow=0 turns it off. */
+  .season-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+  /* In a season look the Objective/Standards boxes show art through the glass (tree and snow, 2027, hearts),
+     so their text gets a stronger dark outline to stay easy to read over it. */
+  html[data-season] .zone-objective, html[data-season] .zone-standards {
+    text-shadow: 0 0 2px #000, 0 0 5px rgba(0,0,0,.95), 0 1px 8px rgba(0,0,0,.8); }
+  .season-fx .tree-lights { z-index: 1; }
+  .season-fx .snow-pile { z-index: 2; }
+  .season-fx .snowfall { z-index: 3; }
   .snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  /* Snow piling up and clearing (setPile): caps and the drift grow up from their base, icicles form
+     late, the tree's snow thickens; then it all melts away and starts again every 90 seconds. */
+  .snow-pile { position: absolute; inset: 0; pointer-events: none; }
+  .snow-pile .pp { position: absolute; }
+  .snow-pile .pp svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .snow-pile .pp.cap, .snow-pile .pp.drift { transform-origin: 50% 100%; will-change: transform, opacity; animation: pile-up 90s linear infinite both; }
+  .snow-pile .pp.icicles { will-change: opacity; animation: pile-ice 90s linear infinite both; }
+  .snow-pile .pp.tree { will-change: opacity; animation: pile-tree 90s linear infinite both; }
+  .snow-pile.still .pp { animation: none; }
+  .snow-pile.still .pp.tree { opacity: .7; }
+  @keyframes pile-up { 0% { transform: scaleY(.05); opacity: 0; } 5% { opacity: 1; } 78% { transform: scaleY(1); opacity: 1; }
+    90% { transform: scaleY(1); opacity: 1; } 96% { transform: scaleY(.35); opacity: 0; } 100% { transform: scaleY(.05); opacity: 0; } }
+  @keyframes pile-ice { 0%, 50% { opacity: 0; } 72%, 90% { opacity: 1; } 94%, 100% { opacity: 0; } }
+  @keyframes pile-tree { 0% { opacity: 0; } 78%, 90% { opacity: .7; } 96%, 100% { opacity: 0; } }
   .snowfall .sf { position: absolute; top: 0; will-change: transform; animation: sf-fall linear infinite; }
   .snowfall .sf i { display: block; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0 30%, rgba(255,255,255,0) 72%);
     animation: sf-sway ease-in-out infinite alternate; }
@@ -1004,7 +1026,7 @@ if (!courseCfg) {
   // ?season=winter / ?season=newyear / ?season=valentine previews one on any day; ?season=off turns it off; &snow=0 stops the
   // falling layer on that screen.
   const SEASON_THEMES = [
-    { name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break', falling: 'snow', lights: 'tree' }, // teacher 12/2: "I want them now"
+    { name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break', falling: 'snow', lights: 'tree', pile: 'winter' }, // teacher 12/2: "I want them now"
     { name: 'newyear', from: '2026-12-26T00:00:00', to: '2027-02-01T00:00:00', falling: 'confetti', lights: 'newyear' },
     { name: 'valentine', from: '2027-02-01T00:00:00', to: '2027-03-01T00:00:00', falling: 'hearts', lights: 'valentine' }, // teacher 12/2: "for the month of february"
   ];
@@ -1029,7 +1051,52 @@ if (!courseCfg) {
     const fallingOn = theme && params.get('snow') !== '0' && (SNOW_LIVE || params.get('snow') === '1');
     setFalling(fallingOn ? theme.falling : null);
     setLights(theme ? theme.lights : null);
+    setPile(theme && theme.pile ? theme.pile : null, !fallingOn);
   };
+
+  // All the moving season layers share one box behind the slide text: lights at the back, then the
+  // snow that piles up, then whatever is falling (z-index in .season-fx rules).
+  function fxLayer() {
+    let fx = document.querySelector('.season-fx');
+    if (!fx) {
+      fx = document.createElement('div');
+      fx.className = 'season-fx';
+      fx.setAttribute('aria-hidden', 'true');
+      const canvas = document.querySelector('.agenda-canvas');
+      if (canvas) canvas.prepend(fx);
+    }
+    return fx;
+  }
+
+  // Snow that piles up and clears (teacher 12/2): the caps on the boxes, their icicles, thicker snow on
+  // the tree and the drift along the bottom come from winter-pile.svg, each drawn in its own small layer
+  // at its place in the 1920x1080 art. They grow from nothing over about a minute, hold, melt away, and
+  // start again (90 s cycle, .snow-pile rules). still = shown full, without moving (&snow=0).
+  let pileDoc = null;
+  async function setPile(kind, still) {
+    const old = document.querySelector('.snow-pile');
+    if (old && old.dataset.kind === kind && old.classList.contains('still') === !!still) return;
+    if (old) old.remove();
+    if (!kind) return;
+    try {
+      if (!pileDoc) pileDoc = new DOMParser().parseFromString(await (await fetch('/images/agenda-backgrounds/winter-pile.svg?v=1')).text(), 'image/svg+xml');
+    } catch (e) { return; }
+    if (document.querySelector('.snow-pile')) return;
+    const defs = pileDoc.querySelector('defs');
+    let html = `<svg width="0" height="0" style="position:absolute">${defs ? defs.outerHTML : ''}</svg>`;
+    pileDoc.querySelectorAll('g.piece').forEach(g => {
+      const [x, y, w, h] = ['data-x', 'data-y', 'data-w', 'data-h'].map(a => +g.getAttribute(a));
+      const k = g.getAttribute('data-kind');
+      const delay = k === 'static' ? 0 : Math.random() * 3;
+      html += `<div class="pp ${k}" style="left:${(x / 19.2).toFixed(3)}%;top:${(y / 10.8).toFixed(3)}%;width:${(w / 19.2).toFixed(3)}%;height:${(h / 10.8).toFixed(3)}%;animation-delay:${delay.toFixed(1)}s">`
+        + `<svg viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="none">${g.innerHTML}</svg></div>`;
+    });
+    const layer = document.createElement('div');
+    layer.className = 'snow-pile' + (still ? ' still' : '');
+    layer.dataset.kind = kind;
+    layer.innerHTML = html;
+    fxLayer().appendChild(layer);
+  }
 
   // Blinking lights, in the season art's 1920x1080 coordinates (placed in %, so they line up at any size).
   // Tree: [x, y] bulbs, each fading on its own slow 2.5-5 s cycle.
@@ -1063,8 +1130,7 @@ if (!courseCfg) {
     layer.dataset.kind = kind;
     layer.setAttribute('aria-hidden', 'true');
     layer.innerHTML = html;
-    const canvas = document.querySelector('.agenda-canvas');
-    if (canvas) canvas.prepend(layer);
+    fxLayer().appendChild(layer);
   }
   function bulb(x, y, color, dur, delay, cls) {
     return `<i${cls ? ` class="${cls}"` : ''} style="left:${(x / 19.2).toFixed(3)}%;top:${(y / 10.8).toFixed(3)}%;--c:${color};animation-duration:${dur.toFixed(1)}s;animation-delay:-${delay.toFixed(1)}s"></i>`;
@@ -1108,8 +1174,7 @@ if (!courseCfg) {
     layer.dataset.kind = kind;
     layer.setAttribute('aria-hidden', 'true');
     layer.innerHTML = html;
-    const canvas = document.querySelector('.agenda-canvas');
-    if (canvas) canvas.prepend(layer);
+    fxLayer().appendChild(layer);
   }
   applySeason();
   setInterval(applySeason, 10 * 60 * 1000);
