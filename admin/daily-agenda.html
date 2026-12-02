@@ -967,9 +967,9 @@ if (!courseCfg) {
   // when the Winter Break countdown hits zero (the date in js/break-countdown.js), and it's checked
   // again every 10 minutes so a slide left open over the weekend switches on its own.
   // ?season=winter previews it on any day; ?season=off turns it off.
-  const SEASON_THEMES = [{ name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break' }];
+  const SEASON_THEMES = [{ name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break' }]; // teacher 12/2: "I want them now"
   // Falling snow waits for the teacher's OK: until SNOW_LIVE is true it only shows with &snow=1.
-  const SNOW_LIVE = false; // teacher 12/2: "I want them now"
+  const SNOW_LIVE = false;
   const applySeason = () => {
     const asked = params.get('season');
     const now = Date.now();
