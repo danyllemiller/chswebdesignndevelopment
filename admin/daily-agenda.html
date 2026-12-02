@@ -50,7 +50,7 @@
   html[data-season="winter"][data-course] {
     --bg: #081329;
     --grid-line: rgba(200,225,255,0.05);
-    --bg-image: url('/images/agenda-backgrounds/winter.svg?v=1');
+    --bg-image: url('/images/agenda-backgrounds/winter.svg?v=2');
   }
   /* Falling snow for the winter look (teacher 12/2): a layer behind all the slide text, built by
      addSnow() in the script. Each flake falls (.sf) and sways (.sf i); only transforms animate, so
@@ -61,6 +61,14 @@
   .snowfall .sf i { display: block; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0 30%, rgba(255,255,255,0) 72%);
     animation: sf-sway ease-in-out infinite alternate; }
   .snowfall .sf i.flake { border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-22 -22 44 44'%3E%3Cg stroke='white' stroke-width='2.4' stroke-linecap='round' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-20M0 -12L-5 -17M0 -12L5 -17M0 -6L-4 -10M0 -6L4 -10'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+  /* Blinking lights on the Christmas tree behind Objective and Standards (teacher 12/2). The tree is in
+     winter.svg; each bulb here sits on one of its sockets (TREE_LIGHTS in the script, 1920x1080 art
+     coordinates turned into %, so they line up at any screen size) and slowly fades on and off. */
+  .tree-lights { position: absolute; inset: 0; pointer-events: none; }
+  .tree-lights i { position: absolute; width: .5%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 22%, var(--c) 48%, transparent 72%); box-shadow: 0 0 8px 2px var(--c);
+    will-change: opacity; animation: tl-blink ease-in-out infinite alternate; }
+  @keyframes tl-blink { from { opacity: .12; } to { opacity: .85; } }
   @keyframes sf-fall { from { transform: translateY(-6vh); } to { transform: translateY(104vh); } }
   @keyframes sf-sway { from { transform: translateX(-9px) rotate(0deg); } to { transform: translateX(9px) rotate(40deg); } }
 
@@ -981,7 +989,25 @@ if (!courseCfg) {
     else document.documentElement.removeAttribute('data-season');
     if (theme && theme.name === 'winter' && params.get('snow') !== '0' && (SNOW_LIVE || params.get('snow') === '1')) addSnow();
     else document.querySelector('.snowfall')?.remove();
+    if (theme && theme.name === 'winter') addTreeLights(); else document.querySelector('.tree-lights')?.remove();
   };
+  // The tree's bulbs, in winter.svg's 1920x1080 coordinates (see .tree-lights). Each fades on and off on
+  // its own slow 2.5-5 second cycle, so the tree twinkles gently instead of flashing all at once.
+  const TREE_LIGHTS = [[206.0,328.1],[228.6,334.0],[251.2,326.6],[191.6,377.8],[228.6,383.7],[265.5,376.3],[195.7,435.6],[228.6,441.5],[261.5,434.1],[168.0,502.8],[208.4,508.7],[248.8,501.3],[289.2,497.2],[186.6,567.5],[228.6,573.4],[270.5,566.0],[142.8,641.0],[177.1,646.9],[211.4,639.5],[245.7,635.4],[280.1,644.0],[314.4,645.8],[172.7,713.0],[209.9,718.9],[247.2,711.5],[284.5,707.4],[124.0,790.0],[158.9,795.9],[193.7,788.5],[228.6,784.4],[263.4,793.0],[298.3,794.8],[333.1,785.8],[165.4,879.5],[207.5,885.4],[249.6,878.0],[291.7,873.9],[108.0,967.0],[142.4,972.9],[176.9,965.5],[211.3,961.4],[245.8,970.0],[280.3,971.8],[314.7,962.8],[349.2,963.3]];
+  function addTreeLights() {
+    if (document.querySelector('.tree-lights')) return;
+    const colors = ['#ff4d5e', '#ffd34d', '#5cc8ff', '#fff3c4'];
+    const layer = document.createElement('div');
+    layer.className = 'tree-lights';
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = TREE_LIGHTS.map(([x, y], n) => {
+      const dur = 2.5 + Math.random() * 2.5;
+      return `<i style="left:${(x / 19.2).toFixed(3)}%;top:${(y / 10.8).toFixed(3)}%;--c:${colors[n % 4]};animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random() * dur * 2).toFixed(1)}s"></i>`;
+    }).join('');
+    const canvas = document.querySelector('.agenda-canvas');
+    if (canvas) canvas.prepend(layer);
+  }
+
   // ~70 flakes, most soft dots and every 9th a real snowflake shape, each with its own speed,
   // sway and start point (negative delays, so the snow is already falling when the slide opens).
   // Soft and slow on purpose (teacher: "softly slowly falling", then "slower"): 38-76 seconds top to bottom.
