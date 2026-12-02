@@ -968,8 +968,8 @@ if (!courseCfg) {
   // again every 10 minutes so a slide left open over the weekend switches on its own.
   // ?season=winter previews it on any day; ?season=off turns it off.
   const SEASON_THEMES = [{ name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break' }]; // teacher 12/2: "I want them now"
-  // Falling snow waits for the teacher's OK: until SNOW_LIVE is true it only shows with &snow=1.
-  const SNOW_LIVE = false;
+  // Falling snow: on for everyone while it's winter (false = only with &snow=1, for trying changes).
+  const SNOW_LIVE = true; // teacher 12/2: make it live
   const applySeason = () => {
     const asked = params.get('season');
     const now = Date.now();
