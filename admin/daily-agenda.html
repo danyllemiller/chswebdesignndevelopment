@@ -54,7 +54,8 @@
   }
   /* Falling snow for the winter look (teacher 12/2): a layer behind all the slide text, built by
      addSnow() in the script. Each flake falls (.sf) and sways (.sf i); only transforms animate, so
-     it's light on the projector laptop. Off for computers set to reduce motion. */
+     it's light on the projector laptop. It shows even when Windows has animation effects turned off
+     (school computers often do, and Chrome then asks pages for reduced motion); &snow=0 turns it off. */
   .snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
   .snowfall .sf { position: absolute; top: 0; will-change: transform; animation: sf-fall linear infinite; }
   .snowfall .sf i { display: block; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0 30%, rgba(255,255,255,0) 72%);
@@ -62,7 +63,6 @@
   .snowfall .sf i.flake { border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-22 -22 44 44'%3E%3Cg stroke='white' stroke-width='2.4' stroke-linecap='round' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-20M0 -12L-5 -17M0 -12L5 -17M0 -6L-4 -10M0 -6L4 -10'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
   @keyframes sf-fall { from { transform: translateY(-6vh); } to { transform: translateY(104vh); } }
   @keyframes sf-sway { from { transform: translateX(-9px) rotate(0deg); } to { transform: translateX(9px) rotate(40deg); } }
-  @media (prefers-reduced-motion: reduce) { .snowfall { display: none; } }
 
   * { box-sizing: border-box; }
   html { font-size: 160%; } /* scales every rem-based size/spacing on the page up for back-of-room legibility */
@@ -979,7 +979,7 @@ if (!courseCfg) {
     });
     if (theme) document.documentElement.setAttribute('data-season', theme.name);
     else document.documentElement.removeAttribute('data-season');
-    if (theme && theme.name === 'winter' && (SNOW_LIVE || params.get('snow') === '1')) addSnow();
+    if (theme && theme.name === 'winter' && params.get('snow') !== '0' && (SNOW_LIVE || params.get('snow') === '1')) addSnow();
     else document.querySelector('.snowfall')?.remove();
   };
   // ~70 flakes, most soft dots and every 9th a real snowflake shape, each with its own speed,
