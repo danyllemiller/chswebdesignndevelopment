@@ -52,6 +52,17 @@
     --grid-line: rgba(200,225,255,0.05);
     --bg-image: url('/images/agenda-backgrounds/winter.svg?v=1');
   }
+  /* Falling snow for the winter look (teacher 12/2): a layer behind all the slide text, built by
+     addSnow() in the script. Each flake falls (.sf) and sways (.sf i); only transforms animate, so
+     it's light on the projector laptop. Off for computers set to reduce motion. */
+  .snowfall { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .snowfall .sf { position: absolute; top: 0; will-change: transform; animation: sf-fall linear infinite; }
+  .snowfall .sf i { display: block; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.95) 0 30%, rgba(255,255,255,0) 72%);
+    animation: sf-sway ease-in-out infinite alternate; }
+  .snowfall .sf i.flake { border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-22 -22 44 44'%3E%3Cg stroke='white' stroke-width='2.4' stroke-linecap='round' fill='none'%3E%3Cg id='a'%3E%3Cpath d='M0 0V-20M0 -12L-5 -17M0 -12L5 -17M0 -6L-4 -10M0 -6L4 -10'/%3E%3C/g%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3Cuse href='%23a' transform='rotate(180)'/%3E%3Cuse href='%23a' transform='rotate(240)'/%3E%3Cuse href='%23a' transform='rotate(300)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; }
+  @keyframes sf-fall { from { transform: translateY(-6vh); } to { transform: translateY(104vh); } }
+  @keyframes sf-sway { from { transform: translateX(-9px) rotate(0deg); } to { transform: translateX(9px) rotate(40deg); } }
+  @media (prefers-reduced-motion: reduce) { .snowfall { display: none; } }
 
   * { box-sizing: border-box; }
   html { font-size: 160%; } /* scales every rem-based size/spacing on the page up for back-of-room legibility */
@@ -956,7 +967,9 @@ if (!courseCfg) {
   // when the Winter Break countdown hits zero (the date in js/break-countdown.js), and it's checked
   // again every 10 minutes so a slide left open over the weekend switches on its own.
   // ?season=winter previews it on any day; ?season=off turns it off.
-  const SEASON_THEMES = [{ name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break' }]; // teacher 12/2: "I want them now"
+  const SEASON_THEMES = [{ name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break' }];
+  // Falling snow waits for the teacher's OK: until SNOW_LIVE is true it only shows with &snow=1.
+  const SNOW_LIVE = false; // teacher 12/2: "I want them now"
   const applySeason = () => {
     const asked = params.get('season');
     const now = Date.now();
@@ -966,7 +979,31 @@ if (!courseCfg) {
     });
     if (theme) document.documentElement.setAttribute('data-season', theme.name);
     else document.documentElement.removeAttribute('data-season');
+    if (theme && theme.name === 'winter' && (SNOW_LIVE || params.get('snow') === '1')) addSnow();
+    else document.querySelector('.snowfall')?.remove();
   };
+  // ~70 flakes, most soft dots and every 9th a real snowflake shape, each with its own speed,
+  // sway and start point (negative delays, so the snow is already falling when the slide opens).
+  // Soft and slow on purpose (teacher: "softly slowly falling"): 22-48 seconds top to bottom.
+  function addSnow() {
+    if (document.querySelector('.snowfall')) return;
+    const layer = document.createElement('div');
+    layer.className = 'snowfall';
+    layer.setAttribute('aria-hidden', 'true');
+    let html = '';
+    for (let n = 0; n < 70; n++) {
+      const big = n % 9 === 0;
+      const size = big ? 14 + Math.random() * 12 : 2 + Math.random() * 4.5;
+      const fall = (big ? 30 : 22) + Math.random() * 18;   // seconds from top to bottom
+      const sway = 5 + Math.random() * 4;
+      const op = big ? 0.45 : 0.35 + Math.random() * 0.4;
+      html += `<span class="sf" style="left:${(Math.random() * 100).toFixed(2)}%;animation-duration:${fall.toFixed(1)}s;animation-delay:-${(Math.random() * fall).toFixed(1)}s;opacity:${op.toFixed(2)}">`
+        + `<i class="${big ? 'flake' : ''}" style="width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${sway.toFixed(1)}s;animation-delay:-${(Math.random() * sway).toFixed(1)}s"></i></span>`;
+    }
+    layer.innerHTML = html;
+    const canvas = document.querySelector('.agenda-canvas');
+    if (canvas) canvas.prepend(layer);
+  }
   applySeason();
   setInterval(applySeason, 10 * 60 * 1000);
 
