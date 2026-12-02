@@ -4,7 +4,7 @@ const { withConnection } = require('../db');
 const { resolveCourseId, getCurrentSchoolYear, isTestingWindowOpen, requireSelfOrStaff, requireLogin } = require('../helpers');
 const { insertQuestionDetails } = require('../lib/missedQuestionsStore');
 const { dailyOverrideCode, isValidDailyCode } = require('../lib/dailyCode');
-const { isCsUnitProject, syncCsProjectGrade } = require('../lib/csProjectGate');
+const { isCsUnitProject, isGatedProject, WD_PROJECT_SQL, GATED_PROJECT_SQL, syncCsProjectGrade } = require('../lib/csProjectGate');
 const { syncAsChapterTest } = require('../lib/asChapterTests');
 const { clockinDate, loadClockinDays } = require('../lib/clockinDays');
 const accommodations = require('../lib/accommodations');
@@ -64,16 +64,18 @@ router.get('/student/course-gradebook', requireSelfOrStaff(), async (req, res) =
                 return { status: 400, body: { error: 'Unable to resolve course for student section' } };
             }
             await ensureOnTimeColumn(connection);
-            // project_pending: a CS unit project the student has started
-            // (uploaded or reviewed) that has no grade yet -- it shows as
-            // PENDING on their grades page instead of "missing"
-            // (server/lib/csProjectGate.js).
+            // project_pending: a CS unit project or WD chapter project the
+            // student has started (uploaded or reviewed) that has no grade
+            // yet -- it shows as PENDING on their grades page instead of
+            // "missing" (server/lib/csProjectGate.js). A WD project is not
+            // an is_project_milestone: with nothing turned in it is still
+            // missing once past due (teacher 2026-11-19).
             const [rows] = await connection.execute(
                 `SELECT e.exam_id, TRIM(e.title) AS title, e.total_points, e.course_id, e.category,
                         e.due_date, e.instructions, e.period_due_dates,
                         r.score, r.timestamp, r.on_time,
-                        (cp.exam_id IS NOT NULL) AS is_project_milestone,
-                        (e.exam_id REGEXP '^Unit[0-9]+-Project$' AND r.score IS NULL AND (
+                        (cp.exam_id IS NOT NULL AND e.exam_id NOT REGEXP ?) AS is_project_milestone,
+                        (e.exam_id REGEXP ? AND r.score IS NULL AND (
                             EXISTS (SELECT 1 FROM exam_attempts ea WHERE ea.student_id = ? AND ea.exam_id = e.exam_id)
                             OR EXISTS (SELECT 1 FROM project_grade_aggregates pga WHERE pga.student_id = ? AND pga.exam_id = e.exam_id)
                         )) AS project_pending
@@ -82,7 +84,7 @@ router.get('/student/course-gradebook', requireSelfOrStaff(), async (req, res) =
                  LEFT JOIN chapter_projects cp ON cp.exam_id = e.exam_id AND cp.course_id = e.course_id
                  WHERE e.course_id = ?
                  ORDER BY e.title ASC, e.exam_id ASC`,
-                [student_id, student_id, student_id, courseCode]
+                [WD_PROJECT_SQL, GATED_PROJECT_SQL, student_id, student_id, student_id, courseCode]
             );
             rows.forEach(r => { r.due_date = formatDbDate(r.due_date); });
             // Extra school days on assignments from the student's accommodation plan: their own due dates,
@@ -193,27 +195,47 @@ async function checkWdChapterPrework(connection, studentId, examId, chNum) {
     return { ok: preScaleOk && preTestOk, scoreOk: true, projectOk: true, projectRequired: false, preScaleOk, preTestOk };
 }
 
-// The CS Final ("Final-Exam", exams/cs-final-exam.html) unlocks once a student has taken all seven
-// unit tests (any score) AND finished the Unit 3-7 Projects (teacher 2026-10-29: students were
-// reaching the Final with projects undone, since only the unit tests were checked, and only on
-// the workspace's Final tab; Units 1-2 stay out, the same as PROJECT_EXEMPT_UNITS for the unit
-// tests, since most of those files were on the server that died). "Finished" counts the way the
-// unit-test lock above does -- a self review AND a peer review in -- or a project grade that has
-// posted (for a project under the upload + peer review gate in server/lib/csProjectGate.js, or EX).
-// Students excused from projects (projectExemptions) skip that half; the same override row (daily
-// code / admin tool) clears it.
+// The CS Final ("Final-Exam", exams/cs-final-exam.html, the shared CFA) is locked until either
+// (teacher 2026-11-20):
+//   1. the student's own final day (CS_FINAL_DAYS, by section) has come -- from then on it is open
+//      to everyone in that section, nothing else required, so absent students can make it up; or
+//   2. an early unlock: 80% or better on EVERY Unit 1-7 test (the gradebook's best score) AND the
+//      Unit 3-7 Projects finished. Units 1-2 projects stay out, the same as PROJECT_EXEMPT_UNITS for
+//      the unit tests, since most of those files were on the server that died. "Finished" counts
+//      the way the unit-test lock above does -- a self review AND a peer review in -- or a project
+//      grade that has posted (for a project under the upload + peer review gate in
+//      server/lib/csProjectGate.js, or EX). Students excused from projects (projectExemptions) skip
+//      that half.
+// The same override row (daily code / admin tool) still opens it any day.
 const CS_UNITS = [1, 2, 3, 4, 5, 6, 7];
+const CS_FINAL_DAYS = { A3: '2026-12-14', B6: '2026-12-15', A5: '2026-12-16', B4: '2026-12-17', B8: '2026-12-17' };
+const CS_FINAL_EARLY_PCT = 80;
+const localIsoDate = (d = new Date()) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
 async function checkCsFinalPrereq(connection, studentId) {
+    const open = { ok: true, final: true, missingExams: [], lowExams: [], missingProjects: [] };
     await ensureUnitPrereqOverridesTable(connection);
     const [overrideRows] = await connection.execute(
         'SELECT id FROM unit_prereq_overrides WHERE student_id = ? AND unit_exam_id = ?', [studentId, 'Final-Exam']);
-    if (overrideRows.length > 0) return { ok: true, final: true, missingExams: [], missingProjects: [] };
+    if (overrideRows.length > 0) return open;
+    const [[student]] = await connection.execute('SELECT section_id FROM students WHERE student_id = ? LIMIT 1', [studentId]);
+    const finalDay = (student && CS_FINAL_DAYS[student.section_id]) || null;
+    if (finalDay && localIsoDate() >= finalDay) return { ...open, finalDay, finalDayOpen: true };
+
     const marks = CS_UNITS.map(() => '?').join(',');
     const [examRows] = await connection.execute(
-        `SELECT DISTINCT exam_id FROM responses WHERE student_id = ? AND exam_id IN (${marks})`,
+        `SELECT exam_id, score, total_points FROM responses WHERE student_id = ? AND exam_id IN (${marks})`,
         [studentId, ...CS_UNITS.map(n => `Unit${n}-Exam`)]);
-    const taken = new Set(examRows.map(r => r.exam_id));
-    const missingExams = CS_UNITS.filter(n => !taken.has(`Unit${n}-Exam`));
+    const byExam = new Map(examRows.map(r => [r.exam_id, r]));
+    const missingExams = [], lowExams = [];
+    CS_UNITS.forEach(n => {
+        const r = byExam.get(`Unit${n}-Exam`);
+        if (!r || r.score === null || r.score === '') { missingExams.push(n); return; }
+        if (r.score === 'EX') return;
+        const pct = Number(r.total_points) > 0 ? (Number(r.score) / Number(r.total_points)) * 100 : 0;
+        if (!(pct >= CS_FINAL_EARLY_PCT)) lowExams.push({ unit: n, pct: Math.round(pct) });
+    });
     let missingProjects = [];
     if (!isProjectExempt(studentId)) {
         const [projectRows] = await connection.execute(
@@ -231,7 +253,15 @@ async function checkCsFinalPrereq(connection, studentId) {
             return rows.length > 0 && !rows.some(finished);
         });
     }
-    return { ok: !missingExams.length && !missingProjects.length, final: true, missingExams, missingProjects };
+    return { ok: !missingExams.length && !lowExams.length && !missingProjects.length, final: true,
+        missingExams, lowExams, missingProjects, finalDay, earlyPct: CS_FINAL_EARLY_PCT };
+}
+
+// "Mon 12/14" for lock messages.
+function finalDayLabel(iso) {
+    if (!iso) return '';
+    const d = new Date(`${iso}T12:00:00`);
+    return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
 }
 
 async function checkUnitPrerequisite(connection, studentId, examId) {
@@ -496,8 +526,11 @@ router.post('/submit-exam', async (req, res) => {
 
         const prereq = await checkUnitPrerequisite(connection, student_id, exam_id);
         if (!prereq.ok && prereq.final) {
-            const reasons = [...prereq.missingExams.map(n => `the Unit ${n} Test`), ...prereq.missingProjects.map(n => `the Unit ${n} Project`)];
-            return { status: 403, body: { error: `The CS Final is locked. Finish ${reasons.join(', ')} first.` } };
+            const reasons = [...prereq.missingExams.map(n => `take the Unit ${n} Test`),
+                ...prereq.lowExams.map(x => `get ${prereq.earlyPct}% on the Unit ${x.unit} Test (now ${x.pct}%)`),
+                ...prereq.missingProjects.map(n => `finish the Unit ${n} Project`)];
+            const day = prereq.finalDay ? `It opens for your class on ${finalDayLabel(prereq.finalDay)}. ` : '';
+            return { status: 403, body: { error: `The CS Final is locked. ${day}To take it early: ${reasons.join(', ')}.` } };
         }
         if (!prereq.ok) {
             const isWdChapter = /^Ch\d+-Exam$/.test(exam_id);
@@ -564,7 +597,7 @@ router.post('/submit-exam', async (req, res) => {
         // 0 placeholder to the gradebook: the attempt logged above is the
         // record that a file exists, and the grade itself only posts once
         // there's also a confirmed peer review (server/lib/csProjectGate.js).
-        if (isCsUnitProject(exam_id)) {
+        if (isGatedProject(exam_id)) {
             const gate = await syncCsProjectGrade(connection, student_id, exam_id);
             return { status: 200, body: { success: true, gradePosted: gate.posted, pending: gate.reason } };
         }
@@ -789,9 +822,10 @@ router.get('/admin/master-gradebook-data', async (req, res) => {
         const [exams] = await connection.execute(
             `SELECT e.exam_id, TRIM(e.title) AS title, e.total_points, e.course_id, e.category,
                     e.due_date, e.instructions, e.period_due_dates,
-                    (cp.exam_id IS NOT NULL) AS is_project_milestone
+                    (cp.exam_id IS NOT NULL AND e.exam_id NOT REGEXP ?) AS is_project_milestone
              FROM exams e
-             LEFT JOIN chapter_projects cp ON cp.exam_id = e.exam_id AND cp.course_id = e.course_id`
+             LEFT JOIN chapter_projects cp ON cp.exam_id = e.exam_id AND cp.course_id = e.course_id`,
+            [WD_PROJECT_SQL]
         );
         const scopedIds = scopedStudents.map(s => s.student_id);
         const [grades] = scopedIds.length === 0 ? [[]] : await connection.execute(
@@ -829,16 +863,16 @@ router.get('/admin/master-gradebook-data', async (req, res) => {
                 isProjectMilestone: !!e.is_project_milestone, periodDueDates
             };
         });
-        // CS unit projects a student has started (uploaded a file or
-        // submitted a review) that have no gradebook score yet: shown as
-        // PENDING instead of blank (server/lib/csProjectGate.js).
+        // CS unit projects and WD chapter projects a student has started
+        // (uploaded a file or submitted a review) that have no gradebook
+        // score yet: shown as PENDING instead of blank (server/lib/csProjectGate.js).
         const [pendingRows] = await connection.execute(
             `SELECT DISTINCT p.student_id, p.exam_id FROM (
-                 SELECT student_id, exam_id FROM exam_attempts WHERE exam_id REGEXP '^Unit[0-9]+-Project$'
-                 UNION SELECT student_id, exam_id FROM project_grade_aggregates WHERE exam_id REGEXP '^Unit[0-9]+-Project$'
+                 SELECT student_id, exam_id FROM exam_attempts WHERE exam_id REGEXP ?
+                 UNION SELECT student_id, exam_id FROM project_grade_aggregates WHERE exam_id REGEXP ?
              ) p
              LEFT JOIN responses r ON r.student_id = p.student_id AND r.exam_id = p.exam_id
-             WHERE r.id IS NULL`);
+             WHERE r.id IS NULL`, [GATED_PROJECT_SQL, GATED_PROJECT_SQL]);
         const scopedSet = new Set(scopedIds.map(String));
         const pending = pendingRows.filter(r => scopedSet.has(String(r.student_id)));
         // Extra school days on assignments, per student (accommodation plans), for the gradebook's due dates

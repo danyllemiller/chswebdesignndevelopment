@@ -18,7 +18,90 @@
   
   <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet"/>
   <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
-  
+
+  <style>
+    /* "Two Brands, Two Palettes" example websites (color theory section) */
+    .mock-bank{--m-page:#F4F6F8;--m-tile:#FFFFFF;--m-main:#1F2A44;--m-on-main:#FFFFFF;--m-head:#1F2A44;--m-text:#4A5568;--m-accent:#14B8A6;--m-on-accent:#1F2A44}
+    .mock-burger{--m-page:#FFF4E0;--m-tile:#FFFBF3;--m-main:#2B2B2B;--m-on-main:#FFF4E0;--m-head:#2B2B2B;--m-text:#4A4A4A;--m-accent:#D62839;--m-on-accent:#FFFFFF}
+    .brands-swapped .mock-bank{--m-page:#CE2029;--m-tile:#B0151D;--m-main:#8E0F16;--m-on-main:#FFFFFF;--m-head:#FFFFFF;--m-text:#FFE4E1;--m-accent:#A4161A;--m-on-accent:#FFFFFF}
+    .brands-swapped .mock-burger{--m-page:#F4F6F8;--m-tile:#FFFFFF;--m-main:#1F2A44;--m-on-main:#FFFFFF;--m-head:#1F2A44;--m-text:#4A5568;--m-accent:#14B8A6;--m-on-accent:#1F2A44}
+    .site-mock{margin:0;border:1px solid #ced4da;border-radius:10px;overflow:hidden;background:var(--m-page);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:0 .25rem .75rem rgba(0,0,0,.12)}
+    .site-mock div,.site-mock span,.mock-palette div{transition:background-color .5s,color .5s}
+    .mock-chrome{display:flex;align-items:center;gap:5px;background:#E9ECEF;padding:6px 10px;border-bottom:1px solid #ced4da}
+    .mock-chrome i{width:9px;height:9px;border-radius:50%;background:#ADB5BD;display:inline-block}
+    .mock-url{flex:1;margin-left:8px;background:#fff;border-radius:20px;padding:1px 10px;font-size:.7rem;color:#6c757d}
+    .mock-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--m-main);color:var(--m-on-main);padding:8px 14px;font-size:.72rem}
+    .mock-logo{font-size:.9rem;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+    .mock-hero{padding:22px 14px 18px;text-align:center;background:var(--m-page)}
+    .mock-h{font-size:1.3rem;font-weight:800;color:var(--m-head);line-height:1.2}
+    .mock-p{font-size:.8rem;color:var(--m-text);margin:6px 0 14px}
+    .mock-cta{display:inline-block;background:var(--m-accent);color:var(--m-on-accent);font-weight:700;font-size:.88rem;padding:8px 22px;border-radius:6px}
+    .mock-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 14px 16px;background:var(--m-page)}
+    .mock-tile{background:var(--m-tile);border-radius:6px;padding:8px;font-size:.7rem;color:var(--m-text);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+    .mock-tile b{display:block;color:var(--m-head);font-size:.8rem}
+    .mock-foot{background:var(--m-main);color:var(--m-on-main);font-size:.66rem;text-align:center;padding:6px}
+    .mock-palette{display:flex;height:28px;border-radius:6px;overflow:hidden;border:1px solid #ced4da;margin-top:10px;font-size:.72rem;font-weight:700}
+    .mock-palette div{display:flex;align-items:center;justify-content:center}
+    .mock-palette .p60{flex:6;background:var(--m-page);color:var(--m-head)}
+    .mock-palette .p30{flex:3;background:var(--m-main);color:var(--m-on-main)}
+    .mock-palette .p10{flex:1;background:var(--m-accent);color:var(--m-on-accent)}
+    .when-swapped{display:none}
+    .brands-swapped .when-swapped{display:inline}
+    .brands-swapped .when-normal{display:none}
+    @media (prefers-reduced-motion:reduce){.site-mock div,.site-mock span,.mock-palette div{transition:none}}
+
+    /* "Curly vs. Clear: The 2-Font Rule" example websites (typography section) */
+    .fm-body{background:#FFFFFF;color:#2D2A26}
+    .fm-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #EEE7DC;font-size:.78rem}
+    .fm-logo{font-size:1.05rem;color:#7A4E2D}
+    .fm-main{padding:18px 16px 20px}
+    .fm-h{font-size:1.55rem;line-height:1.25;color:#2D2A26;margin-bottom:8px}
+    .fm-p{font-size:.88rem;line-height:1.6;color:#3F3A34;margin-bottom:14px}
+    .fm-btn{display:inline-block;background:#7A4E2D;color:#FFFFFF;font-size:.85rem;padding:7px 18px;border-radius:6px}
+    .fm-script .fm-nav,.fm-script .fm-h,.fm-script .fm-p,.fm-script .fm-btn{font-family:'Pacifico',cursive;font-weight:400}
+    .fm-pair .fm-logo,.fm-pair .fm-h{font-family:'Playfair Display',Georgia,serif;font-weight:700}
+    .fm-pair .fm-nav span:last-child,.fm-pair .fm-p,.fm-pair .fm-btn{font-family:'Open Sans',Arial,sans-serif}
+    .fm-pair .fm-btn{font-weight:600}
+
+    /* "Cramped vs. Spacious" example sign-up cards (white space section): same words, only the spacing changes */
+    .ws-page{background:#F4F6F8;padding:14px}
+    .ws-card{background:#FFFFFF;color:#1F2A44;border:1px solid #DDE3EA;border-radius:8px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.8rem}
+    .ws-logo{font-weight:800;letter-spacing:.03em}
+    .ws-h{font-weight:800;color:#1F2A44}
+    .ws-p{color:#4A5568}
+    .ws-label{font-weight:600;color:#1F2A44}
+    .ws-input{border:1px solid #8A94A6;border-radius:4px;background:#FFFFFF}
+    .ws-cta{background:#14B8A6;color:#1F2A44;font-weight:700;border-radius:6px;white-space:nowrap}
+    .ws-links{color:#4A5568;text-decoration:underline}
+    .ws-gap{display:block}
+    .ws-a .ws-card{padding:3px 4px;line-height:1.05}
+    .ws-a .ws-h{font-size:.95rem}
+    .ws-a .ws-gap.macro{height:1px}
+    .ws-a .ws-gap.micro{height:0}
+    .ws-a .ws-field{display:flex;align-items:center}
+    .ws-a .ws-input{flex:1;height:16px}
+    .ws-a .ws-actions .ws-gap{display:inline}
+    .ws-a .ws-cta{padding:0 3px}
+    .ws-b .ws-card{padding:22px 24px;line-height:1.6}
+    .ws-b .ws-top{display:flex;justify-content:space-between;gap:8px}
+    .ws-b .ws-h{font-size:1.2rem;line-height:1.25}
+    .ws-b .ws-gap.macro{height:22px}
+    .ws-b .ws-gap.micro{height:12px}
+    .ws-b .ws-gap.micro.sm{height:4px}
+    .ws-b .ws-input{height:28px}
+    .ws-b .ws-actions{text-align:center}
+    .ws-b .ws-cta{display:inline-block;padding:8px 26px}
+    .ws-b .ws-links{font-size:.72rem}
+    .ws-show .ws-gap.macro{background:repeating-linear-gradient(45deg,rgba(20,184,166,.55) 0 6px,rgba(20,184,166,.2) 6px 12px)}
+    .ws-show .ws-gap.micro{background:repeating-linear-gradient(45deg,rgba(234,88,12,.6) 0 4px,rgba(234,88,12,.25) 4px 8px)}
+    .ws-legend{display:none;flex-wrap:wrap;gap:6px 18px;align-items:center}
+    .ws-show .ws-legend{display:flex}
+    .ws-legend .sw{display:inline-block;width:26px;height:12px;border-radius:2px;vertical-align:middle;margin-right:6px}
+    .ws-legend .sw-macro{background:repeating-linear-gradient(45deg,rgba(20,184,166,.55) 0 6px,rgba(20,184,166,.2) 6px 12px)}
+    .ws-legend .sw-micro{background:repeating-linear-gradient(45deg,rgba(234,88,12,.6) 0 4px,rgba(234,88,12,.25) 4px 8px)}
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Pacifico&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
+
   <!-- Security Guard: Kicks out anyone not logged in -->
   <script type="module" src="/js/auth-guard.js?v=2"></script>
 
@@ -691,30 +774,134 @@
             <strong>Where Everyone Gets Ambushed:</strong> Students often pick a triadic or complementary scheme and use all colors in roughly equal amounts. Without the 60-30-10 ratio, even mathematically "correct" color harmony looks like visual noise — harmony tells you which colors can work together, not how much of each to use.
           </div>
 
-          <figure class="mb-4 text-center">
-            <a href="/images/the-why-intro-to-uiux/colortheory.png?v=2" target="_blank" rel="noopener">
-              <img src="/images/the-why-intro-to-uiux/colortheory.png?v=2" alt="Color Theory reference chart showing color properties, additive and subtractive mixing, RGB/CMY/Grayscale models, color harmonies, and color meanings" class="img-fluid rounded border shadow-sm w-100">
-            </a>
-            <figcaption class="p-2 small text-muted text-center">The full color theory picture: properties, mixing, models, harmonies, and psychology.</figcaption>
-          </figure>
-
-          <!-- Notebook gap-fill (Oct 2026): Guided Notebook Ch4 Day 2 -->
-          <div class="card border-info shadow-sm my-4 text-start">
+          <!-- Notebook gap-fill (Oct 2026): Guided Notebook Ch4 Day 2. Nov 30: two example websites + a Swap button (the color theory poster moved to the sidebar) -->
+          <div class="card border-info shadow-sm my-4 text-start" id="two-brands">
             <div class="card-header bg-site-secondary fw-bold text-info">Two Brands, Two Palettes</div>
             <div class="card-body small">
-              <p class="mb-2">Put color psychology and the 60-30-10 Rule together for two very different fictional clients:</p>
-              <ul class="mb-2">
-                <li class="mb-2"><strong>Glacier Bank:</strong> 60% white and light gray, 30% <strong>navy blue</strong> (trust and stability), 10% a bright accent like teal, saved only for "Open an Account." Customers trust a bank that looks calm.</li>
-                <li class="mb-0"><strong>Blaze Burger:</strong> 60% warm cream, 30% charcoal, 10% <strong>red</strong> (urgency and appetite) on "Order Now." Red says <em>right now</em>, which is exactly what a hungry customer should feel.</li>
-              </ul>
-              <p class="mb-0">Swap the palettes and both brands feel wrong: a red bank feels like an alarm, and a navy burger stand feels like a bank. Every color is written as a <strong>hex code</strong> (like <code>#1F2A44</code>) so the whole team uses the exact same shade.</p>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <p class="mb-0" style="max-width:36rem;">Two fictional clients, two very different feelings. Look at how each site uses color psychology and the 60-30-10 Rule, then press <strong>Swap the palettes</strong>.</p>
+                <button type="button" class="btn btn-dark btn-sm fw-bold shadow-sm" id="brand-swap-btn" aria-pressed="false" aria-controls="two-brands">Swap the palettes</button>
+              </div>
+
+              <div class="row g-4">
+                <!-- Example site 1: Glacier Bank -->
+                <div class="col-md-6 mock-bank">
+                  <div class="site-mock" role="img" aria-label="Example website for Glacier Bank: light gray page, navy navigation bar and headings, and one teal Open an Account button">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Glacier Bank · Home</div></div>
+                    <div class="mock-nav"><span class="mock-logo">GLACIER BANK</span><span>Checking &nbsp; Savings &nbsp; Loans &nbsp; Log in</span></div>
+                    <div class="mock-hero">
+                      <div class="mock-h">Banking that stays calm.</div>
+                      <div class="mock-p">Earn 2% interest. No monthly fees. Free debit card.</div>
+                      <span class="mock-cta">Open an Account</span>
+                    </div>
+                    <div class="mock-tiles">
+                      <div class="mock-tile"><b>Checking</b>No fees, ever.</div>
+                      <div class="mock-tile"><b>Savings</b>Earn 2% interest.</div>
+                      <div class="mock-tile"><b>Home Loans</b>Talk to a real person.</div>
+                    </div>
+                    <div class="mock-foot">Find a branch &nbsp;·&nbsp; Help &nbsp;·&nbsp; Privacy</div>
+                  </div>
+                  <div class="mock-palette" aria-hidden="true"><div class="p60">60%</div><div class="p30">30%</div><div class="p10">10%</div></div>
+                  <p class="mt-2 mb-1"><strong>Glacier Bank:</strong>
+                    <span class="when-normal">60% <code>#F4F6F8</code> light gray · 30% <code>#1F2A44</code> <strong>navy blue</strong> (trust and stability) · 10% <code>#14B8A6</code> teal, saved only for "Open an Account."</span>
+                    <span class="when-swapped">now 60% <code>#CE2029</code> fire-engine red · 30% <code>#8E0F16</code> dark red · 10% <code>#A4161A</code> red buttons. Red banners, red buttons, red background.</span>
+                  </p>
+                  <p class="mb-0 fst-italic"><span class="when-normal">Customers trust a bank that looks calm.</span><span class="when-swapped">You're about to give them your paycheck. How do you feel?</span></p>
+                </div>
+
+                <!-- Example site 2: Blaze Burger -->
+                <div class="col-md-6 mock-burger">
+                  <div class="site-mock" role="img" aria-label="Example website for Blaze Burger: warm cream page, charcoal navigation bar and headings, and one red Order Now button">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Blaze Burger · Menu</div></div>
+                    <div class="mock-nav"><span class="mock-logo">BLAZE BURGER</span><span>Menu &nbsp; Deals &nbsp; Locations</span></div>
+                    <div class="mock-hero">
+                      <div class="mock-h">Hot off the grill. Ready in 10.</div>
+                      <div class="mock-p">Smash burgers, crispy fries, cold shakes.</div>
+                      <span class="mock-cta">Order Now</span>
+                    </div>
+                    <div class="mock-tiles">
+                      <div class="mock-tile"><b>The Blaze</b>Double smash, $8</div>
+                      <div class="mock-tile"><b>Smokehouse</b>BBQ + onion rings, $9</div>
+                      <div class="mock-tile"><b>Fries</b>Extra crispy, $3</div>
+                    </div>
+                    <div class="mock-foot">Open late &nbsp;·&nbsp; Find a location</div>
+                  </div>
+                  <div class="mock-palette" aria-hidden="true"><div class="p60">60%</div><div class="p30">30%</div><div class="p10">10%</div></div>
+                  <p class="mt-2 mb-1"><strong>Blaze Burger:</strong>
+                    <span class="when-normal">60% <code>#FFF4E0</code> warm cream · 30% <code>#2B2B2B</code> charcoal · 10% <code>#D62839</code> <strong>red</strong> (urgency and appetite), only on "Order Now."</span>
+                    <span class="when-swapped">now 60% <code>#F4F6F8</code> gray · 30% <code>#1F2A44</code> navy · 10% <code>#14B8A6</code> teal. Calm navy blue and gray.</span>
+                  </p>
+                  <p class="mb-0 fst-italic"><span class="when-normal">Red says <em>right now</em>, which is exactly what a hungry customer should feel.</span><span class="when-swapped">Does this make you hungry right now?</span></p>
+                </div>
+              </div>
+
+              <p class="mt-4 mb-2">Swap the palettes and both brands feel wrong: a red bank feels like an alarm, and a navy burger stand feels like a bank. Every color is written as a <strong>hex code</strong> (like <code>#1F2A44</code>) so the whole team uses the exact same shade.</p>
+              <p class="mb-0 text-muted">Look closely at Glacier Bank's button: the text is navy, not white. White text on <code>#14B8A6</code> teal fails the 4.5:1 contrast check; navy text passes.</p>
             </div>
           </div>
+          <script>
+            (function () {
+              var demo = document.getElementById('two-brands');
+              var btn = document.getElementById('brand-swap-btn');
+              if (!demo || !btn) return;
+              btn.addEventListener('click', function () {
+                var swapped = demo.classList.toggle('brands-swapped');
+                btn.setAttribute('aria-pressed', swapped ? 'true' : 'false');
+                btn.textContent = swapped ? 'Put the palettes back' : 'Swap the palettes';
+              });
+            })();
+          </script>
 
           <h5 id="typography" class="fw-bold mt-4 text-primary">Typography: Choosing and Pairing Fonts</h5>
           <p><strong>The Why:</strong> Text makes up most of what's actually on a web page. A gorgeous color palette on unreadable type is still a failed design — typography is doing the heavy lifting of communication.</p>
           <p><strong>The What:</strong> Typefaces fall into a few families: <strong>Serif</strong> (has small decorative feet, e.g. Times New Roman — reads as traditional, trustworthy), <strong>Sans-Serif</strong> (no feet, clean lines, e.g. Helvetica — reads as modern, minimal), and <strong>Display/Script</strong> fonts (decorative, expressive — readable only in small doses, never for body text).</p>
           <p><strong>The How:</strong> Professional practice limits a design to <strong>two font families</strong>: a Heading font (to grab attention and set personality) and a highly readable Paragraph font. A safe, reliable pairing rule: pick <em>contrast</em>, not <em>similarity</em> — pair a bold Display or Serif heading font with a clean Sans-Serif body font. Two similar-looking sans-serif fonts together just look like a mistake, not an intentional choice.</p>
+
+          <!-- Nov 30: two example websites for the 2-font rule (same words, only the fonts change) -->
+          <div class="card border-info shadow-sm my-4 text-start" id="two-fonts">
+            <div class="card-header bg-site-secondary fw-bold text-info">Curly vs. Clear: The 2-Font Rule</div>
+            <div class="card-body small">
+              <p class="mb-3">Same café, same words, same colors. The only thing that changes is the fonts. Try reading the whole paragraph on each one.</p>
+
+              <div class="row g-4">
+                <!-- Example 1: one script font for everything -->
+                <div class="col-md-6">
+                  <div class="site-mock fm-script">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Sagebrush Café · Home</div></div>
+                    <div class="fm-body">
+                      <div class="fm-nav"><span class="fm-logo">Sagebrush Café</span><span>Menu &nbsp; Catering &nbsp; Visit</span></div>
+                      <div class="fm-main">
+                        <div class="fm-h">Fresh Bread Every Morning</div>
+                        <p class="fm-p">We open at 6 a.m. so you can grab a warm cinnamon roll on the way to school or work. Every loaf is mixed by hand the night before and baked slowly in our stone oven, so the crust stays crisp and the inside stays soft. Ask about our weekly specials, our gluten-free muffins, and catering for birthdays, team dinners, and graduation parties.</p>
+                        <span class="fm-btn">See the Menu</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="mt-2 mb-1"><strong>All curly:</strong> heading <strong style="font-family:'Pacifico',cursive;font-weight:400;">Pacifico</strong> · paragraph <strong style="font-family:'Pacifico',cursive;font-weight:400;">Pacifico</strong></p>
+                  <p class="mb-0 fst-italic">Could you read a whole page of the curly one?</p>
+                </div>
+
+                <!-- Example 2: a good pair -->
+                <div class="col-md-6">
+                  <div class="site-mock fm-pair">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Sagebrush Café · Home</div></div>
+                    <div class="fm-body">
+                      <div class="fm-nav"><span class="fm-logo">Sagebrush Café</span><span>Menu &nbsp; Catering &nbsp; Visit</span></div>
+                      <div class="fm-main">
+                        <div class="fm-h">Fresh Bread Every Morning</div>
+                        <p class="fm-p">We open at 6 a.m. so you can grab a warm cinnamon roll on the way to school or work. Every loaf is mixed by hand the night before and baked slowly in our stone oven, so the crust stays crisp and the inside stays soft. Ask about our weekly specials, our gluten-free muffins, and catering for birthdays, team dinners, and graduation parties.</p>
+                        <span class="fm-btn">See the Menu</span>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="mt-2 mb-1"><strong>A good pair:</strong> heading <strong style="font-family:'Playfair Display',Georgia,serif;">Playfair Display</strong> (personality) · paragraph <strong style="font-family:'Open Sans',Arial,sans-serif;">Open Sans</strong> (easy to read)</p>
+                  <p class="mb-0 fst-italic">The heading has personality. The paragraph just gets out of the way.</p>
+                </div>
+              </div>
+
+              <p class="mt-4 mb-0"><strong>One rule for fonts: two fonts, max.</strong> One heading font with personality. One plain, easy-to-read font for paragraphs. A script font like Pacifico is fine for a logo or one short heading, but never for a paragraph. All three of these fonts are free on <strong>fonts.google.com</strong>.</p>
+            </div>
+          </div>
 
           <div class="alert alert-warning small border-warning border mb-4">
             <strong>Where Everyone Gets Ambushed:</strong> Students confuse <strong>legibility</strong> (can you tell each letter apart — a font property) with <strong>readability</strong> (can you comfortably read a full paragraph — a layout property, driven by line-height/leading and line length). A perfectly legible font set at 1.1 line-height in a 100-character-wide column is still unreadable.
@@ -731,6 +918,83 @@
           <p><strong>The Why:</strong> New designers treat empty space as wasted space and try to fill every pixel. Professionals treat it as one of the most powerful tools available — it's the reason expensive brands "feel" expensive.</p>
           <p><strong>The What:</strong> <strong>White space</strong> (or negative space) is the empty area around and between elements — it's the Space element from earlier, applied deliberately. There are two scales: <strong>Macro white space</strong> — the large gaps between major sections of a page — and <strong>Micro white space</strong> — the small gaps between a label and its input, or between a line of text and the next.</p>
           <p><strong>The How:</strong> <strong>Evaluate</strong> white space the way a professional critique does: does the primary CTA have enough clear space around it that nothing competes for attention? Is there consistent micro spacing between form labels and fields, or does it vary randomly page to page? Cramped micro spacing (a button hugging its label text) reads as cheap; generous, consistent spacing reads as premium — this is the entire visual reason luxury brand sites feel different from bargain sites with identical content.</p>
+
+          <!-- Nov 30: cramped vs. spacious example sign-up cards (matches the P4 White Space Critique printout) -->
+          <div class="card border-info shadow-sm my-4 text-start" id="white-space-demo">
+            <div class="card-header bg-site-secondary fw-bold text-info">Cramped vs. Spacious: Same Words, Different Space</div>
+            <div class="card-body small">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <p class="mb-0" style="max-width:36rem;">The same Glacier Bank sign-up card twice. Same words, same colors. Only the spacing changed. Which one feels more expensive? Where does your eye go first? Then press <strong>Show the white space</strong>.</p>
+                <button type="button" class="btn btn-dark btn-sm fw-bold shadow-sm" id="ws-toggle-btn" aria-pressed="false" aria-controls="white-space-demo">Show the white space</button>
+              </div>
+              <div class="ws-legend mb-3" aria-hidden="true">
+                <span><span class="sw sw-macro"></span><strong>Macro</strong> white space: big gaps between sections</span>
+                <span><span class="sw sw-micro"></span><strong>Micro</strong> white space: small gaps between a label, its box, and the next field</span>
+              </div>
+
+              <div class="row g-4">
+                <!-- Version A: cramped -->
+                <div class="col-md-6 ws-a">
+                  <div class="site-mock">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Glacier Bank · Open an Account</div></div>
+                    <div class="ws-page">
+                      <div class="ws-card">
+                        <div class="ws-top"><span class="ws-logo">GLACIER BANK</span> <span>Rates | Loans | Help | Log in</span></div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-h">Open an account today</div>
+                        <div class="ws-gap micro"></div>
+                        <div class="ws-p">Earn 2% interest. No monthly fees. Free debit card.</div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-field"><span class="ws-label">Name</span><div class="ws-gap micro sm"></div><div class="ws-input"></div></div>
+                        <div class="ws-gap micro"></div>
+                        <div class="ws-field"><span class="ws-label">Email</span><div class="ws-gap micro sm"></div><div class="ws-input"></div></div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-actions"><span class="ws-cta">Open an Account</span><div class="ws-gap macro"></div> <span class="ws-links">Learn more · Compare accounts · Call us · Terms apply · Find a branch</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="mt-2 mb-0"><strong>Version A · cramped:</strong> the labels touch their boxes, the lines of text stack tight, and five links crowd right up against the button.</p>
+                </div>
+
+                <!-- Version B: spacious -->
+                <div class="col-md-6 ws-b">
+                  <div class="site-mock">
+                    <div class="mock-chrome"><i></i><i></i><i></i><div class="mock-url">Glacier Bank · Open an Account</div></div>
+                    <div class="ws-page">
+                      <div class="ws-card">
+                        <div class="ws-top"><span class="ws-logo">GLACIER BANK</span> <span>Rates &nbsp; Loans &nbsp; Help &nbsp; Log in</span></div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-h">Open an account today</div>
+                        <div class="ws-gap micro sm"></div>
+                        <div class="ws-p">Earn 2% interest. No monthly fees. Free debit card.</div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-field"><span class="ws-label">Name</span><div class="ws-gap micro sm"></div><div class="ws-input"></div></div>
+                        <div class="ws-gap micro"></div>
+                        <div class="ws-field"><span class="ws-label">Email</span><div class="ws-gap micro sm"></div><div class="ws-input"></div></div>
+                        <div class="ws-gap macro"></div>
+                        <div class="ws-actions"><span class="ws-cta">Open an Account</span><div class="ws-gap macro"></div><span class="ws-links">Learn more · Compare accounts · Call us · Terms apply · Find a branch</span></div>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="mt-2 mb-0"><strong>Version B · spacious:</strong> big gaps between sections, small steady gaps between each label and its box, and clear space all around the button.</p>
+                </div>
+              </div>
+
+              <p class="mt-4 mb-0"><strong>Macro</strong> white space is the big gaps between sections. <strong>Micro</strong> white space is the small gaps: a label and its box, one line of text and the next. Version B isn't unfinished. Its empty space reduces <strong>cognitive load</strong> and creates <strong>focus</strong>, so the card feels calm and premium and "Open an Account" is easy to find.</p>
+            </div>
+          </div>
+          <script>
+            (function () {
+              var demo = document.getElementById('white-space-demo');
+              var btn = document.getElementById('ws-toggle-btn');
+              if (!demo || !btn) return;
+              btn.addEventListener('click', function () {
+                var on = demo.classList.toggle('ws-show');
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                btn.textContent = on ? 'Hide the white space' : 'Show the white space';
+              });
+            })();
+          </script>
 
           <div class="alert alert-warning small border-warning border mb-0">
             <strong>Where Everyone Gets Ambushed:</strong> Students often fill white space with a "just in case" element — an extra icon, an extra sentence, a decorative border — because empty space feels unfinished. Deliberately empty space is not unfinished; it's doing real work: separating unrelated content (Gestalt Proximity) and making the CTA the obvious next click.
@@ -829,6 +1093,12 @@
             <p class="mb-0">Why is Sarah's specific frustration about 'clutter' so important for our UI layout? What can we remove from the screen to help her?</p>
           </div>
         </div>
+        <figure class="mt-4 mb-0 text-center" id="color-theory-poster">
+          <a href="/images/the-why-intro-to-uiux/colortheory.png?v=2" target="_blank" rel="noopener">
+            <img src="/images/the-why-intro-to-uiux/colortheory.png?v=2" alt="Color Theory poster: additive and subtractive color wheels, RGB/CMY/Grayscale models, color properties, the six color harmonies, and what each color means" class="img-fluid rounded border shadow-sm w-100" loading="lazy">
+          </a>
+          <figcaption class="p-2 small text-muted text-center"><strong>Color Theory Poster:</strong> the color wheel, harmonies, and what each color means. Click to open it full size.</figcaption>
+        </figure>
         <div class="bg-light p-3 rounded border shadow-sm mt-4 text-start">
           <div class="d-flex align-items-center mb-2">
             <h5 class="fw-bold text-primary mb-0">Quick Check:</h5>
@@ -1287,6 +1557,18 @@
                   </table>
               </div>
           </div>
+                <!-- Self + peer grading (same rules as CS unit projects, 2026-11-19; js/student/project-grading.js) -->
+                <div id="project-grading-panel"
+                     class="card border-info shadow-sm mx-auto text-start my-4"
+                     style="max-width: 900px;"
+                     data-chapter-project-id="12"
+                     data-course="WD"
+                     data-exam-id="ch4_milestone"
+                     data-project-label="Chapter 4 Project"
+                     data-dropbox="/student/notes.html?chapter=4&amp;day=7&amp;turnin=Project%3A%20Phase%202%20High-Fi%20Mockup%20%28100%20pts%29"
+                     data-rubric='[{"key": "item1", "label": "Homepage uses your UI Kit colors, fonts, and components", "description": ""}, {"key": "item2", "label": "Sub-page does too", "description": ""}, {"key": "item3", "label": "Real, ethically sourced images, with sources listed", "description": ""}, {"key": "item4", "label": "Real text, no lorem ipsum", "description": ""}, {"key": "item5", "label": "Homepage → Sub-page link works", "description": ""}, {"key": "item6", "label": "The accent color draws the eye to the CTA", "description": ""}, {"key": "item7", "label": "Your branding message shows", "description": ""}]'>
+                  <div class="card-body small p-4 text-muted"><i class="fas fa-spinner fa-spin me-1"></i>Loading grading tool&hellip;</div>
+                </div>
 
         </section>
       </div>
@@ -1403,7 +1685,7 @@
       <div class="row">
         <div class="col-12 text-center">
           <p class="x-small mb-0 opacity-50 fw-light">
-            Copyright &copy; 2026 Danylle Miller Designs. Built for Carson High School. All rights reserved.
+            Copyright &copy; 2026 Danylle Miller Designs. Built for Cohort Hatchery Studios. All rights reserved.
           </p>
         </div>
       </div>
@@ -1415,5 +1697,6 @@
   <script type="module" src="/js/student/quick-check.js?v=4"></script>
 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+    <script type="module" src="/js/student/project-grading.js?v=11"></script>
 </body>
 </html>

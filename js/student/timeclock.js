@@ -214,7 +214,9 @@ function getBellScheduleKey(dayTypes, dateStr) {
     if (!info || info.type === 'OFF' || info.type === 'none') return null;
     const jsDay = new Date(dateStr + 'T00:00:00').getDay();
     if (jsDay === 0 || jsDay === 6) return null;
-    return info.type === 'S' ? 'summer' : info.type;
+    if (info.type === 'S') return 'summer';
+    // 2-hour delay day: same day type, `<type>_DELAY` bell times (server/tardyLogic.js).
+    return info.delayKey || info.type;
 }
 
 // A student can be enrolled in more than one of the teacher's periods (e.g.
@@ -257,6 +259,10 @@ async function resolveTodaysBellWindow() {
 
         const dayTypes = parseSpecialDatesCSV(csvText);
         (eventsData.events || []).forEach(ev => mergeEventIntoDayTypes(dayTypes, ev));
+        (bellData.delays || []).forEach(d => {
+            const info = dayTypes.get(d);
+            if (info && (bellData.schedule || []).some(r => r.schedule_type === `${info.type}_DELAY`)) info.delayKey = `${info.type}_DELAY`;
+        });
 
         const todayStr = getLocalTodayStr();
         const scheduleKey = getBellScheduleKey(dayTypes, todayStr);
