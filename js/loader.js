@@ -82,7 +82,7 @@
   if (document.getElementById('ic-reminder-badge-script')) return;
   const script = document.createElement('script');
   script.id = 'ic-reminder-badge-script';
-  script.src = '/js/ic-reminder-badge.js?v=1';
+  script.src = '/js/ic-reminder-badge.js?v=2';
   document.body ? document.body.appendChild(script) : document.head.appendChild(script);
 })();
 

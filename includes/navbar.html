@@ -114,7 +114,7 @@
         <!-- ADMIN MENU (Hidden by default). Grouped into slide-outs like the Web Design menu (teacher 12/1):
              everyday pages on top, then one group per kind of tool. Every admin page is here, so
              admin/tools.html ("All Admin Tools") is optional. Keep the badge ids: js/messages-badge.js,
-             js/ic-reminder-badge.js. -->
+             js/ic-reminder-badge.js (the IC count shows on Admin, Students & Attendance, and the IC Sync item). -->
         <li class="nav-item dropdown d-none" id="admin-menu-item">
           <a aria-expanded="false" class="nav-link dropdown-toggle text-danger" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);" id="navbarAdmin" role="button"><i class="fas fa-shield-alt me-1"></i> Admin<span class="badge rounded-pill bg-danger ms-1 d-none" id="msg-badge-admin">0</span><span class="badge rounded-pill bg-warning text-dark ms-1 d-none" id="ic-badge-admin" title="Needs Infinite Campus update">0</span></a>
           <ul aria-labelledby="navbarAdmin" class="dropdown-menu dropdown-menu-end shadow border-danger" id="adminMenu">
@@ -126,7 +126,6 @@
               <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-pen-to-square me-2 text-success"></i> Grading &amp; Student Work</a>
               <ul class="dropdown-menu shadow border-danger">
                 <li><a class="nav-link dropdown-item" href="/admin/needs-grading.html"><i class="fas fa-inbox me-2 text-primary"></i> Needs Grading</a></li>
-                <li><a class="nav-link dropdown-item" href="/admin/ic-sync-reminder.html"><i class="fas fa-right-left me-2 text-warning"></i> Infinite Campus Sync<span class="badge rounded-pill bg-warning text-dark ms-1 d-none" id="ic-badge-admin-item">0</span></a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/notebooks.html"><i class="fas fa-book-open me-2 text-info"></i> Digital Notebooks</a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/tools/guided-notebook.html"><i class="fas fa-book-open-reader me-2 text-success"></i> Guided Notebook Responses</a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/files.html"><i class="fas fa-folder me-2 text-warning"></i> Student Files</a></li>
@@ -136,13 +135,14 @@
               </ul>
             </li>
             <li class="dropdown dropdown-item">
-              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-users me-2 text-primary"></i> Students &amp; Attendance</a>
+              <a aria-expanded="false" class="nav-link dropdown-toggle fw-bold" data-bs-auto-close="outside" data-bs-toggle="dropdown" href="javascript:void(0);"><i class="fas fa-users me-2 text-primary"></i> Students &amp; Attendance<span class="badge rounded-pill bg-warning text-dark ms-1 d-none" id="ic-badge-admin-group" title="Needs Infinite Campus update">0</span></a>
               <ul class="dropdown-menu shadow border-danger">
                 <li><a class="nav-link dropdown-item" href="/admin/roster.html"><i class="fas fa-users me-2 text-primary"></i> Roster Management</a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/accommodations.html"><i class="fas fa-universal-access me-2 text-success"></i> Accommodations</a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/attendance-scan.html"><i class="fas fa-id-card me-2 text-primary"></i> Attendance Scan Station</a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/attendance-report.html"><i class="fas fa-clipboard-check me-2 text-primary"></i> Attendance Report</a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/attendance-history.html"><i class="fas fa-table-cells me-2 text-primary"></i> Attendance by Period</a></li>
+                <li><a class="nav-link dropdown-item" href="/admin/ic-sync-reminder.html"><i class="fas fa-right-left me-2 text-warning"></i> Infinite Campus Sync<span class="badge rounded-pill bg-warning text-dark ms-1 d-none" id="ic-badge-admin-item">0</span></a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/tools/tardy-tracker.html"><i class="fas fa-stopwatch me-2 text-warning"></i> Tardy Tracker</a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/help-requests.html"><i class="fas fa-hand me-2 text-danger"></i> &ldquo;I&rsquo;m Stuck&rdquo; Requests</a></li>
                 <li><a class="nav-link dropdown-item" href="/admin/tools/headphone-checkout.html"><i class="fas fa-headphones me-2 text-primary"></i> Headphone Checkout</a></li>

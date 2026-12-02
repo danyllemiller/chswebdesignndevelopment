@@ -7,7 +7,8 @@
 // sitewide-injection pattern as js/messages-badge.js.
 (function () {
   const POLL_INTERVAL_MS = 20000;
-  const BADGE_IDS = ['ic-badge-admin', 'ic-badge-admin-item'];
+  // Admin menu button, the Students & Attendance group, and the Infinite Campus Sync item in it.
+  const BADGE_IDS = ['ic-badge-admin', 'ic-badge-admin-group', 'ic-badge-admin-item'];
 
   function setBadges(count) {
     BADGE_IDS.forEach(id => {
