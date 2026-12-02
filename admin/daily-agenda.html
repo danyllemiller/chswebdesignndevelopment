@@ -984,7 +984,7 @@ if (!courseCfg) {
   };
   // ~70 flakes, most soft dots and every 9th a real snowflake shape, each with its own speed,
   // sway and start point (negative delays, so the snow is already falling when the slide opens).
-  // Soft and slow on purpose (teacher: "softly slowly falling"): 22-48 seconds top to bottom.
+  // Soft and slow on purpose (teacher: "softly slowly falling", then "slower"): 38-76 seconds top to bottom.
   function addSnow() {
     if (document.querySelector('.snowfall')) return;
     const layer = document.createElement('div');
@@ -994,8 +994,8 @@ if (!courseCfg) {
     for (let n = 0; n < 70; n++) {
       const big = n % 9 === 0;
       const size = big ? 14 + Math.random() * 12 : 2 + Math.random() * 4.5;
-      const fall = (big ? 30 : 22) + Math.random() * 18;   // seconds from top to bottom
-      const sway = 5 + Math.random() * 4;
+      const fall = (big ? 50 : 38) + Math.random() * 26;   // seconds from top to bottom
+      const sway = 8 + Math.random() * 5;
       const op = big ? 0.45 : 0.35 + Math.random() * 0.4;
       html += `<span class="sf" style="left:${(Math.random() * 100).toFixed(2)}%;animation-duration:${fall.toFixed(1)}s;animation-delay:-${(Math.random() * fall).toFixed(1)}s;opacity:${op.toFixed(2)}">`
         + `<i class="${big ? 'flake' : ''}" style="width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${sway.toFixed(1)}s;animation-delay:-${(Math.random() * sway).toFixed(1)}s"></i></span>`;
