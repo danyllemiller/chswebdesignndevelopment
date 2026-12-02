@@ -1,0 +1,72 @@
+/* css/code-window.css
+   VS Code and Git Bash windows around the code students type (js/code-window.js).
+   Rules are !important and doubled-up (.cw.cw-vscode) because dacStyleSheets.css
+   styles every pre/code and .bg-dark descendant with !important. */
+.cw { border-radius: 8px; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); border: 1px solid #2b2b2b; text-align: left; margin-bottom: 1rem; }
+.cw.cw-vscode pre, .cw.cw-term pre {
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  padding: 12px 16px !important; white-space: pre !important; overflow-x: auto; tab-size: 4;
+  font: 14px/1.5 Consolas, "Cascadia Mono", "Lucida Console", Menlo, "Courier New", monospace !important;
+}
+.cw.cw-vscode pre code, .cw.cw-term pre code {
+  font: inherit !important; white-space: inherit !important; padding: 0 !important; background-color: transparent !important;
+}
+
+/* ---- VS Code (Dark+) ---- */
+.cw.cw-vscode { background: #1e1e1e; }
+.cw-tabs { background: #252526; display: flex; height: 35px; font: 13px/35px "Segoe UI", system-ui, -apple-system, sans-serif; }
+.cw-tab { background: #1e1e1e; color: #ffffff; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 7px; }
+.cw-ico { font: 700 10.5px/1 "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; }
+.cw-ico-html { color: #e37933; } .cw-ico-css { color: #519aba; } .cw-ico-js { color: #cbcb41; }
+.cw-ico-gs { color: #4285f4; } .cw-ico-json { color: #cbcb41; } .cw-ico-sql { color: #e38c00; }
+.cw-body { display: flex; background: #1e1e1e; }
+.cw-gutter {
+  padding: 12px 4px 12px 12px; min-width: 2.8em; text-align: right; color: #6e7681; background: #1e1e1e;
+  font: 14px/1.5 Consolas, "Cascadia Mono", "Lucida Console", Menlo, "Courier New", monospace; white-space: pre;
+  -webkit-user-select: none; user-select: none;
+}
+.cw.cw-vscode pre { background-color: #1e1e1e !important; color: #d4d4d4 !important; flex: 1; min-width: 0; padding-left: 14px !important; }
+.cw.cw-vscode pre code { color: #d4d4d4 !important; }
+.cw-status { background: #007acc; color: #ffffff; font: 12px/22px "Segoe UI", system-ui, -apple-system, sans-serif; display: flex; justify-content: flex-end; gap: 18px; padding: 0 12px; }
+
+.cw .t-com { color: #6a9955 !important; }
+.cw .t-str { color: #ce9178 !important; }
+.cw .t-num { color: #b5cea8 !important; }
+.cw .t-kw { color: #569cd6 !important; }
+.cw .t-kw2 { color: #c586c0 !important; }
+.cw .t-fn { color: #dcdcaa !important; }
+.cw .t-cls { color: #4ec9b0 !important; }
+.cw .t-const { color: #4fc1ff !important; }
+.cw .t-var, .cw .t-prop, .cw .t-attr { color: #9cdcfe !important; }
+.cw .t-tag { color: #569cd6 !important; }
+.cw .t-punct { color: #808080 !important; }
+.cw .t-sel { color: #d7ba7d !important; }
+.cw .t-at { color: #c586c0 !important; }
+.cw .t-val { color: #ce9178 !important; }
+.cw .t-list { color: #6796e6 !important; }
+.cw .t-bold { font-weight: 700; }
+.cw-ico-md { color: #519aba; }
+
+/* ---- Git Bash (same colors as year2/git-terminal.html) ---- */
+.cw.cw-term { background: #0c0c0c; }
+.cw-titlebar { background: #f3f3f3; color: #1f1f1f; font: 12.5px/30px "Segoe UI", system-ui, -apple-system, sans-serif; display: flex; align-items: center; gap: 8px; padding-left: 12px; }
+.cw-gitico { width: 10px; height: 10px; background: #f05033; transform: rotate(45deg); border-radius: 2px; display: inline-block; margin-right: 4px; }
+.cw-winbtns { margin-left: auto; display: flex; }
+.cw-winbtns span { width: 42px; text-align: center; color: #333; }
+.cw-prompt { padding: 10px 16px 0; font: 14px/1.5 Consolas, "Cascadia Mono", "Lucida Console", Menlo, "Courier New", monospace; color: #cccccc; -webkit-user-select: none; user-select: none; }
+.cw.cw-term pre { background-color: #0c0c0c !important; color: #cccccc !important; padding-top: 0 !important; }
+.cw.cw-term pre code { color: #cccccc !important; }
+.cw .t-user { color: #16c60c !important; }
+.cw .t-mingw { color: #b148c6 !important; }
+.cw .t-path { color: #c19c00 !important; }
+.cw .t-cmdline { color: #ffffff !important; }
+.cw .t-cmdline::before { content: "$ "; color: #cccccc; }
+.cw .t-out { color: #cccccc !important; }
+
+/* Printed pages: light, so a printout doesn't use a page of black ink. */
+@media print {
+  .cw { box-shadow: none; border: 1px solid #999; }
+  .cw.cw-vscode pre, .cw.cw-term pre, .cw.cw-vscode pre code, .cw.cw-term pre code, .cw-body, .cw-gutter, .cw-prompt, .cw.cw-term, .cw.cw-vscode { background: #fff !important; color: #000 !important; }
+  .cw [class^="t-"], .cw .t-cmdline::before { color: #000 !important; }
+  .cw-tabs, .cw-tab, .cw-status, .cw-titlebar { background: #eee !important; color: #000 !important; }
+}
