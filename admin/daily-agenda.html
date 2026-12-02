@@ -59,6 +59,13 @@
     --grid-line: rgba(201,184,255,0.04);
     --bg-image: url('/images/agenda-backgrounds/newyear.svg?v=1');
   }
+  /* Valentine's (teacher 12/2): all of February, or any day with ?season=valentine. Same six boxes; a heart
+     with Cupid's arrow behind Objective, a big marquee heart behind Standards, candy hearts along the bottom. */
+  html[data-season="valentine"][data-course] {
+    --bg: #16061a;
+    --grid-line: rgba(255,179,207,0.035);
+    --bg-image: url('/images/agenda-backgrounds/valentine.svg?v=1');
+  }
   /* Falling snow for the winter look (teacher 12/2): a layer behind all the slide text, built by
      setFalling() in the script. Each flake falls (.sf) and sways (.sf i); only transforms animate, so
      it's light on the projector laptop. It shows even when Windows has animation effects turned off
@@ -77,6 +84,11 @@
     will-change: opacity; animation: tl-blink ease-in-out infinite alternate; }
   @keyframes tl-blink { from { opacity: .12; } to { opacity: .85; } }
   .snowfall .sf i.confetti { border-radius: 1px; animation-name: cf-flutter; }
+  .snowfall .sf.rise { animation-name: sf-rise; }
+  @keyframes sf-rise { from { transform: translateY(104vh); } to { transform: translateY(-6vh); } }
+  .snowfall .sf i.heart { border-radius: 0; background: var(--c); animation-name: hr-sway;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21S3.5 15.4 1.6 10.6C-.4 6.1 2.4 1.5 7 1.5c2.2 0 3.8 1.2 5 2.9 1.2-1.7 2.8-2.9 5-2.9 4.6 0 7.4 4.6 5.4 9.1C20.5 15.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21S3.5 15.4 1.6 10.6C-.4 6.1 2.4 1.5 7 1.5c2.2 0 3.8 1.2 5 2.9 1.2-1.7 2.8-2.9 5-2.9 4.6 0 7.4 4.6 5.4 9.1C20.5 15.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat; }
+  @keyframes hr-sway { from { transform: translateX(-10px) rotate(-10deg); } to { transform: translateX(10px) rotate(10deg); } }
   @keyframes cf-flutter { from { transform: translateX(-10px) rotate(0deg) scaleY(1); } to { transform: translateX(10px) rotate(200deg) scaleY(.3); } }
   .tree-lights i.sparkle { width: .32%; box-shadow: 0 0 6px 2px var(--c); }
   /* The 2027's marquee bulbs sit behind the Objective/Standards text: a bit smaller and softer. */
@@ -988,11 +1000,13 @@ if (!courseCfg) {
   // a blinking-lights layer, and is checked again every 10 minutes so a slide left open switches on its own.
   //   winter:  12/2 until the Winter Break countdown hits zero (js/break-countdown.js); snow + tree lights
   //   newyear: 12/26 through 1/31; confetti + the gold 2027's marquee bulbs and firework sparkles
-  // ?season=winter / ?season=newyear previews one on any day; ?season=off turns it off; &snow=0 stops the
+  //   valentine: all of February; hearts floating up + the big heart's marquee bulbs and twinkles
+  // ?season=winter / ?season=newyear / ?season=valentine previews one on any day; ?season=off turns it off; &snow=0 stops the
   // falling layer on that screen.
   const SEASON_THEMES = [
     { name: 'winter', from: '2026-12-02T00:00:00', until: 'Winter Break', falling: 'snow', lights: 'tree' }, // teacher 12/2: "I want them now"
     { name: 'newyear', from: '2026-12-26T00:00:00', to: '2027-02-01T00:00:00', falling: 'confetti', lights: 'newyear' },
+    { name: 'valentine', from: '2027-02-01T00:00:00', to: '2027-03-01T00:00:00', falling: 'hearts', lights: 'valentine' }, // teacher 12/2: "for the month of february"
   ];
   // Falling snow/confetti: on for everyone (false = only with &snow=1, for trying changes).
   const SNOW_LIVE = true; // teacher 12/2: make it live
@@ -1023,6 +1037,8 @@ if (!courseCfg) {
   // New Year: [x, y, kind]. 'm' = a marquee bulb on the 2027, which light up one after another in a slow
   // chase around the numbers; anything else is a firework sparkle in that color, twinkling at random.
   const NEWYEAR_LIGHTS = [[461.0,120.1,"#ff4fa3"],[462.0,130.8,"#ff4fa3"],[455.5,138.5,"#ff4fa3"],[448.7,147.0,"#ff4fa3"],[437.8,147.4,"#ff4fa3"],[427.0,147.2,"#ff4fa3"],[417.2,138.9,"#ff4fa3"],[410.6,129.6,"#ff4fa3"],[408.3,119.9,"#ff4fa3"],[415.1,110.1,"#ff4fa3"],[418.5,100.7,"#ff4fa3"],[426.1,96.3,"#ff4fa3"],[437.1,92.9,"#ff4fa3"],[448.4,95.4,"#ff4fa3"],[455.0,101.4,"#ff4fa3"],[461.5,111.2,"#ff4fa3"],[1321.6,129.0,"#ffd34d"],[1322.4,136.4,"#ffd34d"],[1315.5,144.7,"#ffd34d"],[1309.8,149.4,"#ffd34d"],[1298.9,152.5,"#ffd34d"],[1290.2,150.9,"#ffd34d"],[1281.2,145.2,"#ffd34d"],[1276.9,137.8,"#ffd34d"],[1276.5,128.2,"#ffd34d"],[1276.2,119.0,"#ffd34d"],[1284.8,112.2,"#ffd34d"],[1291.0,104.5,"#ffd34d"],[1298.9,104.1,"#ffd34d"],[1308.0,108.7,"#ffd34d"],[1316.7,112.3,"#ffd34d"],[1323.2,118.1,"#ffd34d"],[1509.0,358.8,"#4dd9ff"],[1508.3,371.4,"#4dd9ff"],[1503.6,384.3,"#4dd9ff"],[1491.9,389.0,"#4dd9ff"],[1482.2,391.8,"#4dd9ff"],[1470.6,388.9,"#4dd9ff"],[1458.2,381.7,"#4dd9ff"],[1450.4,371.7,"#4dd9ff"],[1449.2,359.1,"#4dd9ff"],[1454.3,349.3,"#4dd9ff"],[1460.1,338.7,"#4dd9ff"],[1470.6,334.0,"#4dd9ff"],[1482.0,327.5,"#4dd9ff"],[1492.6,331.7,"#4dd9ff"],[1502.6,337.6,"#4dd9ff"],[1508.2,347.9,"#4dd9ff"],[462.6,561.0,"#ffd34d"],[460.7,570.2,"#ffd34d"],[453.9,576.0,"#ffd34d"],[444.8,580.9,"#ffd34d"],[437.7,585.5,"#ffd34d"],[428.7,582.0,"#ffd34d"],[418.7,577.0,"#ffd34d"],[413.9,568.5,"#ffd34d"],[414.9,559.3,"#ffd34d"],[414.7,552.0,"#ffd34d"],[421.4,544.5,"#ffd34d"],[427.3,536.9,"#ffd34d"],[436.6,535.9,"#ffd34d"],[446.0,539.1,"#ffd34d"],[453.8,542.9,"#ffd34d"],[459.1,550.8,"#ffd34d"],[1504.6,905.9,"#ff4fa3"],[1505.0,914.3,"#ff4fa3"],[1497.4,921.1,"#ff4fa3"],[1491.4,930.7,"#ff4fa3"],[1480.9,929.0,"#ff4fa3"],[1469.8,929.3,"#ff4fa3"],[1463.7,922.4,"#ff4fa3"],[1456.7,916.4,"#ff4fa3"],[1456.2,905.2,"#ff4fa3"],[1456.9,895.3,"#ff4fa3"],[1463.0,887.3,"#ff4fa3"],[1469.6,880.5,"#ff4fa3"],[1481.9,881.6,"#ff4fa3"],[1490.9,882.8,"#ff4fa3"],[1497.5,889.5,"#ff4fa3"],[1501.6,895.8,"#ff4fa3"],[1027.8,127.5,"#a78bfa"],[1027.6,135.5,"#a78bfa"],[1024.7,143.7,"#a78bfa"],[1016.5,145.7,"#a78bfa"],[1009.1,146.0,"#a78bfa"],[1002.4,147.0,"#a78bfa"],[996.0,143.1,"#a78bfa"],[991.2,135.0,"#a78bfa"],[989.2,128.0,"#a78bfa"],[993.5,121.9,"#a78bfa"],[995.6,112.7,"#a78bfa"],[1003.5,110.3,"#a78bfa"],[1010.1,110.4,"#a78bfa"],[1018.1,108.9,"#a78bfa"],[1025.5,113.1,"#a78bfa"],[1029.3,119.6,"#a78bfa"],[36.7,540.7,"#4dd9ff"],[34.4,547.5,"#4dd9ff"],[30.9,552.7,"#4dd9ff"],[25.5,560.6,"#4dd9ff"],[17.8,558.8,"#4dd9ff"],[11.4,558.3,"#4dd9ff"],[4.0,555.3,"#4dd9ff"],[1.6,546.8,"#4dd9ff"],[-0.1,540.8,"#4dd9ff"],[-0.5,532.8,"#4dd9ff"],[2.5,525.8,"#4dd9ff"],[11.0,520.9,"#4dd9ff"],[18.7,519.8,"#4dd9ff"],[26.8,521.2,"#4dd9ff"],[30.9,526.2,"#4dd9ff"],[36.7,532.2,"#4dd9ff"],[1921.7,559.8,"#ffd34d"],[1920.2,568.5,"#ffd34d"],[1915.5,573.7,"#ffd34d"],[1909.7,578.1,"#ffd34d"],[1902.6,579.7,"#ffd34d"],[1894.2,577.1,"#ffd34d"],[1889.1,572.9,"#ffd34d"],[1882.4,567.2,"#ffd34d"],[1883.6,560.3,"#ffd34d"],[1883.0,552.6,"#ffd34d"],[1886.8,544.2,"#ffd34d"],[1893.5,540.5,"#ffd34d"],[1901.0,539.2,"#ffd34d"],[1909.2,541.1,"#ffd34d"],[1915.8,546.4,"#ffd34d"],[1918.9,553.8,"#ffd34d"],[88.1,276.8,"m"],[97.0,252.6,"m"],[114.8,233.8,"m"],[138.8,224.5,"m"],[164.4,227.3,"m"],[186.1,241.2,"m"],[200.2,262.8,"m"],[204.9,288.2,"m"],[199.9,313.6,"m"],[183.8,333.9,"m"],[167.4,354.0,"m"],[150.9,374.2,"m"],[134.4,394.3,"m"],[118.0,414.4,"m"],[101.5,434.5,"m"],[90.5,452.0,"m"],[116.5,452.0,"m"],[142.5,452.0,"m"],[168.5,452.0,"m"],[194.5,452.0,"m"],[311.0,224.0,"m"],[335.2,232.6,"m"],[352.7,251.5,"m"],[364.2,274.8,"m"],[371.3,299.8,"m"],[374.6,325.5,"m"],[374.5,351.5,"m"],[371.1,377.3,"m"],[363.9,402.2,"m"],[352.2,425.4,"m"],[334.4,444.1,"m"],[310.1,452.0,"m"],[286.2,443.0,"m"],[268.9,423.7,"m"],[257.5,400.4,"m"],[250.6,375.4,"m"],[247.4,349.6,"m"],[247.6,323.6,"m"],[251.2,297.9,"m"],[258.5,273.0,"m"],[270.5,250.0,"m"],[288.5,231.4,"m"],[88.1,735.7,"m"],[96.6,711.3,"m"],[113.7,692.0,"m"],[137.4,681.8,"m"],[163.1,683.9,"m"],[184.9,697.5,"m"],[199.3,719.0,"m"],[204.8,744.3,"m"],[201.3,769.9,"m"],[186.7,791.1,"m"],[170.6,811.5,"m"],[154.5,831.9,"m"],[138.3,852.3,"m"],[122.2,872.7,"m"],[106.1,893.1,"m"],[90.0,913.5,"m"],[108.7,917.1,"m"],[134.7,917.1,"m"],[160.7,917.1,"m"],[186.7,917.1,"m"],[247.0,681.1,"m"],[273.0,681.1,"m"],[299.0,681.1,"m"],[325.0,681.1,"m"],[351.0,681.1,"m"],[374.4,682.9,"m"],[365.4,707.3,"m"],[356.4,731.7,"m"],[347.4,756.1,"m"],[338.4,780.5,"m"],[329.4,804.9,"m"],[320.4,829.3,"m"],[311.4,853.7,"m"],[302.4,878.1,"m"],[293.4,902.5,"m"]];
+  // Valentine's: [x, y, kind], same as New Year: 'm' = a bulb around the big heart (slow chase), else a twinkle.
+  const VALENTINE_LIGHTS = [[448.7,110.9,"#ffffff"],[1309.9,122.3,"#ffffff"],[1018.1,119.7,"#ffffff"],[447.8,551.6,"#ffffff"],[1493.6,350.2,"#ffffff"],[1491.8,891.6,"#ffffff"],[27.0,533.0,"#ffffff"],[1911.0,553.0,"#ffffff"],[228.6,746.1,"m"],[235.3,723.2,"m"],[248.5,703.2,"m"],[266.6,687.6,"m"],[288.5,678.1,"m"],[312.3,675.6,"m"],[335.8,680.2,"m"],[357.0,691.2,"m"],[374.4,707.6,"m"],[386.4,728.3,"m"],[391.6,751.6,"m"],[389.4,775.4,"m"],[380.8,797.8,"m"],[367.8,817.9,"m"],[352.1,836.1,"m"],[334.9,852.8,"m"],[317.0,868.7,"m"],[298.7,884.3,"m"],[280.6,900.1,"m"],[263.2,916.6,"m"],[247.2,934.5,"m"],[234.0,954.4,"m"],[227.1,963.6,"m"],[215.9,942.5,"m"],[200.8,923.9,"m"],[183.9,906.8,"m"],[166.0,890.8,"m"],[147.8,875.2,"m"],[129.7,859.5,"m"],[112.1,843.2,"m"],[95.6,825.7,"m"],[81.3,806.5,"m"],[70.7,785.0,"m"],[65.6,761.6,"m"],[67.7,737.8,"m"],[77.0,715.8,"m"],[92.3,697.5,"m"],[112.2,684.1,"m"],[134.9,676.7,"m"],[158.8,676.1,"m"],[181.7,682.8,"m"],[201.6,696.1,"m"],[217.0,714.4,"m"]];
   function setLights(kind) {
     const old = document.querySelector('.tree-lights');
     if (old && old.dataset.kind === kind) return;
@@ -1035,10 +1051,11 @@ if (!courseCfg) {
         const dur = 2.5 + Math.random() * 2.5;
         return bulb(x, y, colors[n % 4], dur, Math.random() * dur * 2);
       }).join('');
-    } else if (kind === 'newyear') {
+    } else if (kind === 'newyear' || kind === 'valentine') {
+      const [list, a, b] = kind === 'newyear' ? [NEWYEAR_LIGHTS, '#ffd34d', '#fff3c4'] : [VALENTINE_LIGHTS, '#ff8fb3', '#fff3c4'];
       let m = 0;
-      html = NEWYEAR_LIGHTS.map(([x, y, k]) => k === 'm'
-        ? bulb(x, y, m % 2 ? '#fff3c4' : '#ffd34d', 2.4, 60 - (m++) * 0.2, 'marquee')
+      html = list.map(([x, y, k]) => k === 'm'
+        ? bulb(x, y, m % 2 ? b : a, 2.4, 60 - (m++) * 0.2, 'marquee')
         : bulb(x, y, k, 1.8 + Math.random() * 2, Math.random() * 6, 'sparkle')).join('');
     }
     const layer = document.createElement('div');
@@ -1057,19 +1074,25 @@ if (!courseCfg) {
   // (negative delays, so it's already falling when the slide opens). Soft and slow on purpose (teacher:
   // "softly slowly falling", then "slower"): 38-76 seconds top to bottom.
   //   snow: soft dots, every 9th a real snowflake shape    confetti: little paper pieces that flutter
+  //   hearts: little hearts that float UP instead of falling
   function setFalling(kind) {
     const old = document.querySelector('.snowfall');
     if (old && old.dataset.kind === kind) return;
     if (old) old.remove();
     if (!kind) return;
     const confettiColors = ['#ffd34d', '#e8e8f0', '#ff4fa3', '#4dd9ff', '#a78bfa', '#f2c94c'];
+    const heartColors = ['#ff4d8d', '#ff8fb3', '#ffe3ee', '#e0245e'];
     let html = '';
     for (let n = 0; n < 70; n++) {
       const big = kind === 'snow' && n % 9 === 0;
       const fall = (big ? 50 : 38) + Math.random() * 26;   // seconds from top to bottom
       const sway = kind === 'confetti' ? 3 + Math.random() * 3 : 8 + Math.random() * 5;
       let piece, op;
-      if (kind === 'confetti') {
+      if (kind === 'hearts') {
+        const w = 8 + Math.random() * 9;
+        piece = `<i class="heart" style="width:${w.toFixed(1)}px;height:${(w * 0.92).toFixed(1)}px;--c:${heartColors[n % 4]};animation-duration:${sway.toFixed(1)}s;animation-delay:-${(Math.random() * sway).toFixed(1)}s"></i>`;
+        op = 0.35 + Math.random() * 0.4;
+      } else if (kind === 'confetti') {
         const w = 5 + Math.random() * 4;
         piece = `<i class="confetti" style="width:${w.toFixed(1)}px;height:${(w * 1.7).toFixed(1)}px;background:${confettiColors[n % confettiColors.length]};animation-duration:${sway.toFixed(1)}s;animation-delay:-${(Math.random() * sway).toFixed(1)}s"></i>`;
         op = 0.6 + Math.random() * 0.35;
@@ -1078,7 +1101,7 @@ if (!courseCfg) {
         piece = `<i class="${big ? 'flake' : ''}" style="width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${sway.toFixed(1)}s;animation-delay:-${(Math.random() * sway).toFixed(1)}s"></i>`;
         op = big ? 0.45 : 0.35 + Math.random() * 0.4;
       }
-      html += `<span class="sf" style="left:${(Math.random() * 100).toFixed(2)}%;animation-duration:${fall.toFixed(1)}s;animation-delay:-${(Math.random() * fall).toFixed(1)}s;opacity:${op.toFixed(2)}">${piece}</span>`;
+      html += `<span class="sf${kind === 'hearts' ? ' rise' : ''}" style="left:${(Math.random() * 100).toFixed(2)}%;animation-duration:${fall.toFixed(1)}s;animation-delay:-${(Math.random() * fall).toFixed(1)}s;opacity:${op.toFixed(2)}">${piece}</span>`;
     }
     const layer = document.createElement('div');
     layer.className = 'snowfall';
