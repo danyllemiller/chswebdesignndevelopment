@@ -48,6 +48,8 @@
     .practicum-wrap .task-body{flex:1;min-width:0;}
     .practicum-wrap .task-title{font-weight:600;font-size:.98rem;margin:0 0 .3rem;}
     .practicum-wrap .task-desc{color:var(--ink-soft);font-size:.88rem;line-height:1.55;margin:0 0 .5rem;}
+    .practicum-wrap .note-callout{display:block;background:#fff8e1;border:1px solid #f3d98b;border-left:5px solid #f0ad4e;border-radius:.5rem;padding:.7rem .9rem;margin:.6rem 0 .8rem;color:#3d3200;font-size:.92rem;line-height:1.6;}
+    .practicum-wrap .note-code{background:#2b2b2b !important;color:#f0f0f0 !important;border-radius:.25rem;padding:.05rem .35rem;font-size:.85em;white-space:nowrap;}
     .practicum-wrap .task-note{font-size:.8rem;font-family:'IBM Plex Mono',monospace;color:var(--warn);margin:.3rem 0 0;}
     .practicum-wrap .tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.03em;padding:.15rem .5rem;border-radius:20px;font-weight:600;margin-right:.4rem;}
     .practicum-wrap .tag.missing{background:var(--warn-soft);color:var(--warn);}
@@ -418,6 +420,12 @@
     async function loadReports() {
         const box = document.getElementById('assignedReports');
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        // Ms. Miller's note, escaped, plus three marks she can use (12/2):
+        // {{highlight}}...{{/highlight}} = yellow callout box, **bold**, `command`.
+        const noteHtml = s => esc(s)
+            .replace(/\s*\{\{highlight\}\}\s*([\s\S]*?)\s*\{\{\/highlight\}\}\s*/g, '<span class="note-callout">$1</span>')
+            .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+            .replace(/`([^`\n]+)`/g, '<code class="note-code">$1</code>');
         try {
             const r = await fetch('/api/practicum/assigned-reports'); const d = await r.json();
             if (!r.ok) throw new Error(d.error);
@@ -426,7 +434,7 @@
                 <span class="tag ${x.kind === 'bug' ? 'missing' : 'quick'}">${x.kind === 'bug' ? 'Bug' : 'Request'} #${x.id}</span>
                 <p class="task-title">${esc(x.description)}</p>
                 ${x.page_url ? `<p class="task-desc"><span class="path">${esc(x.page_url)}</span></p>` : ''}
-                ${x.staff_note ? `<p class="task-desc" style="white-space:pre-line"><strong>Ms. Miller:</strong> ${esc(x.staff_note)}</p>` : ''}
+                ${x.staff_note ? `<div class="task-desc" style="white-space:pre-line"><strong>Ms. Miller:</strong> ${noteHtml(x.staff_note)}</div>` : ''}
                 ${x.status === 'fixed' ? `<p class="task-note">Marked fixed: ${esc(x.fixer_note)}. Waiting for Ms. Miller's review.</p>` : `
                 <textarea class="form-control form-control-sm mb-2" rows="2" placeholder="What did you change? (file and fix)" data-note="${x.id}"></textarea>
                 <button class="btn btn-sm btn-success fw-bold" data-fixed="${x.id}">Mark fixed</button> <span class="task-note" data-msg="${x.id}"></span>`}
