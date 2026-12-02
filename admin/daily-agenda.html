@@ -44,6 +44,14 @@
     --code-comment: true;
     --bg-image: url('/images/agenda-backgrounds/comp-sci-b.png');
   }
+  /* Winter (teacher 12/2): the last school days before winter break (SEASON_THEMES in the
+     script below), or any day with ?season=winter. One snowy background for every course; its
+     six frames sit exactly where the course art's boxes do. Outranks the course rules above. */
+  html[data-season="winter"][data-course] {
+    --bg: #081329;
+    --grid-line: rgba(200,225,255,0.05);
+    --bg-image: url('/images/agenda-backgrounds/winter.svg?v=1');
+  }
 
   * { box-sizing: border-box; }
   html { font-size: 160%; } /* scales every rem-based size/spacing on the page up for back-of-room legibility */
@@ -943,6 +951,24 @@ if (!courseCfg) {
   document.documentElement.setAttribute('data-course', course);
   track = courseCfg.hasTracks ? (params.get('track') === 'B' ? 'B' : 'A') : 'main';
   document.documentElement.setAttribute('data-track', track);
+
+  // Seasonal background (teacher 12/2): winter for the last week before winter break. It ends
+  // when the Winter Break countdown hits zero (the date in js/break-countdown.js), and it's checked
+  // again every 10 minutes so a slide left open over the weekend switches on its own.
+  // ?season=winter previews it on any day; ?season=off turns it off.
+  const SEASON_THEMES = [{ name: 'winter', from: '2026-12-14T00:00:00', until: 'Winter Break' }];
+  const applySeason = () => {
+    const asked = params.get('season');
+    const now = Date.now();
+    const theme = asked === 'off' ? null : SEASON_THEMES.find(t => t.name === asked) || SEASON_THEMES.find(t => {
+      const end = (window.CHS_BREAKS || []).find(b => b.label === t.until);
+      return end && now >= new Date(t.from).getTime() && now < new Date(end.date).getTime();
+    });
+    if (theme) document.documentElement.setAttribute('data-season', theme.name);
+    else document.documentElement.removeAttribute('data-season');
+  };
+  applySeason();
+  setInterval(applySeason, 10 * 60 * 1000);
 
   // Course/track context passed to the Randomizer and Group Maker widgets
   // below so they pre-filter to this class's actual roster -- the old
