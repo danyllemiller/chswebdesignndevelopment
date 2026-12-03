@@ -40,7 +40,11 @@
 <use xlink:href="#flake" transform="translate(18,620) rotate(0) scale(0.45)" opacity="0.4"/>
 <use xlink:href="#flake" transform="translate(1902,420) rotate(18) scale(0.45)" opacity="0.4"/>
 <use xlink:href="#flake" transform="translate(1902,900) rotate(8) scale(0.5)" opacity="0.45"/>
-<!-- Christmas tree behind the Objective and Standards boxes (teacher 12/2). Its blinking lights are a separate
+<!-- Objective and Standards glass, drawn under the tree (their borders come later, over it). -->
+<rect x="38.0" y="168.0" width="381.1" height="341.0" rx="12" fill="#07142b" fill-opacity=".55"/>
+<rect x="38.0" y="565.1" width="381.1" height="471.0" rx="12" fill="#07142b" fill-opacity=".55"/>
+<!-- Christmas tree in the Objective and Standards boxes (teacher 12/2). Solid, in front of the glass and behind the
+     box borders (teacher 12/3: it looked see-through and odd behind the glass). Its blinking lights are a separate
      layer in admin/daily-agenda.html (TREE_LIGHTS, same 1920x1080 coordinates), so only the bulbs animate. -->
 <defs><linearGradient id="treeG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0d4a2b"/><stop offset=".45" stop-color="#1c7a45"/><stop offset="1" stop-color="#0b3d24"/></linearGradient>
 <radialGradient id="starG"><stop offset="0" stop-color="#fff6c2" stop-opacity=".9"/><stop offset="1" stop-color="#ffd34d" stop-opacity="0"/></radialGradient></defs>
@@ -117,11 +121,8 @@
 <circle cx="314.7" cy="962.8" r="3" fill="#2a2a2a"/>
 <circle cx="349.2" cy="963.3" r="3" fill="#2a2a2a"/>
 </g>
-<rect x="38" y="509" width="381" height="56" fill="#07142b" fill-opacity=".45"/>
-<rect x="38.0" y="168.0" width="381.1" height="341.0" rx="12" fill="#07142b" fill-opacity=".55"/>
 <rect x="38.0" y="168.0" width="381.1" height="341.0" rx="12" fill="none" stroke="#8fc8ff" stroke-opacity=".55" stroke-width="6" filter="url(#glow)"/>
 <rect x="38.0" y="168.0" width="381.1" height="341.0" rx="12" fill="none" stroke="#d8ecff" stroke-width="2.2"/>
-<rect x="38.0" y="565.1" width="381.1" height="471.0" rx="12" fill="#07142b" fill-opacity=".55"/>
 <rect x="38.0" y="565.1" width="381.1" height="471.0" rx="12" fill="none" stroke="#8fc8ff" stroke-opacity=".55" stroke-width="6" filter="url(#glow)"/>
 <rect x="38.0" y="565.1" width="381.1" height="471.0" rx="12" fill="none" stroke="#d8ecff" stroke-width="2.2"/>
 <rect x="453.0" y="168.0" width="1009.1" height="185.0" rx="12" fill="#07142b" fill-opacity=".84"/>
@@ -136,102 +137,80 @@
 <rect x="1501.1" y="795.2" width="381.1" height="241.3" rx="12" fill="#07142b" fill-opacity=".84"/>
 <rect x="1501.1" y="795.2" width="381.1" height="241.3" rx="12" fill="none" stroke="#8fc8ff" stroke-opacity=".55" stroke-width="6" filter="url(#glow)"/>
 <rect x="1501.1" y="795.2" width="381.1" height="241.3" rx="12" fill="none" stroke="#d8ecff" stroke-width="2.2"/>
+<!-- The light string across the top (teacher 12/3: "blink like the tree lights"): the bulbs here are drawn
+     unlit; TOP_LIGHTS in admin/daily-agenda.html lays a blinking bulb over each one. -->
 <path d="M0,6 Q120.0,36 240,6 Q360.0,36 480,6 Q600.0,36 720,6 Q840.0,36 960,6 Q1080.0,36 1200,6 Q1320.0,36 1440,6 Q1560.0,36 1680,6 Q1800.0,36 1920,6" fill="none" stroke="#1a2b1f" stroke-width="2.2"/>
-<circle cx="60.0" cy="29.2" r="17" fill="url(#g-red)"/>
 <rect x="57.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="60.0" cy="28.2" rx="4.6" ry="7.2" fill="#ff3b4e"/>
+<ellipse cx="60.0" cy="28.2" rx="4.6" ry="7.2" fill="#ff3b4e" fill-opacity=".38"/>
 <ellipse cx="58.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="120.0" cy="33.0" r="17" fill="url(#g-gold)"/>
 <rect x="117.4" y="21.0" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="120.0" cy="32.0" rx="4.6" ry="7.2" fill="#ffcc33"/>
+<ellipse cx="120.0" cy="32.0" rx="4.6" ry="7.2" fill="#ffcc33" fill-opacity=".38"/>
 <ellipse cx="118.6" cy="29.6" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="180.0" cy="29.2" r="17" fill="url(#g-green)"/>
 <rect x="177.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="180.0" cy="28.2" rx="4.6" ry="7.2" fill="#2fe07a"/>
+<ellipse cx="180.0" cy="28.2" rx="4.6" ry="7.2" fill="#2fe07a" fill-opacity=".38"/>
 <ellipse cx="178.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="300.0" cy="29.2" r="17" fill="url(#g-blue)"/>
 <rect x="297.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="300.0" cy="28.2" rx="4.6" ry="7.2" fill="#3db8ff"/>
+<ellipse cx="300.0" cy="28.2" rx="4.6" ry="7.2" fill="#3db8ff" fill-opacity=".38"/>
 <ellipse cx="298.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="360.0" cy="33.0" r="17" fill="url(#g-red)"/>
 <rect x="357.4" y="21.0" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="360.0" cy="32.0" rx="4.6" ry="7.2" fill="#ff3b4e"/>
+<ellipse cx="360.0" cy="32.0" rx="4.6" ry="7.2" fill="#ff3b4e" fill-opacity=".38"/>
 <ellipse cx="358.6" cy="29.6" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="420.0" cy="29.2" r="17" fill="url(#g-gold)"/>
 <rect x="417.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="420.0" cy="28.2" rx="4.6" ry="7.2" fill="#ffcc33"/>
+<ellipse cx="420.0" cy="28.2" rx="4.6" ry="7.2" fill="#ffcc33" fill-opacity=".38"/>
 <ellipse cx="418.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="540.0" cy="29.2" r="17" fill="url(#g-green)"/>
 <rect x="537.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="540.0" cy="28.2" rx="4.6" ry="7.2" fill="#2fe07a"/>
+<ellipse cx="540.0" cy="28.2" rx="4.6" ry="7.2" fill="#2fe07a" fill-opacity=".38"/>
 <ellipse cx="538.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="600.0" cy="33.0" r="17" fill="url(#g-blue)"/>
 <rect x="597.4" y="21.0" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="600.0" cy="32.0" rx="4.6" ry="7.2" fill="#3db8ff"/>
+<ellipse cx="600.0" cy="32.0" rx="4.6" ry="7.2" fill="#3db8ff" fill-opacity=".38"/>
 <ellipse cx="598.6" cy="29.6" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="660.0" cy="29.2" r="17" fill="url(#g-red)"/>
 <rect x="657.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="660.0" cy="28.2" rx="4.6" ry="7.2" fill="#ff3b4e"/>
+<ellipse cx="660.0" cy="28.2" rx="4.6" ry="7.2" fill="#ff3b4e" fill-opacity=".38"/>
 <ellipse cx="658.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="780.0" cy="29.2" r="17" fill="url(#g-gold)"/>
 <rect x="777.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="780.0" cy="28.2" rx="4.6" ry="7.2" fill="#ffcc33"/>
+<ellipse cx="780.0" cy="28.2" rx="4.6" ry="7.2" fill="#ffcc33" fill-opacity=".38"/>
 <ellipse cx="778.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="840.0" cy="33.0" r="17" fill="url(#g-green)"/>
 <rect x="837.4" y="21.0" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="840.0" cy="32.0" rx="4.6" ry="7.2" fill="#2fe07a"/>
+<ellipse cx="840.0" cy="32.0" rx="4.6" ry="7.2" fill="#2fe07a" fill-opacity=".38"/>
 <ellipse cx="838.6" cy="29.6" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="900.0" cy="29.2" r="17" fill="url(#g-blue)"/>
 <rect x="897.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="900.0" cy="28.2" rx="4.6" ry="7.2" fill="#3db8ff"/>
+<ellipse cx="900.0" cy="28.2" rx="4.6" ry="7.2" fill="#3db8ff" fill-opacity=".38"/>
 <ellipse cx="898.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1020.0" cy="29.2" r="17" fill="url(#g-red)"/>
 <rect x="1017.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1020.0" cy="28.2" rx="4.6" ry="7.2" fill="#ff3b4e"/>
+<ellipse cx="1020.0" cy="28.2" rx="4.6" ry="7.2" fill="#ff3b4e" fill-opacity=".38"/>
 <ellipse cx="1018.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1080.0" cy="33.0" r="17" fill="url(#g-gold)"/>
 <rect x="1077.4" y="21.0" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1080.0" cy="32.0" rx="4.6" ry="7.2" fill="#ffcc33"/>
+<ellipse cx="1080.0" cy="32.0" rx="4.6" ry="7.2" fill="#ffcc33" fill-opacity=".38"/>
 <ellipse cx="1078.6" cy="29.6" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1140.0" cy="29.2" r="17" fill="url(#g-green)"/>
 <rect x="1137.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1140.0" cy="28.2" rx="4.6" ry="7.2" fill="#2fe07a"/>
+<ellipse cx="1140.0" cy="28.2" rx="4.6" ry="7.2" fill="#2fe07a" fill-opacity=".38"/>
 <ellipse cx="1138.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1260.0" cy="29.2" r="17" fill="url(#g-blue)"/>
 <rect x="1257.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1260.0" cy="28.2" rx="4.6" ry="7.2" fill="#3db8ff"/>
+<ellipse cx="1260.0" cy="28.2" rx="4.6" ry="7.2" fill="#3db8ff" fill-opacity=".38"/>
 <ellipse cx="1258.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1320.0" cy="33.0" r="17" fill="url(#g-red)"/>
 <rect x="1317.4" y="21.0" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1320.0" cy="32.0" rx="4.6" ry="7.2" fill="#ff3b4e"/>
+<ellipse cx="1320.0" cy="32.0" rx="4.6" ry="7.2" fill="#ff3b4e" fill-opacity=".38"/>
 <ellipse cx="1318.6" cy="29.6" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1380.0" cy="29.2" r="17" fill="url(#g-gold)"/>
 <rect x="1377.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1380.0" cy="28.2" rx="4.6" ry="7.2" fill="#ffcc33"/>
+<ellipse cx="1380.0" cy="28.2" rx="4.6" ry="7.2" fill="#ffcc33" fill-opacity=".38"/>
 <ellipse cx="1378.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1500.0" cy="29.2" r="17" fill="url(#g-green)"/>
 <rect x="1497.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1500.0" cy="28.2" rx="4.6" ry="7.2" fill="#2fe07a"/>
+<ellipse cx="1500.0" cy="28.2" rx="4.6" ry="7.2" fill="#2fe07a" fill-opacity=".38"/>
 <ellipse cx="1498.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1560.0" cy="33.0" r="17" fill="url(#g-blue)"/>
 <rect x="1557.4" y="21.0" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1560.0" cy="32.0" rx="4.6" ry="7.2" fill="#3db8ff"/>
+<ellipse cx="1560.0" cy="32.0" rx="4.6" ry="7.2" fill="#3db8ff" fill-opacity=".38"/>
 <ellipse cx="1558.6" cy="29.6" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1620.0" cy="29.2" r="17" fill="url(#g-red)"/>
 <rect x="1617.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1620.0" cy="28.2" rx="4.6" ry="7.2" fill="#ff3b4e"/>
+<ellipse cx="1620.0" cy="28.2" rx="4.6" ry="7.2" fill="#ff3b4e" fill-opacity=".38"/>
 <ellipse cx="1618.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1740.0" cy="29.2" r="17" fill="url(#g-gold)"/>
 <rect x="1737.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1740.0" cy="28.2" rx="4.6" ry="7.2" fill="#ffcc33"/>
+<ellipse cx="1740.0" cy="28.2" rx="4.6" ry="7.2" fill="#ffcc33" fill-opacity=".38"/>
 <ellipse cx="1738.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1800.0" cy="33.0" r="17" fill="url(#g-green)"/>
 <rect x="1797.4" y="21.0" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1800.0" cy="32.0" rx="4.6" ry="7.2" fill="#2fe07a"/>
+<ellipse cx="1800.0" cy="32.0" rx="4.6" ry="7.2" fill="#2fe07a" fill-opacity=".38"/>
 <ellipse cx="1798.6" cy="29.6" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
-<circle cx="1860.0" cy="29.2" r="17" fill="url(#g-blue)"/>
 <rect x="1857.4" y="17.2" width="5.2" height="4.5" rx="1" fill="#2b3a2e"/>
-<ellipse cx="1860.0" cy="28.2" rx="4.6" ry="7.2" fill="#3db8ff"/>
+<ellipse cx="1860.0" cy="28.2" rx="4.6" ry="7.2" fill="#3db8ff" fill-opacity=".38"/>
 <ellipse cx="1858.6" cy="25.9" rx="1.3" ry="2.4" fill="#ffffff" fill-opacity=".7"/>
 <!-- Presents under the tree (teacher 12/2), in front of the glass, settled into the snow drift. -->
 <g id="presents">

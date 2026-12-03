@@ -50,7 +50,7 @@
   html[data-season="winter"][data-course] {
     --bg: #081329;
     --grid-line: rgba(200,225,255,0.05);
-    --bg-image: url('/images/agenda-backgrounds/winter.svg?v=4');
+    --bg-image: url('/images/agenda-backgrounds/winter.svg?v=5');
   }
   /* New Year (teacher 12/2): 12/26 through 1/31, or any day with ?season=newyear. Same six boxes; a gold
      2027 behind Objective (20) and Standards (27), fireworks, bunting and a city skyline. */
@@ -113,6 +113,10 @@
   @keyframes hr-sway { from { transform: translateX(-10px) rotate(-10deg); } to { transform: translateX(10px) rotate(10deg); } }
   @keyframes cf-flutter { from { transform: translateX(-10px) rotate(0deg) scaleY(1); } to { transform: translateX(10px) rotate(200deg) scaleY(.3); } }
   .tree-lights i.sparkle { width: .32%; box-shadow: 0 0 6px 2px var(--c); }
+  /* The light string across the top of the winter art blinks like the tree (teacher 12/3): long bulbs
+     laid over the unlit ones drawn in winter.svg (TOP_LIGHTS in the script). */
+  .tree-lights i.string { width: .48%; aspect-ratio: .64; box-shadow: 0 0 9px 2px var(--c);
+    background: radial-gradient(ellipse, #fff 0 20%, var(--c) 50%, transparent 74%); }
   /* The 2027's marquee bulbs sit behind the Objective/Standards text: a bit smaller and softer. */
   .tree-lights i.marquee { width: .42%; box-shadow: 0 0 6px 1px var(--c); animation-name: ny-blink; }
   @keyframes ny-blink { from { opacity: .1; } to { opacity: .7; } }
@@ -1112,6 +1116,8 @@ if (!courseCfg) {
   // Blinking lights, in the season art's 1920x1080 coordinates (placed in %, so they line up at any size).
   // Tree: [x, y] bulbs, each fading on its own slow 2.5-5 s cycle.
   const TREE_LIGHTS = [[206.0,328.1],[228.6,334.0],[251.2,326.6],[191.6,377.8],[228.6,383.7],[265.5,376.3],[195.7,435.6],[228.6,441.5],[261.5,434.1],[168.0,502.8],[208.4,508.7],[248.8,501.3],[289.2,497.2],[186.6,567.5],[228.6,573.4],[270.5,566.0],[142.8,641.0],[177.1,646.9],[211.4,639.5],[245.7,635.4],[280.1,644.0],[314.4,645.8],[172.7,713.0],[209.9,718.9],[247.2,711.5],[284.5,707.4],[124.0,790.0],[158.9,795.9],[193.7,788.5],[228.6,784.4],[263.4,793.0],[298.3,794.8],[333.1,785.8],[165.4,879.5],[207.5,885.4],[249.6,878.0],[291.7,873.9],[108.0,967.0],[142.4,972.9],[176.9,965.5],[211.3,961.4],[245.8,970.0],[280.3,971.8],[314.7,962.8],[349.2,963.3]];
+  // Winter's light string across the top: [x, y, color], one per bulb drawn (unlit) in winter.svg.
+  const TOP_LIGHTS = [[60,28.2,'#ff3b4e'],[120,32.0,'#ffcc33'],[180,28.2,'#2fe07a'],[300,28.2,'#3db8ff'],[360,32.0,'#ff3b4e'],[420,28.2,'#ffcc33'],[540,28.2,'#2fe07a'],[600,32.0,'#3db8ff'],[660,28.2,'#ff3b4e'],[780,28.2,'#ffcc33'],[840,32.0,'#2fe07a'],[900,28.2,'#3db8ff'],[1020,28.2,'#ff3b4e'],[1080,32.0,'#ffcc33'],[1140,28.2,'#2fe07a'],[1260,28.2,'#3db8ff'],[1320,32.0,'#ff3b4e'],[1380,28.2,'#ffcc33'],[1500,28.2,'#2fe07a'],[1560,32.0,'#3db8ff'],[1620,28.2,'#ff3b4e'],[1740,28.2,'#ffcc33'],[1800,32.0,'#2fe07a'],[1860,28.2,'#3db8ff']];
   // New Year: [x, y, kind]. 'm' = a marquee bulb on the 2027, which light up one after another in a slow
   // chase around the numbers; anything else is a firework sparkle in that color, twinkling at random.
   const NEWYEAR_LIGHTS = [[461.0,120.1,"#ff4fa3"],[462.0,130.8,"#ff4fa3"],[455.5,138.5,"#ff4fa3"],[448.7,147.0,"#ff4fa3"],[437.8,147.4,"#ff4fa3"],[427.0,147.2,"#ff4fa3"],[417.2,138.9,"#ff4fa3"],[410.6,129.6,"#ff4fa3"],[408.3,119.9,"#ff4fa3"],[415.1,110.1,"#ff4fa3"],[418.5,100.7,"#ff4fa3"],[426.1,96.3,"#ff4fa3"],[437.1,92.9,"#ff4fa3"],[448.4,95.4,"#ff4fa3"],[455.0,101.4,"#ff4fa3"],[461.5,111.2,"#ff4fa3"],[1321.6,129.0,"#ffd34d"],[1322.4,136.4,"#ffd34d"],[1315.5,144.7,"#ffd34d"],[1309.8,149.4,"#ffd34d"],[1298.9,152.5,"#ffd34d"],[1290.2,150.9,"#ffd34d"],[1281.2,145.2,"#ffd34d"],[1276.9,137.8,"#ffd34d"],[1276.5,128.2,"#ffd34d"],[1276.2,119.0,"#ffd34d"],[1284.8,112.2,"#ffd34d"],[1291.0,104.5,"#ffd34d"],[1298.9,104.1,"#ffd34d"],[1308.0,108.7,"#ffd34d"],[1316.7,112.3,"#ffd34d"],[1323.2,118.1,"#ffd34d"],[1509.0,358.8,"#4dd9ff"],[1508.3,371.4,"#4dd9ff"],[1503.6,384.3,"#4dd9ff"],[1491.9,389.0,"#4dd9ff"],[1482.2,391.8,"#4dd9ff"],[1470.6,388.9,"#4dd9ff"],[1458.2,381.7,"#4dd9ff"],[1450.4,371.7,"#4dd9ff"],[1449.2,359.1,"#4dd9ff"],[1454.3,349.3,"#4dd9ff"],[1460.1,338.7,"#4dd9ff"],[1470.6,334.0,"#4dd9ff"],[1482.0,327.5,"#4dd9ff"],[1492.6,331.7,"#4dd9ff"],[1502.6,337.6,"#4dd9ff"],[1508.2,347.9,"#4dd9ff"],[462.6,561.0,"#ffd34d"],[460.7,570.2,"#ffd34d"],[453.9,576.0,"#ffd34d"],[444.8,580.9,"#ffd34d"],[437.7,585.5,"#ffd34d"],[428.7,582.0,"#ffd34d"],[418.7,577.0,"#ffd34d"],[413.9,568.5,"#ffd34d"],[414.9,559.3,"#ffd34d"],[414.7,552.0,"#ffd34d"],[421.4,544.5,"#ffd34d"],[427.3,536.9,"#ffd34d"],[436.6,535.9,"#ffd34d"],[446.0,539.1,"#ffd34d"],[453.8,542.9,"#ffd34d"],[459.1,550.8,"#ffd34d"],[1504.6,905.9,"#ff4fa3"],[1505.0,914.3,"#ff4fa3"],[1497.4,921.1,"#ff4fa3"],[1491.4,930.7,"#ff4fa3"],[1480.9,929.0,"#ff4fa3"],[1469.8,929.3,"#ff4fa3"],[1463.7,922.4,"#ff4fa3"],[1456.7,916.4,"#ff4fa3"],[1456.2,905.2,"#ff4fa3"],[1456.9,895.3,"#ff4fa3"],[1463.0,887.3,"#ff4fa3"],[1469.6,880.5,"#ff4fa3"],[1481.9,881.6,"#ff4fa3"],[1490.9,882.8,"#ff4fa3"],[1497.5,889.5,"#ff4fa3"],[1501.6,895.8,"#ff4fa3"],[1027.8,127.5,"#a78bfa"],[1027.6,135.5,"#a78bfa"],[1024.7,143.7,"#a78bfa"],[1016.5,145.7,"#a78bfa"],[1009.1,146.0,"#a78bfa"],[1002.4,147.0,"#a78bfa"],[996.0,143.1,"#a78bfa"],[991.2,135.0,"#a78bfa"],[989.2,128.0,"#a78bfa"],[993.5,121.9,"#a78bfa"],[995.6,112.7,"#a78bfa"],[1003.5,110.3,"#a78bfa"],[1010.1,110.4,"#a78bfa"],[1018.1,108.9,"#a78bfa"],[1025.5,113.1,"#a78bfa"],[1029.3,119.6,"#a78bfa"],[36.7,540.7,"#4dd9ff"],[34.4,547.5,"#4dd9ff"],[30.9,552.7,"#4dd9ff"],[25.5,560.6,"#4dd9ff"],[17.8,558.8,"#4dd9ff"],[11.4,558.3,"#4dd9ff"],[4.0,555.3,"#4dd9ff"],[1.6,546.8,"#4dd9ff"],[-0.1,540.8,"#4dd9ff"],[-0.5,532.8,"#4dd9ff"],[2.5,525.8,"#4dd9ff"],[11.0,520.9,"#4dd9ff"],[18.7,519.8,"#4dd9ff"],[26.8,521.2,"#4dd9ff"],[30.9,526.2,"#4dd9ff"],[36.7,532.2,"#4dd9ff"],[1921.7,559.8,"#ffd34d"],[1920.2,568.5,"#ffd34d"],[1915.5,573.7,"#ffd34d"],[1909.7,578.1,"#ffd34d"],[1902.6,579.7,"#ffd34d"],[1894.2,577.1,"#ffd34d"],[1889.1,572.9,"#ffd34d"],[1882.4,567.2,"#ffd34d"],[1883.6,560.3,"#ffd34d"],[1883.0,552.6,"#ffd34d"],[1886.8,544.2,"#ffd34d"],[1893.5,540.5,"#ffd34d"],[1901.0,539.2,"#ffd34d"],[1909.2,541.1,"#ffd34d"],[1915.8,546.4,"#ffd34d"],[1918.9,553.8,"#ffd34d"],[88.1,276.8,"m"],[97.0,252.6,"m"],[114.8,233.8,"m"],[138.8,224.5,"m"],[164.4,227.3,"m"],[186.1,241.2,"m"],[200.2,262.8,"m"],[204.9,288.2,"m"],[199.9,313.6,"m"],[183.8,333.9,"m"],[167.4,354.0,"m"],[150.9,374.2,"m"],[134.4,394.3,"m"],[118.0,414.4,"m"],[101.5,434.5,"m"],[90.5,452.0,"m"],[116.5,452.0,"m"],[142.5,452.0,"m"],[168.5,452.0,"m"],[194.5,452.0,"m"],[311.0,224.0,"m"],[335.2,232.6,"m"],[352.7,251.5,"m"],[364.2,274.8,"m"],[371.3,299.8,"m"],[374.6,325.5,"m"],[374.5,351.5,"m"],[371.1,377.3,"m"],[363.9,402.2,"m"],[352.2,425.4,"m"],[334.4,444.1,"m"],[310.1,452.0,"m"],[286.2,443.0,"m"],[268.9,423.7,"m"],[257.5,400.4,"m"],[250.6,375.4,"m"],[247.4,349.6,"m"],[247.6,323.6,"m"],[251.2,297.9,"m"],[258.5,273.0,"m"],[270.5,250.0,"m"],[288.5,231.4,"m"],[88.1,735.7,"m"],[96.6,711.3,"m"],[113.7,692.0,"m"],[137.4,681.8,"m"],[163.1,683.9,"m"],[184.9,697.5,"m"],[199.3,719.0,"m"],[204.8,744.3,"m"],[201.3,769.9,"m"],[186.7,791.1,"m"],[170.6,811.5,"m"],[154.5,831.9,"m"],[138.3,852.3,"m"],[122.2,872.7,"m"],[106.1,893.1,"m"],[90.0,913.5,"m"],[108.7,917.1,"m"],[134.7,917.1,"m"],[160.7,917.1,"m"],[186.7,917.1,"m"],[247.0,681.1,"m"],[273.0,681.1,"m"],[299.0,681.1,"m"],[325.0,681.1,"m"],[351.0,681.1,"m"],[374.4,682.9,"m"],[365.4,707.3,"m"],[356.4,731.7,"m"],[347.4,756.1,"m"],[338.4,780.5,"m"],[329.4,804.9,"m"],[320.4,829.3,"m"],[311.4,853.7,"m"],[302.4,878.1,"m"],[293.4,902.5,"m"]];
@@ -1128,6 +1134,9 @@ if (!courseCfg) {
       html = TREE_LIGHTS.map(([x, y], n) => {
         const dur = 2.5 + Math.random() * 2.5;
         return bulb(x, y, colors[n % 4], dur, Math.random() * dur * 2);
+      }).join('') + TOP_LIGHTS.map(([x, y, c]) => {
+        const dur = 2.5 + Math.random() * 2.5;
+        return bulb(x, y, c, dur, Math.random() * dur * 2, 'string');
       }).join('');
     } else if (kind === 'newyear' || kind === 'valentine') {
       const [list, a, b] = kind === 'newyear' ? [NEWYEAR_LIGHTS, '#ffd34d', '#fff3c4'] : [VALENTINE_LIGHTS, '#ff8fb3', '#fff3c4'];
@@ -1581,6 +1590,7 @@ if (!courseCfg) {
       objList.appendChild(makeBulletLi(line));
     });
     document.getElementById('addObjectiveBtn').classList.toggle('d-none', !editing);
+    fitObjective();
 
     const stdBox = document.getElementById('standardsBox');
     stdBox.innerHTML = '';
@@ -1668,6 +1678,29 @@ if (!courseCfg) {
     currentBlock = findBlockForToday();
     render();
   });
+
+  // Objective box: the text shrinks until all of it fits, instead of scrolling (teacher 12/3). It never
+  // gets bigger than the normal size, and never smaller than half of it (past that it scrolls again).
+  function fitObjective() {
+    const box = document.querySelector('.zone-objective');
+    box.style.fontSize = '';
+    const full = parseFloat(getComputedStyle(box).fontSize);
+    if (box.scrollHeight <= box.clientHeight + 1) return;
+    let lo = full * .5, hi = full;
+    for (let i = 0; i < 8; i++) {
+      const mid = (lo + hi) / 2;
+      box.style.fontSize = mid + 'px';
+      if (box.scrollHeight <= box.clientHeight + 1) lo = mid; else hi = mid;
+    }
+    box.style.fontSize = lo + 'px';
+  }
+  // Refit when the box changes size (window, fullscreen, toolbar) or while its text is being typed.
+  let fitTimer;
+  const refit = ms => { clearTimeout(fitTimer); fitTimer = setTimeout(fitObjective, ms); };
+  if (window.ResizeObserver) new ResizeObserver(() => refit(150)).observe(document.querySelector('.zone-objective'));
+  else window.addEventListener('resize', () => refit(150));
+  document.querySelector('.zone-objective').addEventListener('input', () => refit(300));
+  if (document.fonts) document.fonts.ready.then(fitObjective);
 
   // ── Edit mode ───────────────────────────────────────────────────────────
   function setEditing(on) {
