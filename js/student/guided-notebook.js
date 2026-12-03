@@ -15,7 +15,16 @@
     const tabs = document.getElementById('chapterTabsContainer');
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const user = (() => { try { return JSON.parse(localStorage.getItem('user') || 'null') || {}; } catch (e) { return {}; } })();
+    // An objective line ("I can: … / Why: … / I'll know when: …") with its label in bold
+    const objLine = t => {
+        const m = /^(I can:|Why:|I'll know when:)\s*/.exec(String(t ?? ''));
+        return m ? `<b>${esc(m[1])}</b> ${esc(String(t).slice(m[0].length))}` : esc(t);
+    };
+    // The exit-ticket self-rating (same 1–4 scale the class uses out loud). Ratings saved before
+    // 12/3/2026 were Yes / Almost / Not yet; they still light up the matching number.
+    const RATINGS = [['4', 'I could teach it'], ['3', "I've got it"], ['2', 'Almost'], ['1', 'Not yet']];
+    const OLD_RATING = { 'Yes': '3', 'Almost': '2', 'Not yet': '1' };
+    const user =(() => { try { return JSON.parse(localStorage.getItem('user') || 'null') || {}; } catch (e) { return {}; } })();
     const studentId = user.student_id || user.studentId || '';
     const DAY_KEY = 'guidedNotebookDay';
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -248,7 +257,8 @@
         }
         case 'exit':
             return card('gn-exit', 'Exit Ticket', `<p class="fw-bold mb-2">${esc(b.statement)}</p>
-                <div class="btn-group mb-2" role="group">${['Yes', 'Almost', 'Not yet'].map(o => `<button type="button" class="btn btn-sm ${d.rating === o ? 'btn-dark' : 'btn-outline-dark'} fw-bold" data-rate="${b.id}" data-val="${o}">${o}</button>`).join('')}</div>
+                <div class="small text-muted mb-1">Rate yourself 1–4:</div>
+                <div class="btn-group mb-2 flex-wrap" role="group">${RATINGS.map(([v, words]) => `<button type="button" class="btn btn-sm ${(OLD_RATING[d.rating] || d.rating) === v ? 'btn-dark' : 'btn-outline-dark'} fw-bold" data-rate="${b.id}" data-val="${v}">${v} · ${words}</button>`).join('')}</div>
                 <label class="small fw-bold text-muted d-block">Prove it in one sentence</label>${textBox(b.id, 'sentence', { rows: 2 })}`);
         default:
             return '';
@@ -262,7 +272,7 @@
                 <h3 class="h5 fw-bold mb-1">${esc(day.title)}</h3>
                 ${day.due ? `<div class="badge bg-danger mb-2">Project due: ${esc(day.due)}</div>` : ''}
             </div>
-            ${day.objectives.length ? `<div class="gn-block gn-goals"><div class="gn-label">Today I will be able to…</div><ul class="mb-0">${day.objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>` : ''}
+            ${day.objectives.length ? `<div class="gn-block gn-goals"><div class="gn-label">Today's objective</div><ul class="mb-0">${day.objectives.map(o => `<li>${objLine(o)}</li>`).join('')}</ul></div>` : ''}
             ${day.blocks.map(renderBlock).join('')}
             <p class="small text-muted mb-0"><i class="fas fa-info-circle me-1"></i>Practice only, not graded. Everything saves automatically.</p>`;
         day.blocks.forEach(b => {
