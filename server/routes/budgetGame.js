@@ -585,7 +585,9 @@ async function syncRealPay(connection, studentId) {
 //   - their own vehicle: gas = the real U.S. weekly average price for regular
 //     (FRED series GASREGW, EIA's number, checked a few times a day) times the
 //     gallons that vehicle burns on the game's round-trip commute
-//   - a bus pass: a flat $0.50
+//   - a bus pass: half a sedan's gas, but fixed for the whole school year
+//     (teacher 2026-12-03): priced once from the gas price the week school
+//     started (school_config regular_start), the way a transit pass is
 //   - a taxi: double the gas for a sedan
 //   - a ride from a friend or family member: random -- free, chip in for gas,
 //     or the ride falls through and it's a taxi
@@ -612,7 +614,6 @@ const GAS_PRICES_TABLE_SQL = `
 const COMMUTE_MILES = 4;                 // round trip, in game miles
 const SEDAN_MPG = 28;
 const MPG_BY_ITEM = { motorcycle: 55, used_sedan: SEDAN_MPG, pickup_truck: 20 };
-const BUS_FARE = 0.50;
 const GAS_FALLBACK = 3.50;               // only until the first real price comes in
 const GAS_SOURCE_URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=GASREGW';
 const GAS_RECHECK_MS = 6 * 60 * 60 * 1000;
@@ -659,8 +660,43 @@ async function getGasPrice(connection) {
     return { price: Number(row.price), week: row.week_of instanceof Date ? localYmd(row.week_of) : String(row.week_of).slice(0, 10) };
 }
 
+// The school year's bus fare: half a sedan's gas at the price the week school started. Worked out once
+// per school year (it only changes when regular_start does) and kept in memory.
+let busFareCache = null;
+async function getBusFare(connection) {
+    const [[cfg]] = await connection.execute("SELECT config_value FROM school_config WHERE config_key = 'regular_start'");
+    const start = cfg && /^\d{4}-\d{2}-\d{2}/.test(String(cfg.config_value)) ? String(cfg.config_value).slice(0, 10) : null;
+    if (busFareCache && busFareCache.start === start) return busFareCache;
+    if (!start) return { start: null, fare: round2(gasTrip(SEDAN_MPG, GAS_FALLBACK).cost / 2), price: GAS_FALLBACK, week: null };
+    const weekBefore = localYmd(new Date(new Date(`${start}T12:00:00`).getTime() - 7 * 86400000));
+    const findWeek = async () => (await connection.execute(
+        'SELECT week_of, price FROM budget_game_gas_prices WHERE week_of <= ? AND week_of > ? ORDER BY week_of DESC LIMIT 1', [start, weekBefore]))[0][0];
+    let row = await findWeek();
+    if (!row) {
+        try {
+            const from = localYmd(new Date(new Date(`${start}T12:00:00`).getTime() - 14 * 86400000));
+            const r = await fetch(`${GAS_SOURCE_URL}&cosd=${from}&coed=${start}`, { signal: AbortSignal.timeout(5000) });
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const weeks = (await r.text()).trim().split(/\r?\n/).slice(1).map(l => l.split(','))
+                .filter(([d, p]) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(p) > 0);
+            for (const [d, p] of weeks) {
+                await connection.execute(
+                    'INSERT INTO budget_game_gas_prices (week_of, price) VALUES (?, ?) ON DUPLICATE KEY UPDATE price = VALUES(price)', [d, Number(p)]);
+            }
+        } catch (e) { console.error('[budget-game] start-of-year gas price check failed:', e.message); }
+        row = await findWeek();
+    }
+    // Not found (the price source was down): use today's price for now, and try again next time
+    const price = row ? Number(row.price) : (await getGasPrice(connection)).price;
+    const fare = { start, price, week: row ? (row.week_of instanceof Date ? localYmd(row.week_of) : String(row.week_of).slice(0, 10)) : null,
+                   fare: round2(gasTrip(SEDAN_MPG, price).cost / 2) };
+    if (row) busFareCache = fare;
+    return fare;
+}
+
 async function commuteOptions(connection, studentId) {
     const gas = await getGasPrice(connection);
+    const bus = await getBusFare(connection);
     const [vehicles] = await connection.execute(
         'SELECT id, item_key, label FROM budget_game_vehicles WHERE student_id = ? ORDER BY id', [studentId]);
     const sedan = gasTrip(SEDAN_MPG, gas.price);
@@ -668,11 +704,12 @@ async function commuteOptions(connection, studentId) {
         const trip = gasTrip(mpgFor(v), gas.price);
         return { mode: 'drive', vehicle_id: v.id, label: `Drove my ${v.label}`, cost: trip.cost, math: trip.math };
     });
-    options.push({ mode: 'bus', label: 'Bus pass', cost: BUS_FARE, math: 'Flat fare' });
+    options.push({ mode: 'bus', label: 'Bus pass', cost: bus.fare,
+                   math: `Same price all school year: half a car's gas the week school started ($${bus.price.toFixed(3)}/gal)` });
     options.push({ mode: 'taxi', label: 'Taxi', cost: round2(sedan.cost * 2), math: `Double the gas for a car ($${sedan.cost.toFixed(2)} × 2)` });
     options.push({ mode: 'ride', label: 'Got a ride (friend or family)', cost: null,
                    math: `Could be free, $${sedan.cost.toFixed(2)} to chip in for gas, or $${round2(sedan.cost * 2).toFixed(2)} if it falls through and you take a taxi` });
-    return { gas, options, sedan };
+    return { gas, options, sedan, bus };
 }
 
 // GET /student/budget-game/commute?student_id=&period= -- what the clock-in step shows.
@@ -707,7 +744,7 @@ router.post('/student/budget-game/commute', requireSelfOrStaff(), async (req, re
         const outcome = await withConnection(async (connection) => {
             await ensureTables(connection);
             await syncRealPay(connection, student_id);
-            const { gas, options, sedan } = await commuteOptions(connection, student_id);
+            const { gas, options, sedan, bus } = await commuteOptions(connection, student_id);
             let cost, detail, message;
             if (mode === 'drive') {
                 const opt = options.find(o => o.mode === 'drive' && Number(o.vehicle_id) === Number(vehicle_id));
@@ -716,9 +753,9 @@ router.post('/student/budget-game/commute', requireSelfOrStaff(), async (req, re
                 detail = `Commute: ${opt.label.replace(/^Drove my /, 'drove my ')}, gas ${opt.math} = $${cost.toFixed(2)}`;
                 message = `Gas for today: ${opt.math} = $${cost.toFixed(2)}.`;
             } else if (mode === 'bus') {
-                cost = BUS_FARE;
-                detail = `Commute: bus pass, $${cost.toFixed(2)}`;
-                message = `Bus pass: $${cost.toFixed(2)}.`;
+                cost = bus.fare;
+                detail = `Commute: bus pass, $${cost.toFixed(2)} (same fare all school year)`;
+                message = `Bus pass: $${cost.toFixed(2)}, the same fare all school year.`;
             } else if (mode === 'taxi') {
                 cost = round2(sedan.cost * 2);
                 detail = `Commute: taxi, $${cost.toFixed(2)} (double the gas for a car)`;
