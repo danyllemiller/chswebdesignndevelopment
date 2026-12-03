@@ -69,6 +69,17 @@ async function init() {
     document.querySelectorAll('[data-dir]').forEach(btn => {
         btn.addEventListener('click', () => transfer(btn.dataset.dir));
     });
+    document.getElementById('billsList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-paybill]');
+        if (btn) payOne('/api/student/budget-game/pay-bill', { bill_key: btn.dataset.paybill }, 'billsMsg');
+    });
+    document.getElementById('creditCard').addEventListener('click', e => {
+        const loan = e.target.closest('[data-payoff]'), debt = e.target.closest('[data-paycoll]');
+        if (loan && confirm(`Pay off this loan now for ${loan.dataset.cost}? Paying early saves the interest on the payments left.`)) {
+            payOne('/api/student/budget-game/loan-payoff', { loan_id: loan.dataset.payoff }, 'creditMsg');
+        }
+        if (debt) payOne('/api/student/budget-game/pay-collection', { collection_id: debt.dataset.paycoll }, 'creditMsg');
+    });
     document.getElementById('addRoommateBtn').addEventListener('click', () => housing('add_roommate'));
     document.getElementById('housingCard').addEventListener('click', e => {
         const btn = e.target.closest('[data-housing]');
@@ -149,35 +160,121 @@ function renderState(data) {
     document.getElementById('balNetWorth').textContent = money(data.net_worth);
 
     document.getElementById('billsTotal').textContent = money(data.bills_total);
-    const billsList = document.getElementById('billsList');
-    billsList.innerHTML = data.bills.map(b => `
-        <div class="d-flex justify-content-between small py-1">
-            <span>${b.label}</span>
-            <span class="fw-bold">${money(b.amount)}</span>
-        </div>`).join('');
+    renderBills(data);
 
     const payBtn = document.getElementById('payBillsBtn');
-    const billsMsg = document.getElementById('billsMsg');
     if (isStaffPreview) {
         payBtn.disabled = true;
         payBtn.innerHTML = '<i class="fas fa-eye me-1"></i>Staff Preview (Read-Only)';
-        billsMsg.textContent = '';
-    } else if (data.bills_paid_this_period) {
+    } else if (!(data.bills_total > 0)) {
         payBtn.disabled = true;
-        payBtn.innerHTML = '<i class="fas fa-check me-1"></i>Paid This Period';
-        billsMsg.textContent = '';
+        payBtn.innerHTML = '<i class="fas fa-check me-1"></i>' + (data.bills_paid_this_period ? 'Paid This Period' : 'Nothing Due');
     } else {
         payBtn.disabled = false;
-        payBtn.innerHTML = '<i class="fas fa-check me-1"></i>Pay Bills';
+        payBtn.innerHTML = `<i class="fas fa-check me-1"></i>Pay All ${money(data.bills_total)}`;
     }
     document.querySelectorAll('[data-dir]').forEach(btn => { btn.disabled = isStaffPreview; });
 
     if (data.housing) renderHousing(data.housing);
+    if (data.credit) renderCredit(data);
     renderTransactions(data.transactions);
     if (!isStaffPreview) {
         maybeShowPaycheckBanner(data.transactions);
         maybeShowLifeEventBanner(data.transactions);
+        maybeShowNotices(data.transactions);
     }
+}
+
+// Bills: each one shows what's due this payday, anything past due (late fees included), and how
+// far behind it is. Each has its own Pay button, so a student who can't cover everything picks
+// what to pay first; a shut-off service has a Turn Back On button instead.
+function renderBills(data) {
+    const off = isStaffPreview ? ' disabled' : '';
+    document.getElementById('billsList').innerHTML = data.bills.map(b => {
+        const behind = `${b.missed} payday${b.missed === 1 ? '' : 's'} behind`;
+        const badge = b.state === 'off' ? '<span class="badge text-bg-danger">SHUT OFF</span>'
+            : b.state === 'canceled' ? '<span class="badge text-bg-danger">CANCELED</span>'
+            : b.state === 'ended' ? '<span class="badge text-bg-danger">Pay it or it goes to collections next payday</span>'
+            : b.kind === 'family' && b.missed ? `<span class="badge text-bg-warning">You owe your family</span>`
+            : b.missed && b.act_at && b.missed >= b.act_at - 1 ? `<span class="badge text-bg-danger">FINAL NOTICE · ${behind}</span>`
+            : b.missed ? `<span class="badge text-bg-warning">LATE · ${behind}</span>`
+            : b.first_payment_next ? '<span class="badge text-bg-light border">First payment next payday</span>'
+            : b.paid && b.amount > 0 ? '<span class="badge text-bg-success">Paid</span>' : '';
+        const parts = [];
+        if (b.amount > 0) parts.push(`This payday: ${money(b.amount)}${b.paid ? ' (paid)' : ''}`);
+        if (b.past_due > 0) parts.push(`<span class="text-danger fw-bold">Past due: ${money(b.past_due)}</span>${b.kind === 'family' ? '' : ' (late fees included)'}`);
+        if (b.fix_fee) parts.push(`${b.state === 'canceled' ? 'DMV reinstatement' : 'Reconnect'} fee: ${money(b.fix_fee)}`);
+        const cost = Math.round((b.due_now + b.fix_fee) * 100) / 100;
+        const btn = cost > 0
+            ? `<button class="btn btn-sm ${b.fix_fee ? 'btn-danger' : 'btn-outline-primary'} fw-bold" data-paybill="${esc(b.key)}"${off}>${b.fix_fee ? 'Turn Back On' : 'Pay'} ${money(cost)}</button>`
+            : '';
+        return `<div class="bill-row${b.state !== 'ok' || b.missed ? ' bill-late' : ''}">
+            <div><div class="small fw-bold">${esc(b.label)} ${badge}</div><div class="small text-muted">${parts.join(' · ') || '&nbsp;'}</div></div>
+            <div>${btn}</div></div>`;
+    }).join('');
+
+    const r = data.rules;
+    if (!r) return;
+    document.getElementById('billRules').innerHTML = `
+        <p class="mb-1">Every payday is one month of bills. Pay them before the next payday, or:</p>
+        <ul class="mb-2">
+            <li><b>1 missed payday:</b> the bill carries over with a late fee (${r.late_fee_pct}% of the bill, at least ${money(r.late_fee_min)}).</li>
+            <li><b>2 missed:</b> another late fee and a final notice.</li>
+            <li><b>3 missed:</b> your <b>phone or power is shut off</b> (living without it costs ${money(r.shutoff_costs.phone)} or ${money(r.shutoff_costs.utilities)} every payday, and you can't call for a ride without a phone; turning it back on costs ${money(r.reconnect_fee)}), your <b>auto insurance is canceled</b> (no driving to work until you pay it plus a ${money(r.reinstate_fee)} DMV fee), you're <b>evicted</b> (you stay with family, and what you owe plus ${money(r.court_costs)} court costs goes to collections), or your <b>car is repossessed</b> (sold at auction; you still owe what the sale doesn't cover, plus a ${money(r.repo_fee)} towing fee).</li>
+            <li><b>4 missed on a home</b> (its mortgage or its Property Tax &amp; HOA): <b>foreclosure</b>. It's sold at auction: you get back anything left after the debt, or you still owe the rest.</li>
+            <li><b>Credit score:</b> starts at ${data.credit.start}. +${data.credit.changes.on_time} every payday all your bills were paid, ${data.credit.changes.missed} for each missed bill, and a big drop for a shutoff, eviction, repossession or foreclosure.</li>
+        </ul>
+        <p class="text-muted mb-0">Real life: many states let a lender take a car after just one missed payment, but most wait until you're 2 to 3 months behind. A mortgage foreclosure can't even start until you're 4 months (120 days) behind.</p>`;
+}
+
+function renderCredit(data) {
+    const c = data.credit, off = isStaffPreview ? ' disabled' : '';
+    const scoreEl = document.getElementById('creditScore');
+    scoreEl.textContent = c.score;
+    scoreEl.style.color = c.score >= 740 ? '#0a6e3f' : c.score >= 670 ? '#2f9e44' : c.score >= 580 ? '#b8860b' : '#c0200f';
+    document.getElementById('creditBand').textContent = `${c.band}${c.score < 580 ? ': lenders will say no' : ''}`;
+    document.getElementById('creditMarker').style.left = `${Math.max(0, Math.min(100, (c.score - 300) / 550 * 100))}%`;
+
+    document.getElementById('loanList').innerHTML = (data.loans || []).length
+        ? data.loans.map(l => `<div class="housing-row"><span><b>${l.kind === 'car' ? 'Car loan' : 'Mortgage'}: ${esc(l.label)}</b> &mdash; ${money(l.payment)} a payday at ${l.apr}% APR · ${l.payments_made} of ${l.n_payments} payments made${l.past_due > 0 ? ` · <span class="text-danger fw-bold">${money(l.past_due)} past due</span>` : ''}</span>
+            <button class="btn btn-outline-success btn-sm fw-bold" data-payoff="${l.id}" data-cost="${money(l.payoff)}"${off}>Pay It Off: ${money(l.payoff)}</button></div>`).join('')
+        : '<div class="small text-muted">No loans. At <a href="/student/budget-game-mall.html">The Mall</a>, cars and homes have a Finance button: a little down now, then a payment every payday.</div>';
+
+    document.getElementById('collectionList').innerHTML = (data.collections || []).length
+        ? data.collections.map(c2 => `<div class="housing-row bill-late"><span><b>${esc(c2.label)}</b> &mdash; <span class="text-danger fw-bold">${money(c2.amount)}</span></span>
+            <button class="btn btn-danger btn-sm fw-bold" data-paycoll="${c2.id}"${off}>Pay It Off</button></div>`).join('')
+            + '<p class="small text-muted mb-0 mt-1">While anything is in collections, no lender will give you a loan. Paying it off raises your score.</p>'
+        : '<div class="small text-muted">Nothing in collections. Keep it that way!</div>';
+}
+
+// One payment from a button in Bills or Credit: a bill, a debt in collections, or a loan payoff
+async function payOne(url, body, msgId) {
+    const msg = document.getElementById(msgId);
+    msg.className = 'small mt-2';
+    msg.textContent = '';
+    try {
+        const out = await apiFetch(url, { method: 'POST', body: JSON.stringify({ student_id: studentData.student_id, ...body }) });
+        await loadState();
+        msg.className = 'small mt-2 text-success fw-bold';
+        msg.textContent = out.message || 'Paid.';
+    } catch (e) {
+        msg.className = 'small mt-2 text-danger fw-bold';
+        msg.textContent = e.message || "That didn't go through. Try again.";
+    }
+}
+
+// Late, final-notice, shutoff, eviction, repossession and paid-off notices since the last visit
+function maybeShowNotices(txns) {
+    const key = `budgetGameNoticeSeen:${studentData.student_id}`;
+    let seen = null;
+    try { seen = localStorage.getItem(key); } catch (e) {}
+    const fresh = (txns || []).filter(t => t.type === 'notice' && (!seen || new Date(t.created_at) > new Date(seen))).slice(0, 5);
+    if (!fresh.length) return;
+    const banner = document.getElementById('noticeBanner');
+    banner.innerHTML = '<div class="fw-bold mb-1"><i class="fas fa-envelope-open-text me-1"></i>You have mail about your bills</div>'
+        + fresh.map(t => `<div class="small mb-1">${esc(t.description)}</div>`).join('');
+    banner.classList.remove('d-none');
+    try { localStorage.setItem(key, fresh[0].created_at); } catch (e) {}
 }
 
 // Where You Live: an apartment or a home they own, roommates, and the homes
@@ -251,10 +348,10 @@ function renderTransactions(txns) {
         return `
             <div class="txn-row">
                 <div>
-                    <div class="txn-desc">${t.description}</div>
+                    <div class="txn-desc${t.type === 'notice' ? ' fw-bold' : ''}">${esc(t.description)}</div>
                     <div class="txn-date">${dateStr}</div>
                 </div>
-                <div class="txn-amount ${amt >= 0 ? 'positive' : 'negative'}">${amt >= 0 ? '+' : ''}${money(amt)}</div>
+                <div class="txn-amount ${amt >= 0 ? 'positive' : 'negative'}">${amt === 0 ? '' : `${amt > 0 ? '+' : ''}${money(amt)}`}</div>
             </div>`;
     }).join('');
 }
@@ -303,11 +400,12 @@ async function payBills() {
     msg.className = 'small mt-2';
     msg.textContent = '';
     try {
-        await apiFetch('/api/student/budget-game/pay-bills', {
+        const out = await apiFetch('/api/student/budget-game/pay-bills', {
             method: 'POST',
             body: JSON.stringify({ student_id: studentData.student_id })
         });
         await loadState();
+        if (out && out.message) { msg.className = 'small mt-2 text-success fw-bold'; msg.textContent = out.message; }
     } catch (e) {
         msg.classList.add('text-danger', 'fw-bold');
         msg.textContent = e.message || 'Could not pay bills.';

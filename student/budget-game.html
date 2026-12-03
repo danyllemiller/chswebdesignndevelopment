@@ -65,6 +65,15 @@
     .housing-head { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #6c757d; margin: 1.1rem 0 .3rem; }
     .housing-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem; padding: .45rem 0; border-bottom: 1px solid #eee; }
     .housing-row:last-child { border-bottom: none; }
+    /* --- Paying late: bill status, credit score, notices --- */
+    .bill-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem; padding: .5rem .6rem; border-bottom: 1px solid #eee; border-radius: 6px; }
+    .bill-row:last-child { border-bottom: none; }
+    .bill-row.bill-late { background: #fff5f4; }
+    .notice-banner { background: #fff1f0; border: 2px solid #c0200f; border-radius: 10px; padding: 1rem 1.25rem; }
+    .credit-score { font-size: 2.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .credit-bar { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #c0200f 0%, #e8742c 30%, #daa520 50%, #51cf66 72%, #0a6e3f 100%); }
+    .credit-bar span { position: absolute; top: -5px; width: 4px; height: 20px; background: #212529; border-radius: 2px; transform: translateX(-2px); }
+    .credit-scale { display: flex; justify-content: space-between; font-size: .7rem; color: #6c757d; }
   </style>
 </head>
 <body class="bg-light">
@@ -97,6 +106,8 @@
     <i class="fas fa-dice me-1"></i> Life Happens! <span id="lifeEventBannerText"></span>
   </div>
 
+  <div id="noticeBanner" class="notice-banner mb-4 d-none" role="alert"></div>
+
   <div id="stickyBalances">
     <div class="row g-3">
       <div class="col-6 col-md-3">
@@ -128,14 +139,39 @@
   <div class="mb-4"></div>
 
   <div class="card shadow-sm mb-4">
-    <div class="card-header bg-white fw-bold"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i>This Period's Bills</div>
+    <div class="card-header bg-white fw-bold"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i>Bills <span class="small text-muted fw-normal">· pay before next payday</span></div>
     <div class="card-body">
       <div id="billsList" class="mb-3"></div>
       <div class="d-flex justify-content-between align-items-center">
-        <div class="fw-bold">Total due: <span id="billsTotal">$0.00</span></div>
-        <button class="btn btn-primary fw-bold" id="payBillsBtn"><i class="fas fa-check me-1"></i>Pay Bills</button>
+        <div class="fw-bold">Due now: <span id="billsTotal">$0.00</span></div>
+        <button class="btn btn-primary fw-bold" id="payBillsBtn"><i class="fas fa-check me-1"></i>Pay All</button>
       </div>
-      <div id="billsMsg" class="small mt-2"></div>
+      <div id="billsMsg" class="small mt-2" role="status"></div>
+      <details class="small mt-3">
+        <summary class="fw-bold text-primary">What happens if you don't pay a bill?</summary>
+        <div id="billRules" class="mt-2"></div>
+      </details>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-4" id="creditCard">
+    <div class="card-header bg-white fw-bold"><i class="fas fa-gauge-high me-2 text-primary"></i>Credit Score, Loans &amp; Collections</div>
+    <div class="card-body">
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+        <div class="credit-score" id="creditScore">—</div>
+        <div>
+          <div class="fw-bold" id="creditBand"></div>
+          <div class="small text-muted">Lenders check this before they give you a car loan or a mortgage. Paying every bill on time raises it.</div>
+        </div>
+      </div>
+      <div class="credit-bar"><span id="creditMarker" style="left:0"></span></div>
+      <div class="credit-scale"><span>300 Poor</span><span>580 Fair</span><span>670 Good</span><span>740 Very Good</span><span>850</span></div>
+
+      <div class="housing-head">Loans</div>
+      <div id="loanList"></div>
+      <div class="housing-head">Collections</div>
+      <div id="collectionList"></div>
+      <div id="creditMsg" class="small mt-2" role="status"></div>
     </div>
   </div>
 
@@ -209,6 +245,6 @@
 <div id="footer-placeholder"></div>
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
 
-<script type="module" src="/js/student/budget-game.js?v=11"></script>
+<script type="module" src="/js/student/budget-game.js?v=12"></script>
 </body>
 </html>

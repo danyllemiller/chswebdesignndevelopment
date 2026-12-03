@@ -140,6 +140,63 @@ const ROOMMATES_TABLE_SQL = `
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 let propertyColumnsReady = false;
 
+// Paying late (see BILL_RULES): where each bill stands. missed = paydays in a row it went
+// unpaid; past_due = what carried over, late fees included; status ok | off (phone or
+// utilities shut off) | canceled (auto insurance) | family (rent: staying with family after
+// an eviction); paid_through = the pay period (paystub id) it was last paid for.
+const BILL_STATUS_TABLE_SQL = `
+  CREATE TABLE IF NOT EXISTS budget_game_bill_status (
+    student_id VARCHAR(50) NOT NULL,
+    bill_key VARCHAR(40) NOT NULL,
+    kind VARCHAR(12) NOT NULL DEFAULT '',
+    label VARCHAR(160) NOT NULL DEFAULT '',
+    missed INT NOT NULL DEFAULT 0,
+    past_due DECIMAL(10,2) NOT NULL DEFAULT 0,
+    status VARCHAR(10) NOT NULL DEFAULT 'ok',
+    paid_through INT DEFAULT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (student_id, bill_key)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
+
+// A car loan or a mortgage from the Mall. asset_id is the budget_game_vehicles or
+// budget_game_properties row; starts_after is the pay period it was signed in (the first
+// payment is due the next one).
+const LOANS_TABLE_SQL = `
+  CREATE TABLE IF NOT EXISTS budget_game_loans (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id VARCHAR(50) NOT NULL,
+    kind VARCHAR(10) NOT NULL,
+    item_key VARCHAR(60) NOT NULL,
+    label VARCHAR(100) NOT NULL,
+    asset_id INT NOT NULL,
+    price DECIMAL(10,2) NOT NULL,
+    down_payment DECIMAL(10,2) NOT NULL,
+    principal DECIMAL(10,2) NOT NULL,
+    apr DECIMAL(5,2) NOT NULL,
+    n_payments INT NOT NULL,
+    payment DECIMAL(10,2) NOT NULL,
+    payments_made INT NOT NULL DEFAULT 0,
+    starts_after INT DEFAULT NULL,
+    status VARCHAR(12) NOT NULL DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_student (student_id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
+
+// Debts sent to a collection agency: what's left after an eviction, a repossession or a
+// foreclosure, or a bill that ended unpaid.
+const COLLECTIONS_TABLE_SQL = `
+  CREATE TABLE IF NOT EXISTS budget_game_collections (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    student_id VARCHAR(50) NOT NULL,
+    kind VARCHAR(12) NOT NULL,
+    label VARCHAR(200) NOT NULL,
+    amount DECIMAL(10,2) NOT NULL,
+    paid_at TIMESTAMP NULL DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_student (student_id)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
+let stateColumnsReady = false;
+
 // Added after groceries/clothes were already seeded -- the empty-table
 // seed below only fires once, ever, so these go in through their own
 // idempotent check instead (same INSERT ... WHERE NOT EXISTS pattern
@@ -170,6 +227,19 @@ async function ensureTables(connection) {
     await connection.execute(ROOMMATES_TABLE_SQL);
     await connection.execute(COMMUTES_TABLE_SQL);
     await connection.execute(GAS_PRICES_TABLE_SQL);
+    await connection.execute(BILL_STATUS_TABLE_SQL);
+    await connection.execute(LOANS_TABLE_SQL);
+    await connection.execute(COLLECTIONS_TABLE_SQL);
+    if (!stateColumnsReady) {
+        await connection.execute(`ALTER TABLE budget_game_state ADD COLUMN IF NOT EXISTS credit_score INT NOT NULL DEFAULT ${CREDIT_START},
+            ADD COLUMN IF NOT EXISTS assessed_through INT NULL`);
+        // Late notices explain the math, so they run longer than 200 characters
+        const [[col]] = await connection.execute(
+            `SELECT CHARACTER_MAXIMUM_LENGTH AS len FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'budget_game_transactions' AND COLUMN_NAME = 'description'`);
+        if (col && Number(col.len) < 400) await connection.execute('ALTER TABLE budget_game_transactions MODIFY description VARCHAR(400) NOT NULL');
+        stateColumnsReady = true;
+    }
     if (!propertyColumnsReady) {
         await connection.execute(`ALTER TABLE budget_game_properties ADD COLUMN IF NOT EXISTS status VARCHAR(10) NOT NULL DEFAULT 'live',
             ADD COLUMN IF NOT EXISTS tenant_name VARCHAR(60) NULL`);
@@ -296,18 +366,22 @@ async function computeBillsForStudent(connection, studentId) {
     // on. Every home you own costs its Property Tax & HOA, lived in or not.
     // Roommates split rent (when renting) and utilities evenly.
     const h = await housingFor(connection, studentId);
+    const [[state]] = await connection.execute(
+        'SELECT last_synced_paystub_id, bills_paid_through_paystub_id FROM budget_game_state WHERE student_id = ?', [studentId]);
+    const period = state ? state.last_synced_paystub_id : null;   // this pay period (its paystub)
+    const [statusRows] = await connection.execute('SELECT * FROM budget_game_bill_status WHERE student_id = ?', [studentId]);
+    const status = Object.fromEntries(statusRows.map(r => [r.bill_key, r]));
     const ways = h.roommates.filter(m => m.active).length + 1;
     const share = ways > 1 ? ` (your share, split ${ways} ways)` : '';
-    const bills = [
-        h.home
-            ? { key: 'property_tax_hoa', label: `Property Tax & HOA (${h.home.label}, your home)`, amount: PROPERTY_TAX_HOA }
-            : { key: 'rent', label: `Rent${share}`, amount: round2(rentAmount / ways) },
-        ...h.props.filter(p => p !== h.home).map(p => ({
-            key: `property_tax_hoa_${p.id}`, label: `Property Tax & HOA (${p.label}, ${p.status === 'rented' ? 'rented out' : 'empty'})`, amount: PROPERTY_TAX_HOA
-        })),
-        { key: 'utilities', label: `Utilities${share}`, amount: round2(2.00 / ways) },
-        { key: 'phone', label: 'Phone Bill', amount: 2.00 }
-    ];
+    const bills = [];
+    const add = (key, kind, label, amount, extra = {}) => bills.push({ key, kind, label, amount: round2(amount), ...extra });
+    const taxLabel = p => `Property Tax & HOA (${p.label}, ${p === h.home ? 'your home' : p.status === 'rented' ? 'rented out' : 'empty'})`;
+    if (h.home) add(`tax_${h.home.id}`, 'tax', taxLabel(h.home), PROPERTY_TAX_HOA, { property_id: h.home.id, asset_label: h.home.label });
+    else if (status.rent && status.rent.status === 'family') add('rent', 'family', 'Chip in at home (staying with family after the eviction)', rentAmount / 2);
+    else add('rent', 'rent', `Rent${share}`, rentAmount / ways);
+    h.props.filter(p => p !== h.home).forEach(p => add(`tax_${p.id}`, 'tax', taxLabel(p), PROPERTY_TAX_HOA, { property_id: p.id, asset_label: p.label }));
+    add('utilities', 'utilities', `Utilities${share}`, 2.00 / ways);
+    add('phone', 'phone', 'Phone Bill', 2.00);
 
     // Owning a car isn't free -- only shows up once they've actually bought
     // one from the Mall (category 'vehicles'), same "the bill follows the
@@ -315,9 +389,48 @@ async function computeBillsForStudent(connection, studentId) {
     const [[vehicleRow]] = await connection.execute(
         'SELECT id FROM budget_game_vehicles WHERE student_id = ? LIMIT 1', [studentId]
     );
-    if (vehicleRow) bills.push({ key: 'auto_insurance', label: 'Auto Insurance', amount: 5.00 });
+    if (vehicleRow) add('auto_insurance', 'insurance', 'Auto Insurance', 5.00);
 
-    return { bills, total: round2(bills.reduce((sum, b) => sum + b.amount, 0)), rentAmount, housing: h };
+    // Loans: the first payment is due the pay period after the one it was signed in
+    const [loans] = await connection.execute(
+        "SELECT * FROM budget_game_loans WHERE student_id = ? AND status = 'active' ORDER BY id", [studentId]);
+    for (const l of loans) {
+        const billed = period !== null && (l.starts_after === null || period > l.starts_after);
+        const behind = status[`loan_${l.id}`] ? status[`loan_${l.id}`].missed : 0;
+        add(`loan_${l.id}`, l.kind === 'car' ? 'car_loan' : 'mortgage',
+            `${l.kind === 'car' ? 'Car Loan' : 'Mortgage'}: ${l.label} (payment ${Math.min(l.n_payments, l.payments_made + behind + 1)} of ${l.n_payments})`,
+            billed ? Number(l.payment) : 0,
+            { loan_id: l.id, first_payment_next: !billed, asset_label: l.label, [l.kind === 'car' ? 'vehicle_id' : 'property_id']: l.asset_id });
+    }
+
+    // What's owed on each: this period's charge, anything past due, and whether it's shut off
+    for (const b of bills) {
+        const s = status[b.key];
+        b.row_status = s ? s.status : 'ok';
+        b.state = s && (s.status === 'off' || s.status === 'canceled') ? s.status : 'ok';
+        if (b.state !== 'ok') b.amount = 0;   // no new charges while it's shut off or canceled
+        b.past_due = s ? Number(s.past_due) : 0;
+        b.missed = s ? s.missed : 0;
+        b.paid = period !== null && (state.bills_paid_through_paystub_id === period || (!!s && s.paid_through === period));
+        b.due_now = round2((b.paid ? 0 : b.amount) + b.past_due);
+        b.fix_fee = b.state === 'off' ? RECONNECT_FEE : b.state === 'canceled' ? REINSTATE_FEE : 0;
+        b.paid_through = s ? s.paid_through : null;
+    }
+    // A bill that ended (the car's gone, you moved out) with money still owed stays until it's paid;
+    // at the next payday it goes to collections.
+    for (const s of statusRows) {
+        if (Number(s.past_due) > 0 && !bills.some(b => b.key === s.bill_key)) {
+            bills.push({ key: s.bill_key, kind: s.kind, label: s.label, amount: 0, row_status: s.status, state: 'ended',
+                         past_due: Number(s.past_due), missed: s.missed, paid: true, due_now: Number(s.past_due), fix_fee: 0 });
+        }
+    }
+
+    return {
+        bills, period, rentAmount, housing: h,
+        total: round2(bills.reduce((sum, b) => sum + b.amount, 0)),
+        // "Pay All" covers everything except shut-off services (each has its own Turn Back On button)
+        due_total: round2(bills.filter(b => b.state === 'ok' || b.state === 'ended').reduce((sum, b) => sum + b.due_now, 0))
+    };
 }
 
 // ---- Renting out homes and roommates ---------------------------------------
@@ -422,6 +535,320 @@ async function housingTurn(connection, studentId, checking) {
     return checking;
 }
 
+// ---- Paying late: real consequences (students asked; teacher 2026-12-03) ----------------
+// One payday is one bill cycle (a "month" in the game). A bill not paid by the next payday:
+//   1 missed: it carries over with a late fee (10% of the bill, at least $1)
+//   2 missed: another late fee, and a final notice
+//   3 missed: phone or utilities shut off, auto insurance canceled, evicted (rent), car
+//             repossessed (car loan). In many states a lender can legally take a car after
+//             one missed payment, but most wait until a borrower is 60-90 days behind.
+//   4 missed: a home is foreclosed on (its mortgage, or its Property Tax & HOA). The real
+//             federal rule: a mortgage foreclosure can't even start until 120 days behind.
+// A shut-off or canceled bill stops charging but costs something else every payday until it's
+// turned back on. A credit score (300-850) follows every payday and decides whether a lender
+// says yes to a loan, and at what rate.
+const LATE_FEE_RATE = 0.10, LATE_FEE_MIN = 1.00;
+const RECONNECT_FEE = 5.00;       // phone or power back on
+const REINSTATE_FEE = 10.00;      // auto insurance back on (the DMV's reinstatement fee)
+const COURT_COSTS = 10.00;        // an eviction
+const REPO_FEE = 10.00;           // towing and storage
+const FORECLOSURE_FEE = 20.00;
+const AUCTION_SHARE = { car: 0.50, home: 0.60 };   // what a repossessed car or foreclosed home sells for
+const BILL_RULES = {
+    rent:      { late: true, act: 3, action: 'evict' },
+    family:    { late: false },   // family doesn't charge late fees or evict; it just carries over
+    tax:       { late: true, act: 4, action: 'foreclose' },
+    utilities: { late: true, act: 3, action: 'shutoff' },
+    phone:     { late: true, act: 3, action: 'shutoff' },
+    insurance: { late: true, act: 3, action: 'cancel' },
+    car_loan:  { late: true, act: 3, action: 'repo' },
+    mortgage:  { late: true, act: 4, action: 'foreclose' }
+};
+const WHAT_HAPPENS = {
+    shutoff: b => b.kind === 'phone' ? 'your phone gets shut off' : 'your power and water get shut off',
+    cancel: () => "your insurance is canceled and you can't drive",
+    evict: () => "you'll be evicted",
+    repo: b => `the lender repossesses your ${b.asset_label || 'car'}`,
+    foreclose: b => `${b.kind === 'mortgage' ? 'the bank' : 'the county'} forecloses and takes your ${b.asset_label || 'home'}`
+};
+// Every payday a service is shut off, living without it costs something
+const SHUTOFF_COSTS = {
+    utilities: { amount: 4.00, message: 'Your power is shut off: your food spoiled, and you ate out instead.' },
+    phone:     { amount: 3.00, message: 'Your phone is shut off, so you bought a prepaid phone card to get by.' }
+};
+const CREDIT_START = 650;
+const CREDIT = { on_time: 10, missed: -15, shutoff: -20, evict: -50, repo: -70, foreclose: -100, collection_paid: 10, loan_paid: 20 };
+const creditBand = s => s >= 800 ? 'Exceptional' : s >= 740 ? 'Very Good' : s >= 670 ? 'Good' : s >= 580 ? 'Fair' : 'Poor';
+// Loans by credit score (about what U.S. lenders charged in 2026): APR and down payment.
+// Under 580, or anything in collections: denied.
+const LOAN_TIERS = [
+    { min: 740, car: 7, home: 6, down: 0.10 },
+    { min: 670, car: 10, home: 6.75, down: 0.10 },
+    { min: 580, car: 15, home: 7.75, down: 0.20 }
+];
+const LOAN_PAYMENTS = { car: 24, home: 60 };   // paydays
+const LOAN_MAX_SHARE = 0.40;   // all loan payments together: at most 40% of an average paycheck
+
+const lateFee = amount => round2(Math.max(LATE_FEE_MIN, amount * LATE_FEE_RATE));
+const monthlyRate = apr => Number(apr) / 100 / 12;
+function loanPayment(principal, apr, n) {
+    const r = monthlyRate(apr);
+    return r === 0 ? principal / n : principal * r / (1 - Math.pow(1 + r, -n));
+}
+// What it takes to pay off the k payments still to come, today (their interest is saved)
+function payoffOf(payment, apr, k) {
+    if (k <= 0) return 0;
+    const r = monthlyRate(apr);
+    return round2(r === 0 ? payment * k : payment * (1 - Math.pow(1 + r, -k)) / r);
+}
+// Payments a loan still has coming after what's past due and this period's (if unpaid)
+const futurePayments = (l, b) => l.n_payments - l.payments_made - (b ? b.missed + (b.amount > 0 && !b.paid ? 1 : 0) : 0);
+
+async function adjustCredit(connection, studentId, delta) {
+    if (!delta) return;
+    await connection.execute('UPDATE budget_game_state SET credit_score = LEAST(850, GREATEST(300, credit_score + ?)) WHERE student_id = ?', [delta, studentId]);
+}
+async function saveBillRow(connection, studentId, b, f) {
+    await connection.execute(
+        `INSERT INTO budget_game_bill_status (student_id, bill_key, kind, label, missed, past_due, status, paid_through)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE kind = VALUES(kind), label = VALUES(label), missed = VALUES(missed),
+           past_due = VALUES(past_due), status = VALUES(status), paid_through = VALUES(paid_through)`,
+        [studentId, b.key, b.kind, String(b.label).slice(0, 160), f.missed, round2(f.past_due), f.status, f.paid_through ?? null]);
+}
+const dropBillRow = (connection, studentId, key) =>
+    connection.execute('DELETE FROM budget_game_bill_status WHERE student_id = ? AND bill_key = ?', [studentId, key]);
+async function toCollections(connection, studentId, kind, label, amount) {
+    if (!(amount > 0)) return;
+    await connection.execute('INSERT INTO budget_game_collections (student_id, kind, label, amount) VALUES (?, ?, ?, ?)',
+        [studentId, kind, label.slice(0, 200), round2(amount)]);
+}
+const notice = (connection, studentId, text, checking) => logTxn(connection, studentId, 'notice', text, 0, checking);
+
+// Repossession or foreclosure: the lender (or the county, for unpaid property tax) takes it and
+// sells it at auction. The sale pays what's owed; anything left over goes back to the owner, and
+// anything still owed goes to collections.
+async function takeBack(connection, studentId, { kind, assetId, itemKey, label, loan, owed, who }, checking) {
+    let price = loan ? Number(loan.price) : 0;
+    if (!loan) {
+        const [[row]] = await connection.execute('SELECT price FROM budget_game_store_items WHERE item_key = ?', [itemKey]);
+        price = row ? Number(row.price) : 0;
+    }
+    const sold = round2(price * AUCTION_SHARE[kind]);
+    let wasHome = false;
+    if (kind === 'car') {
+        await connection.execute('DELETE FROM budget_game_vehicles WHERE id = ? AND student_id = ?', [assetId, studentId]);
+    } else {
+        const [[p]] = await connection.execute('SELECT status FROM budget_game_properties WHERE id = ?', [assetId]);
+        wasHome = !!p && p.status === 'live';
+        await connection.execute('DELETE FROM budget_game_properties WHERE id = ? AND student_id = ?', [assetId, studentId]);
+        await connection.execute('DELETE FROM budget_game_roommates WHERE student_id = ? AND place = ?', [studentId, String(assetId)]);
+        await dropBillRow(connection, studentId, `tax_${assetId}`);
+    }
+    if (loan) {
+        await connection.execute('UPDATE budget_game_loans SET status = ? WHERE id = ?', [kind === 'car' ? 'repossessed' : 'foreclosed', loan.id]);
+        await dropBillRow(connection, studentId, `loan_${loan.id}`);
+    }
+    // A mortgage or tax bill on the same home that's already paid off doesn't stay behind
+    if (kind === 'home') {
+        const [[other]] = await connection.execute(
+            "SELECT id FROM budget_game_loans WHERE student_id = ? AND kind = 'home' AND asset_id = ? AND status = 'active'", [studentId, assetId]);
+        if (other) {
+            await connection.execute("UPDATE budget_game_loans SET status = 'foreclosed' WHERE id = ?", [other.id]);
+            await dropBillRow(connection, studentId, `loan_${other.id}`);
+        }
+    }
+    const left = round2(sold - owed);
+    let text = kind === 'car'
+        ? `REPOSSESSED: 3 paydays behind, so the lender took your ${label}.`
+        : `FORECLOSED: ${who} took your ${label}.${wasHome ? " You're back to renting an apartment." : ''}`;
+    text += ` It sold at auction for $${sold.toFixed(2)}, and you owed $${owed.toFixed(2)} (with late fees and a $${(kind === 'car' ? REPO_FEE : FORECLOSURE_FEE).toFixed(2)} ${kind === 'car' ? 'towing' : 'foreclosure'} fee).`;
+    if (left > 0) {
+        checking = round2(checking + left);
+        text += ` You get the $${left.toFixed(2)} left over.`;
+        await logTxn(connection, studentId, 'auction', `Left over after the auction of your ${label}`, left, checking);
+    } else if (left < 0) {
+        await toCollections(connection, studentId, kind === 'car' ? 'repo' : 'foreclosure', `${label}: still owed after the ${kind === 'car' ? 'repossession' : 'foreclosure'} auction`, -left);
+        text += ` You still owe $${(-left).toFixed(2)}, and it went to collections.`;
+    }
+    await notice(connection, studentId, text, checking);
+    await adjustCredit(connection, studentId, kind === 'car' ? CREDIT.repo : CREDIT.foreclose);
+    return checking;
+}
+
+// At payday: the pay period that just ended. Each bill not paid in it is late (see BILL_RULES).
+// Runs once per period (assessed_through), and only for the period the student could see and pay.
+async function assessMissedBills(connection, studentId, period, checking) {
+    const [claim] = await connection.execute(
+        'UPDATE budget_game_state SET assessed_through = ? WHERE student_id = ? AND (assessed_through IS NULL OR assessed_through < ?)',
+        [period, studentId, period]);
+    if (!claim.affectedRows) return checking;
+    const book = await computeBillsForStudent(connection, studentId);
+    if (book.period !== period) return checking;
+    let credit = 0, billed = 0, missedAny = false;
+    const gone = new Set();   // homes and cars already taken this payday
+    for (const b of book.bills) {
+        if ((b.property_id && gone.has(`p${b.property_id}`)) || (b.vehicle_id && gone.has(`v${b.vehicle_id}`))) continue;
+        if (b.state === 'ended') {
+            await toCollections(connection, studentId, 'bill', `${b.label}: never paid after the bill ended`, b.past_due);
+            await dropBillRow(connection, studentId, b.key);
+            await notice(connection, studentId, `COLLECTIONS: the $${b.past_due.toFixed(2)} still owed on ${b.label} went to a collection agency.`, checking);
+            credit += CREDIT.missed;
+            continue;
+        }
+        if (b.state !== 'ok' || b.amount <= 0) continue;   // shut off or canceled (no new charges), or not due yet
+        if (b.kind !== 'family') billed++;
+        if (b.paid) continue;
+
+        const rule = BILL_RULES[b.kind] || { late: true };
+        const fee = rule.late ? lateFee(b.amount) : 0;
+        const missed = b.missed + 1;
+        const pastDue = round2(b.past_due + b.amount + fee);
+        if (b.kind === 'family') {
+            await saveBillRow(connection, studentId, b, { missed, past_due: pastDue, status: 'family', paid_through: b.paid_through });
+            await notice(connection, studentId, `You didn't chip in at home this payday. Your family is keeping track: you owe them $${pastDue.toFixed(2)}.`, checking);
+            continue;
+        }
+        missedAny = true;
+        credit += CREDIT.missed;
+
+        if (!rule.act || missed < rule.act) {
+            await saveBillRow(connection, studentId, b, { missed, past_due: pastDue, status: 'ok', paid_through: b.paid_through });
+            await notice(connection, studentId, rule.act && missed === rule.act - 1
+                ? `FINAL NOTICE: ${b.label} is ${missed} paydays behind ($${pastDue.toFixed(2)} with late fees). Miss one more payday and ${WHAT_HAPPENS[rule.action](b)}.`
+                : `LATE${missed > 1 ? ` (${missed} paydays behind)` : ''}: you missed ${b.label}, so it carries over with a $${fee.toFixed(2)} late fee. You owe $${pastDue.toFixed(2)} on it now.`, checking);
+            continue;
+        }
+
+        if (rule.action === 'shutoff' || rule.action === 'cancel') {
+            await saveBillRow(connection, studentId, b, { missed, past_due: pastDue, status: rule.action === 'cancel' ? 'canceled' : 'off', paid_through: b.paid_through });
+            credit += CREDIT.shutoff;
+            await notice(connection, studentId,
+                b.kind === 'phone'
+                    ? `SHUT OFF: your phone is off (${missed} paydays behind). Until it's back, a prepaid phone card costs $${SHUTOFF_COSTS.phone.amount.toFixed(2)} every payday, and you can't call anyone for a ride to work. To turn it back on, pay the $${pastDue.toFixed(2)} you owe plus a $${RECONNECT_FEE.toFixed(2)} reconnect fee.`
+                : b.kind === 'utilities'
+                    ? `SHUT OFF: your power and water are off (${missed} paydays behind). Until they're back, living without them costs $${SHUTOFF_COSTS.utilities.amount.toFixed(2)} every payday. To turn them back on, pay the $${pastDue.toFixed(2)} you owe plus a $${RECONNECT_FEE.toFixed(2)} reconnect fee.`
+                    : `CANCELED: your auto insurance was canceled (${missed} paydays behind). Driving without insurance is against the law, so you can't drive to work until it's back. To get it back, pay the $${pastDue.toFixed(2)} you owe plus a $${REINSTATE_FEE.toFixed(2)} DMV reinstatement fee.`,
+                checking);
+        } else if (rule.action === 'evict') {
+            const owed = round2(pastDue + COURT_COSTS);
+            await toCollections(connection, studentId, 'eviction', `Eviction: unpaid rent, late fees and $${COURT_COSTS.toFixed(2)} court costs`, owed);
+            await saveBillRow(connection, studentId, b, { missed: 0, past_due: 0, status: 'family', paid_through: null });
+            const [left] = await connection.execute("DELETE FROM budget_game_roommates WHERE student_id = ? AND place = 'apartment'", [studentId]);
+            credit += CREDIT.evict;
+            await notice(connection, studentId,
+                `EVICTED: ${missed} paydays without rent, so the court ordered you out${left.affectedRows ? ', and your roommates moved out too' : ''}. You're staying with family now and chip in half of what your rent was. The $${owed.toFixed(2)} you owe your old landlord (with court costs) went to collections. Pay it off to rent an apartment again.`,
+                checking);
+        } else if (rule.action === 'repo') {
+            const [[loan]] = await connection.execute('SELECT * FROM budget_game_loans WHERE id = ?', [b.loan_id]);
+            const owed = round2(pastDue + payoffOf(Number(loan.payment), loan.apr, loan.n_payments - loan.payments_made - missed) + REPO_FEE);
+            checking = await takeBack(connection, studentId, { kind: 'car', assetId: loan.asset_id, label: loan.label, loan, owed }, checking);
+            gone.add(`v${loan.asset_id}`);
+        } else if (rule.action === 'foreclose') {
+            const pid = b.property_id;
+            const taxB = book.bills.find(x => x.key === `tax_${pid}`);
+            const mortB = book.bills.find(x => x.kind === 'mortgage' && x.property_id === pid);
+            let owed = FORECLOSURE_FEE + (taxB ? (taxB === b ? pastDue : taxB.due_now) : 0);
+            let loan = null;
+            if (mortB) {
+                [[loan]] = await connection.execute('SELECT * FROM budget_game_loans WHERE id = ?', [mortB.loan_id]);
+                owed += mortB === b
+                    ? pastDue + payoffOf(Number(loan.payment), loan.apr, loan.n_payments - loan.payments_made - missed)
+                    : mortB.due_now + payoffOf(Number(loan.payment), loan.apr, futurePayments(loan, mortB));
+            }
+            const [[prop]] = await connection.execute('SELECT item_key, label FROM budget_game_properties WHERE id = ?', [pid]);
+            if (prop) {
+                checking = await takeBack(connection, studentId, {
+                    kind: 'home', assetId: pid, itemKey: prop.item_key, label: prop.label, loan, owed: round2(owed),
+                    // With a mortgage, the lender pays the property tax from escrow, so the bank is the one that forecloses
+                    who: mortB ? 'The bank' : 'The county (for unpaid property tax and HOA dues)'
+                }, checking);
+            }
+            gone.add(`p${pid}`);
+        }
+    }
+    if (billed && !missedAny) credit += CREDIT.on_time;
+    await adjustCredit(connection, studentId, credit);
+    return checking;
+}
+
+// Paying a bill in full: this period's charge, anything past due and, for a shut-off service,
+// the fee to turn it back on. A loan counts every payment this covers. Returns a note when a
+// loan is paid off or the student can rent again.
+async function settleBill(connection, studentId, b, period) {
+    if (b.state === 'ended') { await dropBillRow(connection, studentId, b.key); return null; }
+    if (b.loan_id) {
+        const covered = (b.amount > 0 && !b.paid ? 1 : 0) + b.missed;
+        if (covered) await connection.execute('UPDATE budget_game_loans SET payments_made = LEAST(n_payments, payments_made + ?) WHERE id = ?', [covered, b.loan_id]);
+        const [[l]] = await connection.execute('SELECT * FROM budget_game_loans WHERE id = ?', [b.loan_id]);
+        if (l && l.payments_made >= l.n_payments) {
+            await connection.execute("UPDATE budget_game_loans SET status = 'paid' WHERE id = ?", [l.id]);
+            await dropBillRow(connection, studentId, b.key);
+            await adjustCredit(connection, studentId, CREDIT.loan_paid);
+            return `PAID OFF: your ${l.kind === 'car' ? 'car loan' : 'mortgage'} on the ${l.label} is paid in full. You own it free and clear!`;
+        }
+    }
+    await saveBillRow(connection, studentId, b, { missed: 0, past_due: 0, status: b.row_status === 'family' ? 'family' : 'ok', paid_through: period });
+    return b.kind === 'family' ? leaveFamilyIfClear(connection, studentId) : null;
+}
+
+// After an eviction: once the eviction debt is paid and the family is paid back, the student
+// rents an apartment again (Rent replaces chipping in at home).
+async function leaveFamilyIfClear(connection, studentId) {
+    const [[row]] = await connection.execute("SELECT past_due FROM budget_game_bill_status WHERE student_id = ? AND bill_key = 'rent' AND status = 'family'", [studentId]);
+    if (!row || Number(row.past_due) > 0) return null;
+    const [[{ open }]] = await connection.execute(
+        "SELECT COUNT(*) AS open FROM budget_game_collections WHERE student_id = ? AND kind = 'eviction' AND paid_at IS NULL", [studentId]);
+    if (Number(open)) return null;
+    await connection.execute("UPDATE budget_game_bill_status SET status = 'ok' WHERE student_id = ? AND bill_key = 'rent'", [studentId]);
+    return "The eviction is paid off and you're square with your family, so you can rent an apartment again. Rent replaces chipping in at home.";
+}
+
+// Can this student get a loan for this car or home, and on what terms?
+async function loanOffer(connection, studentId, item) {
+    const kind = item.category === 'vehicles' ? 'car' : item.category === 'housing' ? 'home' : null;
+    if (!kind) return { approved: false, reason: 'Only cars and homes can be bought with a loan.' };
+    const [[state]] = await connection.execute('SELECT credit_score FROM budget_game_state WHERE student_id = ?', [studentId]);
+    const score = state ? Number(state.credit_score) : CREDIT_START;
+    const base = { kind, item: item.label, price: item.price, score, band: creditBand(score) };
+    const [[{ open }]] = await connection.execute(
+        'SELECT COUNT(*) AS open FROM budget_game_collections WHERE student_id = ? AND paid_at IS NULL', [studentId]);
+    if (Number(open)) {
+        return { ...base, approved: false, reason: `Denied: you have ${open} unpaid debt${Number(open) === 1 ? '' : 's'} in collections. No lender will approve a loan until ${Number(open) === 1 ? "it's" : "they're"} paid.` };
+    }
+    const tier = LOAN_TIERS.find(t => score >= t.min);
+    if (!tier) return { ...base, approved: false, reason: `Denied: your credit score is ${score} (${creditBand(score)}). Lenders want at least 580. Pay every bill on time to bring it up.` };
+    const [[pay]] = await connection.execute(
+        `SELECT AVG(sp.net_pay) AS avg_pay FROM student_paystubs sp JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
+         WHERE sp.student_id = ? AND pr.is_finalized = 1`, [studentId]);
+    const avgPay = pay && pay.avg_pay !== null ? round2(Number(pay.avg_pay)) : 0;
+    if (!(avgPay > 0)) return { ...base, approved: false, reason: 'Denied: lenders need proof of income. Once your first paycheck comes in, try again.' };
+    const apr = tier[kind], n = LOAN_PAYMENTS[kind];
+    const down = round2(item.price * tier.down), principal = round2(item.price - down);
+    const payment = round2(loanPayment(principal, apr, n));
+    const [[{ owing }]] = await connection.execute(
+        "SELECT COALESCE(SUM(payment), 0) AS owing FROM budget_game_loans WHERE student_id = ? AND status = 'active'", [studentId]);
+    const maxPay = round2(avgPay * LOAN_MAX_SHARE);
+    if (Number(owing) + payment > maxPay) {
+        return { ...base, approved: false, reason: `Denied: the payment would be $${payment.toFixed(2)} a payday${Number(owing) > 0 ? `, on top of the $${Number(owing).toFixed(2)} you already pay on loans` : ''}. Lenders keep loan payments under ${LOAN_MAX_SHARE * 100}% of your average paycheck ($${avgPay.toFixed(2)}), so $${maxPay.toFixed(2)}.` };
+    }
+    return { ...base, approved: true, apr, n, down, down_pct: Math.round(tier.down * 100), principal, payment,
+             total: round2(down + payment * n), interest: round2(payment * n - principal) };
+}
+
+// A car or home from the Mall: a vehicle row, or a property (the first one is where they live)
+async function addOwned(connection, studentId, item) {
+    if (item.category === 'vehicles') {
+        const [r] = await connection.execute('INSERT INTO budget_game_vehicles (student_id, item_key, label) VALUES (?, ?, ?)', [studentId, item.key, item.label]);
+        return r.insertId;
+    }
+    const [[live]] = await connection.execute("SELECT id FROM budget_game_properties WHERE student_id = ? AND status = 'live' LIMIT 1", [studentId]);
+    const [r] = await connection.execute('INSERT INTO budget_game_properties (student_id, item_key, label, status) VALUES (?, ?, ?, ?)',
+        [studentId, item.key, item.label, live ? 'empty' : 'live']);
+    if (!live) await connection.execute("DELETE FROM budget_game_roommates WHERE student_id = ? AND place = 'apartment'", [studentId]);
+    return r.insertId;
+}
+
 const SAVINGS_INTEREST_RATE = 0.02;   // guaranteed, applied per new paycheck synced
 const INVEST_MIN_RETURN = -0.10;      // simulated market swing, applied per new paycheck synced
 const INVEST_MAX_RETURN = 0.15;
@@ -482,7 +909,7 @@ async function logTxn(connection, studentId, type, description, amount, balanceA
     await connection.execute(
         `INSERT INTO budget_game_transactions (student_id, type, description, amount, balance_after)
          VALUES (?, ?, ?, ?, ?)`,
-        [studentId, type, description, round2(amount), round2(balanceAfter)]
+        [studentId, type, String(description).slice(0, 400), round2(amount), round2(balanceAfter)]
     );
 }
 
@@ -527,7 +954,22 @@ async function syncRealPay(connection, studentId) {
     let invested = Number(current.invested_balance);
     let lastId = current.last_synced_paystub_id;
 
+    // Services already shut off cost something every payday (only ones off before this payday)
+    const [shutOff] = await connection.execute("SELECT kind FROM budget_game_bill_status WHERE student_id = ? AND status = 'off'", [studentId]);
+    // The pay period that just ended: any bill left unpaid is now late (see BILL_RULES). Pay
+    // periods the student never opened the game in (more than one new paycheck at once) aren't
+    // charged, since they never saw those bills.
+    if (state && current.last_synced_paystub_id !== null) {
+        checking = await assessMissedBills(connection, studentId, current.last_synced_paystub_id, checking);
+    }
+
     for (const stub of newOnes) {
+        for (const r of shutOff) {
+            const cost = SHUTOFF_COSTS[r.kind];
+            if (!cost) continue;
+            checking = round2(checking - cost.amount);
+            await logTxn(connection, studentId, 'shutoff', cost.message, -cost.amount, checking);
+        }
         const pay = Number(stub.net_pay);
         if (pay > 0) {
             checking = round2(checking + pay);
@@ -700,15 +1142,26 @@ async function commuteOptions(connection, studentId) {
     const [vehicles] = await connection.execute(
         'SELECT id, item_key, label FROM budget_game_vehicles WHERE student_id = ? ORDER BY id', [studentId]);
     const sedan = gasTrip(SEDAN_MPG, gas.price);
+    // Behind on bills: canceled insurance means no driving; a shut-off phone means no calling for a ride
+    const [cut] = await connection.execute(
+        "SELECT bill_key FROM budget_game_bill_status WHERE student_id = ? AND ((bill_key = 'auto_insurance' AND status = 'canceled') OR (bill_key = 'phone' AND status = 'off'))",
+        [studentId]);
+    const uninsured = cut.some(r => r.bill_key === 'auto_insurance'), noPhone = cut.some(r => r.bill_key === 'phone');
     const options = vehicles.map(v => {
         const trip = gasTrip(mpgFor(v), gas.price);
-        return { mode: 'drive', vehicle_id: v.id, label: `Drove my ${v.label}`, cost: trip.cost, math: trip.math };
+        return uninsured
+            ? { mode: 'drive', vehicle_id: v.id, label: `Drove my ${v.label}`, cost: trip.cost, disabled: true,
+                math: 'Your auto insurance was canceled, and driving without it is against the law. Get it back on The Paycheck page.' }
+            : { mode: 'drive', vehicle_id: v.id, label: `Drove my ${v.label}`, cost: trip.cost, math: trip.math };
     });
     options.push({ mode: 'bus', label: 'Bus pass', cost: bus.fare,
                    math: `Same price all school year: half a car's gas the week school started ($${bus.price.toFixed(3)}/gal)` });
     options.push({ mode: 'taxi', label: 'Taxi', cost: round2(sedan.cost * 2), math: `Double the gas for a car ($${sedan.cost.toFixed(2)} × 2)` });
-    options.push({ mode: 'ride', label: 'Got a ride (friend or family)', cost: null,
-                   math: `Could be free, $${sedan.cost.toFixed(2)} to chip in for gas, or $${round2(sedan.cost * 2).toFixed(2)} if it falls through and you take a taxi` });
+    options.push(noPhone
+        ? { mode: 'ride', label: 'Got a ride (friend or family)', cost: null, disabled: true,
+            math: "Your phone is shut off, so you can't call anyone for a ride. Turn it back on in The Paycheck." }
+        : { mode: 'ride', label: 'Got a ride (friend or family)', cost: null,
+            math: `Could be free, $${sedan.cost.toFixed(2)} to chip in for gas, or $${round2(sedan.cost * 2).toFixed(2)} if it falls through and you take a taxi` });
     return { gas, options, sedan, bus };
 }
 
@@ -745,6 +1198,8 @@ router.post('/student/budget-game/commute', requireSelfOrStaff(), async (req, re
             await ensureTables(connection);
             await syncRealPay(connection, student_id);
             const { gas, options, sedan, bus } = await commuteOptions(connection, student_id);
+            const blocked = options.find(o => o.mode === mode && o.disabled && (mode !== 'drive' || Number(o.vehicle_id) === Number(vehicle_id)));
+            if (blocked) return { status: 400, body: { error: blocked.math } };
             let cost, detail, message;
             if (mode === 'drive') {
                 const opt = options.find(o => o.mode === 'drive' && Number(o.vehicle_id) === Number(vehicle_id));
@@ -811,19 +1266,44 @@ router.get('/student/budget-game/state', requireSelfOrStaff(), async (req, res) 
                 [student_id]
             );
 
-            const billsPaidThisPeriod = state.bills_paid_through_paystub_id === state.last_synced_paystub_id
-                && state.last_synced_paystub_id !== null;
             const store = await getStoreCatalog(connection);
-            const { bills, total: billsTotal, rentAmount, housing: h } = await computeBillsForStudent(connection, student_id);
+            const book = await computeBillsForStudent(connection, student_id);
+            const { bills, rentAmount, housing: h } = book;
+            const billsPaidThisPeriod = book.period !== null && bills.every(b => b.state === 'off' || b.state === 'canceled'
+                || (b.state !== 'ended' && (b.paid || b.amount === 0) && b.past_due === 0));
+            const [loanRows] = await connection.execute(
+                "SELECT * FROM budget_game_loans WHERE student_id = ? AND status = 'active' ORDER BY id", [student_id]);
+            const [collections] = await connection.execute(
+                'SELECT id, kind, label, amount, created_at FROM budget_game_collections WHERE student_id = ? AND paid_at IS NULL ORDER BY id', [student_id]);
+            const score = Number(state.credit_score ?? CREDIT_START);
 
             return {
                 checking: Number(state.checking_balance),
                 savings: Number(state.savings_balance),
                 invested: Number(state.invested_balance),
                 net_worth: round2(Number(state.checking_balance) + Number(state.savings_balance) + Number(state.invested_balance)),
-                bills,
-                bills_total: billsTotal,
+                bills: bills.map(b => ({
+                    key: b.key, kind: b.kind, label: b.label, amount: b.amount, past_due: b.past_due, missed: b.missed,
+                    state: b.state, paid: b.paid, due_now: b.due_now, fix_fee: b.fix_fee, first_payment_next: !!b.first_payment_next,
+                    act_at: (BILL_RULES[b.kind] || {}).act || null, action: (BILL_RULES[b.kind] || {}).action || null
+                })),
+                bills_total: book.due_total,
                 bills_paid_this_period: billsPaidThisPeriod,
+                credit: { score, band: creditBand(score), start: CREDIT_START, changes: CREDIT },
+                loans: loanRows.map(l => {
+                    const b = bills.find(x => x.loan_id === l.id);
+                    return {
+                        id: l.id, kind: l.kind, label: l.label, apr: Number(l.apr), payment: Number(l.payment),
+                        payments_made: l.payments_made, n_payments: l.n_payments, past_due: b ? b.past_due : 0,
+                        payoff: round2((b ? b.due_now : 0) + payoffOf(Number(l.payment), l.apr, futurePayments(l, b)))
+                    };
+                }),
+                collections: collections.map(c => ({ id: c.id, kind: c.kind, label: c.label, amount: Number(c.amount), created_at: c.created_at })),
+                rules: {
+                    late_fee_pct: LATE_FEE_RATE * 100, late_fee_min: LATE_FEE_MIN, reconnect_fee: RECONNECT_FEE,
+                    reinstate_fee: REINSTATE_FEE, court_costs: COURT_COSTS, repo_fee: REPO_FEE, foreclosure_fee: FORECLOSURE_FEE,
+                    shutoff_costs: { utilities: SHUTOFF_COSTS.utilities.amount, phone: SHUTOFF_COSTS.phone.amount }
+                },
                 housing: {
                     home: h.home ? { id: h.home.id, label: h.home.label } : null,
                     rent: rentAmount, rooms: h.rooms, room_rent: ROOM_RENT, tax_hoa: PROPERTY_TAX_HOA,
@@ -855,28 +1335,206 @@ router.post('/student/budget-game/pay-bills', requireSelfOrStaff(), async (req, 
             );
             if (!state) return { status: 400, body: { error: 'No game state yet -- open the game first.' } };
 
-            if (state.bills_paid_through_paystub_id === state.last_synced_paystub_id && state.last_synced_paystub_id !== null) {
-                return { status: 400, body: { error: 'Bills for this period are already paid.' } };
+            const book = await computeBillsForStudent(connection, student_id);
+            if (book.period === null) return { status: 400, body: { error: 'Your first bills come with your first paycheck.' } };
+            // Everything due now except shut-off services (each has its own Turn Back On button)
+            const payable = book.bills.filter(b => (b.state === 'ok' || b.state === 'ended') && b.due_now > 0);
+            if (!payable.length) {
+                return { status: 400, body: { error: book.bills.some(b => b.fix_fee)
+                    ? 'Everything else is paid. A shut-off service has its own Turn Back On button.'
+                    : 'Bills for this period are already paid.' } };
             }
-
-            const { bills, total: billsTotal } = await computeBillsForStudent(connection, student_id);
+            const total = round2(payable.reduce((sum, b) => sum + b.due_now, 0));
             const checking = Number(state.checking_balance);
-            if (checking < billsTotal) {
-                return { status: 400, body: { error: `You need $${billsTotal.toFixed(2)} to cover this period's bills, but only have $${checking.toFixed(2)}.` } };
+            if (checking < total) {
+                return { status: 400, body: { error: `You need $${total.toFixed(2)} to pay everything you owe right now, but you only have $${checking.toFixed(2)}. Pay the most important bills one at a time (a roof over your head comes first).` } };
             }
 
-            const newChecking = round2(checking - billsTotal);
+            const newChecking = round2(checking - total);
             await connection.execute(
                 `UPDATE budget_game_state SET checking_balance = ?, bills_paid_through_paystub_id = ? WHERE student_id = ?`,
-                [newChecking, state.last_synced_paystub_id, student_id]
+                [newChecking, book.period, student_id]
             );
-            await logTxn(connection, student_id, 'bill', `Paid bills (${bills.map(b => b.label).join(', ')})`, -billsTotal, newChecking);
-            return { status: 200, body: { success: true, checking: newChecking } };
+            const notes = [];
+            for (const b of payable) { const n = await settleBill(connection, student_id, b, book.period); if (n) notes.push(n); }
+            await logTxn(connection, student_id, 'bill', `Paid bills (${payable.map(b => b.label).join(', ')})`, -total, newChecking);
+            for (const n of notes) await notice(connection, student_id, n, newChecking);
+            return { status: 200, body: { success: true, checking: newChecking, message: notes.join(' ') || null } };
         });
         res.status(outcome.status).json(outcome.body);
     } catch (err) {
         console.error('[budget-game] pay-bills error:', err);
         res.status(500).json({ error: 'Failed to pay bills' });
+    }
+});
+
+// POST /student/budget-game/pay-bill { student_id, bill_key } -- one bill in full: this period's
+// charge plus anything past due, or, for a shut-off service, what's owed plus the fee to turn it
+// back on. So a student who can't cover everything can choose what to pay first.
+router.post('/student/budget-game/pay-bill', requireSelfOrStaff(), async (req, res) => {
+    const { student_id, bill_key } = req.body || {};
+    if (!student_id || !bill_key) return res.status(400).json({ error: 'student_id and bill_key required' });
+    try {
+        const outcome = await withConnection(async (connection) => {
+            await ensureTables(connection);
+            const [[state]] = await connection.execute('SELECT * FROM budget_game_state WHERE student_id = ?', [student_id]);
+            if (!state) return { status: 400, body: { error: 'No game state yet -- open the game first.' } };
+            const book = await computeBillsForStudent(connection, student_id);
+            if (book.period === null) return { status: 400, body: { error: 'Your first bills come with your first paycheck.' } };
+            const b = book.bills.find(x => x.key === bill_key);
+            if (!b) return { status: 400, body: { error: "That bill isn't on your list anymore." } };
+            const cost = round2(b.due_now + b.fix_fee);
+            if (!(cost > 0)) return { status: 400, body: { error: `Nothing is due on ${b.label} right now.` } };
+            const checking = Number(state.checking_balance);
+            if (checking < cost) return { status: 400, body: { error: `${b.label}: you need $${cost.toFixed(2)}, but you only have $${checking.toFixed(2)}.` } };
+
+            const newChecking = round2(checking - cost);
+            await connection.execute('UPDATE budget_game_state SET checking_balance = ? WHERE student_id = ?', [newChecking, student_id]);
+            const note = await settleBill(connection, student_id, b, book.period);
+            // The payment that finishes this period's bills counts as "paid bills" (the leaderboard counts those)
+            const after = await computeBillsForStudent(connection, student_id);
+            const allPaid = after.bills.every(x => x.state === 'off' || x.state === 'canceled'
+                || (x.state !== 'ended' && (x.paid || x.amount === 0) && x.past_due === 0));
+            const firstTime = allPaid && state.bills_paid_through_paystub_id !== book.period;
+            if (firstTime) await connection.execute('UPDATE budget_game_state SET bills_paid_through_paystub_id = ? WHERE student_id = ?', [book.period, student_id]);
+            const fixed = b.state === 'off' || b.state === 'canceled';
+            await logTxn(connection, student_id, firstTime ? 'bill' : 'bill_part',
+                fixed ? `Turned back on: ${b.label} ($${b.fix_fee.toFixed(2)} ${b.state === 'canceled' ? 'reinstatement' : 'reconnect'} fee included)` : `Paid ${b.label}`,
+                -cost, newChecking);
+            if (note) await notice(connection, student_id, note, newChecking);
+            const message = (b.state === 'canceled' ? 'Your auto insurance is back, so you can drive to work again.'
+                : b.state === 'off' ? (b.kind === 'phone' ? 'Your phone is back on.' : 'Your power and water are back on.')
+                : `Paid ${b.label}: $${cost.toFixed(2)}.`) + (note ? ` ${note}` : '');
+            return { status: 200, body: { success: true, checking: newChecking, message } };
+        });
+        res.status(outcome.status).json(outcome.body);
+    } catch (err) {
+        console.error('[budget-game] pay-bill error:', err);
+        res.status(500).json({ error: 'Failed to pay that bill' });
+    }
+});
+
+// POST /student/budget-game/pay-collection { student_id, collection_id } -- pay off a debt in collections
+router.post('/student/budget-game/pay-collection', requireSelfOrStaff(), async (req, res) => {
+    const { student_id } = req.body || {};
+    const id = parseInt(req.body?.collection_id, 10);
+    if (!student_id || !id) return res.status(400).json({ error: 'student_id and collection_id required' });
+    try {
+        const outcome = await withConnection(async (connection) => {
+            await ensureTables(connection);
+            const [[state]] = await connection.execute('SELECT checking_balance FROM budget_game_state WHERE student_id = ?', [student_id]);
+            const [[c]] = await connection.execute(
+                'SELECT * FROM budget_game_collections WHERE id = ? AND student_id = ? AND paid_at IS NULL', [id, student_id]);
+            if (!state || !c) return { status: 400, body: { error: "That debt isn't in collections anymore." } };
+            const amount = Number(c.amount), checking = Number(state.checking_balance);
+            if (checking < amount) return { status: 400, body: { error: `It takes $${amount.toFixed(2)} to pay this off, but you only have $${checking.toFixed(2)}.` } };
+            const newChecking = round2(checking - amount);
+            await connection.execute('UPDATE budget_game_state SET checking_balance = ? WHERE student_id = ?', [newChecking, student_id]);
+            await connection.execute('UPDATE budget_game_collections SET paid_at = NOW() WHERE id = ?', [id]);
+            await adjustCredit(connection, student_id, CREDIT.collection_paid);
+            await logTxn(connection, student_id, 'collection', `Paid off a debt in collections: ${c.label}`, -amount, newChecking);
+            const note = c.kind === 'eviction' ? await leaveFamilyIfClear(connection, student_id) : null;
+            if (note) await notice(connection, student_id, note, newChecking);
+            return { status: 200, body: { success: true, checking: newChecking, message: `Paid off: ${c.label}. Your credit score goes up ${CREDIT.collection_paid} points.${note ? ` ${note}` : ''}` } };
+        });
+        res.status(outcome.status).json(outcome.body);
+    } catch (err) {
+        console.error('[budget-game] pay-collection error:', err);
+        res.status(500).json({ error: 'Failed to pay that debt' });
+    }
+});
+
+// POST /student/budget-game/loan-payoff { student_id, loan_id } -- pay a loan off early. It costs
+// what's past due plus what the payments still to come are worth today, so paying early saves
+// the interest on them.
+router.post('/student/budget-game/loan-payoff', requireSelfOrStaff(), async (req, res) => {
+    const { student_id } = req.body || {};
+    const loanId = parseInt(req.body?.loan_id, 10);
+    if (!student_id || !loanId) return res.status(400).json({ error: 'student_id and loan_id required' });
+    try {
+        const outcome = await withConnection(async (connection) => {
+            await ensureTables(connection);
+            const [[state]] = await connection.execute('SELECT checking_balance FROM budget_game_state WHERE student_id = ?', [student_id]);
+            const [[l]] = await connection.execute(
+                "SELECT * FROM budget_game_loans WHERE id = ? AND student_id = ? AND status = 'active'", [loanId, student_id]);
+            if (!state || !l) return { status: 400, body: { error: "That loan isn't open anymore." } };
+            const book = await computeBillsForStudent(connection, student_id);
+            const b = book.bills.find(x => x.loan_id === l.id);
+            const left = futurePayments(l, b);
+            const cost = round2((b ? b.due_now : 0) + payoffOf(Number(l.payment), l.apr, left));
+            const saved = round2(Math.max(0, Number(l.payment) * left - payoffOf(Number(l.payment), l.apr, left)));
+            const checking = Number(state.checking_balance);
+            if (checking < cost) return { status: 400, body: { error: `Paying it off takes $${cost.toFixed(2)}, but you only have $${checking.toFixed(2)}.` } };
+            const newChecking = round2(checking - cost);
+            await connection.execute('UPDATE budget_game_state SET checking_balance = ? WHERE student_id = ?', [newChecking, student_id]);
+            await connection.execute("UPDATE budget_game_loans SET payments_made = n_payments, status = 'paid' WHERE id = ?", [l.id]);
+            await dropBillRow(connection, student_id, `loan_${l.id}`);
+            await adjustCredit(connection, student_id, CREDIT.loan_paid);
+            const what = l.kind === 'car' ? 'car loan' : 'mortgage';
+            await logTxn(connection, student_id, 'loan', `Paid off your ${what} on the ${l.label} early${saved > 0 ? `, saving $${saved.toFixed(2)} in interest` : ''}`, -cost, newChecking);
+            return { status: 200, body: { success: true, checking: newChecking,
+                message: `Paid off! The ${l.label} is yours free and clear${saved > 0 ? `, and paying early saved $${saved.toFixed(2)} in interest` : ''}. Credit score +${CREDIT.loan_paid}.` } };
+        });
+        res.status(outcome.status).json(outcome.body);
+    } catch (err) {
+        console.error('[budget-game] loan-payoff error:', err);
+        res.status(500).json({ error: 'Failed to pay off the loan' });
+    }
+});
+
+// GET /student/budget-game/loan-offer?student_id=&item_key= -- what a lender would offer on a car or home
+router.get('/student/budget-game/loan-offer', requireSelfOrStaff(), async (req, res) => {
+    const { student_id, item_key } = req.query;
+    if (!student_id || !item_key) return res.status(400).json({ error: 'student_id and item_key required' });
+    try {
+        const offer = await withConnection(async (connection) => {
+            await ensureTables(connection);
+            const item = await getActiveItemByKey(connection, item_key);
+            if (!item) return null;
+            const [[state]] = await connection.execute('SELECT checking_balance FROM budget_game_state WHERE student_id = ?', [student_id]);
+            return { ...(await loanOffer(connection, student_id, item)), checking: state ? Number(state.checking_balance) : 0 };
+        });
+        if (!offer) return res.status(400).json({ error: 'Unknown item' });
+        res.json(offer);
+    } catch (err) {
+        console.error('[budget-game] loan-offer error:', err);
+        res.status(500).json({ error: 'Failed to check for a loan' });
+    }
+});
+
+// POST /student/budget-game/finance { student_id, item_key } -- buy a car or home with a loan:
+// the down payment comes out of checking now, and the payments start next payday.
+router.post('/student/budget-game/finance', requireSelfOrStaff(), async (req, res) => {
+    const { student_id, item_key } = req.body || {};
+    if (!student_id || !item_key) return res.status(400).json({ error: 'student_id and item_key required' });
+    try {
+        const outcome = await withConnection(async (connection) => {
+            await ensureTables(connection);
+            const item = await getActiveItemByKey(connection, item_key);
+            if (!item) return { status: 400, body: { error: 'Unknown item' } };
+            const [[state]] = await connection.execute('SELECT * FROM budget_game_state WHERE student_id = ?', [student_id]);
+            if (!state) return { status: 400, body: { error: 'No game state yet -- open the game first.' } };
+            const offer = await loanOffer(connection, student_id, item);
+            if (!offer.approved) return { status: 400, body: { error: offer.reason } };
+            const checking = Number(state.checking_balance);
+            if (checking < offer.down) return { status: 400, body: { error: `The down payment is $${offer.down.toFixed(2)}, but you only have $${checking.toFixed(2)} in checking.` } };
+            const assetId = await addOwned(connection, student_id, item);
+            await connection.execute(
+                `INSERT INTO budget_game_loans (student_id, kind, item_key, label, asset_id, price, down_payment, principal, apr, n_payments, payment, starts_after)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [student_id, offer.kind, item.key, item.label, assetId, item.price, offer.down, offer.principal, offer.apr, offer.n, offer.payment, state.last_synced_paystub_id]);
+            const newChecking = round2(checking - offer.down);
+            await connection.execute('UPDATE budget_game_state SET checking_balance = ? WHERE student_id = ?', [newChecking, student_id]);
+            const what = offer.kind === 'car' ? 'a car loan' : 'a mortgage';
+            await logTxn(connection, student_id, 'purchase',
+                `Bought a ${item.label} with ${what}: $${offer.down.toFixed(2)} down, then $${offer.payment.toFixed(2)} a payday for ${offer.n} paydays (${offer.apr}% APR)`, -offer.down, newChecking);
+            return { status: 200, body: { success: true, checking: newChecking,
+                message: `You bought a ${item.label}! $${offer.down.toFixed(2)} down today. Your first $${offer.payment.toFixed(2)} payment is due next payday, and it's on your bills from then on.` } };
+        });
+        res.status(outcome.status).json(outcome.body);
+    } catch (err) {
+        console.error('[budget-game] finance error:', err);
+        res.status(500).json({ error: 'Failed to set up the loan' });
     }
 });
 
@@ -1023,6 +1681,11 @@ router.post('/student/budget-game/housing', requireSelfOrStaff(), async (req, re
                     + (left ? ` Your roommate${left === 1 ? '' : 's'} stayed at your old place.` : '') } };
             }
             if (action === 'add_roommate') {
+                if (!h.home) {
+                    const [[fam]] = await connection.execute(
+                        "SELECT 1 FROM budget_game_bill_status WHERE student_id = ? AND bill_key = 'rent' AND status = 'family'", [student_id]);
+                    if (fam) return { status: 400, body: { error: "You're staying with family after the eviction, so there's no place for a roommate. Pay off the eviction debt to rent again." } };
+                }
                 if (h.roommates.length >= h.rooms) {
                     return { status: 400, body: { error: `There's no room for another roommate ${h.home ? `in your ${h.home.label}` : 'in your apartment'} (${h.rooms} room${h.rooms === 1 ? '' : 's'}).` } };
                 }
@@ -1197,30 +1860,13 @@ router.post('/student/budget-game/checkout', requireSelfOrStaff(), async (req, r
             // period on -- one ownership row per unit bought (quantity > 1 on a
             // car is an edge case nobody needs to be blocked on; the insurance
             // bill itself stays flat regardless of how many are owned).
-            const vehiclesBought = items.filter(it => it.category === 'vehicles');
-            for (const v of vehiclesBought) {
-                for (let i = 0; i < v.quantity; i++) {
-                    await connection.execute(
-                        'INSERT INTO budget_game_vehicles (student_id, item_key, label) VALUES (?, ?, ?)',
-                        [student_id, v.item_key, v.label]
-                    );
-                }
-            }
-
             // Same pattern for buying a place (category 'housing') -- starts
             // Property Tax & HOA and drops Rent from the very next bills cycle.
             // The first home is where they live (an apartment roommate doesn't
-            // come along); any more start empty, ready to rent out.
-            const propertiesBought = items.filter(it => it.category === 'housing');
-            for (const p of propertiesBought) {
-                for (let i = 0; i < p.quantity; i++) {
-                    const [[live]] = await connection.execute(
-                        "SELECT id FROM budget_game_properties WHERE student_id = ? AND status = 'live' LIMIT 1", [student_id]);
-                    await connection.execute(
-                        'INSERT INTO budget_game_properties (student_id, item_key, label, status) VALUES (?, ?, ?, ?)',
-                        [student_id, p.item_key, p.label, live ? 'empty' : 'live']
-                    );
-                    if (!live) await connection.execute("DELETE FROM budget_game_roommates WHERE student_id = ? AND place = 'apartment'", [student_id]);
+            // come along); any more start empty, ready to rent out (addOwned).
+            for (const it of items.filter(x => x.category === 'vehicles' || x.category === 'housing')) {
+                for (let i = 0; i < it.quantity; i++) {
+                    await addOwned(connection, student_id, { key: it.item_key, label: it.label, category: it.category });
                 }
             }
 
@@ -1270,7 +1916,7 @@ router.get('/admin/budget-game/leaderboard', requireStaff, async (req, res) => {
                         SUM(CASE WHEN t.type = 'bill' THEN 1 ELSE 0 END) AS bills_paid,
                         SUM(CASE WHEN t.type IN ('to_savings', 'to_invest') THEN ABS(t.amount) ELSE 0 END) AS saved_in,
                         SUM(CASE WHEN t.type IN ('from_savings', 'from_invest') THEN ABS(t.amount) ELSE 0 END) AS saved_out,
-                        SUM(CASE WHEN t.type NOT IN ('interest', 'invest_return', 'housing', 'rent_income', 'room_rent') AND t.balance_after < 0 THEN 1 ELSE 0 END) AS overdrafts,
+                        SUM(CASE WHEN t.type NOT IN ('interest', 'invest_return', 'housing', 'rent_income', 'room_rent', 'notice', 'auction') AND t.balance_after < 0 THEN 1 ELSE 0 END) AS overdrafts,
                         SUM(CASE WHEN t.type = 'life_event' THEN 1 ELSE 0 END) AS life_events,
                         SUM(CASE WHEN t.type = 'life_event' AND t.amount < 0 THEN 1 ELSE 0 END) AS life_events_negative
                  FROM budget_game_transactions t

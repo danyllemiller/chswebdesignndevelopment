@@ -105,8 +105,25 @@
   </div>
 </div>
 
+<!-- Finance a car or home: the lender's offer (or why it says no) -->
+<div class="modal fade" id="loanModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="loanTitle">Finance It</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="loanBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="loanCloseBtn">Not Now</button>
+        <button type="button" class="btn btn-primary fw-bold" id="loanSignBtn"><i class="fas fa-file-signature me-1"></i>Sign the Loan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="footer-placeholder"></div>
 
-<script type="module" src="/js/student/budget-game-mall.js?v=1"></script>
+<script type="module" src="/js/student/budget-game-mall.js?v=2"></script>
 </body>
 </html>

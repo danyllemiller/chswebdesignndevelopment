@@ -819,11 +819,12 @@ async function showCommuteStep() {
         `Gas this week: $${Number(gas.price || 0).toFixed(3)} a gallon${weekNote}. Your checking: ${money(data.checking || 0)}. It comes out of The Paycheck.`;
     const icons = { drive: 'fa-car-side', bus: 'fa-bus', taxi: 'fa-taxi', ride: 'fa-people-arrows' };
     const box = document.getElementById('tc-commute-options');
+    // A choice can be blocked by unpaid bills (canceled insurance: no driving; phone shut off: no ride)
     box.innerHTML = data.options.map((o, i) => `
-        <button type="button" class="btn btn-outline-primary text-start py-2 tc-commute-btn" data-i="${i}">
-            <span class="fw-bold"><i class="fas ${icons[o.mode] || 'fa-route'} me-2"></i>${escapeHtmlTc(o.label)}</span>
-            <span class="float-end fw-bold">${o.cost === null ? '?' : money(o.cost)}</span>
-            <span class="d-block small text-muted">${escapeHtmlTc(o.math || '')}</span>
+        <button type="button" class="btn ${o.disabled ? 'btn-outline-secondary' : 'btn-outline-primary'} text-start py-2 tc-commute-btn" data-i="${i}"${o.disabled ? ' disabled' : ''}>
+            <span class="fw-bold"><i class="fas ${o.disabled ? 'fa-ban' : (icons[o.mode] || 'fa-route')} me-2"></i>${escapeHtmlTc(o.label)}</span>
+            <span class="float-end fw-bold">${o.disabled ? '' : o.cost === null ? '?' : money(o.cost)}</span>
+            <span class="d-block small ${o.disabled ? 'text-danger' : 'text-muted'}">${escapeHtmlTc(o.math || '')}</span>
         </button>`).join('');
     if (!data.options.some(o => o.mode === 'drive')) {
         box.insertAdjacentHTML('beforeend', '<p class="small text-muted mb-0">No car yet? You can buy one at the Mall in The Paycheck. Then you pay for gas instead.</p>');
