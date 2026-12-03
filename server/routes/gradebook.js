@@ -220,7 +220,8 @@ async function checkCsFinalPrereq(connection, studentId) {
         'SELECT id FROM unit_prereq_overrides WHERE student_id = ? AND unit_exam_id = ?', [studentId, 'Final-Exam']);
     if (overrideRows.length > 0) return open;
     const [[student]] = await connection.execute('SELECT section_id FROM students WHERE student_id = ? LIMIT 1', [studentId]);
-    const finalDay = (student && CS_FINAL_DAYS[student.section_id]) || null;
+    // A demo section (DEMO-A3, teacher 12/3) follows its real period's day.
+    const finalDay = (student && CS_FINAL_DAYS[String(student.section_id || '').replace(/^DEMO-/, '')]) || null;
     if (finalDay && localIsoDate() >= finalDay) return { ...open, finalDay, finalDayOpen: true };
 
     const marks = CS_UNITS.map(() => '?').join(',');
