@@ -49,6 +49,7 @@ router.get('/rank/leaderboard', requireLogin, async (req, res) => {
                 FROM students
                 WHERE (role IS NULL OR LOWER(role) NOT IN ('admin','teacher'))
                   AND (section_id IS NULL OR section_id != 'Teacher')
+                  AND COALESCE(section_id, '') NOT LIKE 'DEMO-%' -- the Demo Web Design 1/2 logins for visitors (teacher 12/3): not on the leaderboard
             `;
             const params = [];
             if (section_id) { studentSql += ' AND section_id = ?'; params.push(section_id); }
@@ -124,7 +125,7 @@ router.get('/rank/sections', requireLogin, async (req, res) => {
             const [rows] = await connection.execute(`
                 SELECT DISTINCT section_id FROM students
                 WHERE (role IS NULL OR LOWER(role) NOT IN ('admin','teacher'))
-                  AND section_id IS NOT NULL AND section_id != 'Teacher'
+                  AND section_id IS NOT NULL AND section_id != 'Teacher' AND section_id NOT LIKE 'DEMO-%'
                 ORDER BY section_id
             `);
             return rows.map(r => r.section_id);

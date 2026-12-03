@@ -1923,6 +1923,7 @@ router.get('/admin/budget-game/leaderboard', requireStaff, async (req, res) => {
                  JOIN students s ON s.student_id = t.student_id
                  LEFT JOIN budget_game_state gs ON gs.student_id = t.student_id
                  WHERE t.created_at >= ? AND t.created_at < DATE_ADD(?, INTERVAL 1 DAY)
+                   AND COALESCE(s.section_id, '') NOT LIKE 'DEMO-%' -- the Demo Web Design 1/2 logins for visitors (teacher 12/3)
                  GROUP BY s.student_id, s.first_name, s.last_name, s.section_id, gs.checking_balance, gs.savings_balance, gs.invested_balance`,
                 [start, end]
             );

@@ -606,6 +606,8 @@ router.get('/admin/payroll/runs', async (req, res) => {
                    COALESCE(SUM(sp.net_pay), 0)   AS total_net
             FROM payroll_runs pr
             LEFT JOIN student_paystubs sp ON pr.id = sp.payroll_run_id
+                 -- the Demo Web Design 1/2 logins for visitors (teacher 12/3) each have a sample paycheck in a real run; not counted here
+                 AND sp.student_id NOT IN (SELECT student_id FROM students WHERE section_id LIKE 'DEMO-%')
             GROUP BY pr.id
             ORDER BY pr.period_end DESC
         `).then(([runs]) => runs));
@@ -633,7 +635,7 @@ router.get('/admin/payroll/run-detail/:id', async (req, res) => {
                 FROM student_paystubs sp
                 JOIN students s ON sp.student_id = s.student_id
                 JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
-                WHERE sp.payroll_run_id = ?
+                WHERE sp.payroll_run_id = ? AND COALESCE(s.section_id, '') NOT LIKE 'DEMO-%' -- the Demo Web Design 1/2 logins for visitors (teacher 12/3)
                 ORDER BY s.section_id, s.last_name, s.first_name
             `, [runId]);
             for (const row of rows) {
