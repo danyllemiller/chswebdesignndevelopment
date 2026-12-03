@@ -140,6 +140,7 @@ function finishTimeclock() {
     document.getElementById('tc-retry-btn')?.classList.add('d-none');
     document.getElementById('tc-submit-btn')?.classList.remove('d-none');
     document.getElementById('tc-pulse-step')?.classList.add('d-none');
+    document.getElementById('tc-commute-step')?.classList.add('d-none');
     const form = document.getElementById('tc-form');
     if (form) {
         form.classList.remove('d-none');
@@ -765,6 +766,7 @@ async function finalizeTimeclockSubmit(mode, answer, isCorrect) {
         // (server/routes/timeclock.js, server/helpers.js's testing-window check).
         const dow = new Date().getDay(); // 0=Sun..6=Sat
         if (mode === 'out' && (dow === 4 || dow === 5)) { setLock(null); showPulseStep(); return; } // saved: the pulse can be skipped
+        if (mode === 'in' && await showCommuteStep()) return; // its Continue button finishes the clock-in
         finishTimeclock();
     } catch (e) {
         console.error("Timeclock submit error:", e); logTimeclockError('handleTimeclockSubmit', e);
@@ -783,6 +785,75 @@ async function finalizeTimeclockSubmit(mode, answer, isCorrect) {
         if (refused) { tcUnlockedThisPage = true; setLock(null); } // nothing left to submit today
         else noteFailure();
     }
+}
+
+// Getting to work (teacher 2026-12-03, students asked for it): right after a Web Design clock-in, the
+// student picks how they got to work, and The Paycheck charges it once a day -- gas for their own vehicle
+// (the real weekly U.S. gas price), a $0.50 bus pass, a taxi (double the gas), or a ride that's random.
+// The rules and prices live in server/routes/budgetGame.js. Returns false when there's nothing to show
+// (another class, already picked today, or the request failed), so the clock-in just finishes as before.
+async function showCommuteStep() {
+    if (!['WD1', 'WD2', 'AS'].includes(getCourseKey())) return false;
+    const period = currentPeriod || studentData.section_id;
+    let data;
+    try {
+        data = await Promise.race([
+            apiFetch(`/api/student/budget-game/commute?student_id=${encodeURIComponent(studentData.student_id)}&period=${encodeURIComponent(period)}`),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('commute options timed out')), 8000))
+        ]);
+    } catch (e) { logTimeclockError('showCommuteStep', e); return false; }
+    const step = document.getElementById('tc-commute-step');
+    if (!data || !data.show || !step) return false;
+
+    // A required step: nothing closes the pop-up until they pick (finishTimeclock unlocks it)
+    tcLock = tcLock || 'in';
+    ['tc-close-x', 'tc-not-now'].forEach(id => document.getElementById(id)?.classList.add('d-none'));
+    document.getElementById('tc-lock-note')?.classList.add('d-none');
+    document.getElementById('tc-form')?.classList.add('d-none');
+    document.getElementById('tc-success-msg')?.classList.add('d-none');
+
+    const money = n => (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2);
+    const gas = data.gas || {};
+    const weekNote = gas.week ? ` (U.S. average, week of ${new Date(gas.week + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })})` : '';
+    document.getElementById('tc-commute-gas').textContent =
+        `Gas this week: $${Number(gas.price || 0).toFixed(3)} a gallon${weekNote}. Your checking: ${money(data.checking || 0)}. It comes out of The Paycheck.`;
+    const icons = { drive: 'fa-car-side', bus: 'fa-bus', taxi: 'fa-taxi', ride: 'fa-people-arrows' };
+    const box = document.getElementById('tc-commute-options');
+    box.innerHTML = data.options.map((o, i) => `
+        <button type="button" class="btn btn-outline-primary text-start py-2 tc-commute-btn" data-i="${i}">
+            <span class="fw-bold"><i class="fas ${icons[o.mode] || 'fa-route'} me-2"></i>${escapeHtmlTc(o.label)}</span>
+            <span class="float-end fw-bold">${o.cost === null ? '?' : money(o.cost)}</span>
+            <span class="d-block small text-muted">${escapeHtmlTc(o.math || '')}</span>
+        </button>`).join('');
+    if (!data.options.some(o => o.mode === 'drive')) {
+        box.insertAdjacentHTML('beforeend', '<p class="small text-muted mb-0">No car yet? You can buy one at the Mall in The Paycheck. Then you pay for gas instead.</p>');
+    }
+    const result = document.getElementById('tc-commute-result');
+    const cont = document.getElementById('tc-commute-continue');
+    result.className = 'alert alert-info mt-3 mb-0 d-none';
+    cont.classList.add('d-none');
+    cont.onclick = () => finishTimeclock();
+    box.querySelectorAll('.tc-commute-btn').forEach(btn => btn.addEventListener('click', async () => {
+        const o = data.options[Number(btn.dataset.i)];
+        box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+        btn.classList.replace('btn-outline-primary', 'btn-primary');
+        try {
+            const r = await apiFetch('/api/student/budget-game/commute', {
+                method: 'POST',
+                body: JSON.stringify({ student_id: studentData.student_id, period, mode: o.mode, vehicle_id: o.vehicle_id || null })
+            });
+            result.textContent = `${r.message} Checking is now ${money(r.checking)}.`;
+            if (r.checking < 0) result.classList.replace('alert-info', 'alert-warning');
+        } catch (e) {
+            logTimeclockError('submitCommute', e);
+            result.className = 'alert alert-warning mt-3 mb-0';
+            result.textContent = /already picked/i.test(e.message || '') ? e.message : "That didn't save, but you're clocked in.";
+        }
+        result.classList.remove('d-none');
+        cont.classList.remove('d-none');
+    }));
+    step.classList.remove('d-none');
+    return true;
 }
 
 // Monday of the current week, as a plain YYYY-MM-DD string -- never a
@@ -910,6 +981,13 @@ function injectTimeclockUI() {
                         <button type="button" id="tc-pulse-submit-btn" class="btn btn-primary w-100 fw-bold py-3">Submit my pulse</button>
                         <button type="button" id="tc-pulse-skip-btn" class="btn btn-link w-100 mt-2 text-muted">Skip for now</button>
                         <p class="text-muted small mt-3 mb-0">No name is attached to this. Your teacher sees the week's responses together, not who sent which one.</p>
+                    </div>
+                    <div id="tc-commute-step" class="d-none">
+                        <h6 class="fw-bold text-dark mb-1">How did you get to work today?</h6>
+                        <p id="tc-commute-gas" class="text-muted small mb-3"></p>
+                        <div id="tc-commute-options" class="d-grid gap-2"></div>
+                        <div id="tc-commute-result" class="alert alert-info mt-3 mb-0 d-none"></div>
+                        <button type="button" id="tc-commute-continue" class="btn btn-primary w-100 fw-bold py-2 mt-2 d-none">Continue</button>
                     </div>
                     <div id="tc-success-msg" class="alert alert-success mt-3 d-none text-center fw-bold">Success!</div>
                     <button type="button" id="tc-retry-btn" class="btn btn-warning w-100 fw-bold py-2 mt-2 d-none">Try again</button>
