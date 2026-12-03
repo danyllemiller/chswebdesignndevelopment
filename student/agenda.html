@@ -102,7 +102,7 @@
     const milestone = c.milestone && typeof c.milestone === 'object' && c.milestone.title ? c.milestone : null;
     box.innerHTML = head + `<div class="agenda-body">
       ${sprint}
-      ${c.chapterLabel ? `<div class="chapter">${esc(c.chapterLabel)}${c.minimumDay ? ' · <span class="text-muted">short day</span>' : ''}</div>` : ''}
+      ${c.chapterLabel ? `<div class="chapter">${esc(c.chapterLabel)}</div>` : ''}
       ${(c.also || []).length ? `<div class="small fw-bold">Today's class covers ${1 + c.also.length} lessons. The other one is at the bottom.</div>` : ''}
       ${milestone ? `<div class="due"><i class="fas fa-flag-checkered me-2"></i>Due today: ${esc(milestone.title)}${milestone.pts ? ` (${esc(milestone.pts)} pts)` : ''}</div>` : ''}
       ${c.hook ? `<div class="hook"><div class="label">Hook, Line &amp; Sinker</div><div><b>Hook:</b> ${esc(c.hook)}</div>${c.hookLine ? `<div><b>Line:</b> ${esc(c.hookLine)}</div>` : ''}${c.hookSinker ? `<div><b>Sinker:</b> ${esc(c.hookSinker)}</div>` : ''}</div>` : ''}

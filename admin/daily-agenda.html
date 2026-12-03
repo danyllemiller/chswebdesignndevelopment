@@ -890,6 +890,17 @@ function getBellScheduleKey(dateStr) {
   return delayDays.has(dateStr) && hasDelaySchedule(calType) ? `${calType}_DELAY` : calType;
 }
 
+// How long this page's class meets on a date (its shortest period that day), from the bell
+// schedule; null when the date has no schedule or none of this class's periods meet.
+function classMinutes(dateStr) {
+  const key = dateStr && getBellScheduleKey(dateStr);
+  if (!key) return null;
+  const mine = Object.keys(PERIOD_COURSE_LINKS).filter(p => PERIOD_COURSE_LINKS[p].course === course && (PERIOD_COURSE_LINKS[p].track || 'main') === track);
+  const mins = t => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
+  const lengths = bellSchedule.filter(r => r.schedule_type === key && mine.includes(r.period_label)).map(r => mins(r.end_time) - mins(r.start_time));
+  return lengths.length ? Math.min(...lengths) : null;
+}
+
 function todayIso() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1535,7 +1546,13 @@ if (!courseCfg) {
     const c = content[currentBlock];
     const dateStr = onClassDay() ? shownDate : (schedule[track] || {})[currentBlock];
     document.getElementById('dateLabel').textContent = dateStr ? fmtDateLabel(dateStr) : `Block ${currentBlock}`;
-    document.getElementById('minDayNote').classList.toggle('d-none', !(c && c.minimumDay));
+    // Short-class note from that date's real bell schedule (teacher 12/3: an A intervention day said
+    // "45-minute minimum day" because the lesson was written as a short lesson). The lesson's own
+    // minimumDay flag no longer decides it.
+    const minutes = classMinutes(dateStr);
+    const minNote = document.getElementById('minDayNote');
+    minNote.textContent = minutes ? `${minutes}-minute class` : '';
+    minNote.classList.toggle('d-none', !(minutes && minutes <= 60));
     // Web Design 2 does the 10-minute WRS Sprint every Monday (student/wrs-sprint.html).
     document.getElementById('sprintNote').classList.toggle('d-none', !(course === 'wd2' && dateStr && new Date(dateStr + 'T12:00:00').getDay() === 1));
     // A combined day (Jotability gave the chapter fewer days than lessons):
