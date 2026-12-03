@@ -45,6 +45,12 @@
   const pick = document.getElementById('classPick');
   let state = { course: '', track: '', date: '' };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // An objective line ("I can: … / Why: … / I'll know when: …") with its label in bold
+  const objLine = o => {
+    const t = typeof o === 'string' ? o : (o && o.text) || '';
+    const m = /^(I can:|Why:|I'll know when:)\s*/.exec(t);
+    return m ? `<b>${esc(m[1])}</b> ${esc(t.slice(m[0].length))}` : esc(t);
+  };
   const longDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const shortDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
@@ -100,7 +106,7 @@
       ${(c.also || []).length ? `<div class="small fw-bold">Today's class covers ${1 + c.also.length} lessons. The other one is at the bottom.</div>` : ''}
       ${milestone ? `<div class="due"><i class="fas fa-flag-checkered me-2"></i>Due today: ${esc(milestone.title)}${milestone.pts ? ` (${esc(milestone.pts)} pts)` : ''}</div>` : ''}
       ${c.hook ? `<div class="hook"><div class="label">Hook, Line &amp; Sinker</div><div><b>Hook:</b> ${esc(c.hook)}</div>${c.hookLine ? `<div><b>Line:</b> ${esc(c.hookLine)}</div>` : ''}${c.hookSinker ? `<div><b>Sinker:</b> ${esc(c.hookSinker)}</div>` : ''}</div>` : ''}
-      ${objectives.length ? `<div><div class="label">Today you will</div><ul class="mb-0">${objectives.map(o => `<li>${esc(o)}</li>`).join('')}</ul></div>` : ''}
+      ${objectives.length ? `<div><div class="label">Today's objective</div><ul class="mb-0">${objectives.map(o => `<li>${objLine(o)}</li>`).join('')}</ul></div>` : ''}
       ${c.doNowPrompt ? `<div><div class="label">Do Now${c.doNowType ? ` · ${esc(c.doNowType)}` : ''}</div><div class="donow">${esc(c.doNowPrompt)}</div></div>` : ''}
       ${tasks.length ? `<div><div class="label">${esc(c.tasksTitle || 'Today\'s tasks')}</div><ol class="tasks mb-0">${tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
       ${c.exitTicket ? `<div><div class="label">Exit ticket</div><div class="exit">Before you leave, ${esc(c.exitTicket)}</div></div>` : ''}

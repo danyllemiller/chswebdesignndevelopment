@@ -1448,6 +1448,15 @@ if (!courseCfg) {
     const span = document.createElement('span');
     span.className = 'bullet-text';
     span.textContent = bulletText(item);
+    // Objective lines start "I can: / Why: / I'll know when:" -- that label in bold. Saving reads
+    // textContent, so the line still saves as the same plain text.
+    const lead = /^(I can:|Why:|I'll know when:)\s*/.exec(span.textContent);
+    if (lead) {
+      span.textContent = span.textContent.slice(lead[0].length);
+      const b = document.createElement('b');
+      b.textContent = lead[1] + ' ';
+      span.prepend(b);
+    }
     span.setAttribute('contenteditable', editing);
     li.appendChild(span);
     if (editing) {
