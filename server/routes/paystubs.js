@@ -185,6 +185,35 @@ async function ensurePaystubTables() {
         if (tardyCols.length === 0) {
             await connection.execute(`ALTER TABLE student_paystubs ADD COLUMN tardy_count INT DEFAULT 0`);
         }
+
+        // One-time pay that isn't hours or the on-time bonus -- first used for
+        // the 12/15 "Christmas Bonus" (teacher 12/4: the on-time bonus was
+        // never paid Aug-Nov, pay it back under that name). Each row is paid
+        // exactly once, on the first paycheck whose period ends on/after
+        // pay_on, as its own earnings line (label + amount). note is
+        // teacher-only and never sent to students.
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS pay_extras (
+                id          INT AUTO_INCREMENT PRIMARY KEY,
+                student_id  VARCHAR(50) NOT NULL,
+                label       VARCHAR(100) NOT NULL,
+                amount      DECIMAL(10,2) NOT NULL,
+                pay_on      DATE NOT NULL,
+                note        TEXT NULL,
+                paid_run_id INT NULL,
+                created_by  VARCHAR(100) NULL,
+                created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_student (student_id),
+                INDEX idx_run (paid_run_id)
+            )
+        `);
+        // extra_pay / extra_net: how much of gross / net came from pay_extras,
+        // so the Budget Game can leave a one-time bonus out of "average
+        // paycheck" (rent, loan limits) while still depositing all of it.
+        for (const [col, def] of [['extra_lines', 'TEXT NULL'], ['extra_pay', 'DECIMAL(10,2) NOT NULL DEFAULT 0'], ['extra_net', 'DECIMAL(10,2) NOT NULL DEFAULT 0']]) {
+            const [have] = await connection.execute(`SHOW COLUMNS FROM student_paystubs LIKE '${col}'`);
+            if (have.length === 0) await connection.execute(`ALTER TABLE student_paystubs ADD COLUMN ${col} ${def}`);
+        }
         });
     } catch (e) {
         console.error('[paystubs] Migration error:', e.message);
@@ -375,6 +404,21 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
         tardyRows.forEach(r => { tardyMap[r.student_id] = r.tardy_count; });
     }
 
+    // One-time pay (pay_extras) that belongs on this paycheck: due by the end
+    // of the period and not paid by another run. runPayroll releases its own
+    // run's claims first, the same way it does for timesheets.
+    const extrasMap = {};
+    if (studentIds.length > 0) {
+        const [extraRows] = await connection.execute(
+            `SELECT id, student_id, label, amount FROM pay_extras
+             WHERE pay_on <= ? AND (paid_run_id IS NULL${ownRunId ? ' OR paid_run_id = ?' : ''})
+               AND student_id IN (${studentIds.map(() => '?').join(',')})
+             ORDER BY id`,
+            [period_end, ...(ownRunId ? [ownRunId] : []), ...studentIds]
+        );
+        extraRows.forEach(r => { (extrasMap[r.student_id] = extrasMap[r.student_id] || []).push(r); });
+    }
+
     // Prior-period YTD gross (same calendar year, before this period)
     const [ytdPrior] = await connection.execute(`
         SELECT sp.student_id, COALESCE(SUM(sp.gross_pay), 0) AS prior_gross
@@ -421,12 +465,16 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
 
         const regularHours = earningsLines.reduce((sum, l) => sum + l.hours, 0);
         const regularPay = earningsLines.reduce((sum, l) => sum + l.hours * l.rate, 0);
-        const gross = Number((regularPay + bonusCount * ON_TIME_BONUS).toFixed(2));
+        const extras = extrasMap[s.student_id] || [];
+        const extraPay = Number(extras.reduce((sum, e) => sum + Number(e.amount), 0).toFixed(2));
+        const gross = Number((regularPay + bonusCount * ON_TIME_BONUS + extraPay).toFixed(2));
         const fedTax = Number((gross * 0.10).toFixed(2));
         const ssTax = Number((gross * 0.062).toFixed(2));
         const medTax = Number((gross * 0.0145).toFixed(2));
         const totalDed = Number((fedTax + ssTax + medTax).toFixed(2));
         const net = Number((gross - totalDed).toFixed(2));
+        // Taxes are flat percentages, so the extras' share of net is their share of gross.
+        const extraNet = gross > 0 ? Number((extraPay * net / gross).toFixed(2)) : 0;
         const ytdGross = Number(((ytdMap[s.student_id] || 0) + gross).toFixed(2));
         // Header/summary role shown on the stub -- the role effective at
         // period end (most recent), since that's "who they are now" even
@@ -441,7 +489,9 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
             bonus_rate: ON_TIME_BONUS, gross_pay: gross, fed_tax: fedTax, ss_tax: ssTax,
             med_tax: medTax, total_deductions: totalDed, net_pay: net, ytd_gross: ytdGross,
             timesheet_ids: timesheetIds, earnings_lines: earningsLines,
-            tardy_count: tardyMap[s.student_id] || 0
+            tardy_count: tardyMap[s.student_id] || 0,
+            extra_lines: extras.map(e => ({ label: e.label, amount: Number(e.amount) })),
+            extra_ids: extras.map(e => e.id), extra_pay: extraPay, extra_net: extraNet
         };
     });
 }
@@ -769,6 +819,7 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
         // period) so computePayrollForPeriod sees those hours as unpaid
         // again instead of finding nothing the second time.
         await connection.execute('UPDATE timesheets SET paid_run_id = NULL WHERE paid_run_id = ?', [runId]);
+        await connection.execute('UPDATE pay_extras SET paid_run_id = NULL WHERE paid_run_id = ?', [runId]);
 
         const rows = await computePayrollForPeriod(connection, {
             period_start, period_end,
@@ -796,8 +847,9 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
                 INSERT INTO student_paystubs
                   (payroll_run_id, student_id, role_title, hourly_rate, regular_hours,
                    bonus_count, bonus_rate, gross_pay, fed_tax, ss_tax, med_tax,
-                   total_deductions, net_pay, ytd_gross, earnings_lines, tardy_count)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   total_deductions, net_pay, ytd_gross, earnings_lines, tardy_count,
+                   extra_lines, extra_pay, extra_net)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                   role_title = VALUES(role_title), hourly_rate = VALUES(hourly_rate),
                   regular_hours = VALUES(regular_hours), bonus_count = VALUES(bonus_count),
@@ -805,15 +857,24 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
                   ss_tax = VALUES(ss_tax), med_tax = VALUES(med_tax),
                   total_deductions = VALUES(total_deductions), net_pay = VALUES(net_pay),
                   ytd_gross = VALUES(ytd_gross), earnings_lines = VALUES(earnings_lines),
-                  tardy_count = VALUES(tardy_count), generated_at = CURRENT_TIMESTAMP
+                  tardy_count = VALUES(tardy_count), extra_lines = VALUES(extra_lines),
+                  extra_pay = VALUES(extra_pay), extra_net = VALUES(extra_net),
+                  generated_at = CURRENT_TIMESTAMP
             `, [runId, s.student_id, s.role_title, s.hourly_rate, s.regular_hours.toFixed(4),
                 s.bonus_count, ON_TIME_BONUS, s.gross_pay, s.fed_tax, s.ss_tax, s.med_tax,
-                s.total_deductions, s.net_pay, s.ytd_gross, JSON.stringify(s.earnings_lines), s.tardy_count]);
+                s.total_deductions, s.net_pay, s.ytd_gross, JSON.stringify(s.earnings_lines), s.tardy_count,
+                s.extra_lines.length ? JSON.stringify(s.extra_lines) : null, s.extra_pay, s.extra_net]);
 
             if (s.timesheet_ids.length > 0) {
                 await connection.execute(
                     `UPDATE timesheets SET paid_run_id = ? WHERE id IN (${s.timesheet_ids.map(() => '?').join(',')})`,
                     [runId, ...s.timesheet_ids]
+                );
+            }
+            if (s.extra_ids.length > 0) {
+                await connection.execute(
+                    `UPDATE pay_extras SET paid_run_id = ? WHERE id IN (${s.extra_ids.map(() => '?').join(',')})`,
+                    [runId, ...s.extra_ids]
                 );
             }
             generated++;
