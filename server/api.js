@@ -77,6 +77,7 @@ router.use('/', require('./routes/newsletter'));
 router.use('/', require('./routes/budgetGame'));
 router.use('/', require('./routes/survey'));
 router.use('/', require('./routes/interviews'));
+router.use('/', require('./routes/perfReviews'));
 router.use('/', require('./routes/helpRequests'));
 router.use('/', require('./routes/needsGrading'));
 router.use('/', require('./routes/jobStatus'));

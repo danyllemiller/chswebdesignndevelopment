@@ -10,6 +10,10 @@ import { computeGradeStats, computeBadges } from '../modules/achievements.js';
 
 // Maps exam_id → chapter page URL + anchor so gradebook columns link directly to the lesson.
 const ASSIGNMENT_PAGE_LINKS = {
+    // Finals-week Performance Review (server/routes/perfReviews.js)
+    'wd1_perf_review':         '/student/performance-review.html',
+    'wd2_perf_review':         '/student/performance-review.html',
+    'as_perf_review':          '/student/performance-review.html',
     // Chapter 1 — Web Design
     'ch1_lab_exec_sum':        '/year1/join-the-developers-guild.html#section-business-plan',
     'ch1_proj_m2':             '/year1/join-the-developers-guild.html#section-business-plan',
