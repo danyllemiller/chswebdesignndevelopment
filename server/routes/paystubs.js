@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { withConnection } = require('../db');
 const { checkRehires } = require('../lib/jobStatus');
+const { ensureRateColumn } = require('../lib/payRate');
 const { resolveCourseId, getCurrentSchoolYear, requireSelfOrStaff, timeToMinutes } = require('../helpers');
 const { computeStudentGrade } = require('../gradeCalc');
 const accommodations = require('../lib/accommodations');
@@ -194,12 +195,17 @@ async function ensurePaystubTables() {
 // the title/rate that was actually in effect at each point.
 async function getRoleHistoryByStudent(connection, studentIds) {
     if (studentIds.length === 0) return {};
+    // hourly_rate: the student's own rate when a performance-review raise set
+    // one (server/lib/payRate.js), else the title's. Same-date rows keep the
+    // order they were written in, so the newest one wins that day.
+    await ensureRateColumn(connection);
     const [rows] = await connection.execute(`
-        SELECT h.student_id, h.effective_date, r.id AS role_id, r.title, r.hourly_rate
+        SELECT h.student_id, h.effective_date, r.id AS role_id, r.title,
+               COALESCE(h.hourly_rate, r.hourly_rate) AS hourly_rate
         FROM student_role_history h
         JOIN pay_roles r ON h.role_id = r.id
         WHERE h.student_id IN (${studentIds.map(() => '?').join(',')})
-        ORDER BY h.student_id, h.effective_date ASC
+        ORDER BY h.student_id, h.effective_date ASC, h.id ASC
     `, studentIds);
     const byStudent = {};
     rows.forEach(r => {
@@ -223,17 +229,6 @@ function resolveRoleForDate(historyRows, dateStr) {
     return match || historyRows[0];
 }
 
-// Shared by the preview (dry run) and run (persists) endpoints so preview
-// numbers are always exactly what a run will actually charge. Only sums
-// timesheet rows no other payroll run has already claimed (paid_run_id IS
-// NULL) -- callers that are about to persist a run are responsible for
-// releasing that run's own prior claims first so re-running one period
-// stays idempotent instead of finding zero unpaid hours the second time.
-//
-// Rate is resolved PER SHIFT from student_role_history, not once per
-// student -- a mid-period role change (e.g. promoted from Intern to Web
-// Developer partway through a pay period) correctly pays the old rate for
-// shifts before the change and the new rate after, in the same run.
 // On-time bonus: $5 for clocking in on time and $5 for staying until the end
 // of class. It used to be counted from timesheets.in_answer/out_answer ===
 // 'On Time', but those columns hold the clock-in question's ANSWER now, so
@@ -276,6 +271,17 @@ async function makeBonusCounter(connection, shifts) {
     };
 }
 
+// Shared by the preview (dry run) and run (persists) endpoints so preview
+// numbers are always exactly what a run will actually charge. Only sums
+// timesheet rows no other payroll run has already claimed (paid_run_id IS
+// NULL) -- callers that are about to persist a run are responsible for
+// releasing that run's own prior claims first so re-running one period
+// stays idempotent instead of finding zero unpaid hours the second time.
+//
+// Rate is resolved PER SHIFT from student_role_history, not once per
+// student -- a mid-period role change (e.g. promoted from Intern to Web
+// Developer partway through a pay period) correctly pays the old rate for
+// shifts before the change and the new rate after, in the same run.
 async function computePayrollForPeriod(connection, { period_start, period_end, course_ids, ownRunId }) {
     // Same current-year + not-archived scoping as the tardy tracker
     // (server/routes/tardy.js) -- this query had neither, so a payroll run
@@ -390,18 +396,21 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
         // One bucket per distinct role that actually applied to a shift in
         // this period -- usually just one, but a mid-period rate change
         // produces two (or more) lines, each at its own correct rate.
-        const buckets = new Map(); // role_id -> { role_title, rate, mins }
+        // Keyed by title AND rate: a raise mid-period is a second line at the
+        // new rate even though the title didn't change.
+        const buckets = new Map(); // "role_id|rate" -> { role_title, rate, mins }
         for (const t of shifts) {
             timesheetIds.push(t.id);
             const role = resolveRoleForDate(history, t.date instanceof Date ? formatDbDate(t.date) : String(t.date).split('T')[0])
                 || { role_id: 'fallback', title: s.role_title, hourly_rate: fallbackRate };
-            if (!buckets.has(role.role_id)) buckets.set(role.role_id, { role_title: role.title, rate: Number(role.hourly_rate), mins: 0 });
+            const bucketKey = `${role.role_id}|${Number(role.hourly_rate).toFixed(2)}`;
+            if (!buckets.has(bucketKey)) buckets.set(bucketKey, { role_title: role.title, rate: Number(role.hourly_rate), mins: 0 });
 
             const inMin = timeToMinutes(t.clock_in);
             const outMin = timeToMinutes(t.clock_out);
             if (inMin !== null && outMin !== null) {
                 const mins = outMin - inMin;
-                if (mins > 0) buckets.get(role.role_id).mins += mins;
+                if (mins > 0) buckets.get(bucketKey).mins += mins;
             }
             bonusCount += bonusFor(t);
         }

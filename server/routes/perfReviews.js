@@ -6,15 +6,31 @@
 //   A1  Tue 12/15 and Thu 12/17 (23 students, so half each day)
 // It runs like a real agency review: the employee fills out a self-review first
 // (student/performance-review.html), then the manager talks it through and rates
-// 6 areas 1-4, each tied to Nevada Workplace Readiness (WPR) indicators
+// 6 areas 0-4, each tied to Nevada Workplace Readiness (WPR) indicators
 // (admin/performance-reviews.html). The rating is the grade: average / 4 x 25 pts,
 // Career Readiness category, the same math as the Mock Interview.
+//
+// The OVERALL rating (0-4; the average of the 6, rounded, unless Ms. Miller
+// picks another) sets pay, like a real review (teacher 2026-12-04):
+//   3 or 4  a 15% raise on their current rate, same title
+//   2       pay stays the same
+//   0 or 1  back to Intern (an Intern stays an Intern)
+// It starts the day after the review is saved (server/lib/payRate.js). Saving
+// a review again undoes the pay change it made first, so a re-save never
+// stacks two raises.
+//
+// Ms. Miller's talking points (talkingPoints): everything the site can measure
+// this semester, grouped under the 6 areas.
 // /admin/ routes are staff-only (server/api.js).
 const express = require('express');
 const router = express.Router();
 const { withConnection } = require('../db');
-const { requireSelfOrStaff, isStaffSession } = require('../helpers');
-const { getDayTypes, getBellScheduleKeyForDate } = require('../tardyLogic');
+const { requireSelfOrStaff, isStaffSession, resolveCourseId } = require('../helpers');
+const { getDayTypes, getBellScheduleKeyForDate, getLocalDateStr } = require('../tardyLogic');
+const { currentPay, setPay, ensureRateColumn } = require('../lib/payRate');
+const { computeStudentGrade } = require('../gradeCalc');
+const accommodations = require('../lib/accommodations');
+const lateEnrollment = require('../lib/lateEnrollment');
 
 const REVIEW_DAYS = [
     { date: '2026-12-14', section: 'B2', fill: true },
@@ -52,7 +68,10 @@ const CRITERIA = [
     { key: 'growth', label: 'Growth & Resourcefulness', wpr: '1.1.7, 1.2.6',
       looks: 'Tries before asking, uses feedback, learns new things, sets real goals.' },
 ];
-const SCALE = { 1: 'Not yet', 2: 'Getting there', 3: 'Meets expectations', 4: 'Exceeds expectations' };
+const SCALE = { 0: 'Not shown', 1: 'Not yet', 2: 'Getting there', 3: 'Meets expectations', 4: 'Exceeds expectations' };
+const RAISE_PCT = 15;
+const PAY_RULE = 'Overall 3 or 4: a 15% raise. Overall 2: your pay stays the same. Overall 0 or 1: back to Intern.';
+const SEMESTER_START = '2026-08-18';
 
 // Written self-review questions. {title}/{rate} are filled with the student's job.
 const SELF_QUESTIONS = [
@@ -112,6 +131,13 @@ async function ensureTables(c) {
         notes TEXT NULL,
         scored_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci`);
+    // overall: the 0-4 rating that set pay. pay_action: what the save did to
+    // their pay (JSON), so saving again can undo it first.
+    for (const [col, def] of [['overall', 'TINYINT NULL'], ['pay_action', 'TEXT NULL']]) {
+        const [has] = await c.execute(`SHOW COLUMNS FROM perf_review_scores LIKE '${col}'`);
+        if (!has.length) await c.execute(`ALTER TABLE perf_review_scores ADD COLUMN ${col} ${def}`);
+    }
+    await ensureRateColumn(c);
     await c.execute(`CREATE TABLE IF NOT EXISTS perf_review_questions (
         id INT AUTO_INCREMENT PRIMARY KEY,
         question_text TEXT NOT NULL,
@@ -189,8 +215,8 @@ async function buildSchedule(c) {
 // The numbers a manager would pull before a review.
 async function employeeRecord(c, studentId) {
     const id = String(studentId);
-    const [[job]] = await c.execute(
-        `SELECT r.title, r.hourly_rate FROM students s LEFT JOIN pay_roles r ON r.id = s.role_id WHERE s.student_id = ?`, [id]);
+    const now = await currentPay(c, id);
+    const job = now ? { title: now.title, hourly_rate: now.rate } : null;
     const [excCol] = await c.execute(`SHOW COLUMNS FROM attendance LIKE 'excused_at'`);
     const [[att]] = await c.execute(
         `SELECT SUM(status = 'present') AS present, SUM(status = 'tardy') AS tardy,
@@ -216,6 +242,264 @@ async function employeeRecord(c, studentId) {
     };
 }
 
+// ---------- Talking points ----------
+// Everything the site can measure this semester, grouped under the 6 rated
+// areas so Ms. Miller has facts to point to. tone: good / watch / concern /
+// info (just a number to talk about). Attendance counts only days the class
+// took attendance (scanning started 10/2), the same days the no-call/no-show
+// rule counts (server/lib/jobStatus.js).
+const money = n => `$${Number(n || 0).toFixed(2)}`;
+const round2 = x => Math.round((Number(x) + Number.EPSILON) * 100) / 100;
+const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : null);
+const ymd = d => (d instanceof Date ? getLocalDateStr(d) : String(d || '').slice(0, 10));
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+const fact = (tone, text, detail = '') => ({ tone, text, detail });
+const countTone = (n, watchAt, concernAt) => (n >= concernAt ? 'concern' : n >= watchAt ? 'watch' : 'good');
+const pctTone = (p, good, watch) => (p === null ? 'info' : p >= good ? 'good' : p >= watch ? 'watch' : 'concern');
+const s = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const md = d => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+
+// Pre-tests and pre-scales are diagnostic, never late or missing (the same rule
+// as the pay-stub missing list, server/routes/paystubs.js).
+const isDiagnostic = (examId, title) => /-pre$/i.test(examId || '') || /pre-scale|pre-assessment/i.test(`${examId} ${title}`);
+
+// Assignments due so far this semester in the student's course, with the same
+// due dates My Grades uses (per-period dates, accommodation extra days, late
+// enrollment). Turned in = their first quiz attempt or upload (exam_attempts)
+// or project self-review; a grade's own timestamp changes on every regrade, so
+// it's never used to judge late. Graded by hand with nothing turned in = done,
+// not judged.
+async function workRecord(c, id, sectionId, today) {
+    const courseId = await resolveCourseId(c, sectionId);
+    const out = { due: 0, onTime: 0, late: [], missing: [], byHand: 0, excused: 0, tests: [], projects: [] };
+    if (!courseId) return out;
+    const [exams] = await c.execute(
+        `SELECT exam_id, TRIM(title) AS title, category, due_date, period_due_dates, total_points FROM exams
+         WHERE course_id = ? AND exam_id NOT LIKE 'TC-%' AND exam_id NOT LIKE '%perf_review'`, [courseId]);
+    const [resp] = await c.execute('SELECT exam_id, score, total_points FROM responses WHERE student_id = ?', [id]);
+    const [att] = await c.execute('SELECT exam_id, MIN(timestamp) AS first FROM exam_attempts WHERE student_id = ? GROUP BY exam_id', [id]);
+    const [selfEv] = await c.execute(
+        `SELECT exam_id, MIN(created_at) AS first FROM project_evaluations
+         WHERE evaluator_student_id = ? AND evaluator_type = 'self' GROUP BY exam_id`, [id]);
+    const respBy = new Map(resp.map(r => [r.exam_id, r]));
+    const firstBy = new Map();
+    for (const r of [...att, ...selfEv]) {
+        const d = ymd(r.first);
+        if (d && (!firstBy.has(r.exam_id) || d < firstBy.get(r.exam_id))) firstBy.set(r.exam_id, d);
+    }
+    const extraDays = (await accommodations.settingsFor(c, id)).extraDays;
+    const joined = ((await lateEnrollment.lateMap(c)).get(id) || {})[courseId];
+    for (const e of exams) {
+        const r = respBy.get(e.exam_id);
+        const score = r && r.score !== null && r.score !== '' && !Number.isNaN(Number(r.score)) ? Number(r.score) : null;
+        const max = Number((r && r.total_points) || e.total_points) || 0;
+        if (score !== null && max > 0 && e.category === 'project_quiz') (/-Exam$/i.test(e.exam_id) ? out.tests : out.projects).push(score / max);
+        if (isDiagnostic(e.exam_id, e.title) || e.category === 'final') continue;
+        let pdd = {};
+        try { pdd = e.period_due_dates ? (typeof e.period_due_dates === 'string' ? JSON.parse(e.period_due_dates) : e.period_due_dates) : {}; } catch { pdd = {}; }
+        const base = pdd[sectionId] || pdd[String(sectionId).replace(/^AS-/, '')] || ymd(e.due_date);
+        if (!base) continue;
+        const due = lateEnrollment.dueAfterJoin(accommodations.dueFor(base, e.exam_id, extraDays), joined);
+        if (!due || due < SEMESTER_START || due >= today) continue;
+        if (r && String(r.score).toUpperCase() === 'EX') { out.excused++; continue; }
+        out.due++;
+        const first = firstBy.get(e.exam_id);
+        if (first && first > due) out.late.push({ title: e.title, due, on: first, days: daysBetween(due, first) });
+        else if (first) out.onTime++;
+        else if (score !== null && score > 0) out.byHand++;
+        else out.missing.push({ title: e.title, due });
+    }
+    out.late.sort((a, b) => a.due.localeCompare(b.due));
+    out.missing.sort((a, b) => a.due.localeCompare(b.due));
+    return out;
+}
+
+async function talkingPoints(c, studentId, sectionId) {
+    const id = String(studentId);
+    const today = getLocalDateStr();
+    const { classDays, isNcns, shortDay, ensureJobTables } = require('../lib/jobStatus');
+    await ensureJobTables(c); // attendance.excused_at
+    const list = ds => ds.map(shortDay).join(', ');
+    const one = async (sql, params) => (await c.execute(sql, params))[0][0] || {};
+
+    // Attendance and the time clock
+    const days = (await classDays(c, [id], SEMESTER_START, today)).get(id) || [];
+    const ncns = days.filter(isNcns);
+    const calledIn = days.filter(r => r.status === 'absent' && r.excused);
+    const tardy = days.filter(r => r.status === 'tardy');
+    const inClass = days.filter(r => r.status === 'present' || r.status === 'tardy');
+    let run = 0, longest = 0;
+    for (const r of days) { if (isNcns(r)) longest = Math.max(longest, ++run); else run = 0; }
+    const passes = await one(
+        `SELECT COUNT(*) AS n FROM tardy_passes WHERE student_id = ? AND created_at >= ? AND REPLACE(period, 'AS-', '') IN ('A1', 'B2')`, [id, SEMESTER_START]);
+    const [tc] = await c.execute(
+        `SELECT RIGHT(exam_id, 10) AS d, score, on_time FROM responses
+         WHERE student_id = ? AND (exam_id LIKE 'TC-WD1-%' OR exam_id LIKE 'TC-WD2-%' OR exam_id LIKE 'TC-AS-%')`, [id]);
+    const clocked = tc.filter(r => Number(r.score) > 0).sort((a, b) => a.d.localeCompare(b.d));
+    const clockDates = new Set(tc.filter(r => r.score !== null && r.score !== '').map(r => r.d));
+    const judged = clocked.filter(r => r.on_time !== null);
+    const onTimeIns = judged.filter(r => Number(r.on_time) === 1).length;
+    const lateIns = judged.filter(r => Number(r.on_time) === 0).map(r => r.d);
+    // Clock-in points: 1 for clocking in + 1 on time + 1 for the WPR question (server/routes/timeclock.js).
+    const rightAnswers = clocked.filter(r => Number(r.score) - 1 - (Number(r.on_time) === 1 ? 1 : 0) >= 1).length;
+    const missedClockIns = inClass.filter(r => !clockDates.has(r.d)).map(r => r.d);
+    const [autoOut] = await c.execute(
+        `SELECT DATE_FORMAT(date, '%Y-%m-%d') AS d FROM timesheets WHERE student_id = ? AND auto_clocked_out = 1
+           AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= ? ORDER BY date`, [id, SEMESTER_START]);
+
+    // Work
+    const work = await workRecord(c, id, sectionId, today);
+    let grade = null;
+    try { grade = await computeStudentGrade(c, id, sectionId); } catch (e) { grade = null; }
+    const avgPct = arr => (arr.length ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 100) : null);
+
+    // Teamwork, communication, growth
+    const peerGiven = await one(`SELECT COUNT(*) AS n FROM project_evaluations WHERE evaluator_student_id = ? AND evaluator_type = 'peer'`, [id]);
+    const peerGot = await one(
+        `SELECT COUNT(*) AS n, AVG(score / max_score) AS avg FROM project_evaluations WHERE student_id = ? AND evaluator_type = 'peer' AND max_score > 0`, [id]);
+    const selfGot = await one(
+        `SELECT COUNT(*) AS n, AVG(score / max_score) AS avg FROM project_evaluations
+         WHERE student_id = ? AND evaluator_student_id = ? AND evaluator_type = 'self' AND max_score > 0`, [id, id]);
+    const help = await one('SELECT COUNT(*) AS n FROM help_requests WHERE student_id = ? AND created_at >= ?', [id, SEMESTER_START]);
+    const reports = await one(
+        `SELECT SUM(kind = 'bug') AS bugs, SUM(kind <> 'bug') AS requests FROM site_reports WHERE student_id = ? AND created_at >= ?`, [id, SEMESTER_START]);
+    const msgs = await one(`SELECT COUNT(*) AS n FROM messages WHERE student_id = ? AND sender = 'student' AND created_at >= ?`, [id, SEMESTER_START]);
+    const journal = await one(`SELECT COUNT(*) AS n FROM wd_journal WHERE student_id = ? AND content IS NOT NULL AND content <> '' AND entry_date >= ?`, [id, SEMESTER_START]);
+    const sprints = await one(
+        `SELECT COUNT(*) AS n, AVG(correct / total) AS avg FROM wrs_sprint_attempts WHERE student_id = ? AND is_preview = 0 AND total > 0`, [id]);
+    const selfRate = await one('SELECT COUNT(*) AS n, AVG(level) AS avg FROM self_assessments WHERE student_id = ?', [id]);
+    const retakes = await one('SELECT COUNT(*) AS n FROM retake_clearances WHERE student_id = ?', [id]);
+    const N = v => Number(v || 0);
+
+    const areas = { work_ethic: [], quality: [], teamwork: [], communication: [], integrity: [], growth: [] };
+    // Work Ethic & Reliability
+    areas.work_ethic.push(ncns.length
+        ? fact(countTone(ncns.length, 1, 3), `${s(ncns.length, 'no-call/no-show')}${longest >= 2 ? ` (${longest} in a row at most)` : ''}`, list(ncns.map(r => r.d)))
+        : fact('good', `No no-call/no-shows in ${s(days.length, 'class day')}`));
+    if (calledIn.length) areas.work_ethic.push(fact('info', `${s(calledIn.length, 'absence')} called in (excused)`, list(calledIn.map(r => r.d))));
+    areas.work_ethic.push(tardy.length
+        ? fact(countTone(tardy.length, 1, 4), `Tardy ${s(tardy.length, 'time')}, ${s(N(passes.n), 'Running Late form')} filled out`, list(tardy.map(r => r.d)))
+        : fact('good', 'Never tardy'));
+    const onTimePct = pctOf(onTimeIns, judged.length);
+    if (judged.length) areas.work_ethic.push(fact(pctTone(onTimePct, 90, 75), `Clocked in on time ${onTimeIns} of ${judged.length} times (${onTimePct}%)`, lateIns.length ? `Late: ${list(lateIns)}` : ''));
+    areas.work_ethic.push(missedClockIns.length
+        ? fact(countTone(missedClockIns.length, 1, 4), `In class but never clocked in ${s(missedClockIns.length, 'time')}`, list(missedClockIns))
+        : fact('good', 'Clocked in every day they were in class'));
+    if (work.due) {
+        areas.work_ethic.push(fact(work.missing.length ? countTone(work.missing.length, 1, 3) : 'good',
+            work.missing.length ? `${s(work.missing.length, 'assignment')} missing of ${work.due} due so far` : `Nothing missing of ${work.due} due so far`,
+            work.missing.map(m => `${m.title} (due ${md(m.due)})`).join('; ')));
+        const avgLate = work.late.length ? Math.round(work.late.reduce((a, l) => a + l.days, 0) / work.late.length) : 0;
+        if (work.late.length) {
+            areas.work_ethic.push(fact(countTone(work.late.length, 1, 4), `Turned in ${s(work.late.length, 'assignment')} late, ${s(avgLate, 'day')} late on average (${work.onTime} on time)`,
+                work.late.map(l => `${l.title} (due ${md(l.due)}, in ${md(l.on)}: ${s(l.days, 'day')})`).join('; ')));
+        } else if (work.onTime) {
+            areas.work_ethic.push(fact('good', work.onTime === 1 ? 'The 1 assignment they turned in was on time' : `All ${work.onTime} assignments they turned in were on time`));
+        }
+        if (work.excused) areas.work_ethic.push(fact('info', `${s(work.excused, 'assignment')} excused (EX)`));
+    }
+    // Quality of Work & Tools
+    if (grade && grade.percent !== null && grade.percent !== undefined) {
+        const g = Math.round(Number(grade.percent) * 10) / 10;
+        areas.quality.push(fact(pctTone(g, 80, 70), `Current grade: ${g}%${grade.letterGrade ? ` (${grade.letterGrade})` : ''}`));
+    }
+    const testAvg = avgPct(work.tests), projAvg = avgPct(work.projects);
+    if (testAvg !== null) areas.quality.push(fact(pctTone(testAvg, 80, 70), `Chapter test average: ${testAvg}% (${s(work.tests.length, 'test')})`));
+    if (projAvg !== null) areas.quality.push(fact(pctTone(projAvg, 80, 70), `Project average: ${projAvg}% (${s(work.projects.length, 'project')})`));
+    // Teamwork & Client Focus
+    areas.teamwork.push(fact(N(peerGiven.n) ? 'good' : 'watch', `Wrote ${s(N(peerGiven.n), 'peer review')} for teammates`));
+    const peerPct = N(peerGot.n) ? Math.round(Number(peerGot.avg) * 100) : null;
+    if (peerPct !== null) areas.teamwork.push(fact(pctTone(peerPct, 80, 70), `Teammates scored their projects ${peerPct}% on average (${s(N(peerGot.n), 'review')})`));
+    // Communication
+    areas.communication.push(fact('info', `Used the "I'm stuck" button ${s(N(help.n), 'time')}`));
+    areas.communication.push(fact('info', `Sent Ms. Miller ${s(N(msgs.n), 'message')} on the site`));
+    if (N(reports.bugs) || N(reports.requests)) areas.communication.push(fact('good', `Reported ${s(N(reports.bugs), 'site bug')} and sent ${s(N(reports.requests), 'site request')}`));
+    areas.communication.push(fact('info', `Wrote ${s(N(journal.n), 'work journal entry', 'work journal entries')}`));
+    // Integrity & Professionalism
+    areas.integrity.push(autoOut.length
+        ? fact(countTone(autoOut.length, 1, 3), `Forgot to clock out ${s(autoOut.length, 'time')} (the site clocked them out)`, list(autoOut.map(r => r.d)))
+        : fact('good', 'Clocked out of every shift'));
+    const selfPct = N(selfGot.n) ? Math.round(Number(selfGot.avg) * 100) : null;
+    if (selfPct !== null && peerPct !== null) {
+        const gap = selfPct - peerPct;
+        areas.integrity.push(fact(Math.abs(gap) > 15 ? 'watch' : 'good',
+            `Scored their own projects ${selfPct}%; teammates gave ${peerPct}%${Math.abs(gap) > 15 ? ` (${Math.abs(gap)} points ${gap > 0 ? 'higher' : 'lower'} than peers)` : ' (honest self-assessment)'}`));
+    }
+    // Growth & Resourcefulness
+    const wprPct = pctOf(rightAnswers, clocked.length);
+    if (clocked.length) areas.growth.push(fact(pctTone(wprPct, 80, 60), `Clock-in WPR questions: ${rightAnswers} of ${clocked.length} right (${wprPct}%)`));
+    if (N(sprints.n)) {
+        const sp = Math.round(Number(sprints.avg) * 100);
+        areas.growth.push(fact(pctTone(sp, 80, 60), `Workplace Readiness sprints: ${s(N(sprints.n), 'sprint')}, ${sp}% average`));
+    }
+    if (N(selfRate.n)) areas.growth.push(fact('info', `Rated their own understanding on ${s(N(selfRate.n), 'chapter')} (average ${Math.round(Number(selfRate.avg) * 10) / 10} of 4)`));
+    if (N(retakes.n)) areas.growth.push(fact('good', `Unlocked ${s(N(retakes.n), 'test retake')} by finishing notes or worksheets`));
+
+    return {
+        areas,
+        counts: {
+            class_days: days.length, ncns: ncns.length, called_in: calledIn.length, tardy: tardy.length,
+            clock_ins: clocked.length, on_time: onTimeIns, missed_clock_ins: missedClockIns.length, auto_clock_outs: autoOut.length,
+            due: work.due, late: work.late.length, missing: work.missing.length,
+        },
+    };
+}
+
+// ---------- Pay outcome ----------
+const overallOf = values => Math.min(4, Math.max(0, Math.round(values.reduce((a, b) => a + b, 0) / values.length)));
+
+async function internRole(c) {
+    const [[r]] = await c.execute(`SELECT id, title, hourly_rate FROM pay_roles WHERE title = 'Intern'`);
+    return r || null;
+}
+
+// What an overall rating would do to this student's pay. Changes nothing.
+function planPay(pay, overall, intern) {
+    if (!pay) return { type: 'none', text: 'No job title on file, so pay doesn\'t change.' };
+    const from = { from_role_id: pay.role_id, from_title: pay.title, from_rate: pay.rate };
+    if (overall >= 3) {
+        const to = round2(pay.rate * (1 + RAISE_PCT / 100));
+        return { type: 'raise', ...from, to_role_id: pay.role_id, to_title: pay.title, to_rate: to,
+            text: `${RAISE_PCT}% raise: ${pay.title}, ${money(pay.rate)} to ${money(to)}/hr` };
+    }
+    if (overall === 2 || pay.title === 'Intern' || !intern) {
+        return { type: 'same', ...from, to_role_id: pay.role_id, to_title: pay.title, to_rate: pay.rate,
+            text: `Pay stays the same: ${pay.title}, ${money(pay.rate)}/hr` };
+    }
+    return { type: 'intern', ...from, to_role_id: intern.id, to_title: intern.title, to_rate: Number(intern.hourly_rate),
+        text: `Back to Intern: ${pay.title} ${money(pay.rate)} to Intern ${money(intern.hourly_rate)}/hr` };
+}
+
+// Undo the pay change a review's earlier save made, but only if nothing has
+// changed their pay since (it's still the newest history row and their title
+// is what it set). Returns false when it can't be undone safely.
+async function undoPay(c, id, action) {
+    if (!action || !action.history_id) return true;
+    const [[st]] = await c.execute('SELECT role_id FROM students WHERE student_id = ?', [id]);
+    const [[last]] = await c.execute('SELECT id FROM student_role_history WHERE student_id = ? ORDER BY id DESC LIMIT 1', [id]);
+    if (!st || !last || Number(last.id) !== Number(action.history_id) || Number(st.role_id) !== Number(action.to_role_id)) return false;
+    await c.execute('DELETE FROM student_role_history WHERE id = ? AND student_id = ?', [action.history_id, id]);
+    await c.execute('UPDATE students SET role_id = ? WHERE student_id = ?', [action.from_role_id, id]);
+    return true;
+}
+
+function payLine(a) {
+    if (!a || a.type === 'none') return '';
+    const { shortDay } = require('../lib/jobStatus');
+    if (a.type === 'raise') return `${RAISE_PCT}% raise: ${a.to_title} at ${money(a.to_rate)}/hr starting ${shortDay(a.effective)}`;
+    if (a.type === 'intern') return `Back to Intern at ${money(a.to_rate)}/hr starting ${shortDay(a.effective)}`;
+    return `Pay stays the same: ${a.to_title} at ${money(a.to_rate)}/hr`;
+}
+
+function payMessage(a, overall) {
+    const head = `Your performance review is done. Overall rating: ${overall} of 4 (${SCALE[overall]}).`;
+    const { shortDay } = require('../lib/jobStatus');
+    if (a.type === 'raise') return `${head}\n\nYou earned a ${RAISE_PCT}% raise: ${a.to_title}, ${money(a.from_rate)} to ${money(a.to_rate)}/hr starting ${shortDay(a.effective)}. Great work.`;
+    if (a.type === 'intern') return `${head}\n\nAn overall rating of ${overall} means you move back to Intern (${money(a.to_rate)}/hr) starting ${shortDay(a.effective)}. Talk with Ms. Miller about what it will take to earn your ${a.from_title} title back.`;
+    if (a.type === 'none') return head;
+    return `${head}\n\nYour pay stays the same: ${a.to_title}, ${money(a.to_rate)}/hr. An overall 3 or 4 on your next review earns a ${RAISE_PCT}% raise.`;
+}
+
 const parse = s => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 const questionsFor = (section, rec) => SELF_QUESTIONS
     .filter(q => !q.b2Only || classOf(section) === 'B2')
@@ -233,13 +517,16 @@ router.get('/student/perf-review', requireSelfOrStaff(), async (req, res) => {
             const [[slot]] = await c.execute(
                 `SELECT DATE_FORMAT(review_date, '%Y-%m-%d') AS review_date, start_time, end_time FROM perf_review_slots WHERE student_id = ?`, [id]);
             const [[self]] = await c.execute('SELECT ratings_json, answers_json, submitted_at FROM perf_review_self WHERE student_id = ?', [id]);
-            const [[score]] = await c.execute('SELECT ratings_json, score, goal FROM perf_review_scores WHERE student_id = ?', [id]);
+            const [[score]] = await c.execute('SELECT ratings_json, score, goal, overall, pay_action FROM perf_review_scores WHERE student_id = ?', [id]);
             const rec = await employeeRecord(c, id);
             return {
                 eligible: true, first_name: st.first_name, slot: slot || null,
-                criteria: CRITERIA, scale: SCALE, questions: questionsFor(st.section_id, rec), job: { title: rec.title, rate: rec.rate },
+                criteria: CRITERIA, scale: SCALE, pay_rule: PAY_RULE, questions: questionsFor(st.section_id, rec), job: { title: rec.title, rate: rec.rate },
                 self: self ? { ratings: parse(self.ratings_json) || {}, answers: parse(self.answers_json) || {}, submitted_at: self.submitted_at } : null,
-                review: score ? { ratings: parse(score.ratings_json) || {}, score: Number(score.score), total: TOTAL_POINTS, goal: score.goal || '' } : null,
+                review: score ? {
+                    ratings: parse(score.ratings_json) || {}, score: Number(score.score), total: TOTAL_POINTS, goal: score.goal || '',
+                    overall: score.overall === null ? null : Number(score.overall), pay: payLine(parse(score.pay_action)),
+                } : null,
             };
         });
         res.json(out);
@@ -255,7 +542,7 @@ router.post('/student/perf-review/self', requireSelfOrStaff(), async (req, res) 
     for (const cr of CRITERIA) {
         const v = Number(ratings[cr.key]);
         const proof = String((answers[`proof_${cr.key}`]) || '').slice(0, 2000);
-        if (v >= 1 && v <= 4) clean[cr.key] = v;
+        if (ratings[cr.key] !== null && ratings[cr.key] !== '' && Number.isInteger(v) && v >= 0 && v <= 4) clean[cr.key] = v;
         if (proof) answers[`proof_${cr.key}`] = proof;
     }
     const cleanAnswers = {};
@@ -285,15 +572,16 @@ router.get('/admin/perf-reviews', async (req, res) => {
             const [slots] = await c.execute(
                 `SELECT p.id, DATE_FORMAT(p.review_date, '%Y-%m-%d') AS review_date, p.section_id AS class_period, p.start_time, p.end_time,
                         p.student_id, s.first_name, s.last_name, s.section_id,
-                        sf.submitted_at, (sf.student_id IS NOT NULL) AS started, sc.score
+                        sf.submitted_at, (sf.student_id IS NOT NULL) AS started, sc.score, sc.overall, sc.pay_action
                  FROM perf_review_slots p
                  LEFT JOIN students s ON s.student_id = p.student_id
                  LEFT JOIN perf_review_self sf ON sf.student_id = p.student_id
                  LEFT JOIN perf_review_scores sc ON sc.student_id = p.student_id
                  ORDER BY p.review_date, p.start_time`);
+            slots.forEach(sl => { const a = parse(sl.pay_action); sl.pay_type = a ? a.type : null; delete sl.pay_action; });
             const scheduled = new Set(slots.filter(s => s.student_id).map(s => String(s.student_id)));
             const unscheduled = (await currentStudents(c)).filter(s => !scheduled.has(String(s.student_id)));
-            return { days: REVIEW_DAYS, criteria: CRITERIA, scale: SCALE, total: TOTAL_POINTS, slots, unscheduled };
+            return { days: REVIEW_DAYS, criteria: CRITERIA, scale: SCALE, total: TOTAL_POINTS, pay_rule: PAY_RULE, raise_pct: RAISE_PCT, slots, unscheduled };
         });
         res.json(out);
     } catch (e) { console.error('[perf-review] admin list', e); res.status(500).json({ error: 'Could not load the schedule.' }); }
@@ -361,11 +649,24 @@ router.get('/admin/perf-reviews/student/:id', async (req, res) => {
             const [[slot]] = await c.execute(
                 `SELECT id, DATE_FORMAT(review_date, '%Y-%m-%d') AS review_date, start_time FROM perf_review_slots WHERE student_id = ?`, [id]);
             const [[self]] = await c.execute('SELECT ratings_json, answers_json, submitted_at FROM perf_review_self WHERE student_id = ?', [id]);
-            const [[score]] = await c.execute('SELECT ratings_json, score, goal, notes FROM perf_review_scores WHERE student_id = ?', [id]);
+            const [[score]] = await c.execute('SELECT ratings_json, score, goal, notes, overall, pay_action FROM perf_review_scores WHERE student_id = ?', [id]);
+            const points = await talkingPoints(c, id, st.section_id);
+            // What each overall rating would do to their pay right now (before
+            // this review's own earlier change, which a re-save undoes first).
+            const action = score ? parse(score.pay_action) : null;
+            let pay = await currentPay(c, id);
+            if (pay && action && action.history_id && action.type !== 'same') {
+                pay = { ...pay, role_id: action.from_role_id, title: action.from_title, rate: Number(action.from_rate) };
+            }
+            const intern = await internRole(c);
+            const outcomes = Object.fromEntries([0, 1, 2, 3, 4].map(o => [o, planPay(pay, o, intern).text]));
             return {
-                student: st, record: rec, slot: slot || null, questions: questionsFor(st.section_id, rec),
+                student: st, record: rec, points, outcomes, slot: slot || null, questions: questionsFor(st.section_id, rec),
                 self: self ? { ratings: parse(self.ratings_json) || {}, answers: parse(self.answers_json) || {}, submitted_at: self.submitted_at } : null,
-                review: score ? { ratings: parse(score.ratings_json) || {}, score: Number(score.score), goal: score.goal || '', notes: score.notes || '' } : null,
+                review: score ? {
+                    ratings: parse(score.ratings_json) || {}, score: Number(score.score), goal: score.goal || '', notes: score.notes || '',
+                    overall: score.overall === null ? null : Number(score.overall), pay: payLine(action),
+                } : null,
             };
         });
         if (!out) return res.status(404).json({ error: 'Student not found.' });
@@ -376,10 +677,14 @@ router.get('/admin/perf-reviews/student/:id', async (req, res) => {
 router.post('/admin/perf-reviews/score', async (req, res) => {
     const id = String(req.body?.student_id || '');
     const ratings = req.body?.ratings || {};
-    const values = CRITERIA.map(cr => Number(ratings[cr.key]));
-    if (!id || values.some(v => !Number.isInteger(v) || v < 1 || v > 4)) {
-        return res.status(400).json({ error: 'Rate all 6 areas from 1 to 4.' });
+    const isRating = v => v !== null && v !== '' && v !== undefined && Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= 4;
+    if (!id || CRITERIA.some(cr => !isRating(ratings[cr.key]))) {
+        return res.status(400).json({ error: 'Rate all 6 areas from 0 to 4.' });
     }
+    const values = CRITERIA.map(cr => Number(ratings[cr.key]));
+    const given = req.body?.overall;
+    if (given !== undefined && given !== null && given !== '' && !isRating(given)) return res.status(400).json({ error: 'The overall rating is 0 to 4.' });
+    const overall = given === undefined || given === null || given === '' ? overallOf(values) : Number(given);
     const score = Math.round((values.reduce((a, b) => a + b, 0) / values.length / 4) * TOTAL_POINTS * 100) / 100;
     try {
         const out = await withConnection(async (c) => {
@@ -389,18 +694,44 @@ router.post('/admin/perf-reviews/score', async (req, res) => {
             if (!exam) return { status: 400, body: { error: 'Only A1 and B2 students have a performance review.' } };
             const [[slot]] = await c.execute('SELECT id FROM perf_review_slots WHERE student_id = ?', [id]);
             const kept = Object.fromEntries(CRITERIA.map((cr, i) => [cr.key, values[i]]));
-            await c.execute(
-                `INSERT INTO perf_review_scores (student_id, slot_id, ratings_json, score, goal, notes) VALUES (?, ?, ?, ?, ?, ?)
-                 ON DUPLICATE KEY UPDATE slot_id = VALUES(slot_id), ratings_json = VALUES(ratings_json), score = VALUES(score),
-                   goal = VALUES(goal), notes = VALUES(notes)`,
-                [id, slot ? slot.id : null, JSON.stringify(kept), score,
-                 String(req.body?.goal || '').slice(0, 2000) || null, String(req.body?.notes || '').slice(0, 4000) || null]);
-            // The rating IS the grade (like the Mock Interview): a re-rate always wins.
-            await c.execute(
-                `INSERT INTO responses (student_id, exam_id, score, total_points, timestamp, entered_in_ic) VALUES (?, ?, ?, ?, NOW(), 0)
-                 ON DUPLICATE KEY UPDATE score = VALUES(score), total_points = VALUES(total_points), timestamp = NOW(), entered_in_ic = 0`,
-                [id, exam.exam_id, score, TOTAL_POINTS]);
-            return { status: 200, body: { success: true, score, total: TOTAL_POINTS } };
+            const { dayAfter } = require('../lib/jobStatus');
+            await c.beginTransaction();
+            try {
+                const [[prev]] = await c.execute('SELECT pay_action FROM perf_review_scores WHERE student_id = ? FOR UPDATE', [id]);
+                const prevAction = parse(prev && prev.pay_action);
+                let action, warning = '';
+                if (await undoPay(c, id, prevAction)) {
+                    const plan = planPay(await currentPay(c, id), overall, await internRole(c));
+                    action = { ...plan, overall, effective: dayAfter(getLocalDateStr()), history_id: null };
+                    if (plan.type === 'raise') action.history_id = await setPay(c, id, plan.to_role_id, action.effective, plan.to_rate);
+                    if (plan.type === 'intern') action.history_id = await setPay(c, id, plan.to_role_id, action.effective, null);
+                } else {
+                    // Their pay changed after this review was first saved (a no-call/no-show
+                    // firing, a Roster change): keep what the review did, never stack another change.
+                    action = prevAction;
+                    warning = 'Their title or pay changed after this review was first saved, so saving again didn\'t change pay. Use the Roster if it needs fixing.';
+                }
+                await c.execute(
+                    `INSERT INTO perf_review_scores (student_id, slot_id, ratings_json, score, goal, notes, overall, pay_action) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE slot_id = VALUES(slot_id), ratings_json = VALUES(ratings_json), score = VALUES(score),
+                       goal = VALUES(goal), notes = VALUES(notes), overall = VALUES(overall), pay_action = VALUES(pay_action)`,
+                    [id, slot ? slot.id : null, JSON.stringify(kept), score,
+                     String(req.body?.goal || '').slice(0, 2000) || null, String(req.body?.notes || '').slice(0, 4000) || null,
+                     overall, JSON.stringify(action)]);
+                // The rating IS the grade (like the Mock Interview): a re-rate always wins.
+                await c.execute(
+                    `INSERT INTO responses (student_id, exam_id, score, total_points, timestamp, entered_in_ic) VALUES (?, ?, ?, ?, NOW(), 0)
+                     ON DUPLICATE KEY UPDATE score = VALUES(score), total_points = VALUES(total_points), timestamp = NOW(), entered_in_ic = 0`,
+                    [id, exam.exam_id, score, TOTAL_POINTS]);
+                // The student gets it in writing, like a real review letter -- again only if the outcome changed.
+                const same = prevAction && prevAction.type === action.type && prevAction.to_title === action.to_title
+                    && Number(prevAction.to_rate) === Number(action.to_rate) && Number(prevAction.overall) === overall;
+                if (!warning && !same) {
+                    await c.execute(`INSERT INTO messages (student_id, sender, body) VALUES (?, 'teacher', ?)`, [id, payMessage(action, overall)]);
+                }
+                await c.commit();
+                return { status: 200, body: { success: true, score, total: TOTAL_POINTS, overall, pay: payLine(action), warning } };
+            } catch (err) { await c.rollback(); throw err; }
         });
         res.status(out.status).json(out.body);
     } catch (e) { console.error('[perf-review] score', e); res.status(500).json({ error: 'Could not save the review.' }); }
@@ -441,3 +772,4 @@ module.exports = router;
 module.exports.buildSchedule = buildSchedule;
 module.exports.ensureTables = ensureTables;
 module.exports.employeeRecord = employeeRecord;
+module.exports.talkingPoints = talkingPoints;

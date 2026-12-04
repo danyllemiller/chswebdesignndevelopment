@@ -23,6 +23,7 @@ const { resolveCourseId } = require('../helpers');
 const { QUARTER_BOUNDARIES, getLocalDateStr } = require('../tardyLogic');
 const { PAID_COURSE_IDS } = require('../routes/payroll');
 const { realPeriod, ensureAttendanceTables } = require('./attendanceStore');
+const { currentPay, setPay } = require('./payRate');
 
 const STREAK = 3;
 const PER_QUARTER = 5;
@@ -44,6 +45,10 @@ async function ensureJobTables(connection) {
             acted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             KEY idx_student (student_id, id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci`);
+    // from_rate: what a fired student earned, so a performance-review raise
+    // comes back with the title on rehire (server/lib/payRate.js).
+    const [rateCol] = await connection.execute(`SHOW COLUMNS FROM job_actions LIKE 'from_rate'`);
+    if (rateCol.length === 0) await connection.execute(`ALTER TABLE job_actions ADD COLUMN from_rate DECIMAL(8,2) NULL DEFAULT NULL`);
     tablesReady = true;
 }
 
@@ -150,10 +155,8 @@ async function roleById(connection, id) {
     return r || null;
 }
 
-async function setRole(connection, studentId, roleId, effectiveDate) {
-    await connection.execute('UPDATE students SET role_id = ? WHERE student_id = ?', [roleId, String(studentId)]);
-    await connection.execute('INSERT INTO student_role_history (student_id, role_id, effective_date) VALUES (?, ?, ?)',
-        [String(studentId), roleId, effectiveDate]);
+async function setRole(connection, studentId, roleId, effectiveDate, rate = null) {
+    await setPay(connection, studentId, roleId, effectiveDate, rate);
 }
 
 async function tellStudent(connection, studentId, body) {
@@ -167,12 +170,13 @@ async function fire(connection, studentId, actedBy) {
     const [[st]] = await connection.execute('SELECT role_id FROM students WHERE student_id = ?', [String(studentId)]);
     const [[intern]] = await connection.execute(`SELECT id, hourly_rate FROM pay_roles WHERE title = 'Intern'`);
     const from = await roleById(connection, st.role_id);
+    const pay = await currentPay(connection, studentId);
     const today = getLocalDateStr();
     const dates = flag.days.map(x => x.date);
     await setRole(connection, studentId, intern.id, today);
     await connection.execute(
-        `INSERT INTO job_actions (student_id, action, from_role_id, to_role_id, dates, cutoff_date, acted_by) VALUES (?, 'fired', ?, ?, ?, ?, ?)`,
-        [String(studentId), from.id, intern.id, JSON.stringify(dates), today, actedBy || null]);
+        `INSERT INTO job_actions (student_id, action, from_role_id, to_role_id, dates, cutoff_date, acted_by, from_rate) VALUES (?, 'fired', ?, ?, ?, ?, ?, ?)`,
+        [String(studentId), from.id, intern.id, JSON.stringify(dates), today, actedBy || null, pay && pay.raised ? pay.rate.toFixed(2) : null]);
     const which = flag.streak.length >= STREAK ? flag.streak : dates;
     await tellStudent(connection, studentId,
         `You've been let go from your ${from.title} job for no-call/no-shows (${which.length}${flag.streak.length >= STREAK ? ' in a row' : ' this quarter'}): ${listDays(which)}.\n\n`
@@ -201,7 +205,7 @@ async function keep(connection, studentId, actedBy) {
 async function checkRehires(connection, { period_start, period_end }) {
     await ensureJobTables(connection);
     const [open] = await connection.execute(
-        `SELECT a.student_id, a.from_role_id, a.to_role_id, DATE_FORMAT(a.acted_at, '%Y-%m-%d') AS fired_on
+        `SELECT a.student_id, a.from_role_id, a.to_role_id, a.from_rate, DATE_FORMAT(a.acted_at, '%Y-%m-%d') AS fired_on
          FROM job_actions a
          WHERE a.action = 'fired' AND a.id = (SELECT MAX(b.id) FROM job_actions b WHERE b.student_id = a.student_id)`);
     const rehired = [];
@@ -215,13 +219,14 @@ async function checkRehires(connection, { period_start, period_end }) {
         const role = await roleById(connection, f.from_role_id);
         if (!role) continue;
         const effective = dayAfter(period_end);
-        await setRole(connection, f.student_id, role.id, effective);
+        const rate = f.from_rate !== null && f.from_rate !== undefined ? Number(f.from_rate) : null;
+        await setRole(connection, f.student_id, role.id, effective, rate);
         await connection.execute(
             `INSERT INTO job_actions (student_id, action, from_role_id, to_role_id, dates, cutoff_date, acted_by) VALUES (?, 'rehired', ?, ?, NULL, ?, 'auto-payroll')`,
             [String(f.student_id), f.to_role_id, role.id, period_end]);
         await tellStudent(connection, f.student_id,
             `Welcome back! You worked a full pay period (${shortDay(period_start)} to ${shortDay(period_end)}) with no unexcused absences, `
-            + `so you're a ${role.title} again ($${Number(role.hourly_rate).toFixed(2)}/hr) starting ${shortDay(effective)}.`);
+            + `so you're a ${role.title} again ($${Number(rate ?? role.hourly_rate).toFixed(2)}/hr) starting ${shortDay(effective)}.`);
         rehired.push(String(f.student_id));
     }
     return rehired;
@@ -290,4 +295,5 @@ async function absentClockins(connection, studentId) {
     return out;
 }
 
-module.exports = { ensureJobTables, findFlags, fire, keep, checkRehires, setExcused, absentClockins, evaluate, quarterFor, dayAfter };
+module.exports = { ensureJobTables, findFlags, fire, keep, checkRehires, setExcused, absentClockins, evaluate, quarterFor, dayAfter,
+    classDays, isNcns, shortDay };

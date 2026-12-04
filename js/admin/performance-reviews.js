@@ -12,7 +12,13 @@ const fmtTime = (t) => { const [h, m] = String(t).split(':').map(Number); return
 const money = (n) => `$${Number(n || 0).toFixed(2)}`;
 
 let state = { criteria: [], scale: {}, total: 25, slots: [], days: [] };
-let current = null; // { student_id, ratings }
+let current = null; // { student_id, ratings, overall, overallSet, outcomes, data }
+const RATINGS = [0, 1, 2, 3, 4];
+const has = v => v !== null && v !== undefined && v !== '';
+const PAY_PILL = { raise: ['p-sub', 'Raise'], same: ['p-none', 'Same pay'], intern: ['p-draft', 'To Intern'], none: ['p-none', ''] };
+// Talking points (server/routes/perfReviews.js talkingPoints): one icon per tone.
+const TONE = { good: ['text-success', 'fa-circle-check'], watch: ['text-warning', 'fa-circle-exclamation'],
+    concern: ['text-danger', 'fa-triangle-exclamation'], info: ['text-secondary', 'fa-circle-info'] };
 
 // ---------- question script ----------
 async function loadQuestions() {
@@ -91,7 +97,7 @@ function render() {
               <div class="fw-bold">${fmtTime(s.start_time)}</div>
               <div class="slot-name fw-semibold">${esc(s.last_name)}, ${esc(s.first_name)} ${s.section_id === 'AS-B2' ? '<span class="badge bg-info text-dark ms-1">AS</span>' : ''}</div>
               <div>${selfPill(s)}</div>
-              <div>${s.score !== null && s.score !== undefined ? `<span class="pill p-sub">${Number(s.score)}/${state.total}</span>` : ''}</div>
+              <div>${s.score !== null && s.score !== undefined ? `<span class="pill p-sub">${Number(s.score)}/${state.total}</span>${has(s.overall) ? ` <span class="pill ${(PAY_PILL[s.pay_type] || PAY_PILL.none)[0]}" title="Overall rating and what it did to pay">${s.overall}${(PAY_PILL[s.pay_type] || PAY_PILL.none)[1] ? ' &middot; ' + (PAY_PILL[s.pay_type] || PAY_PILL.none)[1] : ''}</span>` : ''}` : ''}</div>
               <div class="text-end text-nowrap">${moveSelect(s)}
                 <button type="button" class="btn btn-sm ${s.score !== null && s.score !== undefined ? 'btn-outline-success' : 'btn-success'} fw-bold ms-1" data-review="${esc(s.student_id)}">${s.score !== null && s.score !== undefined ? 'Open' : 'Review'}</button></div>
             </div>` : `
@@ -156,7 +162,18 @@ document.getElementById('addSlotBtn').addEventListener('click', async () => {
 });
 
 // ---------- the review ----------
-function critRow(cr, self, mgr) {
+function factsHtml(facts) {
+    if (!facts || !facts.length) return '';
+    return `<div class="tp-list">${facts.map(f => {
+        const [cls, icon] = TONE[f.tone] || TONE.info;
+        const line = `<i class="fas ${icon} ${cls} me-1"></i>${esc(f.text)}`;
+        return f.detail
+            ? `<details class="tp"><summary>${line}</summary><div class="tp-detail">${esc(f.detail)}</div></details>`
+            : `<div class="tp">${line}</div>`;
+    }).join('')}</div>`;
+}
+
+function critRow(cr, self, mgr, facts) {
     const s = self && self.ratings ? self.ratings[cr.key] : null;
     const proof = self && self.answers ? self.answers[`proof_${cr.key}`] : '';
     return `<div class="crit">
@@ -164,10 +181,29 @@ function critRow(cr, self, mgr) {
         <div>
           <div class="fw-bold">${esc(cr.label)} <span class="text-muted small fw-normal">WPR ${esc(cr.wpr)}</span></div>
           <div class="small text-muted">${esc(cr.looks)}</div>
-          <div class="self-tag mt-1">Self-rating: ${s ? `<strong>${s}</strong> (${esc(state.scale[s])})` : 'none'}${proof ? ` &middot; <em>"${esc(proof)}"</em>` : ''}</div>
+          <div class="self-tag mt-1">Self-rating: ${has(s) ? `<strong>${s}</strong> (${esc(state.scale[s])})` : 'none'}${proof ? ` &middot; <em>"${esc(proof)}"</em>` : ''}</div>
         </div>
-        <div class="text-nowrap">${[1, 2, 3, 4].map(v => `<button type="button" class="btn crit-btn ${mgr === v ? 'btn-primary' : 'btn-outline-primary'} ms-1" data-crit="${cr.key}" data-val="${v}" title="${esc(state.scale[v])}">${v}</button>`).join('')}</div>
+        <div class="text-nowrap">${RATINGS.map(v => `<button type="button" class="btn crit-btn ${mgr === v ? 'btn-primary' : 'btn-outline-primary'} ms-1" data-crit="${cr.key}" data-val="${v}" title="${esc(state.scale[v])}">${v}</button>`).join('')}</div>
       </div>
+      ${factsHtml(facts)}
+    </div>`;
+}
+
+const autoOverall = () => {
+    const vals = state.criteria.map(c => current.ratings[c.key]).filter(has);
+    return vals.length === state.criteria.length ? Math.min(4, Math.max(0, Math.round(vals.reduce((a, b) => a + b, 0) / vals.length))) : null;
+};
+const overallNow = () => (current.overallSet ? current.overall : autoOverall());
+
+function overallRow() {
+    const o = overallNow();
+    return `<div class="crit overall-row">
+      <div class="d-flex justify-content-between align-items-start gap-3">
+        <div><div class="fw-bold">Overall rating <span class="small text-muted fw-normal">sets their pay</span></div>
+          <div class="small text-muted">${current.overallSet ? 'You picked this. <a href="#" data-overall-auto>Use the average</a>' : 'The average of the 6, rounded. Click a number to pick a different one.'}</div></div>
+        <div class="text-nowrap">${RATINGS.map(v => `<button type="button" class="btn crit-btn ${o === v ? 'btn-dark' : 'btn-outline-dark'} ms-1" data-overall="${v}" title="${esc(state.scale[v])}">${v}</button>`).join('')}</div>
+      </div>
+      <div class="mt-2 small" id="payPreview"></div>
     </div>`;
 }
 
@@ -179,7 +215,8 @@ async function openReview(studentId) {
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
     try {
         const d = await api(`/admin/perf-reviews/student/${encodeURIComponent(studentId)}`);
-        current = { student_id: studentId, ratings: { ...(d.review ? d.review.ratings : {}) } };
+        current = { student_id: studentId, ratings: { ...(d.review ? d.review.ratings : {}) }, overall: null, overallSet: false, outcomes: d.outcomes || {}, data: d };
+        if (d.review && has(d.review.overall) && d.review.overall !== autoOverall()) { current.overall = d.review.overall; current.overallSet = true; }
         const r = d.record;
         document.getElementById('reviewModalTitle').textContent = `Performance Review: ${d.student.first_name} ${d.student.last_name} (${d.student.section_id})`;
         const onTimePct = r.shifts ? Math.round((r.on_time / r.shifts) * 100) : null;
@@ -196,14 +233,16 @@ async function openReview(studentId) {
                 <div>Attendance${r.attendance_since ? ` (scans since ${esc(r.attendance_since)})` : ''}: ${r.present} present, ${r.tardy} tardy, ${r.absent} no-call/no-show${r.called_in ? `, ${r.called_in} called in` : ''}</div>
                 <div>Clock-ins: ${r.on_time} of ${r.shifts} on time${onTimePct !== null ? ` (${onTimePct}%)` : ''}</div>
                 <div>Paychecks: ${r.checks}, ${r.hours} hrs, ${money(r.gross)} gross</div>
+                <div class="small text-muted mt-1">Their talking points are under each area on the right. Click a line with a &#9656; for dates and titles.</div>
                 ${d.slot ? `<div class="mt-1 text-muted small">Review time: ${esc(fmtDate(d.slot.review_date))}, ${fmtTime(d.slot.start_time)}</div>` : ''}
               </div>
               <div class="fw-bold mb-2">Their self-review ${d.self && d.self.submitted_at ? '<span class="pill p-sub ms-1">submitted</span>' : d.self ? '<span class="pill p-draft ms-1">draft</span>' : ''}</div>
               ${answers}
             </div>
             <div class="col-lg-7">
-              <div class="fw-bold mb-1">Your ratings <span class="small text-muted fw-normal">1 Not yet &middot; 2 Getting there &middot; 3 Meets &middot; 4 Exceeds</span></div>
-              <div id="critList">${state.criteria.map(cr => critRow(cr, d.self, current.ratings[cr.key])).join('')}</div>
+              <div class="fw-bold mb-1">Your ratings <span class="small text-muted fw-normal">0 Not shown &middot; 1 Not yet &middot; 2 Getting there &middot; 3 Meets &middot; 4 Exceeds</span></div>
+              <div id="critList">${state.criteria.map(cr => critRow(cr, d.self, current.ratings[cr.key], d.points && d.points.areas[cr.key])).join('')}</div>
+              <div id="overallBox">${overallRow()}</div>
               <div class="mt-3"><label class="form-label small fw-bold mb-1">Goal you agreed on for next semester (the student sees this)</label>
                 <textarea id="reviewGoal" class="form-control form-control-sm" rows="2">${esc(d.review ? d.review.goal : (d.self && d.self.answers.goal) || '')}</textarea></div>
               <div class="mt-2"><label class="form-label small fw-bold mb-1">Private notes (only you see these)</label>
@@ -216,17 +255,32 @@ async function openReview(studentId) {
 }
 
 function updatePreview() {
-    const vals = state.criteria.map(c => current.ratings[c.key]).filter(Boolean);
+    const vals = state.criteria.map(c => current.ratings[c.key]).filter(has);
     const el = document.getElementById('scorePreview');
     if (!el) return;
     el.innerHTML = vals.length === state.criteria.length
         ? `<strong>Grade: ${Math.round((vals.reduce((a, b) => a + b, 0) / vals.length / 4) * state.total * 100) / 100} / ${state.total}</strong>`
         : `<span class="text-muted">${vals.length} of ${state.criteria.length} areas rated</span>`;
+    const box = document.getElementById('overallBox');
+    if (box) box.innerHTML = overallRow();
+    const pay = document.getElementById('payPreview');
+    if (!pay) return;
+    const o = overallNow();
+    const saved = current.data.review && current.data.review.pay;
+    pay.innerHTML = (has(o)
+        ? `<span class="fw-bold">Pay if you save now: ${esc(current.outcomes[o] || '')}</span>${/raise|Intern:/.test(current.outcomes[o] || '') ? ' <span class="text-muted">(starts tomorrow)</span>' : ''}`
+        : '<span class="text-muted">Rate all 6 areas to see what happens to their pay.</span>')
+        + (saved ? `<div class="text-muted">Saved now: ${esc(saved)}. Saving again replaces it, never adds to it.</div>` : '')
+        + `<div class="text-muted">${esc(state.pay_rule || '')}</div>`;
 }
 
 document.getElementById('reviewModalBody').addEventListener('click', (e) => {
+    if (!current) return;
+    const ov = e.target.closest('[data-overall]');
+    if (ov) { current.overall = Number(ov.dataset.overall); current.overallSet = current.overall !== autoOverall(); updatePreview(); return; }
+    if (e.target.closest('[data-overall-auto]')) { e.preventDefault(); current.overallSet = false; current.overall = null; updatePreview(); return; }
     const b = e.target.closest('[data-crit]');
-    if (!b || !current) return;
+    if (!b) return;
     current.ratings[b.dataset.crit] = Number(b.dataset.val);
     b.parentElement.querySelectorAll('[data-crit]').forEach(x => {
         const on = Number(x.dataset.val) === current.ratings[b.dataset.crit];
@@ -240,12 +294,45 @@ document.getElementById('saveReviewBtn').addEventListener('click', async () => {
     if (!current) return;
     try {
         const r = await api('/admin/perf-reviews/score', { method: 'POST', body: JSON.stringify({
-            student_id: current.student_id, ratings: current.ratings,
+            student_id: current.student_id, ratings: current.ratings, overall: overallNow(),
             goal: document.getElementById('reviewGoal').value, notes: document.getElementById('reviewNotes').value,
         }) });
-        st.innerHTML = `<span class="text-success fw-bold">Saved: ${r.score}/${r.total} is in the gradebook.</span>`;
+        st.innerHTML = `<span class="text-success fw-bold">Saved: ${r.score}/${r.total} is in the gradebook.${r.pay ? ' ' + esc(r.pay) + '.' : ''}</span>`
+            + (r.warning ? `<div class="text-warning fw-bold">${esc(r.warning)}</div>` : '');
+        current.data.review = { ...(current.data.review || {}), pay: r.warning ? (current.data.review || {}).pay : r.pay, overall: r.overall };
         loadSchedule();
     } catch (e) { st.innerHTML = `<span class="text-danger">${esc(e.message)}</span>`; }
+});
+
+// One student's talking points, self-review and blank note lines, on paper.
+document.getElementById('printReviewBtn').addEventListener('click', () => {
+    if (!current || !current.data) return;
+    const d = current.data, r = d.record;
+    const area = cr => {
+        const facts = (d.points && d.points.areas[cr.key]) || [];
+        const self = d.self && d.self.ratings ? d.self.ratings[cr.key] : null;
+        return `<h3>${esc(cr.label)} <small>WPR ${esc(cr.wpr)} &middot; self ${has(self) ? self : '&ndash;'} &middot; rating: ____</small></h3>
+          <ul>${facts.map(f => `<li class="${f.tone}">${esc(f.text)}${f.detail ? `<div class="det">${esc(f.detail)}</div>` : ''}</li>`).join('')}</ul>`;
+    };
+    const answers = d.self ? d.questions.map(q => `<p><b>${esc(q.text)}</b><br>${esc(d.self.answers[q.key] || '(no answer)')}</p>`).join('') : '<p><i>No self-review.</i></p>';
+    const w = window.open('', '_blank');
+    if (!w) return alert('Allow pop-ups for this site to print.');
+    w.document.write(`<!DOCTYPE html><html><head><title>Review: ${esc(d.student.first_name)} ${esc(d.student.last_name)}</title><style>
+      body{font-family:Arial,sans-serif;font-size:11pt;margin:.5in;color:#111} h1{font-size:16pt;margin:0} h2{font-size:12pt;margin:14px 0 4px;border-bottom:1px solid #999}
+      h3{font-size:11pt;margin:10px 0 2px} h3 small{font-weight:normal;color:#555} ul{margin:2px 0 6px 18px;padding:0} li{margin:1px 0}
+      li.concern{font-weight:bold} li.watch{font-style:italic} .det{font-size:9pt;color:#444;font-weight:normal;font-style:normal}
+      .lines div{border-bottom:1px solid #aaa;height:22px} p{margin:4px 0}</style></head><body>
+      <h1>Performance Review: ${esc(d.student.first_name)} ${esc(d.student.last_name)} (${esc(d.student.section_id)})</h1>
+      <div>${esc(r.title)} &middot; ${money(r.rate)}/hr &middot; Paychecks: ${r.checks}, ${r.hours} hrs, ${money(r.gross)} gross${d.slot ? ` &middot; Review ${esc(fmtDate(d.slot.review_date))} ${fmtTime(d.slot.start_time)}` : ''}</div>
+      <div style="font-size:9pt;color:#555">Bold = talk about it &middot; italic = watch &middot; ${esc(state.pay_rule || '')}</div>
+      <h2>Talking points</h2>${state.criteria.map(area).join('')}
+      <p><b>Overall: ____ &nbsp; Pay:</b> 3-4 raise / 2 same / 0-1 Intern</p>
+      <h2>Their self-review</h2>${answers}
+      <h2>Notes and goal</h2><div class="lines">${'<div></div>'.repeat(6)}</div>
+      </body></html>`);
+    w.document.close();
+    w.focus();
+    w.print();
 });
 
 function start(auth) {

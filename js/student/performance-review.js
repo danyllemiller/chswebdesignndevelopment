@@ -10,6 +10,7 @@ const fmtDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { w
 const fmtTime = (t) => { const [h, m] = String(t).split(':').map(Number); return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`; };
 
 let data = null;
+const has = v => v !== null && v !== undefined && v !== '';
 let ratings = {};
 let user = null;
 
@@ -27,11 +28,13 @@ function reviewCard() {
     const r = data.review;
     return `<div class="card shadow-sm border-success mb-4"><div class="card-body p-4">
       <h5 class="fw-bold text-success mb-1"><i class="fas fa-clipboard-check me-2"></i>Your review is done: ${r.score} / ${r.total}</h5>
+      ${has(r.overall) ? `<div class="fw-bold">Overall rating: ${r.overall} of 4 (${esc(data.scale[r.overall])})</div>` : ''}
+      ${r.pay ? `<div class="mb-2"><i class="fas fa-money-bill-wave text-success me-1"></i>${esc(r.pay)}</div>` : ''}
       <p class="small text-muted">Your rating next to Ms. Miller's for each area.</p>
       <table class="table table-sm align-middle mb-3"><thead><tr><th>Area</th><th class="text-center">You</th><th class="text-center">Ms. Miller</th></tr></thead><tbody>
       ${data.criteria.map(c => `<tr><td>${esc(c.label)} <span class="small text-muted">WPR ${esc(c.wpr)}</span></td>
-        <td class="text-center">${data.self && data.self.ratings[c.key] ? data.self.ratings[c.key] : '–'}</td>
-        <td class="text-center fw-bold">${r.ratings[c.key] || '–'}</td></tr>`).join('')}
+        <td class="text-center">${data.self && has(data.self.ratings[c.key]) ? data.self.ratings[c.key] : '–'}</td>
+        <td class="text-center fw-bold">${has(r.ratings[c.key]) ? r.ratings[c.key] : '–'}</td></tr>`).join('')}
       </tbody></table>
       ${r.goal ? `<div class="fw-bold small">Your goal for next semester</div><div class="p-2 bg-light rounded" style="white-space:pre-wrap;">${esc(r.goal)}</div>` : ''}
     </div></div>`;
@@ -45,12 +48,12 @@ function formHtml() {
     return `<div class="card shadow-sm border-0 mb-4"><div class="card-body p-4">
       <h5 class="fw-bold mb-1">Part 1: Rate yourself</h5>
       <p class="small text-muted mb-2">Be honest. A manager trusts an employee who can see their own weak spots. Give one real example for each area: a date, a project, a moment.</p>
-      <div class="small scale-key mb-2">${[1, 2, 3, 4].map(v => `<span><strong>${v}</strong> ${esc(data.scale[v])}</span>`).join('')}</div>
+      <div class="small scale-key mb-2">${[0, 1, 2, 3, 4].map(v => `<span><strong>${v}</strong> ${esc(data.scale[v])}</span>`).join('')}</div>
       ${data.criteria.map(c => `<div class="crit">
         <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
           <div style="max-width:30rem;"><div class="fw-bold">${esc(c.label)} <span class="small text-muted fw-normal">WPR ${esc(c.wpr)}</span></div>
             <div class="small text-muted">${esc(c.looks)}</div></div>
-          <div class="text-nowrap">${[1, 2, 3, 4].map(v => `<button type="button" class="btn btn-sm rate-btn ${ratings[c.key] === v ? 'btn-primary' : 'btn-outline-primary'} ms-1" data-rate="${c.key}" data-val="${v}" title="${esc(data.scale[v])}" ${dis}>${v}</button>`).join('')}</div>
+          <div class="text-nowrap">${[0, 1, 2, 3, 4].map(v => `<button type="button" class="btn btn-sm rate-btn ${ratings[c.key] === v ? 'btn-primary' : 'btn-outline-primary'} ms-1" data-rate="${c.key}" data-val="${v}" title="${esc(data.scale[v])}" ${dis}>${v}</button>`).join('')}</div>
         </div>
         <input type="text" class="form-control form-control-sm mt-2" data-answer="proof_${c.key}" placeholder="My proof: one real example" value="${esc(self.answers[`proof_${c.key}`] || '')}" ${dis}>
       </div>`).join('')}
@@ -74,7 +77,8 @@ function render() {
         return;
     }
     root.innerHTML = slotCard()
-        + `<div class="small text-muted mb-3"><i class="fas fa-id-badge me-1"></i>Your job: <strong>${esc(data.job.title)}</strong> at $${Number(data.job.rate).toFixed(2)}/hr</div>`
+        + `<div class="small text-muted mb-1"><i class="fas fa-id-badge me-1"></i>Your job: <strong>${esc(data.job.title)}</strong> at $${Number(data.job.rate).toFixed(2)}/hr</div>`
+        + `<div class="small mb-3"><i class="fas fa-money-bill-wave text-success me-1"></i><strong>What it means for your pay:</strong> ${esc(data.pay_rule || '')} Your overall rating is the average of the 6 areas.</div>`
         + (data.review ? reviewCard() : '')
         + formHtml();
 }
