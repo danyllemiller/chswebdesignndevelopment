@@ -411,14 +411,30 @@ ensurePaystubTables();
 // tax/bonus rate already baked into net_pay carries over untouched. A
 // student who only ever worked WD1/WD2 hours gets this fraction = 1 (no
 // behavior change); a CS-only student gets 0.
+//
+// The fraction is taken over the shifts THIS paycheck actually paid
+// (timesheets.paid_run_id), not every shift clocked in the period. Since
+// the 10/16 run, paychecks pay Web Design hours only, so counting the
+// unpaid B4/A3/INTV shifts shrank the points a second time (teacher 12/4:
+// Triston's 3 checks showed 21 points instead of 46). Old runs with no
+// paid_run_id claims fall back to every shift in the period.
 const WD_SECTION_IDS = new Set(['A1', 'B2']);
 
-async function computeWdStarPoints(connection, studentId, periodStart, periodEnd, netPay) {
+async function computeWdStarPoints(connection, studentId, periodStart, periodEnd, netPay, runId) {
     if (!netPay || Number(netPay) <= 0) return 0;
-    const [shifts] = await connection.execute(
-        `SELECT clock_in, clock_out, section_id FROM timesheets WHERE student_id = ? AND date >= ? AND date <= ?`,
-        [studentId, periodStart, periodEnd]
-    );
+    let shifts = [];
+    if (runId) {
+        [shifts] = await connection.execute(
+            `SELECT clock_in, clock_out, section_id FROM timesheets WHERE student_id = ? AND paid_run_id = ?`,
+            [studentId, runId]
+        );
+    }
+    if (shifts.length === 0) {
+        [shifts] = await connection.execute(
+            `SELECT clock_in, clock_out, section_id FROM timesheets WHERE student_id = ? AND date >= ? AND date <= ?`,
+            [studentId, periodStart, periodEnd]
+        );
+    }
     let wdMinutes = 0, totalMinutes = 0;
     shifts.forEach(t => {
         const inMin = timeToMinutes(t.clock_in);
@@ -451,7 +467,7 @@ router.get('/paystubs/my', requireSelfOrStaff(), async (req, res) => {
                 ORDER BY pr.period_end DESC
             `, [student_id]);
             for (const row of rows) {
-                row.wd_star_points = await computeWdStarPoints(connection, student_id, row.period_start, row.period_end, row.net_pay);
+                row.wd_star_points = await computeWdStarPoints(connection, student_id, row.period_start, row.period_end, row.net_pay, row.payroll_run_id);
             }
             return rows;
         });
@@ -639,7 +655,7 @@ router.get('/admin/payroll/run-detail/:id', async (req, res) => {
                 ORDER BY s.section_id, s.last_name, s.first_name
             `, [runId]);
             for (const row of rows) {
-                row.wd_star_points = await computeWdStarPoints(connection, row.student_id, row.period_start, row.period_end, row.net_pay);
+                row.wd_star_points = await computeWdStarPoints(connection, row.student_id, row.period_start, row.period_end, row.net_pay, row.payroll_run_id);
             }
             return rows;
         });
