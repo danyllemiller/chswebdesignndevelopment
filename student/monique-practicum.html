@@ -53,6 +53,10 @@
     .practicum-wrap .task-note{font-size:.8rem;font-family:'IBM Plex Mono',monospace;color:var(--warn);margin:.3rem 0 0;}
     .practicum-wrap .tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:.66rem;letter-spacing:.03em;padding:.15rem .5rem;border-radius:20px;font-weight:600;margin-right:.4rem;}
     .practicum-wrap .tag.missing{background:var(--warn-soft);color:var(--warn);}
+    .practicum-wrap .tag.urgent{background:#b3261e;color:#fff;}
+    .practicum-wrap .task.urgent{border:2px solid #b3261e;}
+    .practicum-wrap ol.urgent-steps{font-size:.88rem;line-height:1.55;color:var(--ink-soft);margin:.3rem 0 .5rem 1.1rem;padding:0;}
+    .practicum-wrap ol.urgent-steps li{margin-bottom:.3rem;}
     .practicum-wrap .tag.sort{background:var(--accent-soft);color:var(--accent);}
     .practicum-wrap .tag.quick{background:var(--surface-2);color:var(--ink-soft);}
     .practicum-wrap .tag.pts{background:var(--accent-soft);color:var(--accent);}
@@ -96,6 +100,7 @@
         <h1>Monique's Image Practicum</h1>
         <p>You're running site maintenance the way a junior dev handles it at a real agency: find what's broken, fix or replace it, document what you did. Check a task off once it's actually live — this page re-checks the real site before it counts, and your score updates automatically.</p>
         <nav class="toc">
+          <a href="#urgent" style="color:#b3261e;border-color:#b3261e;">Urgent: Do Now</a>
           <a href="#punchlist">Punch List</a>
           <a href="#reports">Student Reports</a>
           <a href="#eop-review">EOP Worksheet Review</a>
@@ -104,6 +109,32 @@
           <a href="#ongoing">Ongoing Checklist</a>
         </nav>
       </header>
+
+      <section id="urgent">
+        <h2><span class="num" style="color:#b3261e;">00</span> Urgent: do this now</h2>
+        <!-- Added 12/4/2026 (Ms. Miller). Student names stay off this page (it's public HTML);
+             the class list is in her Student Reports box, which needs her login. -->
+        <div class="task urgent" data-task-id="eia-wp-accounts">
+          <div class="task-head">
+            <div class="task-check" data-graded="0"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="task-body">
+              <span class="tag urgent">Urgent · do now</span><span class="tag quick">Before Wed 12/9</span>
+              <p class="task-title">Make Entrepreneurs in Action WordPress accounts for the Web Design 2 students</p>
+              <p class="task-desc">Web Design 2's Chapter 12 project is updating the <strong>Entrepreneurs in Action</strong> website for its 3rd issue. Every Web Design 2 student needs their own WordPress login before Chapter 12 starts Wednesday 12/9. <strong>The class list is in your Student Reports box below</strong> (the request titled "URGENT: Entrepreneurs in Action accounts").</p>
+              <ol class="urgent-steps">
+                <li>Go to <span class="path">entrepreneursinaction.net/wp-admin</span> and log in with your own admin login.</li>
+                <li>Click <strong>Users → Add New User</strong>.</li>
+                <li><strong>Username:</strong> first initial + last name, like the past student accounts (<span class="path">cCuneo</span>, <span class="path">tSantoyo</span>). <strong>Email:</strong> the student's school email. Fill in their first and last name.</li>
+                <li><strong>Role: Editor.</strong> Editors can make pages and upload images, which the project needs. <strong>Never Administrator.</strong></li>
+                <li>Write down the password WordPress makes, then click <strong>Add New User</strong>.</li>
+                <li>Give each student their username and password <strong>privately on paper</strong>, and have them log in and change it. Then check that you can see all of them under <strong>Users</strong>.</li>
+                <li>In your Student Reports box, click <strong>Mark fixed</strong> and list the usernames you made (no passwords).</li>
+              </ol>
+              <p class="task-desc"><strong>Can't log in, or no "Add New User" button?</strong> Your account isn't an Administrator on that site. Tell Ms. Miller right away, because the school runs the site and someone there has to give you access.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section id="punchlist">
         <h2><span class="num">01</span> Punch List — found this week</h2>
