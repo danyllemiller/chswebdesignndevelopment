@@ -35,6 +35,13 @@ async function ensureAttendanceTables(connection) {
     if (col2.length === 0) {
         await connection.execute(`ALTER TABLE attendance ADD COLUMN tardy_pass_id INT NULL`);
     }
+    // "Called in (excused)" on the Attendance Report (teacher 2026-12-02): a
+    // parent excused the absence in IC, so it isn't a no-call/no-show
+    // (server/lib/jobStatus.js). NULL = not excused.
+    const [col3] = await connection.execute(`SHOW COLUMNS FROM attendance LIKE 'excused_at'`);
+    if (col3.length === 0) {
+        await connection.execute(`ALTER TABLE attendance ADD COLUMN excused_at DATETIME NULL`);
+    }
     // One active "I'm late, here's why" claim per student per day -- a late
     // scan consumes it (sets consumed_at) so it can't cover a second late
     // scan to a different class the same day without refilling the form.

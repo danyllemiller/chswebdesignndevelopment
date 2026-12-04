@@ -280,7 +280,8 @@ router.post('/admin/attendance/correct', requireStaff, async (req, res) => {
             await connection.execute(
                 `INSERT INTO attendance (student_id, section_id, date, status, tardy_pass_id, ic_synced)
                  VALUES (?, ?, ?, ?, ?, 0)
-                 ON DUPLICATE KEY UPDATE status = VALUES(status), tardy_pass_id = VALUES(tardy_pass_id), ic_synced = 0`,
+                 ON DUPLICATE KEY UPDATE status = VALUES(status), tardy_pass_id = VALUES(tardy_pass_id), ic_synced = 0,
+                   excused_at = IF(VALUES(status) = 'absent', excused_at, NULL)`,
                 [student_id, section_id, date, status, tardyPassId]
             );
 
@@ -530,6 +531,7 @@ router.get('/admin/attendance/summary', requireStaff, async (req, res) => {
                         student_id: s.student_id, first_name: s.first_name, last_name: s.last_name, section_id: s.section_id,
                         date, form_at: form ? form.submitted_at : null,
                         status: byStudent[s.student_id]?.status || null,
+                        excused: !!byStudent[s.student_id]?.excused_at,
                         scanned_at: byStudent[s.student_id]?.scanned_at || null,
                         tardy_form: form ? {
                             reason: form.reason, had_pass: form.had_pass, notes: form.notes, submitted_at: form.submitted_at,
@@ -583,18 +585,19 @@ router.get('/admin/attendance/history', requireStaff, async (req, res) => {
             for (const section of sections) {
                 const roster = await getEnrolledStudents(connection, section);
                 const [rows] = await connection.execute(
-                    `SELECT a.student_id, DATE_FORMAT(a.date, '%Y-%m-%d') AS d, a.status, s.first_name, s.last_name
+                    `SELECT a.student_id, DATE_FORMAT(a.date, '%Y-%m-%d') AS d, a.status, a.excused_at IS NOT NULL AS excused, s.first_name, s.last_name
                      FROM attendance a LEFT JOIN students s ON s.student_id = a.student_id
                      WHERE a.section_id = ? AND a.date BETWEEN ? AND ?`,
                     [section, from, to]);
                 const dates = [...new Set(rows.map(r => r.d))].sort();
                 const students = new Map();
                 roster.forEach(r => students.set(String(r.student_id), {
-                    student_id: String(r.student_id), first_name: r.first_name || '', last_name: r.last_name || '', enrolled: true, marks: {} }));
+                    student_id: String(r.student_id), first_name: r.first_name || '', last_name: r.last_name || '', enrolled: true, marks: {}, excused: [] }));
                 rows.forEach(r => {
                     const id = String(r.student_id);
-                    if (!students.has(id)) students.set(id, { student_id: id, first_name: r.first_name || '', last_name: r.last_name || `#${id}`, enrolled: false, marks: {} });
+                    if (!students.has(id)) students.set(id, { student_id: id, first_name: r.first_name || '', last_name: r.last_name || `#${id}`, enrolled: false, marks: {}, excused: [] });
                     students.get(id).marks[r.d] = r.status;
+                    if (r.status === 'absent' && Number(r.excused)) students.get(id).excused.push(r.d);
                 });
                 const list = [...students.values()].map(st => {
                     const vals = Object.values(st.marks);

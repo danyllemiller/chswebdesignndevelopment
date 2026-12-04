@@ -79,6 +79,7 @@ router.use('/', require('./routes/survey'));
 router.use('/', require('./routes/interviews'));
 router.use('/', require('./routes/helpRequests'));
 router.use('/', require('./routes/needsGrading'));
+router.use('/', require('./routes/jobStatus'));
 router.use('/', require('./routes/practicum'));
 router.use('/', require('./routes/gitLab'));
 router.use('/', require('./routes/fixCode'));

@@ -970,3 +970,4 @@ router.post('/admin/inject-timesheets', async (req, res) => {
 router.clearDayTypesCache = () => { dayTypesCache = null; };
 
 module.exports = router;
+module.exports.periodToCourseKeyServer = periodToCourseKeyServer;

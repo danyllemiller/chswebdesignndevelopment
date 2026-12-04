@@ -61,6 +61,21 @@ async function clearStatus(studentId) {
     }
 }
 
+// "Called in (excused)" (teacher 2026-12-02): a parent excused the absence in
+// IC, so it isn't a no-call/no-show, and that day's clock-in is excused too
+// (server/lib/jobStatus.js). Clicking it again takes the excuse back off.
+async function toggleExcused(studentId, excused) {
+    try {
+        await apiFetch('/api/admin/attendance/excuse', {
+            method: 'POST',
+            body: JSON.stringify({ student_id: studentId, section_id: periodSelect.value, date: dateInput.value, excused })
+        });
+        loadReport();
+    } catch (e) {
+        alert('Could not save: ' + e.message);
+    }
+}
+
 function showFormModal(studentId) {
     const row = currentRows.find(r => r.student_id === studentId);
     const form = row?.tardy_form;
@@ -114,8 +129,9 @@ async function loadReport() {
             return;
         }
         reportBody.innerHTML = rows.map(r => {
-            const statusClass = r.status ? `status-${r.status}` : 'status-none';
-            const statusText = r.status ? r.status[0].toUpperCase() + r.status.slice(1) : 'Not marked';
+            const excused = r.status === 'absent' && r.excused;
+            const statusClass = excused ? 'status-excused' : r.status ? `status-${r.status}` : 'status-none';
+            const statusText = excused ? 'Absent (called in)' : r.status ? r.status[0].toUpperCase() + r.status.slice(1) : 'Not marked';
             // A tardy shows when the late pass was filled out and how late that was; over 15 min = extended (IC)
             const t = d => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
             const time = r.status === 'tardy' && r.late_at
@@ -129,11 +145,15 @@ async function loadReport() {
                 <td><span class="status-badge ${statusClass}">${statusText}</span></td>
                 <td>${time}</td>
                 <td>${formBtn}</td>
-                <td>${fixButtonsHtml(r.student_id, r.status)}</td>
+                <td>${fixButtonsHtml(r.student_id, r.status)}${r.status === 'absent'
+                    ? ` <button type="button" class="btn btn-sm ${excused ? 'btn-info text-white' : 'btn-outline-info'} excuse-btn" data-student-id="${r.student_id}" data-excused="${excused ? '1' : ''}" title="${excused ? 'Click to take the excuse back off' : 'A parent called and it is excused in IC: not a no-call/no-show, and the clock-in is excused'}">${excused ? '<i class="fas fa-check me-1"></i>Called in' : 'Called in (excused)'}</button>` : ''}</td>
             </tr>`;
         }).join('');
         reportBody.querySelectorAll('.fix-btn').forEach(btn => {
             btn.addEventListener('click', () => btn.dataset.clear ? clearStatus(btn.dataset.studentId) : correctStatus(btn.dataset.studentId, btn.dataset.status));
+        });
+        reportBody.querySelectorAll('.excuse-btn').forEach(btn => {
+            btn.addEventListener('click', () => toggleExcused(btn.dataset.studentId, !btn.dataset.excused));
         });
         reportBody.querySelectorAll('.view-form-btn').forEach(btn => {
             btn.addEventListener('click', () => showFormModal(btn.dataset.studentId));

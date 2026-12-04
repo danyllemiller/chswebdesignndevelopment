@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { withConnection } = require('../db');
+const { checkRehires } = require('../lib/jobStatus');
 const { resolveCourseId, getCurrentSchoolYear, requireSelfOrStaff, timeToMinutes } = require('../helpers');
 const { computeStudentGrade } = require('../gradeCalc');
 const accommodations = require('../lib/accommodations');
@@ -767,7 +768,13 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
             generated++;
         }
 
-        return { runId, generated };
+        // A student fired for no-call/no-shows gets the old title back after
+        // one clean pay period (server/lib/jobStatus.js). Never blocks payroll.
+        let rehired = [];
+        try { rehired = await checkRehires(connection, { period_start, period_end }); }
+        catch (e) { console.error('[payroll] rehire check failed', e); }
+
+        return { runId, generated, rehired };
     });
 }
 

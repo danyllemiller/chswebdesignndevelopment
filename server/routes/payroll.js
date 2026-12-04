@@ -216,3 +216,4 @@ router.post('/admin/update-student-role', async (req, res) => {
 });
 
 module.exports = router;
+module.exports.PAID_COURSE_IDS = PAID_COURSE_IDS;
