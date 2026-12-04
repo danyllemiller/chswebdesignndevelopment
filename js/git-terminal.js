@@ -924,15 +924,7 @@ function checks() {
     const readme = rTree['README.md'] || '';
     // the hidden <!-- YOUR PART ... ______ --> note may stay (Ch 11 page, Milestone 4 Step 4)
     const hostSec = (readme.split(/^## Hosting Recommendation/m)[1] || '').split(/^## /m)[0].replace(/<!--[\s\S]*?-->/g, '');
-    const starter = new Set(['YOUR-TURN.txt', 'assets/logo.svg', 'css/style.css', 'index.html', 'js/main.js', 'README.md']);
-    const extra = Object.keys(rTree).filter(p => !starter.has(p));
-    const goodName = p => /^[a-z0-9][a-z0-9-]*(\.[a-z0-9]+)+$/.test(p.split('/').pop());
-    const rightFolder = p => /\.html?$/i.test(p) ? !p.includes('/') : /\.css$/i.test(p) ? p.startsWith('css/') : /\.js$/i.test(p) ? p.startsWith('js/') : /\.(png|jpe?g|gif|svg|webp)$/i.test(p) ? p.startsWith('assets/') : true;
-    const peer = getNode(desk + '/peer-review');
-    const peerRepo = peer && peer.c['.git'] && peer.c['.git'].repo;
-    const peerUrl = peerRepo && peerRepo.remotes.origin, pm = peerUrl && GH_RE.exec(peerUrl);
-    const finalized = rHead && (() => { let i = rHead; while (i && remote.commits[i]) { if (/finalized portfolio v1/i.test(remote.commits[i].msg)) return true; i = remote.commits[i].parent; } return false; })();
-    return [
+    const ms = [
         { group: 'Milestone 1 · Agency File Architecture', items: [
             ['portfolio-repo is on the Desktop', !!pr],
             ['It has index.html, css/style.css, and assets/logo.svg', has('index.html') && has('css/style.css') && has('assets/logo.svg')],
@@ -951,14 +943,12 @@ function checks() {
         { group: 'Milestone 4 · Client Infrastructure Proposal', items: [
             ['README.md is pushed', !!rTree['README.md']],
             ['It still has the ## Hosting Recommendation heading', /^## Hosting Recommendation/m.test(readme)],
-            ['All 3 blanks are filled in (no ______ left)', !!hostSec && !/_{3,}/.test(hostSec)]] },
-        { group: 'Project · The Agency Codebase Sync', items: [
-            ['3 or more of your own files are pushed', extra.length >= 3],
-            ['Every file name is lowercase with dashes, no spaces', extra.length >= 1 && extra.every(goodName)],
-            ['Every file is in the right folder', extra.length >= 1 && extra.every(rightFolder)],
-            ['A commit says "Finalized Portfolio V1"', !!finalized],
-            ["Part B: you cloned a classmate's repo into peer-review", !!(pm && pm[1].toLowerCase() !== S.gh.user)]] }
+            ['All 3 blanks are filled in (no ______ left)', !!hostSec && !/_{3,}/.test(hostSec)]] }
     ];
+    // The project IS the finished Milestones 1-4 (teacher 12/4/2026): no new files, no peer clone.
+    const allDone = ms.every(g => g.items.every(([, ok]) => ok));
+    return ms.concat([{ group: 'Project · The Agency Codebase Sync', items: [
+            ['Milestones 1–4 above are all checked: your project is done', allDone]] }]);
 }
 function renderChecks() {
     const box = $('#gt-checks'); if (!box) return;
