@@ -491,7 +491,11 @@ function checkAutoPopup() {
 // primary section, so a dual-enrolled student sees the question for the
 // class actually happening right now, not always their primary one.
 function getCourseKey() {
-    return periodToCourseKey(currentPeriod || studentData.section_id) || 'CS';
+    // Demo visitor logins sit in DEMO-A1/DEMO-B2/DEMO-A3 (teacher 12/3), which no course map
+    // knows, so they fell back to 'CS' and the WD2 demo got a CS chapter question on 12/3
+    // instead of the Workplace Readiness one. A demo section asks what its real class asks.
+    const period = String(currentPeriod || studentData.section_id || '').replace(/^DEMO-/i, '');
+    return periodToCourseKey(period) || 'CS';
 }
 
 // ==============================================================================
