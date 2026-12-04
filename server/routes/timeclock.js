@@ -971,3 +971,8 @@ router.clearDayTypesCache = () => { dayTypesCache = null; };
 
 module.exports = router;
 module.exports.periodToCourseKeyServer = periodToCourseKeyServer;
+// Payroll's on-time bonus judges each shift against the same bell times
+// (server/routes/paystubs.js computePayrollForPeriod).
+module.exports.getDayTypes = getDayTypes;
+module.exports.getBellStartTime = getBellStartTime;
+module.exports.getBellEndTime = getBellEndTime;

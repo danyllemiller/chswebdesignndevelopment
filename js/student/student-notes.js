@@ -58,6 +58,12 @@ let currentStudentData = null;
 let allNotes = [];
 let activeNoteId = null;
 let autoSaveTimer = null;
+// Autosave state (see the Autosave section below).
+const AUTOSAVE_MS = 2000;
+let editorSeq = 0;            // bumps whenever the editor shows a different entry
+let dirty = false;            // the editor has changes the server doesn't have
+let saveQueue = Promise.resolve();
+const idForSeq = new Map();   // editorSeq -> the id the server gave that entry
 
 const LAST_CHAPTER_KEY = 'notebookLastChapter';
 
@@ -299,6 +305,9 @@ function hideEmptyState() {
 }
 
 window.prepareNewNote = function() {
+    if (!leaveEditorOk()) return;
+    editorSeq++;
+    setSaveStatus('Type a title, then your notes. It saves on its own.');
     activeNoteId = null;
     if (dom.form) dom.form.reset();
     if (dom.content) dom.content.value = `<h2></h2><p>Start writing your notes here...</p>`;
@@ -402,6 +411,7 @@ async function fetchNotes(autoOpenMostRecent = false) {
 
 window.syncFromIframe = function(htmlContent) {
     if (dom.content) {
+        if (htmlContent === dom.content.value) return;
         dom.content.value = htmlContent;
         extractAutoTitle(htmlContent, dom.title, 'New Entry Title');
         triggerAutoSave();
@@ -455,63 +465,180 @@ if (dom.title) {
     });
 }
 
-async function saveNoteData() {
-    const userId = getActiveUserId();
-    if (!userId) {
-        alert("Still connecting your account. Please wait a moment and try Save again.");
-        return false;
-    }
+// ---------- Autosave ----------
+// Entries save on their own about 2 seconds after typing stops (site report
+// #6, 2026-12-01: the page said "Autosave status: Ready" and "saved
+// automatically", but autosave had been switched off since the start, so an
+// entry typed without clicking Save was gone after a refresh). Saves run one
+// at a time and a new entry's later saves reuse the id its first save got, so
+// typing never makes duplicate rows (the old "write storm" worry). A brand-new
+// entry still needs its own title first, the same rule as the Save button.
+// (Its state lives up top with autoSaveTimer: the page's start-up code runs
+// before this point, so it must already exist.)
 
-    const titleVal = (dom.title?.value || "").trim();
-    if (!titleVal) {
-        showTitleTooltip("Please enter a title before saving.");
-        return false;
-    }
+function setSaveStatus(text, cls) {
+    const el = document.getElementById('notes-save-status');
+    if (el) { el.textContent = text; el.className = 'fw-bold ' + (cls || 'text-muted'); }
+}
+function isPlaceholderTitle(t) { return t === 'New Entry Title' || t.startsWith('Note: '); }
+function savedAt() { return `Saved ✓ ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`; }
 
-    const isPlaceholderTitle = titleVal === "New Entry Title" || titleVal.startsWith("Note: ");
-    if (!activeNoteId && isPlaceholderTitle) {
-        showTitleTooltip("Give this note an original title before saving.");
-        return false;
-    }
-
-    const selectedChapter = getCurrentChapterSelection();
-    currentChapterTab = selectedChapter;
-
-    const payload = {
+function snapshotEditor() {
+    return {
+        seq: editorSeq,
         id: activeNoteId || null,
-        student_id: userId,
-        chapter_id: chapterIdFromLabel(selectedChapter),
-        title: titleVal,
-        category: document.getElementById('note-category')?.value || "Notes",
-        content: dom.content ? dom.content.value : ""
+        student_id: getActiveUserId(),
+        chapter_id: chapterIdFromLabel(getCurrentChapterSelection()),
+        title: (dom.title?.value || '').trim(),
+        category: document.getElementById('note-category')?.value || 'Notes',
+        content: dom.content ? dom.content.value : ''
     };
+}
+function snapshotProblem(snap) {
+    if (!snap.student_id) return 'Still connecting your account…';
+    if (!snap.title) return 'Not saved yet: type a title above.';
+    if (!snap.id && !idForSeq.get(snap.seq) && isPlaceholderTitle(snap.title)) return 'Not saved yet: give this entry its own title above.';
+    return null;
+}
+function payloadOf(snap) {
+    return {
+        id: snap.id || idForSeq.get(snap.seq) || null, student_id: snap.student_id, chapter_id: snap.chapter_id,
+        title: snap.title, category: snap.category, content: snap.content
+    };
+}
 
-    const response = await fetch('/api/student/notebook/save', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+// The sidebar list, updated in place (no reload, which could blank the editor).
+function upsertLocalNote(snap, id) {
+    const fields = { title: snap.title, category: snap.category, content: snap.content, timestamp: Date.now(), chapter: chapterLabelFromId(snap.chapter_id) };
+    const note = allNotes.find(n => n.id === id);
+    if (note) Object.assign(note, fields);
+    else if (snap.chapter_id === chapterIdFromLabel(currentChapterTab)) allNotes.unshift({ id, ...fields });
+    else return;
+    allNotes.sort((a, b) => b.timestamp - a.timestamp);
+    renderNoteList();
+}
+
+function queueSave(snap) {
+    const run = saveQueue.then(async () => {
+        const body = payloadOf(snap);
+        const response = await fetch('/api/student/notebook/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+        if (!response.ok) {
+            const err = new Error(`Save failed with status ${response.status}`);
+            err.status = response.status;
+            throw err;
+        }
+        const result = await response.json();
+        const id = String(result?.id || body.id || '');
+        if (!id) return null;
+        idForSeq.set(snap.seq, id);
+        if (snap.seq === editorSeq && !activeNoteId) activeNoteId = id;
+        upsertLocalNote(snap, id);
+        return id;
     });
+    saveQueue = run.catch(() => {}); // one failed save doesn't block the next
+    return run;
+}
 
-    if (!response.ok) {
-        const err = new Error(`Save failed with status ${response.status}`);
-        err.status = response.status;
-        throw err;
+function saveErrorText(err) {
+    return err?.status === 401
+        ? 'NOT saved: your login expired. Copy your note (Ctrl+A, Ctrl+C), log out and back in, then paste it back.'
+        : 'NOT saved: check your connection. It tries again when you type, or click Save.';
+}
+
+async function autoSaveNow() {
+    if (!dirty) return;
+    const snap = snapshotEditor();
+    const problem = snapshotProblem(snap);
+    if (problem) { setSaveStatus(problem, 'text-danger'); return; }
+    dirty = false;
+    setSaveStatus('Saving…');
+    try {
+        await queueSave(snap);
+        if (snap.seq === editorSeq && !dirty) setSaveStatus(savedAt(), 'text-success');
+    } catch (err) {
+        if (snap.seq === editorSeq) { dirty = true; setSaveStatus(saveErrorText(err), 'text-danger'); }
+        logNotesError('autosave', err);
     }
-
-    const result = await response.json();
-    if (result?.id) activeNoteId = String(result.id);
-
-    await fetchNotes();
-    hideEmptyState();
-    return true;
 }
 
 function triggerAutoSave() {
+    dirty = true;
     if (autoSaveTimer) clearTimeout(autoSaveTimer);
-    autoSaveTimer = setTimeout(() => {
-        // Autosave intentionally disabled to avoid accidental write storms.
-        // Manual save via Save button is authoritative.
-    }, 1500);
+    const problem = snapshotProblem(snapshotEditor());
+    setSaveStatus(problem || 'Saving…', problem ? 'text-danger' : 'text-muted');
+    autoSaveTimer = setTimeout(() => { autoSaveTimer = null; autoSaveNow(); }, AUTOSAVE_MS);
+}
+
+// Before the editor shows something else (another entry, a new one, another
+// chapter): save what's there now. Returns false if the student would lose an
+// entry that can't be saved (no title) and chose to keep it open.
+function leaveEditorOk() {
+    if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
+    if (!dirty) return true;
+    const snap = snapshotEditor();
+    if (snapshotProblem(snap)) {
+        if (!confirm('This entry has no title yet, so it isn\'t saved.\n\nOK = throw it away\nCancel = stay and give it a title')) return false;
+        dirty = false;
+        return true;
+    }
+    dirty = false;
+    queueSave(snap).catch(err => { logNotesError('save before switching', err); alert('Your last changes could not be saved. Check your connection.'); });
+    return true;
+}
+
+// Closing the tab or refreshing: send the last changes on the way out, or ask
+// first when they can't be saved (no title yet).
+window.addEventListener('beforeunload', (e) => {
+    if (!dirty) return;
+    const snap = snapshotEditor();
+    if (!snapshotProblem(snap) && navigator.sendBeacon) {
+        navigator.sendBeacon('/api/student/notebook/save', new Blob([JSON.stringify(payloadOf(snap))], { type: 'application/json' }));
+        return;
+    }
+    e.preventDefault();
+    e.returnValue = '';
+});
+// A Chromebook lid closing or switching tabs: save right away.
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && dirty) {
+        if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
+        autoSaveNow();
+    }
+});
+
+// The Save button: same path as autosave, with the title rules spelled out.
+async function saveNoteData() {
+    if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
+    const snap = snapshotEditor();
+    if (!snap.student_id) {
+        alert("Still connecting your account. Please wait a moment and try Save again.");
+        return false;
+    }
+    if (!snap.title) {
+        showTitleTooltip("Please enter a title before saving.");
+        return false;
+    }
+    if (!snap.id && !idForSeq.get(snap.seq) && isPlaceholderTitle(snap.title)) {
+        showTitleTooltip("Give this note an original title before saving.");
+        return false;
+    }
+    currentChapterTab = getCurrentChapterSelection();
+    dirty = false;
+    setSaveStatus('Saving…');
+    try {
+        await queueSave(snap);
+    } catch (err) {
+        dirty = true;
+        setSaveStatus(saveErrorText(err), 'text-danger');
+        throw err;
+    }
+    hideEmptyState();
+    if (snap.seq === editorSeq && !dirty) setSaveStatus(savedAt(), 'text-success');
+    return true;
 }
 
 function setupToolbars() {
@@ -578,11 +705,17 @@ function setupToolbars() {
                         body: JSON.stringify({ id: activeNoteId, student_id: userId })
                     });
                     if (!response.ok) throw new Error(`Delete failed with status ${response.status}`);
+                    if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
+                    dirty = false;
+                    editorSeq++;
                     activeNoteId = null;
                     await fetchNotes();
                     showEmptyState();
                 }
             } else if (confirm("Discard this new unsaved note?")) {
+                if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
+                dirty = false;
+                editorSeq++;
                 activeNoteId = null;
                 showEmptyState();
             }
@@ -821,6 +954,8 @@ function setupTemplatesAndHTML() {
 };
 
 function openNote(note) {
+    if (note.id !== activeNoteId && !leaveEditorOk()) return;
+    if (note.id !== activeNoteId) { editorSeq++; setSaveStatus('Saved ✓', 'text-success'); }
     activeNoteId = note.id;
     if (dom.title) dom.title.value = note.title;
     if (dom.content) dom.content.value = note.content;
@@ -835,6 +970,8 @@ function openNote(note) {
 
 document.body.addEventListener('click', async (e) => {
     if (e.target.classList.contains('chapter-tab-btn')) {
+        if (!leaveEditorOk()) { e.stopImmediatePropagation(); return; }
+        editorSeq++;
         document.querySelectorAll('.chapter-tab-btn').forEach(b => b.classList.remove('active'));
         e.target.classList.add('active');
         currentChapterTab = e.target.dataset.chapter || e.target.textContent.trim();
@@ -865,6 +1002,9 @@ document.body.addEventListener('click', async (e) => {
             if (!response.ok) throw new Error(`Delete failed with status ${response.status}`);
 
             if (activeNoteId === noteId) {
+                if (autoSaveTimer) { clearTimeout(autoSaveTimer); autoSaveTimer = null; }
+                dirty = false;
+                editorSeq++;
                 activeNoteId = null;
                 showEmptyState();
             }

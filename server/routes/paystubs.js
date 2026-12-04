@@ -234,6 +234,48 @@ function resolveRoleForDate(historyRows, dateStr) {
 // student -- a mid-period role change (e.g. promoted from Intern to Web
 // Developer partway through a pay period) correctly pays the old rate for
 // shifts before the change and the new rate after, in the same run.
+// On-time bonus: $5 for clocking in on time and $5 for staying until the end
+// of class. It used to be counted from timesheets.in_answer/out_answer ===
+// 'On Time', but those columns hold the clock-in question's ANSWER now, so
+// every run since August paid $0 in bonuses (teacher 2026-12-04: fix it).
+// Judged from the real clock times against the bell schedule instead, the
+// same rule the admin Payroll page shows (js/admin/payroll.js
+// calcClockInStatus/calcClockOutStatus):
+//   in:  any time up to 5 minutes after the bell (early counts)
+//   out: 5 minutes before the bell or later -- but not an AUTO clock-out,
+//        which is the system filling in for a student who never clocked out.
+// A day with no bell time resolved (summer, a period not on the schedule)
+// gets the benefit of the doubt, as the admin page does.
+async function makeBonusCounter(connection, shifts) {
+    const { getDayTypes, getBellStartTime, getBellEndTime } = require('./timeclock');
+    const dayTypes = await getDayTypes(connection);
+    const bells = new Map();
+    const keyOf = (t) => {
+        const date = t.date instanceof Date ? formatDbDate(t.date) : String(t.date).split('T')[0];
+        const period = String(t.section_id || '').replace(/^(AS|DEMO)-/i, '').toUpperCase();
+        return { key: `${date}|${period}`, date, period };
+    };
+    const toMin = v => { if (!v) return null; const [h, m] = String(v).split(':').map(Number); return h * 60 + m; };
+    for (const t of shifts) {
+        const { key, date, period } = keyOf(t);
+        if (!bells.has(key)) {
+            bells.set(key, {
+                start: toMin(await getBellStartTime(connection, dayTypes, date, period)),
+                end: toMin(await getBellEndTime(connection, dayTypes, date, period))
+            });
+        }
+    }
+    return (t) => {
+        const bell = bells.get(keyOf(t).key) || { start: null, end: null };
+        const inMin = timeToMinutes(t.clock_in);
+        const outMin = timeToMinutes(t.clock_out);
+        let n = 0;
+        if (inMin !== null && (bell.start === null || Math.floor(inMin) <= bell.start + 5)) n++;
+        if (outMin !== null && !t.auto_clocked_out && (bell.end === null || Math.floor(outMin) >= bell.end - 5)) n++;
+        return n;
+    };
+}
+
 async function computePayrollForPeriod(connection, { period_start, period_end, course_ids, ownRunId }) {
     // Same current-year + not-archived scoping as the tardy tracker
     // (server/routes/tardy.js) -- this query had neither, so a payroll run
@@ -312,6 +354,7 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
     });
 
     const historyByStudent = await getRoleHistoryByStudent(connection, students.map(s => s.student_id));
+    const bonusFor = await makeBonusCounter(connection, relevantTimesheets);
 
     const studentIds = students.map(s => s.student_id);
     let tardyMap = {};
@@ -360,8 +403,7 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
                 const mins = outMin - inMin;
                 if (mins > 0) buckets.get(role.role_id).mins += mins;
             }
-            if (t.in_answer === 'On Time') bonusCount++;
-            if (t.out_answer === 'On Time') bonusCount++;
+            bonusCount += bonusFor(t);
         }
 
         const earningsLines = [...buckets.values()]
@@ -823,3 +865,4 @@ router.post('/admin/payroll/mark-printed', async (req, res) => {
 module.exports = router;
 module.exports.runPayroll = runPayroll;
 module.exports.computePayrollForPeriod = computePayrollForPeriod;
+module.exports.makeBonusCounter = makeBonusCounter;

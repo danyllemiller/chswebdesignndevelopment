@@ -309,7 +309,17 @@ async function buildPayrollUI(student_id) {
         const result = await apiFetch(`/api/payroll/timesheets?student_id=${student_id}`);
         let periodsMap = {};
         
-        result.timesheets.forEach(data => {
+        // Only shifts payroll actually pays (Web Design / AS classes). A
+        // dual-enrolled student's CS shifts used to count here at their Web
+        // Design rate, so the estimate came out about double the real paycheck
+        // (site report #2, 2026-11-16). student/paystubs.html had this fix
+        // since 11/3; this page didn't.
+        const paidShifts = (result.timesheets || []).filter(t => t.paid !== false);
+        if (paidShifts.length < (result.timesheets || []).length) {
+            document.getElementById('totalPayDisplay')?.insertAdjacentHTML('afterend',
+                '<div class="small text-muted mt-1">Web Design class time only. Computer Science shifts aren\'t paid.</div>');
+        }
+        paidShifts.forEach(data => {
             const pp = getPayPeriodForDate(data.date);
             if (!periodsMap[pp.id]) {
                 periodsMap[pp.id] = { info: pp, shifts: [], totals: { mins: 0, gross: 0, bonusCount: 0 } };
@@ -324,7 +334,10 @@ async function buildPayrollUI(student_id) {
             // shift with no duration yet (still clocked in, or a data gap)
             // stays null rather than being coerced into a fake 0.
             const dur = data.duration_minutes;
-            const bonus = (data.in_answer === "On Time" ? 1 : 0) + (data.out_answer === "On Time" ? 1 : 0);
+            // Counted by the server with the paycheck's own rule (in by 5 min
+            // after the bell, out no earlier than 5 min before the end, not an
+            // auto clock-out). in_answer/out_answer hold question answers now.
+            const bonus = Number(data.bonus) || 0;
             const gross = (dur !== null ? dur / 60 * currentRate : 0) + (bonus * ON_TIME_BONUS);
 
             data.calcMins = dur;

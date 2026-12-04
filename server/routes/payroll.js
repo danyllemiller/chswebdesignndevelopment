@@ -81,13 +81,18 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
         // paid: whether payroll pays this shift (its class is Web Design 1, Web Design 2 or AS). A
         // dual-enrolled student's CS shifts aren't paid, and the student's page used to count them
         // into the estimated paycheck, so the real one came out lower than the estimate.
-        const { rows, paidSections } = await withConnection(async (connection) => {
+        // bonus: on-time bonuses this shift earns (0-2), by the same rule the
+        // real paycheck uses (paystubs.js makeBonusCounter), so My Paycheck's
+        // estimate matches what payroll pays (teacher 2026-12-04).
+        const { rows, paidSections, bonusFor } = await withConnection(async (connection) => {
             const [rows] = await connection.execute('SELECT * FROM timesheets WHERE student_id = ?', [student_id]);
             const paidSections = new Set();
             for (const sec of new Set(rows.map(r => r.section_id || ''))) {
                 if (PAID_COURSE_IDS.has(await resolveCourseId(connection, sec))) paidSections.add(sec);
             }
-            return { rows, paidSections };
+            const { makeBonusCounter } = require('./paystubs');
+            const bonusFor = await makeBonusCounter(connection, rows);
+            return { rows, paidSections, bonusFor };
         });
 
         const timesheets = rows.map(row => {
@@ -106,7 +111,8 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
                 clock_in_display: formatTimeOfDay(row.clock_in),
                 clock_out_display: formatTimeOfDay(row.clock_out),
                 duration_minutes: (inMin !== null && outMin !== null) ? Math.round(outMin - inMin) : null,
-                paid: paidSections.has(row.section_id || '')
+                paid: paidSections.has(row.section_id || ''),
+                bonus: bonusFor(row)
             };
         });
         res.json({ timesheets });

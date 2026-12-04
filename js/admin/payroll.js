@@ -685,7 +685,7 @@ async function loadTimesheets(filteredStudents) {
                     let shiftBonusCount = 0;
 
                     if (ts.statusIn === "On Time" || ts.statusIn === "Overtime") shiftBonusCount++;
-                    if (ts.statusOut === "On Time" || ts.statusOut === "Overtime") shiftBonusCount++;
+                    if (!ts.autoClockedOut && (ts.statusOut === "On Time" || ts.statusOut === "Overtime")) shiftBonusCount++;
 
                     if (ts.clockInTime) {
                         shiftMins = ts.clockOutTime
@@ -799,7 +799,7 @@ async function loadTimesheets(filteredStudents) {
             if (ts) {
                 let shiftBonusCount = 0;
                 if (ts.statusIn === "On Time" || ts.statusIn === "Overtime") shiftBonusCount++;
-                if (ts.statusOut === "On Time" || ts.statusOut === "Overtime") shiftBonusCount++;
+                if (!ts.autoClockedOut && (ts.statusOut === "On Time" || ts.statusOut === "Overtime")) shiftBonusCount++;
 
                 if (ts.clockInTime) {
                     durationMins = ts.clockOutTime
@@ -1007,7 +1007,7 @@ async function viewStudentHistory(studentId) {
                 let shiftBonusCount = 0;
 
                 if (ts.statusIn === "On Time" || ts.statusIn === "Overtime") shiftBonusCount++;
-                if (ts.statusOut === "On Time" || ts.statusOut === "Overtime") shiftBonusCount++;
+                if (!ts.autoClockedOut && (ts.statusOut === "On Time" || ts.statusOut === "Overtime")) shiftBonusCount++;
 
                 if (ts.clockInTime) {
                     durationMins = ts.clockOutTime
@@ -1268,7 +1268,7 @@ async function generateW2Forms() {
             let shiftMins = 0;
             let bonuses = 0;
             if (ts.statusIn === "On Time" || ts.statusIn === "Overtime") bonuses++;
-            if (ts.statusOut === "On Time" || ts.statusOut === "Overtime") bonuses++;
+            if (!ts.autoClockedOut && (ts.statusOut === "On Time" || ts.statusOut === "Overtime")) bonuses++;
             if (ts.clockInTime) {
                 shiftMins = ts.clockOutTime
                     ? Math.round((ts.clockOutTime - ts.clockInTime) / 60000)
