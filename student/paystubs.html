@@ -235,13 +235,13 @@ let currentStudentName = '';
 let currentRole        = 'Web Developer';
 let currentRate        = 35.00;
 
-// One-time pay on this check (e.g. the 12/15 Christmas Bonus), called out on the card.
+// One-time pay on this check (e.g. the 12/15 Christmas Bonus, Aug 31 Back Pay), called out on the card.
 function extraNote(stub) {
   let lines = [];
   try { lines = typeof stub.extra_lines === 'string' ? JSON.parse(stub.extra_lines) : (stub.extra_lines || []); } catch { lines = []; }
   if (!Array.isArray(lines)) return '';
   return lines.map(l => `
-        <div class="alert alert-success py-1 px-2 small fw-bold mb-3"><i class="fas fa-gift me-1"></i>This check includes a ${escHtml(l.label)}: ${fmtMoney(l.amount)}</div>`).join('');
+        <div class="alert alert-success py-1 px-2 small fw-bold mb-3"><i class="fas fa-gift me-1"></i>This check includes your ${escHtml(l.label)}: ${fmtMoney(l.amount)}</div>`).join('');
 }
 
 // ── Render finalized paystub card ─────────────────────────────────
