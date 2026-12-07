@@ -108,3 +108,14 @@ legend.survey-item-legend {
 @media (prefers-reduced-motion: reduce) {
     .survey-scale-label, .survey-choice-label { transition: none; }
 }
+
+/* Optional info block under the intro (renderSurvey config.introHtml), e.g. the two pathways on
+   survey/wd-pathway-survey.html. */
+.survey-info { text-align: left; margin-top: 1rem; }
+.survey-paths { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+@media (max-width: 575px) { .survey-paths { grid-template-columns: 1fr; } }
+.survey-path { border: 2px solid var(--primary-color, #000099); border-radius: 10px; padding: .75rem 1rem; background: #fff; }
+.survey-path-name { font-size: 1.1rem; font-weight: 800; color: var(--primary-color, #000099); margin: 0 0 .4rem; }
+.survey-path ul { margin: 0; padding-left: 1.1rem; font-size: .95rem; }
+.survey-path li + li { margin-top: .25rem; }
+.survey-now { margin: .75rem 0 0; font-size: .95rem; color: #444; }

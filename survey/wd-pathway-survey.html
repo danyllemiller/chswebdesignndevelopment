@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Web Design Pathway Survey | CHS Web Design &amp; Development</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/fontawesome.min.css">
+  <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet"/>
+  <link href="/css/student-pages.css" rel="stylesheet"/>
+  <link href="/css/survey.css?v=2" rel="stylesheet"/>
+
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=30"></script>
+  <!-- No auth-guard.js on purpose: this form must work with no login at all. -->
+</head>
+<body class="bg-light">
+
+<div id="nav-placeholder"></div>
+
+<div class="container my-4" style="max-width: 900px;">
+  <div id="survey-root"></div>
+</div>
+
+<div id="footer-placeholder"></div>
+
+<script type="module">
+  import { renderSurvey } from '/js/survey-common.js?v=2';
+
+  renderSurvey({
+  "formId": "wdpathway",
+  "formKey": "wd_pathway",
+  "title": "Web Design Pathway Survey",
+  "intro": "The Web Design end-of-program (EOP) test is changing, and Ms. Miller has to pick one of two versions for our program. The one she picks shapes what next year's chapters focus on, so she wants to hear from you first. There are no right answers. It is anonymous, it is not graded, and nothing here changes your grade.",
+  "introHtml": "<div class=\"survey-paths\">\n  <div class=\"survey-path\">\n    <div class=\"survey-path-name\">Web Development</div>\n    <ul>\n      <li>Writing the code by hand: HTML, CSS, and JavaScript</li>\n      <li>Planning sites: sitemaps, wireframes, and who the site is for</li>\n    </ul>\n  </div>\n  <div class=\"survey-path\">\n    <div class=\"survey-path-name\">Business Web Page Design</div>\n    <ul>\n      <li>Visual design, plus WYSIWYG site builders (drag and drop, no code)</li>\n      <li>Image editing and animation for the web</li>\n    </ul>\n  </div>\n</div>\n<p class=\"survey-now\"><strong>What we do now:</strong> mostly coding sites by hand and planning them, plus design basics (layout, color, fonts, Figma mockups). We do very little image editing or animation.</p>",
+  "termOptions": [
+    "2026-27",
+    "2027-28"
+  ],
+  "term": "2026-27",
+  "termLabel": "School year",
+  "showPeriod": false,
+  "scaleMax": 5,
+  "parts": [
+    {
+      "key": "A",
+      "title": "About you",
+      "subtitle": "Two quick questions",
+      "items": [
+        {
+          "num": 1,
+          "type": "choice",
+          "text": "Which class are you in right now?",
+          "options": [
+            "Web Design 1",
+            "Web Design 2"
+          ]
+        },
+        {
+          "num": 2,
+          "type": "choice",
+          "text": "If your schedule allows, will you take Web Design 2?",
+          "options": [
+            "Yes",
+            "Maybe",
+            "No",
+            "I'm in Web Design 2 now",
+            "I graduate this year"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "B",
+      "title": "Development work",
+      "subtitle": "Hand-coding and site planning. Pick how much you agree.",
+      "items": [
+        {
+          "num": 3,
+          "type": "scale",
+          "text": "I enjoy writing HTML and CSS by hand."
+        },
+        {
+          "num": 4,
+          "type": "scale",
+          "text": "I enjoy (or would enjoy) using JavaScript to make pages do things."
+        },
+        {
+          "num": 5,
+          "type": "scale",
+          "text": "I like planning a site before I build it: sitemaps, wireframes, and who it's for."
+        },
+        {
+          "num": 6,
+          "type": "scale",
+          "text": "I like finding and fixing problems in my code."
+        },
+        {
+          "num": 7,
+          "type": "scale",
+          "text": "Knowing how to code websites by hand will be useful to me after high school."
+        }
+      ]
+    },
+    {
+      "key": "C",
+      "title": "Design work",
+      "subtitle": "Design, WYSIWYG builders, image editing, and animation. We haven't done some of these, so answer for what you think you would like.",
+      "items": [
+        {
+          "num": 8,
+          "type": "scale",
+          "text": "I enjoy the visual design part of a website: layout, color, and fonts."
+        },
+        {
+          "num": 9,
+          "type": "scale",
+          "text": "I would like to build sites with a drag-and-drop (WYSIWYG) builder, like Wix, Squarespace, or Google Sites."
+        },
+        {
+          "num": 10,
+          "type": "scale",
+          "text": "I would like to learn image editing: cropping, retouching, and combining photos in a program like Photoshop or Photopea."
+        },
+        {
+          "num": 11,
+          "type": "scale",
+          "text": "I would like to learn to make animations for the web, like animated graphics and banners."
+        },
+        {
+          "num": 12,
+          "type": "scale",
+          "text": "Knowing design, image editing, and animation will be useful to me after high school."
+        }
+      ]
+    },
+    {
+      "key": "D",
+      "title": "Next year",
+      "subtitle": "The big question",
+      "items": [
+        {
+          "num": 13,
+          "type": "choice",
+          "text": "Which pathway sounds more like what you want to learn?",
+          "options": [
+            "Web Development",
+            "Business Web Page Design",
+            "Both about the same",
+            "Not sure"
+          ]
+        },
+        {
+          "num": 14,
+          "type": "choice",
+          "text": "What should next year's chapters focus on?",
+          "options": [
+            "More coding and site planning",
+            "Keep the mix we have now",
+            "More design, image editing, and animation",
+            "Not sure"
+          ]
+        },
+        {
+          "num": 15,
+          "type": "choice",
+          "text": "Which version of the class would you be more likely to sign up for?",
+          "options": [
+            "A coding-focused class",
+            "A design-focused class",
+            "Either one",
+            "Neither one"
+          ]
+        },
+        {
+          "num": 16,
+          "type": "choice",
+          "text": "Which job sounds more interesting to you?",
+          "options": [
+            "Web developer (codes sites)",
+            "Web or graphic designer (designs the look)",
+            "A job that mixes both",
+            "Something else or not sure"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "E",
+      "title": "In your own words",
+      "subtitle": "Optional, but the most helpful part",
+      "items": [
+        {
+          "num": 17,
+          "type": "text",
+          "text": "What would you want MORE of in this class?"
+        },
+        {
+          "num": 18,
+          "type": "text",
+          "text": "What would you want LESS of in this class?"
+        },
+        {
+          "num": 19,
+          "type": "text",
+          "text": "Anything else that would help Ms. Miller decide?"
+        }
+      ]
+    }
+  ]
+});
+</script>
+
+</body>
+</html>

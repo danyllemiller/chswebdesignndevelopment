@@ -76,7 +76,9 @@ function renderPartHeader(part) {
 }
 
 // Renders the whole form into #survey-root. `config`:
-// { formId, formKey, title, intro, termOptions, termLabel, showPeriod, scaleMax (4 or 5),
+// { formId, formKey, title, intro, introHtml (optional extra info block, our own markup),
+//   termOptions, termLabel, term (optional: a fixed term -- the picker is hidden and preset),
+//   showPeriod, scaleMax (4 or 5),
 //   parts: [{key, title, subtitle, items: [{num, text, type, options, placeholder}]}] }
 export function renderSurvey(config) {
     const root = document.getElementById('survey-root');
@@ -88,6 +90,7 @@ export function renderSurvey(config) {
     const intro = el('div', { class: 'survey-intro' });
     intro.appendChild(el('h1', { class: 'gochi text-primary survey-title', text: config.title }));
     intro.appendChild(el('p', { class: 'survey-intro-text', text: config.intro }));
+    if (config.introHtml) intro.appendChild(el('div', { class: 'survey-info', html: config.introHtml }));
     intro.appendChild(el('div', { class: 'survey-anon-banner', role: 'note' },
         el('strong', { text: 'This form is anonymous and ungraded. Do not put your name on it.' })));
     root.appendChild(intro);
@@ -101,9 +104,11 @@ export function renderSurvey(config) {
             const sel = el('select', { id: 'survey-term', class: 'form-select', required: 'required' });
             sel.appendChild(el('option', { value: '', text: '— Select —' }));
             config.termOptions.forEach(t => sel.appendChild(el('option', { value: t, text: t })));
+            if (config.term) sel.value = config.term;
             return sel;
         })()
     ]);
+    if (config.term) termGroup.hidden = true;
     metaRow.appendChild(termGroup);
     if (config.showPeriod) {
         metaRow.appendChild(el('div', { class: 'survey-meta-field' }, [
@@ -144,11 +149,13 @@ export function renderSurvey(config) {
         document.getElementById('survey-thanks').hidden = false;
     }
 
-    document.getElementById('survey-term').addEventListener('change', () => {
+    const checkAlreadySubmitted = () => {
         try {
             if (localStorage.getItem(storageKey())) showThanks();
         } catch (e) { /* localStorage unavailable -- soft guard only, fine to skip */ }
-    });
+    };
+    document.getElementById('survey-term').addEventListener('change', checkAlreadySubmitted);
+    if (config.term) checkAlreadySubmitted();
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();

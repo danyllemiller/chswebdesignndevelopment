@@ -124,11 +124,39 @@ const WD_SEMESTER_ITEMS = {
     29: { part: 'F', type: 'text' }
 };
 
+// Web Design pathway survey (teacher 12/7/2026): the WD end-of-program test is changing and she has
+// to pick Web Development (hand-coding, site planning) or Business Web Page Design (design, WYSIWYG
+// builders, image editing, animation). Part B = development work, Part C = design work, five items
+// each, so the two part averages compare straight across. Page: survey/wd-pathway-survey.html.
+// `label` is a short name the admin results page and CSV show next to the item number.
+const WD_PATHWAY_ITEMS = {
+    1: { part: 'A', type: 'choice', label: 'Class', options: ['Web Design 1', 'Web Design 2'] },
+    2: { part: 'A', type: 'choice', label: 'Will take Web Design 2', options: ['Yes', 'Maybe', 'No', 'I\'m in Web Design 2 now', 'I graduate this year'] },
+    3: { part: 'B', type: 'scale', label: 'Enjoy HTML/CSS by hand' },
+    4: { part: 'B', type: 'scale', label: 'Enjoy JavaScript' },
+    5: { part: 'B', type: 'scale', label: 'Enjoy site planning' },
+    6: { part: 'B', type: 'scale', label: 'Enjoy fixing code' },
+    7: { part: 'B', type: 'scale', label: 'Coding useful after HS' },
+    8: { part: 'C', type: 'scale', label: 'Enjoy visual design' },
+    9: { part: 'C', type: 'scale', label: 'Want WYSIWYG builders' },
+    10: { part: 'C', type: 'scale', label: 'Want image editing' },
+    11: { part: 'C', type: 'scale', label: 'Want animation' },
+    12: { part: 'C', type: 'scale', label: 'Design useful after HS' },
+    13: { part: 'D', type: 'choice', label: 'Pathway that fits', options: ['Web Development', 'Business Web Page Design', 'Both about the same', 'Not sure'] },
+    14: { part: 'D', type: 'choice', label: 'Next year\'s chapters', options: ['More coding and site planning', 'Keep the mix we have now', 'More design, image editing, and animation', 'Not sure'] },
+    15: { part: 'D', type: 'choice', label: 'Would sign up for', options: ['A coding-focused class', 'A design-focused class', 'Either one', 'Neither one'] },
+    16: { part: 'D', type: 'choice', label: 'Job that sounds interesting', options: ['Web developer (codes sites)', 'Web or graphic designer (designs the look)', 'A job that mixes both', 'Something else or not sure'] },
+    17: { part: 'E', type: 'text', label: 'Want MORE of' },
+    18: { part: 'E', type: 'text', label: 'Want LESS of' },
+    19: { part: 'E', type: 'text', label: 'Anything else' }
+};
+
 const FORMS = {
     agency360: { items: AGENCY360_ITEMS, terms: ['Fall', 'Spring'] },
     cs_course_review: { items: CS_COURSE_REVIEW_ITEMS, terms: ['Midpoint', 'End of term'] },
     cs_semester_eval: { items: CS_SEMESTER_ITEMS, terms: ['Fall semester', 'Spring semester'], scaleMax: 5 },
-    wd_semester_eval: { items: WD_SEMESTER_ITEMS, terms: ['Fall semester', 'Spring semester'], scaleMax: 5 }
+    wd_semester_eval: { items: WD_SEMESTER_ITEMS, terms: ['Fall semester', 'Spring semester'], scaleMax: 5 },
+    wd_pathway: { items: WD_PATHWAY_ITEMS, terms: ['2026-27', '2027-28'], scaleMax: 5 }
 };
 
 async function ensureTables(connection) {
@@ -236,6 +264,7 @@ function aggregate(items, rows) {
         } else {
             perItem[qNum] = { type: 'text', responses: values.filter(v => v && v.trim()) };
         }
+        if (item.label) perItem[qNum].label = item.label;
     });
     // Randomize every open-text list independently so item-to-item order
     // can't be cross-referenced to reassemble one student's full response.
@@ -285,7 +314,9 @@ router.get('/admin/survey/export', async (req, res) => {
             return res.json({ ready: false, count: rows.length, threshold: RESULTS_THRESHOLD });
         }
         const responses = rows.map(r => ({ ...JSON.parse(r.answers_json), period: r.period || '' }));
-        res.json({ ready: true, count: responses.length, responses });
+        const labels = {};
+        Object.entries(form.items).forEach(([qNum, item]) => { if (item.label) labels[qNum] = item.label; });
+        res.json({ ready: true, count: responses.length, responses, labels });
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to export survey results.' }); }
 });
 

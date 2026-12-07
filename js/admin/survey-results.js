@@ -9,12 +9,13 @@ const PART_TITLES = {
     agency360: { A: 'Helps them learn', B: 'Safe and supportive', C: 'Cares as individuals', D: 'Classroom systems', E: 'Program health', F: 'In their own words' },
     cs_course_review: { A: 'Helps them learn', B: 'Safe and supportive', C: 'Cares as individuals', D: 'Course systems', E: 'Course health', F: 'In their own words' },
     cs_semester_eval: { A: 'The content', B: 'The teaching', C: 'Was the teacher helpful?', D: 'Overall', E: 'In their own words' },
-    wd_semester_eval: { A: 'The content', B: 'The teaching', C: 'Was the teacher helpful?', D: 'Overall', E: 'Next year', F: 'In their own words' }
+    wd_semester_eval: { A: 'The content', B: 'The teaching', C: 'Was the teacher helpful?', D: 'Overall', E: 'Next year', F: 'In their own words' },
+    wd_pathway: { A: 'About them', B: 'Development work', C: 'Design work', D: 'Next year', E: 'In their own words' }
 };
 // Surveys scored 1-5 instead of 1-4 (shown as "avg x.xx / 5").
-const SCALE_MAX = { cs_semester_eval: 5, wd_semester_eval: 5 };
+const SCALE_MAX = { cs_semester_eval: 5, wd_semester_eval: 5, wd_pathway: 5 };
 
-const FORM_TERMS = { agency360: ['Fall', 'Spring'], cs_course_review: ['Midpoint', 'End of term'], cs_semester_eval: ['Fall semester', 'Spring semester'], wd_semester_eval: ['Fall semester', 'Spring semester'] };
+const FORM_TERMS = { agency360: ['Fall', 'Spring'], cs_course_review: ['Midpoint', 'End of term'], cs_semester_eval: ['Fall semester', 'Spring semester'], wd_semester_eval: ['Fall semester', 'Spring semester'], wd_pathway: ['2026-27', '2027-28'] };
 
 function csvEscape(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
 
@@ -67,7 +68,8 @@ async function loadSurveyResults() {
                     ? `<ul class="mb-0">${entry.responses.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`
                     : '<span class="text-muted">No responses.</span>';
             }
-            html += `<tr><td>${q}</td><td class="text-capitalize">${entry.type}</td><td>${resultHtml}</td></tr>`;
+            const qCell = entry.label ? `${q}. ${escapeHtml(entry.label)}` : q;
+            html += `<tr><td>${qCell}</td><td class="text-capitalize">${entry.type}</td><td>${resultHtml}</td></tr>`;
         });
         html += '</tbody></table>';
         root.innerHTML = html;
@@ -86,7 +88,17 @@ async function exportSurveyCsv() {
     try {
         const data = await apiFetch(`/api/admin/survey/export?form_key=${encodeURIComponent(formKey)}&term=${encodeURIComponent(term)}`);
         if (!data.ready) { alert(`Not enough responses yet — ${data.count} of ${data.threshold} needed.`); return; }
-        downloadCsv(`${formKey}-${term.replace(/\s+/g, '-')}-${data.count}responses.csv`, data.responses);
+        // Forms with item labels: one column per item, in order, headed "3. Enjoy HTML/CSS by hand"
+        // (every row gets every column, even ones that student skipped).
+        const labels = data.labels || {};
+        const rows = Object.keys(labels).length
+            ? data.responses.map(r => {
+                const row = {};
+                Object.entries(labels).forEach(([q, label]) => { row[`${q}. ${label}`] = r[q] ?? ''; });
+                return row;
+            })
+            : data.responses;
+        downloadCsv(`${formKey}-${term.replace(/\s+/g, '-')}-${data.count}responses.csv`, rows);
     } catch (err) { alert(err.message || 'Failed to export.'); }
 }
 
