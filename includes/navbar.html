@@ -5,6 +5,10 @@
   /* Admin menu groups slide out like Web Design's; let a 9-item group show without scrolling. */
   @media all and (min-width: 992px) {
     #adminMenu .dropdown:hover > .dropdown-menu { max-height: 85vh; width: 19rem; }
+    /* Top bar links at half size (Ms. Miller 12/7): they were the body size, 1.275rem.
+       Desktop bar only; the phone menu keeps its tap-sized text. Dropdown menus unchanged. */
+    #nav-placeholder .navbar-nav > .nav-item > .nav-link,
+    #nav-placeholder #login-menu-item .btn { font-size: 0.6375rem; }
   }
 </style>
 
