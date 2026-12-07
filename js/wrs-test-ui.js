@@ -223,7 +223,7 @@
         function bar(title) {
             return `<div class="wt-bar">
                 <div class="d-flex align-items-center gap-3">
-                  <div><div class="small opacity-75 fw-bold">${untimed ? 'UNTIMED' : 'TIME REMAINING'}</div><div id="wtTimer" class="wt-timer">--:--</div></div>
+                  <div><div class="small opacity-75 fw-bold wt-tlabel">${untimed ? 'UNTIMED' : 'TIME REMAINING'}</div><div id="wtTimer" class="wt-timer">--:--</div></div>
                   <div class="fw-bold d-none d-sm-block">${title}</div>
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
@@ -496,11 +496,16 @@
         document.addEventListener('webkitfullscreenchange', onFs);
         // No translating (opts.noTranslate), like the state test. The page itself asks browsers not to translate
         // it (translate="no"); if a translator does it anyway, that counts as leaving the test.
+        // Fixed English labels on the test bar (teacher 2026-12-07: every practice test is English only, like the
+        // state test): a translator that leaves no marker (Safari, some extensions) still has to rewrite these.
+        const FIXED_LABELS = [['.wt-tlabel', ['TIME REMAINING', 'UNTIMED']], ['[data-wt-tool="calc"]', ['Calculator']], ['[data-wt-tool="scratch"]', ['Scratch Paper']]];
+        const labelsRewritten = () => FIXED_LABELS.some(([sel, ok]) => { const el = mount.querySelector(sel); return !!el && !ok.includes(el.textContent.trim()); });
         const translated = () => {
             const html = document.documentElement;
             return /\btranslated-(ltr|rtl)\b/.test(html.className)            // Chrome / Google Translate
                 || (!!html.lang && !/^en\b/i.test(html.lang))                   // translators relabel the page's language
-                || !!document.querySelector('font[style*="vertical-align"], [_msttexthash], [_msthash]');   // Google's and Edge's markers
+                || !!document.querySelector('font[style*="vertical-align"], [_msttexthash], [_msthash]')   // Google's and Edge's markers
+                || labelsRewritten();                                            // any other translator (Safari, extensions)
         };
         const watch = opts.noTranslate ? new MutationObserver(() => { if (translated()) leftTest('translate'); }) : null;
         if (watch) {
