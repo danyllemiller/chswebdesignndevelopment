@@ -300,6 +300,51 @@ function initSummerCountdown() {
 }
 
 // ==========================================
+// DESKTOP TOP BAR FITS THE WINDOW (Ms. Miller 12/7)
+// ==========================================
+// The link text is 0.765rem (includes/navbar.html). When a narrow window can't hold every menu
+// on one row (the teacher's bar has 11), this lowers --nav-fs just enough to fit, so the page
+// never scrolls sideways. It re-fits when the window resizes, when the menus for the logged-in
+// role appear, and when a badge shows. Phones (< 992px) keep the collapsed menu untouched.
+const NAV_FS_MAX = 0.765, NAV_FS_MIN = 0.45;
+function fitNavToWindow() {
+    const holder = document.getElementById('nav-placeholder');
+    const nav = holder && holder.querySelector('nav.navbar');
+    if (!nav) return;
+    if (window.innerWidth < 992) { holder.style.removeProperty('--nav-fs'); return; }
+    const bar = nav.querySelector('.container-fluid') || nav;
+    const lists = [...nav.querySelectorAll('.navbar-nav')];
+    const fits = () => bar.scrollWidth <= bar.clientWidth && lists.every(ul => ul.scrollWidth <= ul.clientWidth);
+    const set = rem => holder.style.setProperty('--nav-fs', rem.toFixed(3) + 'rem');
+    set(NAV_FS_MAX);
+    if (fits()) return;
+    let lo = NAV_FS_MIN, hi = NAV_FS_MAX;
+    for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) / 2;
+        set(mid);
+        if (fits()) lo = mid; else hi = mid;
+    }
+    set(Math.max(NAV_FS_MIN, lo - 0.01)); // a hair under, so sub-pixel rounding can't leave a 1px sideways scroll
+}
+function initNavFit(navEl) {
+    let queued = false;
+    const refit = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => { queued = false; fitNavToWindow(); });
+    };
+    refit();
+    window.addEventListener('resize', refit);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+    // Role menus (filterNavigation) and badges show/hide by class or style. --nav-fs is set on
+    // #nav-placeholder itself, outside what's watched, so a fit never re-triggers itself.
+    const nav = navEl.querySelector('nav.navbar');
+    if (nav && window.MutationObserver) {
+        new MutationObserver(refit).observe(nav, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+    }
+}
+
+// ==========================================
 // ASYNC INJECTION
 // ==========================================
 async function loadIncludes() {
@@ -312,9 +357,10 @@ async function loadIncludes() {
             if (resp.ok) {
                 const html = await resp.text();
                 navEl.innerHTML = html;
-                
+
                 initSummerCountdown();
-                
+                initNavFit(navEl);
+
                 if (window.dacAuthData) {
                     filterNavigation(window.dacAuthData);
                 } else {
