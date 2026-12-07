@@ -272,7 +272,7 @@ function initSummerCountdown() {
     if (!document.getElementById('break-countdown-script')) {
         const s = document.createElement('script');
         s.id = 'break-countdown-script';
-        s.src = '/js/break-countdown.js?v=1';
+        s.src = '/js/break-countdown.js?v=2';
         document.head.appendChild(s);
     }
 
@@ -286,10 +286,12 @@ function initSummerCountdown() {
             return;
         }
 
-        // Stacked HTML format for better spacing
+        // Stacked HTML format for better spacing. Calendar time, then school days left (teacher 12/7:
+        // students want both); schoolDays is missing only if an older cached break-countdown.js loaded.
         countdownEl.innerHTML = `
             <div style="font-size: 0.75rem; line-height: 1; margin-bottom: 2px; opacity: 0.9;">${next.label} In:</div>
             <div style="font-size: 0.9rem; line-height: 1; letter-spacing: 0.5px;">${next.days}d ${next.hours}h ${next.minutes}m</div>
+            ${next.schoolDays !== undefined ? `<div style="font-size: 0.7rem; line-height: 1; margin-top: 2px; opacity: 0.9;">${window.chsSchoolDaysText(next.schoolDays)}</div>` : ''}
         `;
     };
 

@@ -736,7 +736,7 @@
 <div id="toolBeltBar" class="no-print"></div>
 
 <script src="/js/bootstrap.bundle.js"></script>
-<script src="/js/break-countdown.js?v=1"></script>
+<script src="/js/break-countdown.js?v=2"></script>
 <script>
 // A "why is everything gone" report on this page traced back to data that
 // was actually fully intact server-side -- meaning whatever failed,
@@ -1880,7 +1880,7 @@ if (!courseCfg) {
     const next = typeof window.chsNextBreak === 'function' ? window.chsNextBreak(now.getTime()) : null;
     if (bc) {
       bc.classList.toggle('d-none', !next);
-      if (next) bc.textContent = `${next.label} · ${next.days}d ${next.hours}h ${next.minutes}m`;
+      if (next) bc.textContent = `${next.label} · ${next.days}d ${next.hours}h ${next.minutes}m` + (next.schoolDays !== undefined ? ` · ${window.chsSchoolDaysText(next.schoolDays)}` : '');
     }
     updateNoPassBanner(now);
     checkAutoAdvance();
