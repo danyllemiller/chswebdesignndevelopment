@@ -76,8 +76,23 @@ router.use((req, res, next) => {
 const secondsFor = (session, st) => session.untimed ? Infinity : Math.round(session.seconds * (st.timeX || 1));
 // Seconds of that time a student has used. The clock stops while the teacher has them paused for a break
 // (POST /wpr/session/:code/supports), and the time a test sat closed before the teacher let the student back in
-// (closedMs, POST /wpr/session/:code/reopen) doesn't count either.
-const usedSeconds = (st, now = Date.now()) => (now - st.startedAt - (st.pausedMs || 0) - (st.closedMs || 0) - (st.pausedAt ? now - st.pausedAt : 0)) / 1000;
+// (closedMs, POST /wpr/session/:code/reopen) doesn't count either, nor does time their computer was off (offlineMs).
+const usedSeconds = (st, now = Date.now()) => (now - st.startedAt - (st.pausedMs || 0) - (st.closedMs || 0) - (st.offlineMs || 0) - (st.pausedAt ? now - st.pausedAt : 0)) / 1000;
+// Time a student's computer was off or offline doesn't count (2026-12-07 bug report: "My laptop had shut down and
+// when I tried to get back into my test it submitted by itself" -- the clock had kept running while the laptop was
+// off, so rejoining scored the test as out of time). The test page checks in every 5 seconds (/wpr/clock), and a
+// background tab still checks in about once a minute, so a silence of OFFLINE_SECONDS or more means the computer
+// wasn't running the test: the whole gap comes off their time. Called on every call a student makes.
+const OFFLINE_SECONDS = 120;
+function noteContact(session, st, now = Date.now()) {
+    const gap = st.seenAt ? now - st.seenAt : 0;
+    if (gap >= OFFLINE_SECONDS * 1000 && st.startedAt && !st.submittedAt && !st.pausedAt && !session.untimed && !session.endedAt
+        && usedSeconds(st, st.seenAt) < secondsFor(session, st)) {   // only if they still had time when they went quiet
+        st.offlineMs = (st.offlineMs || 0) + gap;
+        record({ ev: 'offline', code: session.code, s: st.n, sec: Math.round(gap / 1000) });
+    }
+    st.seenAt = now;
+}
 // Time used, for the reports (teacher request 2026-12-01): start to submit (or now, while testing), without breaks or
 // time out before a let-back-in, never more than the time allowed. Null until the student starts.
 const usedFor = (session, st) => st.startedAt ? Math.max(0, Math.min(Math.round(usedSeconds(st, st.submittedAt || Date.now())), secondsFor(session, st))) : null;
@@ -204,6 +219,7 @@ function getStudent(req) {
     session.lastActive = Date.now();
     const st = [...session.students.values()].find(x => x.token === body.token);
     if (!st) return { error: 'Your test session was not found. Ask your teacher.' };
+    noteContact(session, st);
     return { session, st };
 }
 function teacherSession(req) {
@@ -388,6 +404,7 @@ router.post('/wpr/session/:code/supports', (req, res) => {
         } else if (!b.paused && st.pausedAt) {
             st.pausedMs = (st.pausedMs || 0) + (now - st.pausedAt);
             st.pausedAt = null;
+            st.seenAt = now;   // the break already stopped their clock; don't count it again as offline
         }
         writeActiveMarker();
     }
@@ -409,6 +426,7 @@ router.post('/wpr/session/:code/reopen', (req, res) => {
     if (!st.submittedAt) return res.status(409).json({ error: 'That student is still testing.' });
     if (st.endReason !== 'left-test') return res.status(409).json({ error: 'Only a test that submitted itself because the student left it can be reopened.' });
     st.closedMs = (st.closedMs || 0) + (Date.now() - st.submittedAt);
+    st.seenAt = Date.now();   // closedMs already covers the time it sat closed
     st.priorLeaves = st.violations;
     st.submittedAt = null; st.endReason = null; st.result = null;
     st.reopened = (st.reopened || 0) + 1;
@@ -496,6 +514,7 @@ router.post('/wpr/join', (req, res) => {
         session.students.set(st.studentId, st);
         record({ ev: 'join', code: session.code, s: st.n });
     } else {
+        noteContact(session, st);   // back after the computer was off: that time doesn't count
         st.token = token(); // rejoining (e.g. after a refresh) issues a fresh token
         record({ ev: 'rejoin', code: session.code, s: st.n, started: !!st.startedAt });
     }

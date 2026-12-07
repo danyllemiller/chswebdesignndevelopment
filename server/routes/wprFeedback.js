@@ -1,8 +1,9 @@
 // server/routes/wprFeedback.js
 // Feedback for WPR Practice Pro (wpr-practice/assets/feedback.js): anyone can send feedback, report a bug, or
 // request a feature, with an optional screenshot. (The pilot's extra questions -- who are you, 1-5 ratings, the
-// results-screen survey -- ended 2026-11-13 when the Baseline CFA was finalized; old pilot rows stay readable.) Nothing here identifies a student: there is no student ID
-// field, and a student taking the test in class is never asked for a name. Screenshots are kept outside the
+// results-screen survey -- ended 2026-11-13 when the Baseline CFA was finalized; old pilot rows stay readable.) There is no
+// student ID field and a name is always optional. Since 2026-12-07 an email is required to report a problem or share an
+// idea (so the teacher can reply when it's fixed); the after-test class survey never asks for one. Screenshots are kept outside the
 // website (WPR_FEEDBACK_DIR) and open only from the teacher's inbox on the class site
 // (admin/tools/wpr-feedback.html), whose /api/admin/* routes need a staff login (server/api.js).
 const express = require('express');
@@ -98,6 +99,7 @@ router.get('/wpr/feedback/config', (req, res) => {
 // sent until SMTP is set up). A class's after-test surveys are not: a whole class at once would flood it, so
 // they stay on the inbox page.
 const MAIL_TO = process.env.FEEDBACK_EMAIL_TO || 'contact@wprpracticepro.com';
+const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const INBOX_URL = 'https://chswebdesignndevelopment.com/admin/tools/wpr-feedback.html';
 const TYPE_LABEL = { bug: 'Bug', confusing: 'Confusing', idea: 'Idea', great: 'Something great' };
 const SEVERITY_LABEL = { blocks: 'blocks the test', annoying: 'annoying', minor: 'minor' };
@@ -115,7 +117,7 @@ function emailFeedback([kind, role, type, severity, message, expected, ratingsJs
     ].filter(x => x !== false && x !== null && x !== undefined).join('\n');
     sendMail({
         to: MAIL_TO, subject: `WPR feedback: ${what}${gist ? ` - ${gist}` : ''}`, text,
-        ...(/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(contact || '') ? { replyTo: contact } : {}),
+        ...(EMAIL_RE.test(contact || '') ? { replyTo: contact } : {}),
         ...(screenshot ? { attachments: [{ filename: screenshot, path: path.join(DIR, screenshot) }] } : {})
     }).catch(e => console.error('[wpr-feedback] email', e.message));
 }
@@ -131,6 +133,11 @@ router.post('/wpr/feedback', (req, res) => {
         const type = pick(b.type, TYPES);
         const message = clean(b.message, 4000);
         if (kind !== 'survey' && type !== 'great' && message.length < 3) return res.status(400).json({ error: 'Tell us what happened (a sentence is plenty).' });
+        // An email is required to report a problem or share an idea (teacher 2026-12-07: otherwise there's no way to
+        // tell them it's fixed); praise ("great") can still be anonymous. Class surveys never ask for one.
+        const contact = clean(b.contact, 120);
+        if (contact && !EMAIL_RE.test(contact)) return res.status(400).json({ error: 'Check your email address. It should look like name@school.org.' });
+        if (kind === 'report' && type !== 'great' && !contact) return res.status(400).json({ error: 'Add your email so we can let you know when it\'s fixed.' });
         let screenshot = null;
         if (req.file && role !== 'class-student') {   // a screenshot of the test could show the student's name
             if (!realImage(req.file.buffer, req.file.mimetype)) return res.status(400).json({ error: 'That file doesn\'t look like a picture. Use a PNG or JPG screenshot.' });
@@ -143,7 +150,7 @@ router.post('/wpr/feedback', (req, res) => {
             kind, role, type, type === 'bug' || type === 'confusing' ? pick(b.severity, SEVERITY) : null,
             message || null, clean(b.expected, 2000) || null, ratings(b.ratings),
             role === 'class-student' ? null : clean(b.name, 60) || null,       // students in a class never give a name
-            role === 'class-student' ? null : clean(b.contact, 120) || null,
+            kind === 'survey' ? null : contact || null,
             clean(String(b.page || '').split(/[?#]/)[0], 120) || null, clean(b.device, 160) || null,
             /^[A-Z2-9]{6}$/.test(String(b.code || '').toUpperCase()) ? String(b.code).toUpperCase() : null,
             screenshot

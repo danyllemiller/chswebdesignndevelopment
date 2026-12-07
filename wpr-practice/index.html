@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="/wpr-practice/assets/wpr-practice-pro-favicon-512.png">
   <link href="/css/bootstrap.min.css" rel="stylesheet"/>
   <link rel="stylesheet" href="/css/fontawesome.min.css">
-  <script src="/js/wrs-test-ui.js?v=12"></script>
+  <script src="/js/wrs-test-ui.js?v=13"></script>
   <style>
     body { background: #eef1f5; min-height: 100vh; }
     .wrap { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
@@ -31,7 +31,7 @@
 </footer>
 <script src="/wpr-practice/assets/standards.js?v=2"></script>
 <script src="/wpr-practice/assets/report-pdf.js?v=5"></script>
-<script src="/wpr-practice/assets/feedback.js?v=3"></script>
+<script src="/wpr-practice/assets/feedback.js?v=4"></script>
 <script>
 // Student side of the WPR Practice Test (server/routes/wprPractice.js).
 // No login: students join with the teacher's class code, their name, and
@@ -133,7 +133,7 @@
         <li>The test is in English only, like the state test. Translators are turned off.</li>
         <li>When you finish you'll see your score right away. Your answers and your report unlock when your teacher ends the test.</li>
       </ul>
-      <button id="startBtn" class="btn btn-primary btn-lg fw-bold w-100"><i class="fas fa-expand me-2"></i>${started ? (untimed() ? 'Resume the test' : 'Resume the test (the clock kept running)') : 'Start the test (full screen)'}</button>`;
+      <button id="startBtn" class="btn btn-primary btn-lg fw-bold w-100"><i class="fas fa-expand me-2"></i>${started ? 'Resume the test' : 'Start the test (full screen)'}</button>`;
     document.getElementById('startBtn').addEventListener('click', start);
   }
 

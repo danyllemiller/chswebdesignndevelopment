@@ -21,6 +21,9 @@
     const SEVERITY = [['blocks', 'It stopped me'], ['annoying', 'Annoying, but I got past it'], ['minor', 'Just a small thing']];
     const ASK = { bug: 'What happened? What were you doing right before it broke?', confusing: 'What was confusing?', idea: 'What\'s your idea?', great: 'What worked well? (optional)' };
     const NEED = { bug: 'Tell us what happened', confusing: 'Tell us what was confusing', idea: 'Tell us your idea' };
+    // An email is required for everything but "Something worked really well" (server/routes/wprFeedback.js checks too)
+    const EMAIL_NEEDED = type => type !== 'great';
+    const EMAIL_OK = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
     const css = document.createElement('style');
     css.textContent = `
@@ -134,8 +137,9 @@
               <p class="wfb-warn">Cover or crop out any student names and ID numbers first.</p></div>
             <div class="wfb-step" data-step="name"><label class="wfb-q" for="wfbName"><span class="wfb-n"></span>Your name (optional)</label>
               <input type="text" id="wfbName" name="name" maxlength="60" autocomplete="name"></div>
-            <div class="wfb-step" data-step="contact" hidden><label class="wfb-q" for="wfbContact"><span class="wfb-n"></span>Your email, if you'd like a reply (optional)</label>
-              <input type="email" id="wfbContact" name="contact" maxlength="120" autocomplete="email"></div>
+            <div class="wfb-step" data-step="contact" hidden><label class="wfb-q" for="wfbContact"><span class="wfb-n"></span><span class="wfb-email-ask">Your email</span></label>
+              <input type="email" id="wfbContact" name="contact" maxlength="120" autocomplete="email" placeholder="you@school.org">
+              <p class="wfb-hint">So we can let you know when it's fixed. A school email is fine. It's used only to reply to this.</p></div>
             <input type="text" name="website" class="wfb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
             <p class="wfb-err" role="alert"></p>
             <button type="submit" class="wfb-send">Send feedback</button>
@@ -152,10 +156,12 @@
         show('shot', !kid);
         show('name', !kid);
         show('contact', true);
+        // Required (teacher 2026-12-07: without it there's no way to tell them it's fixed), except for praise
+        form.querySelector('.wfb-email-ask').textContent = EMAIL_NEEDED(type) ? 'Your email' : 'Your email (optional)';
         form.querySelector('[data-noname]').hidden = !kid;
         const t = form.querySelector('[data-teacher]'); if (t) t.hidden = role !== 'teacher';
         form.querySelector('.wfb-ask').textContent = ASK[type] || 'Tell us more';
-        if (kid) ['wfbShot', 'wfbName', 'wfbContact'].forEach(id => { form.querySelector('#' + id).value = ''; });
+        if (kid) ['wfbShot', 'wfbName'].forEach(id => { form.querySelector('#' + id).value = ''; });
         let n = 0;
         form.querySelectorAll('.wfb-step').forEach(s => { if (!s.hidden) s.querySelector('.wfb-n').textContent = `${++n}. `; });
     }
@@ -173,6 +179,9 @@
         if (!type) return fail(`Pick what you want to tell us (step ${stepNo('type')}).`, 'type');
         const message = field('wfbMsg');
         if (NEED[type] && message.length < 3) return fail(`${NEED[type]} in step ${stepNo('message')}. A sentence is plenty.`, 'message');
+        const email = field('wfbContact');
+        if (EMAIL_NEEDED(type) && !EMAIL_OK.test(email)) return fail(email ? `Check your email in step ${stepNo('contact')}. It should look like name@school.org.` : `Add your email in step ${stepNo('contact')} so we can let you know when it's fixed.`, 'contact');
+        if (email && !EMAIL_OK.test(email)) return fail(`Check your email in step ${stepNo('contact')}, or leave it blank.`, 'contact');
         let file = null;
         const shot = !kid && form.querySelector('#wfbShot').files[0];
         if (shot && !(file = await shrink(shot))) return fail('We couldn\'t use that picture. Try a PNG or JPG screenshot.', 'shot');
@@ -183,7 +192,7 @@
                 kind: 'report', role, type,
                 severity: type === 'bug' || type === 'confusing' ? picked(form, 'severity') : '',
                 message, expected: type === 'bug' ? field('wfbExp') : '',
-                name: kid ? '' : field('wfbName'), contact: form.querySelector('[data-step="contact"]').hidden ? '' : field('wfbContact'),
+                name: kid ? '' : field('wfbName'), contact: email,
                 website: form.querySelector('.wfb-hp').value
             }, file);
             thanks();

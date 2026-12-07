@@ -205,7 +205,31 @@
             const t = timerText();
             const el = document.getElementById('wtTimer');
             if (el) { el.textContent = t.text; el.classList.toggle('low', t.s <= 60); }
-            if (t.s <= 0 && !paused) finish('time');
+            if (t.s <= 0 && !paused) timeUp();
+        }
+        // Before submitting for time, ask the server (opts.clock, WPR Practice) how much is left: a laptop that slept
+        // or shut down comes back with its old end time, and time the computer was off doesn't count on the server
+        // (2026-12-07 bug report: a test submitted itself as soon as the student got back in). The server's answer
+        // resets the clock. A computer just back on may still be reconnecting, so it asks for up to ~20 seconds
+        // before calling time with no answer. Without opts.clock (the Monday Sprint) time is up as before.
+        let checkingTime = false;
+        function timeUp() {
+            if (checkingTime || submitting) return;
+            if (!opts.clock) { finish('time'); return; }
+            checkingTime = true;
+            const ask = tries => Promise.resolve(opts.clock()).then(r => {
+                checkingTime = false;
+                if (submitting) return;
+                const left = r ? r.secondsLeft : null;
+                if (r && r.paused) { setPaused(true, left); return; }
+                if (Number.isFinite(left) && left > 2) { endAt = Date.now() + left * 1000; emit('timeResync', { left }); tickNow(); return; }
+                finish('time');
+            }).catch(() => {
+                if (submitting) { checkingTime = false; return; }
+                if (tries < 6) { setTimeout(() => ask(tries + 1), 3000); return; }
+                checkingTime = false; finish('time');
+            });
+            ask(1);
         }
         const tick = setInterval(tickNow, 250);
         const autosave = setInterval(() => { if (dirty) { dirty = false; Promise.resolve(opts.save(answers)).catch(() => { dirty = true; }); } }, 10000);
