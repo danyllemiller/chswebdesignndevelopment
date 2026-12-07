@@ -327,7 +327,7 @@
   .nav-logo { height: .6rem; width: auto; display: block; }
 
   .do-now-prompt { color: var(--donow-text); font-weight: 600; }
-  .do-now-reply { color: var(--text-muted); font-style: italic; font-size: .78rem; }
+  .do-now-reply { color: var(--text-muted); font-style: italic; font-size: .743em; } /* = .78rem at the box's 1.05rem; em so it shrinks with the box */
   .standards-note { color: var(--text-muted); }
 
   .tasks-title { color: var(--tasks-title); font-weight: 700; margin-bottom: .4rem; }
@@ -1590,7 +1590,6 @@ if (!courseCfg) {
       objList.appendChild(makeBulletLi(line));
     });
     document.getElementById('addObjectiveBtn').classList.toggle('d-none', !editing);
-    fitObjective();
 
     const stdBox = document.getElementById('standardsBox');
     stdBox.innerHTML = '';
@@ -1649,6 +1648,7 @@ if (!courseCfg) {
     } else {
       ms.classList.add('d-none');
     }
+    fitZones();   // Objective, Do Now and Tasks shrink to fit their new text
   }
 
   // ── Navigation ──────────────────────────────────────────────────────────
@@ -1679,10 +1679,14 @@ if (!courseCfg) {
     render();
   });
 
-  // Objective box: the text shrinks until all of it fits, instead of scrolling (teacher 12/3). It never
-  // gets bigger than the normal size, and never smaller than half of it (past that it scrolls again).
-  function fitObjective() {
-    const box = document.querySelector('.zone-objective');
+  // Objective, Do Now and Tasks boxes: the text shrinks until all of it fits, instead of scrolling
+  // (teacher 12/3 for Objective, 12/7 for Do Now + Tasks). A box never gets bigger than its normal
+  // size, and never smaller than half of it (past that it scrolls again). Sizes inside these boxes
+  // must be in em, not rem, so they shrink with the box.
+  // (Function declarations, not consts: render() can run before this part of the script does.)
+  function fitZoneBoxes() { return ['.zone-objective', '.zone-donow', '.zone-tasks'].map(s => document.querySelector(s)); }
+  function fitZones() { fitZoneBoxes().forEach(fitZone); }
+  function fitZone(box) {
     box.style.fontSize = '';
     const full = parseFloat(getComputedStyle(box).fontSize);
     if (box.scrollHeight <= box.clientHeight + 1) return;
@@ -1694,13 +1698,18 @@ if (!courseCfg) {
     }
     box.style.fontSize = lo + 'px';
   }
-  // Refit when the box changes size (window, fullscreen, toolbar) or while its text is being typed.
-  let fitTimer;
-  const refit = ms => { clearTimeout(fitTimer); fitTimer = setTimeout(fitObjective, ms); };
-  if (window.ResizeObserver) new ResizeObserver(() => refit(150)).observe(document.querySelector('.zone-objective'));
-  else window.addEventListener('resize', () => refit(150));
-  document.querySelector('.zone-objective').addEventListener('input', () => refit(300));
-  if (document.fonts) document.fonts.ready.then(fitObjective);
+  // Refit a box when it changes size (window, fullscreen, toolbar) or while its text is being typed.
+  {
+    const timers = new Map();
+    const refit = (box, ms) => { clearTimeout(timers.get(box)); timers.set(box, setTimeout(() => fitZone(box), ms)); };
+    const ro = window.ResizeObserver ? new ResizeObserver(entries => entries.forEach(e => refit(e.target, 150))) : null;
+    fitZoneBoxes().forEach(box => {
+      if (ro) ro.observe(box);
+      box.addEventListener('input', () => refit(box, 300));
+    });
+    if (!ro) window.addEventListener('resize', () => fitZoneBoxes().forEach(box => refit(box, 150)));
+    if (document.fonts) document.fonts.ready.then(fitZones);
+  }
 
   // ── Edit mode ───────────────────────────────────────────────────────────
   function setEditing(on) {

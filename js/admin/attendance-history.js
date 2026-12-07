@@ -41,8 +41,9 @@ function renderGrid(p) {
     const body = p.students.map(s => {
         const cells = p.dates.map(d => {
             const st = s.marks[d];
-            const cls = st ? `c-${st}` : 'c-none';
-            return `<td class="cell ${cls}"><a href="${dayLink(p.section_id, d)}" target="_blank" rel="noopener" title="${esc(nameOf(s))}: ${st || 'not marked'} on ${dateParts(d).md}">${st ? LETTER[st] : '–'}</a></td>`;
+            const ex = st === 'absent' && (s.excused || []).includes(d); // called in (excused)
+            const cls = ex ? 'c-excused' : st ? `c-${st}` : 'c-none';
+            return `<td class="cell ${cls}"><a href="${dayLink(p.section_id, d)}" target="_blank" rel="noopener" title="${esc(nameOf(s))}: ${ex ? 'absent, called in (excused)' : st ? (st === 'absent' ? 'absent, no-call/no-show' : st) : 'not marked'} on ${dateParts(d).md}">${ex ? 'E' : st ? LETTER[st] : '–'}</a></td>`;
         }).join('');
         return `<tr class="${s.enrolled ? '' : 'left-row'}"><td class="name-col">${esc(nameOf(s))}${s.enrolled ? '' : ' <small>(left)</small>'}</td>${cells}
             <td class="tot tot-p">${s.present}</td><td class="tot tot-t">${s.tardy}</td><td class="tot tot-a">${s.absent}</td><td class="tot">${pctHtml(herePct(s))}</td></tr>`;
@@ -112,7 +113,7 @@ function downloadCsv() {
         if (!p) return;
         lines.push(['Last name', 'First name', 'Student ID', 'In class', ...p.dates, 'Present', 'Tardy', 'Absent', 'Here %']);
         p.students.forEach(s => lines.push([s.last_name, s.first_name, s.student_id, s.enrolled ? 'yes' : 'left',
-            ...p.dates.map(d => LETTER[s.marks[d]] || ''), s.present, s.tardy, s.absent, herePct(s) ?? '']));
+            ...p.dates.map(d => (s.marks[d] === 'absent' && (s.excused || []).includes(d)) ? 'E' : (LETTER[s.marks[d]] || '')), s.present, s.tardy, s.absent, herePct(s) ?? '']));
     }
     const blob = new Blob([lines.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' });
     const a = document.createElement('a');

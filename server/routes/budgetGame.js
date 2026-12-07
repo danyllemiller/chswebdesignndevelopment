@@ -351,7 +351,9 @@ function saveStoreImage(category, itemKey, file) {
 // before their first real payday.
 async function computeBillsForStudent(connection, studentId) {
     const [[row]] = await connection.execute(
-        `SELECT AVG(sp.net_pay) AS avg_pay
+        // extra_net: a one-time bonus on a check (the 12/15 Christmas Bonus) isn't
+        // income you can count on, so it never raises rent (server/routes/paystubs.js).
+        `SELECT AVG(sp.net_pay - COALESCE(sp.extra_net, 0)) AS avg_pay
          FROM student_paystubs sp JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
          WHERE sp.student_id = ? AND pr.is_finalized = 1`,
         [studentId]
@@ -819,8 +821,8 @@ async function loanOffer(connection, studentId, item) {
     const tier = LOAN_TIERS.find(t => score >= t.min);
     if (!tier) return { ...base, approved: false, reason: `Denied: your credit score is ${score} (${creditBand(score)}). Lenders want at least 580. Pay every bill on time to bring it up.` };
     const [[pay]] = await connection.execute(
-        `SELECT AVG(sp.net_pay) AS avg_pay FROM student_paystubs sp JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
-         WHERE sp.student_id = ? AND pr.is_finalized = 1`, [studentId]);
+        `SELECT AVG(sp.net_pay - COALESCE(sp.extra_net, 0)) AS avg_pay FROM student_paystubs sp JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
+         WHERE sp.student_id = ? AND pr.is_finalized = 1`, [studentId]);   // one-time bonuses don't count as income for a loan
     const avgPay = pay && pay.avg_pay !== null ? round2(Number(pay.avg_pay)) : 0;
     if (!(avgPay > 0)) return { ...base, approved: false, reason: 'Denied: lenders need proof of income. Once your first paycheck comes in, try again.' };
     const apr = tier[kind], n = LOAN_PAYMENTS[kind];
@@ -928,7 +930,7 @@ async function syncRealPay(connection, studentId) {
     };
 
     const [paystubs] = await connection.execute(
-        `SELECT sp.id, sp.net_pay, sp.role_title, pr.period_end
+        `SELECT sp.id, sp.net_pay, sp.role_title, sp.extra_lines, pr.period_end
          FROM student_paystubs sp
          JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
          WHERE sp.student_id = ? AND pr.is_finalized = 1
@@ -974,7 +976,10 @@ async function syncRealPay(connection, studentId) {
         if (pay > 0) {
             checking = round2(checking + pay);
             const periodLabel = stub.period_end ? new Date(stub.period_end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-            await logTxn(connection, studentId, 'paycheck', `Paycheck deposited (${stub.role_title || 'pay period'}${periodLabel ? ', ' + periodLabel : ''})`, pay, checking);
+            let extras = [];
+            try { extras = JSON.parse(stub.extra_lines || '[]').map(l => l.label); } catch { extras = []; }
+            const incl = extras.length ? `, incl. ${extras.join(' + ')}` : '';
+            await logTxn(connection, studentId, 'paycheck', `Paycheck deposited (${stub.role_title || 'pay period'}${periodLabel ? ', ' + periodLabel : ''}${incl})`, pay, checking);
 
             // Random "Game of Life" event -- not every period, not every
             // student, never the same one twice in a row for the same

@@ -101,6 +101,20 @@ export function renderPaystubHtml(stub, missingAssignments) {
           <td class="text-end">${fmtMoney(Number(l.hours) * Number(l.rate))}</td>
         </tr>`).join('');
 
+    // One-time pay (e.g. the 12/15 Christmas Bonus): its own line, a flat amount.
+    let extraLines = [];
+    try {
+        const parsed = typeof stub.extra_lines === 'string' ? JSON.parse(stub.extra_lines) : stub.extra_lines;
+        if (Array.isArray(parsed)) extraLines = parsed;
+    } catch { /* none */ }
+    const extraRows = extraLines.map(l => `
+        <tr>
+          <td>${escHtml(l.label)}</td>
+          <td class="text-center">—</td>
+          <td class="text-center">—</td>
+          <td class="text-end">${fmtMoney(l.amount)}</td>
+        </tr>`).join('');
+
     const missingBlock = missing.length === 0 ? '' : `
         <div class="missing-block">
           <div class="fw-bold text-danger small text-decoration-underline mb-1">MISSING ASSIGNMENTS (${missing.length})</div>
@@ -194,6 +208,7 @@ export function renderPaystubHtml(stub, missingAssignments) {
                   <td class="text-center">${stub.bonus_count}</td>
                   <td class="text-end">${fmtMoney(Number(stub.bonus_count) * Number(stub.bonus_rate || 5))}</td>
                 </tr>
+                ${extraRows}
               </tbody>
               <tfoot class="border-top border-dark">
                 <tr><td colspan="3"><strong>GROSS PAY</strong></td><td class="text-end text-success fs-6">${fmtMoney(stub.gross_pay)}</td></tr>

@@ -266,7 +266,7 @@ async function loadPreview(period) {
   try {
     const courseParam = [...selectedCourseIds].join(',');
     const data = await apiFetch(`/api/admin/payroll/preview?period_start=${period.start}&period_end=${period.end}&course_ids=${encodeURIComponent(courseParam)}`);
-    const rows = (data.rows || []).filter(r => r.shifts > 0).sort((a, b) => (a.last_name || '').localeCompare(b.last_name || ''));
+    const rows = (data.rows || []).filter(r => r.shifts > 0 || Number(r.extra_pay) > 0).sort((a, b) => (a.last_name || '').localeCompare(b.last_name || ''));
 
     let totalGross = 0;
     const tableHtml = rows.map(r => {
@@ -277,7 +277,7 @@ async function loadPreview(period) {
         <td><span class="badge bg-light text-primary border">${escHtml(r.section_id || '—')}</span></td>
         <td class="text-center">${r.shifts}</td>
         <td class="text-end">${Number(r.regular_hours).toFixed(2)}</td>
-        <td class="text-end fw-bold">${fmtMoney(r.gross_pay)}</td>
+        <td class="text-end fw-bold">${fmtMoney(r.gross_pay)}${(r.extra_lines || []).map(l => `<div class="small fw-normal text-success"><i class="fas fa-gift me-1"></i>incl. ${escHtml(l.label)} ${fmtMoney(l.amount)}</div>`).join('')}</td>
       </tr>`;
     }).join('');
     document.getElementById('previewBody').innerHTML = tableHtml || `<tr><td colspan="5" class="text-center text-muted p-3">No unpaid shifts for the selected courses in this period.</td></tr>`;

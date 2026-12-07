@@ -103,4 +103,4 @@ async function syncProjectCopy(connection, studentId, examId) {
         exam.total_points || best.total_points || 100, 'project_quiz', Number(best.score));
 }
 
-module.exports = { syncNotebookPage, syncProjectCopy, pageScore, PLANS };
+module.exports = { syncNotebookPage, syncProjectCopy, pageScore, blockParts, PLANS };

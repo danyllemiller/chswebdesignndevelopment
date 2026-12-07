@@ -98,6 +98,17 @@
 })();
 
 // ==========================================
+// NO-CALL/NO-SHOW ALERT (self-guards to the teacher on /admin/ pages)
+// ==========================================
+(function injectJobAlert() {
+  if (document.getElementById('job-alert-script') || !/^\/admin\//.test(location.pathname)) return;
+  const script = document.createElement('script');
+  script.id = 'job-alert-script';
+  script.src = '/js/job-alert.js?v=1';
+  document.body ? document.body.appendChild(script) : document.head.appendChild(script);
+})();
+
+// ==========================================
 // READ ALOUD (sitewide, self-guards to curriculum content pages by URL path)
 // ==========================================
 (function injectReadAloud() {
@@ -167,7 +178,7 @@
   const script = document.createElement('script');
   script.id = 'timeclock-script';
   script.type = 'module';
-  script.src = '/js/student/timeclock.js?v=38';
+  script.src = '/js/student/timeclock.js?v=39';
   // Repeated fixes aimed at guessed causes (stale cache, modal races, load
   // ordering) each failed for some students with zero visible symptom --
   // this catches the case none of those could see at all: the module

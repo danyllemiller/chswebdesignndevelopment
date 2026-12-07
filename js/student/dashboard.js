@@ -5,38 +5,15 @@ import { escapeHtml, parsePts } from '../modules/utils.js';
 import { COURSE_WEIGHTS, periodToCourseKey } from '../modules/grade-weights.js?v=5';
 import { computeGradeStats, computeBadges } from '../modules/achievements.js';
 
-// --- INJECT TURN-IN MODAL ON LOAD ---
-function injectTurnInModal() {
-    if (document.getElementById('turnInModal')) return;
-    const modalHtml = `
-    <div class="modal fade" id="turnInModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content shadow border-primary">
-          <div class="modal-header bg-primary text-white py-2">
-            <h6 class="modal-title fw-bold"><i class="fas fa-paper-plane me-2"></i>Turn In Assignment</h6>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-          </div>
-          <div class="modal-body bg-light">
-            <p class="small text-muted mb-2">If this assignment requires a link (like a GitHub repo, published URL, or Google Doc), or if you need to leave a note for your teacher, paste it below!</p>
-            <h6 id="turnInAssignmentTitle" class="text-dark fw-bold mb-3 border-bottom pb-2"></h6>
-            <textarea id="turnInNote" class="form-control border-primary shadow-sm fw-bold" rows="3" placeholder="Paste link or comment here... (Optional)"></textarea>
-          </div>
-          <div class="modal-footer py-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm fw-bold" data-bs-dismiss="modal">Cancel</button>
-            <button type="button" id="btnConfirmTurnIn" class="btn btn-primary btn-sm fw-bold px-4">Submit</button>
-          </div>
-        </div>
-      </div>
-    </div>`;
-    document.body.insertAdjacentHTML('beforeend', modalHtml);
-    document.getElementById('btnConfirmTurnIn')?.addEventListener('click', processTurnIn);
-}
-injectTurnInModal();
-
-let currentTurnInState = null; 
+// My Grades has no Turn In button (teacher 2026-12-02): work is turned in where
+// it's assigned and graded in the gradebook, and a clock-in can't be made up.
 
 // Maps exam_id → chapter page URL + anchor so gradebook columns link directly to the lesson.
 const ASSIGNMENT_PAGE_LINKS = {
+    // Finals-week Performance Review (server/routes/perfReviews.js)
+    'wd1_perf_review':         '/student/performance-review.html',
+    'wd2_perf_review':         '/student/performance-review.html',
+    'as_perf_review':          '/student/performance-review.html',
     // Chapter 1 — Web Design
     'ch1_lab_exec_sum':        '/year1/join-the-developers-guild.html#section-business-plan',
     'ch1_proj_m2':             '/year1/join-the-developers-guild.html#section-business-plan',
@@ -214,6 +191,18 @@ function coursePanelTemplate(courseKey, sectionId) {
 // Loads and renders one course's full panel — its own stats, badges, grade
 // table, and (if applicable) proficiency scales + growth chart, all scoped
 // by courseKey so this can run independently for every enrolled course.
+// Which missed clock-ins were absences, and whether each was called in
+// (excused): server/routes/jobStatus.js. One request shared by every course
+// panel; a failure just means the plain "Missing" label.
+let gradeNotesPromise = null;
+function getGradeNotes(studentId) {
+    if (!gradeNotesPromise) {
+        gradeNotesPromise = apiFetch(`/api/student/grade-notes?student_id=${encodeURIComponent(studentId)}`)
+            .catch(() => ({ absentClockins: {} }));
+    }
+    return gradeNotesPromise;
+}
+
 async function renderCoursePanel(user, courseKey, sectionId) {
     const root = document.getElementById('courseGradesRoot');
     if (!root) return;
@@ -222,9 +211,10 @@ async function renderCoursePanel(user, courseKey, sectionId) {
     root.insertAdjacentHTML('beforeend', coursePanelTemplate(courseKey, sectionId));
 
     try {
-        const [data, saData] = await Promise.all([
+        const [data, saData, notes] = await Promise.all([
             apiFetch(`/api/student/course-gradebook?student_id=${user.student_id}&section_id=${encodeURIComponent(sectionId)}`),
-            apiFetch(`/api/student/self-assessments?student_id=${user.student_id}`)
+            apiFetch(`/api/student/self-assessments?student_id=${user.student_id}`),
+            getGradeNotes(user.student_id)
         ]);
 
         const studentPeriod = (data.section_id || sectionId || "").trim().toUpperCase();
@@ -288,7 +278,7 @@ async function renderCoursePanel(user, courseKey, sectionId) {
 
         calculateGradeStats(keys, myGrades, registryData, courseKey);
         calculateBadges(keys, myGrades, registryData, courseKey);
-        renderGradeList(keys, myGrades, user.student_id, registryData, studentPeriod, courseKey);
+        renderGradeList(keys, myGrades, user.student_id, registryData, studentPeriod, courseKey, notes);
 
         if (hasCurriculumChapters(courseKey)) {
             renderProficiencyScales(keys, myGrades, user.student_id, courseKey, saData.assessments);
@@ -476,7 +466,8 @@ function gradeGroupOf(key, title, reg) {
 // Only shows what they've turned in and what's past due; assignments that
 // aren't due yet stay hidden until one of those happens (teacher request
 // 2026-10-23). Daily clock-ins fold into their own collapsed section.
-function renderGradeList(keys, myGrades, studentId, registryData, studentPeriod, courseKey) {
+function renderGradeList(keys, myGrades, studentId, registryData, studentPeriod, courseKey, notes = {}) {
+    const absentClockins = notes.absentClockins || {};
     const listEl = document.getElementById(`gradeList-${courseKey}`);
     if (!listEl) return;
     const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -518,10 +509,18 @@ function renderGradeList(keys, myGrades, studentId, registryData, studentPeriod,
     const missingCount = groups.reduce((n, g) => n + g.missing.length, 0);
 
     function badgeFor(i) {
-        if (i.status === 'missing') {
-            return `<span class="badge bg-danger me-2">Missing</span>
-                <button class="btn btn-sm btn-outline-danger fw-bold mark-done-btn" onclick="openTurnInModal('${studentId}', '${i.key.replace(/'/g, "\\'")}', this)" title="Past due with nothing turned in"><i class="fas fa-paper-plane me-1"></i>Turn In</button>`;
+        if (i.status === 'missing' && i.isTc) {
+            // A clock-in only happens at the bell (teacher 2026-12-02). An
+            // absence is a no-call/no-show until a parent calls the school and
+            // Ms. Miller marks it called in, which excuses this clock-in.
+            if (absentClockins[i.key] === false) {
+                return `<span class="badge bg-danger">No-call/no-show</span>
+                    <div class="small text-muted mt-1" style="max-width:22rem;">You were absent and it isn't excused. A parent or guardian can call the school to excuse it, then Ms. Miller clears it.</div>`;
+            }
+            return `<span class="badge bg-danger">Missing</span>
+                <div class="small text-muted mt-1" style="max-width:22rem;">Clock-ins happen at the start of class, so a missed one can't be turned in later.</div>`;
         }
+        if (i.status === 'missing') return '<span class="badge bg-danger">Missing</span>';
         if (i.status === 'waiting') return '<span class="badge bg-warning text-dark">Waiting for teacher</span>';
         if (i.status === 'excused') return '<span class="badge bg-secondary">Excused</span>';
         if (i.status === 'project-pending') return '<span class="badge bg-warning text-dark">PENDING</span><div class="small text-muted mt-1">Needs your upload + a confirmed peer review</div>';
@@ -879,29 +878,6 @@ for (let i = 1; i <= totalItems; i++) {
             }
         }
     });
-}
-
-window.openTurnInModal = function(studentId, assignmentName, btnElement) {
-    window.currentTurnInState = { studentId, assignmentName, btnElement };
-    document.getElementById('turnInAssignmentTitle').innerText = assignmentName;
-    const modal = bootstrap.Modal.getInstance(document.getElementById('turnInModal')) || new bootstrap.Modal(document.getElementById('turnInModal'));
-    modal.show();
-};
-
-async function processTurnIn() {
-    const { studentId, assignmentName } = window.currentTurnInState;
-    const note = document.getElementById('turnInNote').value;
-    try {
-        await apiFetch('/api/student/submit-turnin', {
-            method: 'POST',
-            body: JSON.stringify({ student_id: studentId, assignment_name: assignmentName, note: note, timestamp: new Date().toISOString() })
-        });
-        location.reload();
-    } catch (e) {
-        console.error(e);
-        const btn = document.getElementById('btnConfirmTurnIn');
-        if (btn) btn.insertAdjacentHTML('beforebegin', `<div class="text-danger small mb-2">Turn-in failed. Please try again.</div>`);
-    }
 }
 
 document.addEventListener('DOMContentLoaded', loadGrades);

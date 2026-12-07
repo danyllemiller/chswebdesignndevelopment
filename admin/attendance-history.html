@@ -41,6 +41,7 @@
     .c-present { background: #d1f2e0; color: #0f5132; }
     .c-tardy { background: #fff3cd; color: #997404; }
     .c-absent { background: #fde0de; color: #842029; }
+    .c-excused { background: #cff4fc; color: #055160; }
     .c-none { color: #adb5bd; }
     .tot { font-weight: 800; background: #f8f9fa; }
     .tot-p { color: #0f5132; } .tot-t { color: #997404; } .tot-a { color: #842029; }
@@ -87,7 +88,7 @@
       <div id="content">
         <div class="text-center p-5 text-muted"><div class="spinner-border text-primary mb-3"></div><br>Loading…</div>
       </div>
-      <p class="small text-muted mt-3 mb-0"><strong>Here %</strong> = days present or tardy ÷ days marked. <strong>–</strong> = not marked that day (or not in the class yet). Gray, slanted names have left the class.</p>
+      <p class="small text-muted mt-3 mb-0"><strong>Here %</strong> = days present or tardy ÷ days marked. <strong>E</strong> = absent, called in (excused); <strong>A</strong> = absent, no-call/no-show. <strong>–</strong> = not marked that day (or not in the class yet). Gray, slanted names have left the class.</p>
     </div>
   </div>
 </div>
@@ -95,6 +96,6 @@
 <div id="footer-placeholder"></div>
 
 <script src="/js/bootstrap.bundle.js"></script>
-<script type="module" src="/js/admin/attendance-history.js?v=1"></script>
+<script type="module" src="/js/admin/attendance-history.js?v=2"></script>
 </body>
 </html>

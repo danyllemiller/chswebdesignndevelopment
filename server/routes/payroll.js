@@ -3,6 +3,7 @@ const router = express.Router();
 const { withConnection } = require('../db');
 const { resolveCourseId, getCurrentSchoolYear, isStaffSession, requireSelfOrStaff, requireStaff, timeToMinutes } = require('../helpers');
 const { runAutoClockout } = require('../jobs/autoClockout');
+const { ensureRateColumn, currentRateSql } = require('../lib/payRate');
 
 // WD1/WD2/AS are the paid "job simulation" courses this employee-portal
 // payroll UI models; CS clocks in/out too (server/routes/timeclock.js), but
@@ -25,8 +26,9 @@ router.get('/payroll/roster', async (req, res) => {
     if (!isSelf && !isStaffSession(req)) return res.status(401).json({ error: 'Not authorized.' });
     try {
         const student = await withConnection(async (connection) => {
+            await ensureRateColumn(connection); // a raise's own rate (server/lib/payRate.js)
             const [rows] = await connection.execute(
-                `SELECT s.*, r.title, r.hourly_rate
+                `SELECT s.*, r.title, ${currentRateSql('s', 'r')} AS hourly_rate
                  FROM students s
                  LEFT JOIN pay_roles r ON s.role_id = r.id
                  WHERE s.username = ?`,
@@ -81,13 +83,18 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
         // paid: whether payroll pays this shift (its class is Web Design 1, Web Design 2 or AS). A
         // dual-enrolled student's CS shifts aren't paid, and the student's page used to count them
         // into the estimated paycheck, so the real one came out lower than the estimate.
-        const { rows, paidSections } = await withConnection(async (connection) => {
+        // bonus: on-time bonuses this shift earns (0-2), by the same rule the
+        // real paycheck uses (paystubs.js makeBonusCounter), so My Paycheck's
+        // estimate matches what payroll pays (teacher 2026-12-04).
+        const { rows, paidSections, bonusFor } = await withConnection(async (connection) => {
             const [rows] = await connection.execute('SELECT * FROM timesheets WHERE student_id = ?', [student_id]);
             const paidSections = new Set();
             for (const sec of new Set(rows.map(r => r.section_id || ''))) {
                 if (PAID_COURSE_IDS.has(await resolveCourseId(connection, sec))) paidSections.add(sec);
             }
-            return { rows, paidSections };
+            const { makeBonusCounter } = require('./paystubs');
+            const bonusFor = await makeBonusCounter(connection, rows);
+            return { rows, paidSections, bonusFor };
         });
 
         const timesheets = rows.map(row => {
@@ -106,7 +113,8 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
                 clock_in_display: formatTimeOfDay(row.clock_in),
                 clock_out_display: formatTimeOfDay(row.clock_out),
                 duration_minutes: (inMin !== null && outMin !== null) ? Math.round(outMin - inMin) : null,
-                paid: paidSections.has(row.section_id || '')
+                paid: paidSections.has(row.section_id || ''),
+                bonus: bonusFor(row)
             };
         });
         res.json({ timesheets });
@@ -116,6 +124,7 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
 router.get('/admin/payroll/roster', async (req, res) => {
     try {
         const rows = await withConnection(async (connection) => {
+            await ensureRateColumn(connection); // a raise's own rate (server/lib/payRate.js)
             // Current-year, not-archived only -- matches the scoping payroll
             // runs use (server/routes/paystubs.js computePayrollForPeriod), so
             // the course checklist this feeds on Run Payroll doesn't offer
@@ -128,7 +137,7 @@ router.get('/admin/payroll/roster', async (req, res) => {
             const [rows] = await connection.execute(`
                 SELECT s.student_id, s.first_name, s.last_name, s.section_id, s.username,
                        COALESCE(pr.title, 'Web Developer') AS pay_role_title,
-                       COALESCE(pr.hourly_rate, 35.00)     AS hourly_rate
+                       COALESCE(${currentRateSql('s', 'pr')}, 35.00) AS hourly_rate
                 FROM students s
                 LEFT JOIN pay_roles pr ON s.role_id = pr.id
                 WHERE (s.role IS NULL OR LOWER(s.role) NOT IN ('admin', 'teacher'))
@@ -216,3 +225,4 @@ router.post('/admin/update-student-role', async (req, res) => {
 });
 
 module.exports = router;
+module.exports.PAID_COURSE_IDS = PAID_COURSE_IDS;

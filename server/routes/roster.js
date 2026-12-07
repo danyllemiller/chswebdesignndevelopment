@@ -5,6 +5,7 @@ const bcrypt = require('bcrypt');
 const { getCurrentSchoolYear, requireSelfOrStaff } = require('../helpers');
 const { webDesignSections, pickMain, webDesignFirst } = require('../lib/webDesignFirst');
 const { recordJoins, excuseBeforeJoining } = require('../lib/lateEnrollment');
+const { ensureRateColumn, currentRateSql } = require('../lib/payRate');
 
 // Late enrollees' EX marks (lib/lateEnrollment.js): a minute after the server starts and every 6 hours, so
 // assignments added or re-dated since are excused too
@@ -583,12 +584,17 @@ router.get('/admin/student', async (req, res) => {
         // also used by payroll.js for actual paycheck calculations. This used to
         // join a "payroll_roster" table that was never actually created, which
         // made this endpoint 500 on every call.
-        const rows = await withConnection((connection) => connection.execute(
-            `SELECT s.student_id, s.first_name, s.last_name, s.username, s.section_id, s.role, s.archived,
-                    COALESCE(pr.title, 'Intern') AS payroll_title, COALESCE(pr.hourly_rate, 15.00) AS hourly_rate
-             FROM students s LEFT JOIN pay_roles pr ON s.role_id = pr.id
-             WHERE s.student_id = ? LIMIT 1`, [student_id]
-        ).then(([rows]) => rows));
+        // hourly_rate: their own rate after a performance-review raise
+        // (server/lib/payRate.js), else the title's.
+        const rows = await withConnection(async (connection) => {
+            await ensureRateColumn(connection);
+            const [rows] = await connection.execute(
+                `SELECT s.student_id, s.first_name, s.last_name, s.username, s.section_id, s.role, s.archived,
+                        COALESCE(pr.title, 'Intern') AS payroll_title, COALESCE(${currentRateSql('s', 'pr')}, 15.00) AS hourly_rate
+                 FROM students s LEFT JOIN pay_roles pr ON s.role_id = pr.id
+                 WHERE s.student_id = ? LIMIT 1`, [student_id]);
+            return rows;
+        });
         if (rows.length === 0) return res.status(404).json({ error: 'Student not found' });
         res.json(rows[0]);
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch student' }); }

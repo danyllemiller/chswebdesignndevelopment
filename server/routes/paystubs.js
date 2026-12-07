@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const { withConnection } = require('../db');
+const { checkRehires } = require('../lib/jobStatus');
+const { ensureRateColumn } = require('../lib/payRate');
 const { resolveCourseId, getCurrentSchoolYear, requireSelfOrStaff, timeToMinutes } = require('../helpers');
 const { computeStudentGrade } = require('../gradeCalc');
 const accommodations = require('../lib/accommodations');
@@ -183,6 +185,35 @@ async function ensurePaystubTables() {
         if (tardyCols.length === 0) {
             await connection.execute(`ALTER TABLE student_paystubs ADD COLUMN tardy_count INT DEFAULT 0`);
         }
+
+        // One-time pay that isn't hours or the on-time bonus -- first used for
+        // the 12/15 "Christmas Bonus" (teacher 12/4: the on-time bonus was
+        // never paid Aug-Nov, pay it back under that name). Each row is paid
+        // exactly once, on the first paycheck whose period ends on/after
+        // pay_on, as its own earnings line (label + amount). note is
+        // teacher-only and never sent to students.
+        await connection.execute(`
+            CREATE TABLE IF NOT EXISTS pay_extras (
+                id          INT AUTO_INCREMENT PRIMARY KEY,
+                student_id  VARCHAR(50) NOT NULL,
+                label       VARCHAR(100) NOT NULL,
+                amount      DECIMAL(10,2) NOT NULL,
+                pay_on      DATE NOT NULL,
+                note        TEXT NULL,
+                paid_run_id INT NULL,
+                created_by  VARCHAR(100) NULL,
+                created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_student (student_id),
+                INDEX idx_run (paid_run_id)
+            )
+        `);
+        // extra_pay / extra_net: how much of gross / net came from pay_extras,
+        // so the Budget Game can leave a one-time bonus out of "average
+        // paycheck" (rent, loan limits) while still depositing all of it.
+        for (const [col, def] of [['extra_lines', 'TEXT NULL'], ['extra_pay', 'DECIMAL(10,2) NOT NULL DEFAULT 0'], ['extra_net', 'DECIMAL(10,2) NOT NULL DEFAULT 0']]) {
+            const [have] = await connection.execute(`SHOW COLUMNS FROM student_paystubs LIKE '${col}'`);
+            if (have.length === 0) await connection.execute(`ALTER TABLE student_paystubs ADD COLUMN ${col} ${def}`);
+        }
         });
     } catch (e) {
         console.error('[paystubs] Migration error:', e.message);
@@ -193,12 +224,17 @@ async function ensurePaystubTables() {
 // the title/rate that was actually in effect at each point.
 async function getRoleHistoryByStudent(connection, studentIds) {
     if (studentIds.length === 0) return {};
+    // hourly_rate: the student's own rate when a performance-review raise set
+    // one (server/lib/payRate.js), else the title's. Same-date rows keep the
+    // order they were written in, so the newest one wins that day.
+    await ensureRateColumn(connection);
     const [rows] = await connection.execute(`
-        SELECT h.student_id, h.effective_date, r.id AS role_id, r.title, r.hourly_rate
+        SELECT h.student_id, h.effective_date, r.id AS role_id, r.title,
+               COALESCE(h.hourly_rate, r.hourly_rate) AS hourly_rate
         FROM student_role_history h
         JOIN pay_roles r ON h.role_id = r.id
         WHERE h.student_id IN (${studentIds.map(() => '?').join(',')})
-        ORDER BY h.student_id, h.effective_date ASC
+        ORDER BY h.student_id, h.effective_date ASC, h.id ASC
     `, studentIds);
     const byStudent = {};
     rows.forEach(r => {
@@ -220,6 +256,48 @@ function resolveRoleForDate(historyRows, dateStr) {
         else break;
     }
     return match || historyRows[0];
+}
+
+// On-time bonus: $5 for clocking in on time and $5 for staying until the end
+// of class. It used to be counted from timesheets.in_answer/out_answer ===
+// 'On Time', but those columns hold the clock-in question's ANSWER now, so
+// every run since August paid $0 in bonuses (teacher 2026-12-04: fix it).
+// Judged from the real clock times against the bell schedule instead, the
+// same rule the admin Payroll page shows (js/admin/payroll.js
+// calcClockInStatus/calcClockOutStatus):
+//   in:  any time up to 5 minutes after the bell (early counts)
+//   out: 5 minutes before the bell or later -- but not an AUTO clock-out,
+//        which is the system filling in for a student who never clocked out.
+// A day with no bell time resolved (summer, a period not on the schedule)
+// gets the benefit of the doubt, as the admin page does.
+async function makeBonusCounter(connection, shifts) {
+    const { getDayTypes, getBellStartTime, getBellEndTime } = require('./timeclock');
+    const dayTypes = await getDayTypes(connection);
+    const bells = new Map();
+    const keyOf = (t) => {
+        const date = t.date instanceof Date ? formatDbDate(t.date) : String(t.date).split('T')[0];
+        const period = String(t.section_id || '').replace(/^(AS|DEMO)-/i, '').toUpperCase();
+        return { key: `${date}|${period}`, date, period };
+    };
+    const toMin = v => { if (!v) return null; const [h, m] = String(v).split(':').map(Number); return h * 60 + m; };
+    for (const t of shifts) {
+        const { key, date, period } = keyOf(t);
+        if (!bells.has(key)) {
+            bells.set(key, {
+                start: toMin(await getBellStartTime(connection, dayTypes, date, period)),
+                end: toMin(await getBellEndTime(connection, dayTypes, date, period))
+            });
+        }
+    }
+    return (t) => {
+        const bell = bells.get(keyOf(t).key) || { start: null, end: null };
+        const inMin = timeToMinutes(t.clock_in);
+        const outMin = timeToMinutes(t.clock_out);
+        let n = 0;
+        if (inMin !== null && (bell.start === null || Math.floor(inMin) <= bell.start + 5)) n++;
+        if (outMin !== null && !t.auto_clocked_out && (bell.end === null || Math.floor(outMin) >= bell.end - 5)) n++;
+        return n;
+    };
 }
 
 // Shared by the preview (dry run) and run (persists) endpoints so preview
@@ -311,6 +389,7 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
     });
 
     const historyByStudent = await getRoleHistoryByStudent(connection, students.map(s => s.student_id));
+    const bonusFor = await makeBonusCounter(connection, relevantTimesheets);
 
     const studentIds = students.map(s => s.student_id);
     let tardyMap = {};
@@ -323,6 +402,21 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
             [...studentIds, period_start, period_end]
         );
         tardyRows.forEach(r => { tardyMap[r.student_id] = r.tardy_count; });
+    }
+
+    // One-time pay (pay_extras) that belongs on this paycheck: due by the end
+    // of the period and not paid by another run. runPayroll releases its own
+    // run's claims first, the same way it does for timesheets.
+    const extrasMap = {};
+    if (studentIds.length > 0) {
+        const [extraRows] = await connection.execute(
+            `SELECT id, student_id, label, amount FROM pay_extras
+             WHERE pay_on <= ? AND (paid_run_id IS NULL${ownRunId ? ' OR paid_run_id = ?' : ''})
+               AND student_id IN (${studentIds.map(() => '?').join(',')})
+             ORDER BY id`,
+            [period_end, ...(ownRunId ? [ownRunId] : []), ...studentIds]
+        );
+        extraRows.forEach(r => { (extrasMap[r.student_id] = extrasMap[r.student_id] || []).push(r); });
     }
 
     // Prior-period YTD gross (same calendar year, before this period)
@@ -346,21 +440,23 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
         // One bucket per distinct role that actually applied to a shift in
         // this period -- usually just one, but a mid-period rate change
         // produces two (or more) lines, each at its own correct rate.
-        const buckets = new Map(); // role_id -> { role_title, rate, mins }
+        // Keyed by title AND rate: a raise mid-period is a second line at the
+        // new rate even though the title didn't change.
+        const buckets = new Map(); // "role_id|rate" -> { role_title, rate, mins }
         for (const t of shifts) {
             timesheetIds.push(t.id);
             const role = resolveRoleForDate(history, t.date instanceof Date ? formatDbDate(t.date) : String(t.date).split('T')[0])
                 || { role_id: 'fallback', title: s.role_title, hourly_rate: fallbackRate };
-            if (!buckets.has(role.role_id)) buckets.set(role.role_id, { role_title: role.title, rate: Number(role.hourly_rate), mins: 0 });
+            const bucketKey = `${role.role_id}|${Number(role.hourly_rate).toFixed(2)}`;
+            if (!buckets.has(bucketKey)) buckets.set(bucketKey, { role_title: role.title, rate: Number(role.hourly_rate), mins: 0 });
 
             const inMin = timeToMinutes(t.clock_in);
             const outMin = timeToMinutes(t.clock_out);
             if (inMin !== null && outMin !== null) {
                 const mins = outMin - inMin;
-                if (mins > 0) buckets.get(role.role_id).mins += mins;
+                if (mins > 0) buckets.get(bucketKey).mins += mins;
             }
-            if (t.in_answer === 'On Time') bonusCount++;
-            if (t.out_answer === 'On Time') bonusCount++;
+            bonusCount += bonusFor(t);
         }
 
         const earningsLines = [...buckets.values()]
@@ -369,12 +465,16 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
 
         const regularHours = earningsLines.reduce((sum, l) => sum + l.hours, 0);
         const regularPay = earningsLines.reduce((sum, l) => sum + l.hours * l.rate, 0);
-        const gross = Number((regularPay + bonusCount * ON_TIME_BONUS).toFixed(2));
+        const extras = extrasMap[s.student_id] || [];
+        const extraPay = Number(extras.reduce((sum, e) => sum + Number(e.amount), 0).toFixed(2));
+        const gross = Number((regularPay + bonusCount * ON_TIME_BONUS + extraPay).toFixed(2));
         const fedTax = Number((gross * 0.10).toFixed(2));
         const ssTax = Number((gross * 0.062).toFixed(2));
         const medTax = Number((gross * 0.0145).toFixed(2));
         const totalDed = Number((fedTax + ssTax + medTax).toFixed(2));
         const net = Number((gross - totalDed).toFixed(2));
+        // Taxes are flat percentages, so the extras' share of net is their share of gross.
+        const extraNet = gross > 0 ? Number((extraPay * net / gross).toFixed(2)) : 0;
         const ytdGross = Number(((ytdMap[s.student_id] || 0) + gross).toFixed(2));
         // Header/summary role shown on the stub -- the role effective at
         // period end (most recent), since that's "who they are now" even
@@ -389,7 +489,9 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
             bonus_rate: ON_TIME_BONUS, gross_pay: gross, fed_tax: fedTax, ss_tax: ssTax,
             med_tax: medTax, total_deductions: totalDed, net_pay: net, ytd_gross: ytdGross,
             timesheet_ids: timesheetIds, earnings_lines: earningsLines,
-            tardy_count: tardyMap[s.student_id] || 0
+            tardy_count: tardyMap[s.student_id] || 0,
+            extra_lines: extras.map(e => ({ label: e.label, amount: Number(e.amount) })),
+            extra_ids: extras.map(e => e.id), extra_pay: extraPay, extra_net: extraNet
         };
     });
 }
@@ -411,14 +513,30 @@ ensurePaystubTables();
 // tax/bonus rate already baked into net_pay carries over untouched. A
 // student who only ever worked WD1/WD2 hours gets this fraction = 1 (no
 // behavior change); a CS-only student gets 0.
+//
+// The fraction is taken over the shifts THIS paycheck actually paid
+// (timesheets.paid_run_id), not every shift clocked in the period. Since
+// the 10/16 run, paychecks pay Web Design hours only, so counting the
+// unpaid B4/A3/INTV shifts shrank the points a second time (teacher 12/4:
+// Triston's 3 checks showed 21 points instead of 46). Old runs with no
+// paid_run_id claims fall back to every shift in the period.
 const WD_SECTION_IDS = new Set(['A1', 'B2']);
 
-async function computeWdStarPoints(connection, studentId, periodStart, periodEnd, netPay) {
+async function computeWdStarPoints(connection, studentId, periodStart, periodEnd, netPay, runId) {
     if (!netPay || Number(netPay) <= 0) return 0;
-    const [shifts] = await connection.execute(
-        `SELECT clock_in, clock_out, section_id FROM timesheets WHERE student_id = ? AND date >= ? AND date <= ?`,
-        [studentId, periodStart, periodEnd]
-    );
+    let shifts = [];
+    if (runId) {
+        [shifts] = await connection.execute(
+            `SELECT clock_in, clock_out, section_id FROM timesheets WHERE student_id = ? AND paid_run_id = ?`,
+            [studentId, runId]
+        );
+    }
+    if (shifts.length === 0) {
+        [shifts] = await connection.execute(
+            `SELECT clock_in, clock_out, section_id FROM timesheets WHERE student_id = ? AND date >= ? AND date <= ?`,
+            [studentId, periodStart, periodEnd]
+        );
+    }
     let wdMinutes = 0, totalMinutes = 0;
     shifts.forEach(t => {
         const inMin = timeToMinutes(t.clock_in);
@@ -451,7 +569,7 @@ router.get('/paystubs/my', requireSelfOrStaff(), async (req, res) => {
                 ORDER BY pr.period_end DESC
             `, [student_id]);
             for (const row of rows) {
-                row.wd_star_points = await computeWdStarPoints(connection, student_id, row.period_start, row.period_end, row.net_pay);
+                row.wd_star_points = await computeWdStarPoints(connection, student_id, row.period_start, row.period_end, row.net_pay, row.payroll_run_id);
             }
             return rows;
         });
@@ -639,7 +757,7 @@ router.get('/admin/payroll/run-detail/:id', async (req, res) => {
                 ORDER BY s.section_id, s.last_name, s.first_name
             `, [runId]);
             for (const row of rows) {
-                row.wd_star_points = await computeWdStarPoints(connection, row.student_id, row.period_start, row.period_end, row.net_pay);
+                row.wd_star_points = await computeWdStarPoints(connection, row.student_id, row.period_start, row.period_end, row.net_pay, row.payroll_run_id);
             }
             return rows;
         });
@@ -701,6 +819,7 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
         // period) so computePayrollForPeriod sees those hours as unpaid
         // again instead of finding nothing the second time.
         await connection.execute('UPDATE timesheets SET paid_run_id = NULL WHERE paid_run_id = ?', [runId]);
+        await connection.execute('UPDATE pay_extras SET paid_run_id = NULL WHERE paid_run_id = ?', [runId]);
 
         const rows = await computePayrollForPeriod(connection, {
             period_start, period_end,
@@ -728,8 +847,9 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
                 INSERT INTO student_paystubs
                   (payroll_run_id, student_id, role_title, hourly_rate, regular_hours,
                    bonus_count, bonus_rate, gross_pay, fed_tax, ss_tax, med_tax,
-                   total_deductions, net_pay, ytd_gross, earnings_lines, tardy_count)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   total_deductions, net_pay, ytd_gross, earnings_lines, tardy_count,
+                   extra_lines, extra_pay, extra_net)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                   role_title = VALUES(role_title), hourly_rate = VALUES(hourly_rate),
                   regular_hours = VALUES(regular_hours), bonus_count = VALUES(bonus_count),
@@ -737,10 +857,13 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
                   ss_tax = VALUES(ss_tax), med_tax = VALUES(med_tax),
                   total_deductions = VALUES(total_deductions), net_pay = VALUES(net_pay),
                   ytd_gross = VALUES(ytd_gross), earnings_lines = VALUES(earnings_lines),
-                  tardy_count = VALUES(tardy_count), generated_at = CURRENT_TIMESTAMP
+                  tardy_count = VALUES(tardy_count), extra_lines = VALUES(extra_lines),
+                  extra_pay = VALUES(extra_pay), extra_net = VALUES(extra_net),
+                  generated_at = CURRENT_TIMESTAMP
             `, [runId, s.student_id, s.role_title, s.hourly_rate, s.regular_hours.toFixed(4),
                 s.bonus_count, ON_TIME_BONUS, s.gross_pay, s.fed_tax, s.ss_tax, s.med_tax,
-                s.total_deductions, s.net_pay, s.ytd_gross, JSON.stringify(s.earnings_lines), s.tardy_count]);
+                s.total_deductions, s.net_pay, s.ytd_gross, JSON.stringify(s.earnings_lines), s.tardy_count,
+                s.extra_lines.length ? JSON.stringify(s.extra_lines) : null, s.extra_pay, s.extra_net]);
 
             if (s.timesheet_ids.length > 0) {
                 await connection.execute(
@@ -748,10 +871,22 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
                     [runId, ...s.timesheet_ids]
                 );
             }
+            if (s.extra_ids.length > 0) {
+                await connection.execute(
+                    `UPDATE pay_extras SET paid_run_id = ? WHERE id IN (${s.extra_ids.map(() => '?').join(',')})`,
+                    [runId, ...s.extra_ids]
+                );
+            }
             generated++;
         }
 
-        return { runId, generated };
+        // A student fired for no-call/no-shows gets the old title back after
+        // one clean pay period (server/lib/jobStatus.js). Never blocks payroll.
+        let rehired = [];
+        try { rehired = await checkRehires(connection, { period_start, period_end }); }
+        catch (e) { console.error('[payroll] rehire check failed', e); }
+
+        return { runId, generated, rehired };
     });
 }
 
@@ -800,3 +935,4 @@ router.post('/admin/payroll/mark-printed', async (req, res) => {
 module.exports = router;
 module.exports.runPayroll = runPayroll;
 module.exports.computePayrollForPeriod = computePayrollForPeriod;
+module.exports.makeBonusCounter = makeBonusCounter;
