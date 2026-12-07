@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Monday WRS Sprint | CHS Web Design</title>
   <link rel="shortcut icon" href="/images/favicon/favicon.ico">
@@ -11,7 +12,7 @@
   <link href="/css/student-pages.css" rel="stylesheet" />
   <script src="/js/loader.js?v=29"></script>
   <script type="module" src="/js/auth-guard.js?v=2"></script>
-  <script src="/js/wrs-test-ui.js?v=11"></script>
+  <script src="/js/wrs-test-ui.js?v=12"></script>
   <style>
     .sprint-wrap { max-width: 900px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
     .sprint-card { background: #fff; border-radius: 1rem; box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12); padding: 1.5rem; }
@@ -110,6 +111,7 @@
         answers: data.answers || {},
         secondsLeft: data.secondsLeft,
         readAloud: !!data.readAloud,   // from the student's accommodation plan (admin/accommodations.html)
+        noTranslate: true,   // English only, like the state test (Ms. Miller 12/7): translating counts as leaving
         flagKey: `wrs_sprint_flags_${new Date().toLocaleDateString('en-CA')}`,
         save: answers => api('/wrs-sprint/save', { answers }),
         saveBeacon: answers => navigator.sendBeacon && navigator.sendBeacon('/api/wrs-sprint/save', new Blob([JSON.stringify({ answers })], { type: 'application/json' })),
