@@ -17,6 +17,7 @@ const { withConnection } = require('../db');
 const { requireSelfOrStaff, isStaffSession } = require('../helpers');
 const { studentAgendaOptions } = require('./agenda');
 const { syncNotebookPage } = require('../lib/asStudentPlan');
+const { syncRetakeStudy } = require('../lib/retakeStudy');
 
 const CONTENT_DIR = process.env.GUIDED_NOTEBOOK_DIR || '/var/lib/chs-guided-notebook';
 const MAX_DATA_BYTES = 100 * 1024;
@@ -177,6 +178,10 @@ router.post('/student/guided-notebook/save', requireSelfOrStaff(), async (req, r
             // the page's % filled in goes to her AS gradebook. Never blocks the save.
             try { await syncNotebookPage(connection, student_id, c, Number(day), data); }
             catch (e) { console.error('[guided-notebook] AS page grade', e.message); }
+            // WD1 Ch 4 Day 6's Retake Study Worksheet (server/lib/retakeStudy.js): each chapter's part
+            // is graded on completion for students under 80% on that chapter's test. Never blocks the save.
+            try { await syncRetakeStudy(connection, student_id, c, Number(day), data); }
+            catch (e) { console.error('[guided-notebook] retake study grade', e.message); }
         });
         return res.json({ success: true });
     } catch (err) { console.error(err); return res.status(500).json({ error: 'Could not save.' }); }
