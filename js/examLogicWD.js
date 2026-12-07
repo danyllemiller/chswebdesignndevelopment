@@ -11,6 +11,14 @@
  * same engine with config.finalMix (questions per chapter), config.examId and
  * config.timeLimitMinutes: no pre-work lock, one attempt (the teacher's daily
  * code unlocks another), and a countdown that auto-submits at 0:00.
+ *
+ * Pre-assessments (pre-assessments/<chapter page>.html) use it too, with config.pretest
+ * (teacher 2026-12-07: "all pre-tests should be just as difficult as the actual chapter or
+ * unit test"). Same question draw as the chapter's test page (same questionTypes, cumulative
+ * review, section coverage), but: one attempt, no pre-work lock or school-hours gate, and it
+ * saves the two pre-test columns -- "ChN Pre-Assessment [15 pts]" (completion, 10/10) and
+ * "...-Score" (accuracy out of 10) -- instead of "ChN-Exam". Every pretest change below is
+ * behind examConfig.pretest, so the real tests run exactly as before.
  */
 
 const ENABLE_ATTEMPT_LIMIT = true;   // true = limit to 3 attempts, false = unlimited
@@ -508,7 +516,7 @@ async function buildFinalQuestions(finalMix) {
 async function initExam(config) {
     examConfig = config || {};
     currentChapter = config.chapter || 1;
-    examKey = config.examId || `Ch${currentChapter}-Exam`;
+    examKey = config.pretest ? `Ch${currentChapter} Pre-Assessment [15 pts]` : (config.examId || `Ch${currentChapter}-Exam`);
 
     // questionTypes = {mc, tf, matching, image_label} -- how many of each to
     // draw for this chapter's exam (EOP-style rework). Omitting it keeps the
@@ -615,16 +623,17 @@ async function initExam(config) {
 
     const todayStr = new Date().toISOString().split('T')[0];
     const safeTitle = (chapterTitle || "Assessment").replace(/\s+/g, '_');
-    examProgressId = `Summative_${studentId}_${safeTitle}_${todayStr}`;
+    examProgressId = `${config.pretest ? 'PreTest' : 'Summative'}_${studentId}_${safeTitle}_${todayStr}`;
 
-    const windowGate = await checkTestingWindow();
+    // Pre-tests were never limited to school hours (the server only holds "-Exam" ids to 7am-4pm).
+    const windowGate = config.pretest ? { ok: true } : await checkTestingWindow();
     if (!windowGate.ok) {
         renderTestingWindowBlock(windowGate.reason, windowGate.label);
         return;
     }
 
-    // A final has no chapter pre-work; instead it is one attempt per student.
-    if (examConfig.finalMix) {
+    // A final or a pre-test has no chapter pre-work; instead it is one attempt per student.
+    if (examConfig.finalMix || examConfig.pretest) {
         if (await hasSubmittedFinal()) { renderFinalTakenBlock(); return; }
     } else {
         const prework = await checkChapterPrework();
@@ -637,14 +646,16 @@ async function initExam(config) {
     renderAuthScreen();
 }
 
-// One attempt on a final: a score already in the gradebook locks the page.
+// One attempt on a final (or a pre-test): a score already in the gradebook locks the page.
+// A pre-test reopens when the teacher clears that student's score, as it always has.
 // Fails open on a network hiccup, same as the other gates.
 async function hasSubmittedFinal() {
     try {
         const res = await fetch(`/api/student/grades?student_id=${encodeURIComponent(studentId)}`);
         if (!res.ok) return false;
         const data = await res.json();
-        return (data.responses || []).some(r => r.exam_id === examKey);
+        return (data.responses || []).some(r => r.exam_id === examKey &&
+            (!examConfig.pretest || (r.score !== null && r.score !== undefined && r.score !== '')));
     } catch (e) {
         console.error('[examLogicWD] Final attempt check failed:', e);
         return false;
@@ -656,8 +667,10 @@ function renderFinalTakenBlock() {
     if (!container) return;
     container.innerHTML = `
         <div class="alert alert-info text-center shadow p-5">
-            <h4 class="fw-bold"><i class="fas fa-check-circle me-2"></i>Final Already Submitted</h4>
-            <p class="mb-4">You have already turned in ${escapeHtml(chapterTitle)}. Your score is in the gradebook.</p>
+            <h4 class="fw-bold"><i class="fas fa-check-circle me-2"></i>${examConfig.pretest ? 'Pre-Assessment Already Taken' : 'Final Already Submitted'}</h4>
+            <p class="mb-4">${examConfig.pretest
+                ? `You already took the ${escapeHtml(chapterTitle)} pre-assessment. Each pre-assessment can only be taken once. If you need to take it again, ask Ms. Miller.`
+                : `You have already turned in ${escapeHtml(chapterTitle)}. Your score is in the gradebook.`}</p>
             <a href="/student" class="btn btn-primary fw-bold">&laquo; Back to Portal</a>
             <div class="mt-3">
                 <a href="#" id="override-toggle-link" class="small text-muted">Override</a>
@@ -862,8 +875,8 @@ function renderAuthScreen() {
     }
 
     loadAttemptData();
-    // Finals have their own one-attempt lock (hasSubmittedFinal), not the chapter tests' 3-try/45-min cooldown.
-    const examPermission = examConfig.finalMix ? { allowed: true } : canTakeExam();
+    // Finals and pre-tests have their own one-attempt lock (hasSubmittedFinal), not the chapter tests' 3-try/45-min cooldown.
+    const examPermission = (examConfig.finalMix || examConfig.pretest) ? { allowed: true } : canTakeExam();
     if (!examPermission.allowed) {
         if (examPermission.reason === 'attempts') { showAttemptLimitMessage(); return; }
         if (examPermission.reason === 'cooldown') { showCooldownMessage(examPermission.remainingMs); return; }
@@ -875,10 +888,14 @@ function renderAuthScreen() {
     container.innerHTML = `
         <div class="card shadow border-primary mx-auto" style="max-width: 550px;">
             <div class="card-header bg-primary text-center py-3">
-                <h4 class="mb-0 text-white gochi">${examConfig.finalMix ? 'Semester Final' : 'Chapter Exam'}</h4>
+                <h4 class="mb-0 text-white gochi">${examConfig.pretest ? 'Pre-Assessment' : examConfig.finalMix ? 'Semester Final' : 'Chapter Exam'}</h4>
             </div>
             <div class="card-body p-4 text-center">
                 <h5 class="text-primary mb-3">${chapterTitle}</h5>
+                ${examConfig.pretest ? `
+                <div class="alert alert-light border border-secondary small text-start mb-4">
+                    <strong>This is built just like the Chapter ${currentChapter} Test</strong>: the same question bank and the same kinds of questions${(currentChapter === 1 || currentChapter === 9) ? '' : ', including a few from earlier chapters'}. You get <strong>one try</strong>. It shows what you already know before the chapter starts, so you can see how much you grow by the test.
+                </div>` : ''}
                 ${examConfig.timeLimitMinutes ? `
                 <div class="p-3 rounded border border-primary mb-4 text-center">
                     <i class="fas fa-stopwatch text-primary fs-3 mb-2"></i>
@@ -1365,7 +1382,7 @@ function confirmSubmit() {
     }
 
     showDacConfirm(
-        examConfig.finalMix ? "Submit Final Exam?" : "Submit Chapter Exam?",
+        examConfig.pretest ? "Submit Pre-Assessment?" : examConfig.finalMix ? "Submit Final Exam?" : "Submit Chapter Exam?",
         "You have reached the end of the exam. Please review your answers if needed.\n\nAre you sure you are ready to submit your final answers for official grading?",
         processSubmission
     );
@@ -1384,7 +1401,7 @@ async function downloadPDFReport(event) {
         const doc = new jsPDF();
         let y = 20;
         doc.setFontSize(22); doc.setTextColor(0, 51, 153); doc.setFont("helvetica", "bold");
-        doc.text(examConfig.finalMix ? "FINAL EXAM REPORT" : "CHAPTER EXAM REPORT", 105, y, { align: "center" });
+        doc.text(examConfig.pretest ? "PRE-ASSESSMENT REPORT" : examConfig.finalMix ? "FINAL EXAM REPORT" : "CHAPTER EXAM REPORT", 105, y, { align: "center" });
         y += 10;
         doc.setFontSize(14); doc.setTextColor(100); doc.setFont("helvetica", "italic");
         doc.text(chapterTitle, 105, y, { align: "center" });
@@ -1436,7 +1453,7 @@ async function downloadPDFReport(event) {
         });
 
         const safeTitle = (chapterTitle || "Assessment").replace(/\s+/g, '_');
-        doc.save(`ChapterExam_${lName}_${fName}_${safeTitle}.pdf`);
+        doc.save(`${examConfig.pretest ? 'PreAssessment' : 'ChapterExam'}_${lName}_${fName}_${safeTitle}.pdf`);
     } catch (err) {
         console.error("PDF Error:", err);
         showDacAlert("Download Error", "We couldn't generate the PDF automatically.");
@@ -1521,7 +1538,30 @@ async function processSubmission() {
     // failing invisibly, and one retry covers a transient blip before
     // declaring it failed.
     let gradeSaveFailed = false;
+    // A pre-test saves full completion credit on "ChN Pre-Assessment [15 pts]" and the real accuracy,
+    // out of 10, on "...-Score" (same two columns the old pre-test engine, js/quizLogic.js, wrote).
+    async function postPretest(body) {
+        const r = await fetch('/api/submit-exam', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ student_id: studentId, ...body })
+        });
+        if (!r.ok) {
+            if (r.status === 503) {
+                try { const errBody = await r.json(); if (errBody.testingPaused) alert(errBody.error); } catch {}
+            }
+            throw new Error(`submit-exam returned ${r.status}`);
+        }
+    }
     async function attemptSave() {
+        if (examConfig.pretest) {
+            await postPretest({ exam_id: finalAssignmentKey, score: 10, total_points: 10 });
+            await postPretest({
+                exam_id: finalAssignmentKey + '-Score',
+                score: finalTotal > 0 ? Math.round(finalScore / finalTotal * 100) / 10 : 0, total_points: 10,
+                chapter_title: chapterTitle, report_type: 'DIAGNOSTIC ASSESSMENT REPORT', question_details: questionDetails
+            });
+            return;
+        }
         let shouldSave = true;
         const gradesRes = await fetch(`/api/student/grades?student_id=${encodeURIComponent(studentId)}`);
         if (gradesRes.ok) {
@@ -1598,9 +1638,13 @@ async function processSubmission() {
             </div>`;
     }).join('');
 
-    let isRetake = !examConfig.finalMix && finalPercentage < 80; // a final is one attempt, no retake message
+    let isRetake = !examConfig.finalMix && !examConfig.pretest && finalPercentage < 80; // a final or pre-test is one attempt, no retake message
     let boxStyle = isRetake ? "background-color: #FFF2CC; border: 2px solid #ffc107;" : "background-color: var(--site-secondary); border: 2px solid var(--primary-color);";
-    let titleText = isRetake ? "Assessment Submitted - Retake Required" : "Assessment Submitted!";
+    let titleText = examConfig.pretest ? "Pre-Assessment Submitted!" : isRetake ? "Assessment Submitted - Retake Required" : "Assessment Submitted!";
+    const pretestNote = examConfig.pretest ? `<div class="alert alert-info small mt-3 mb-0">Your full completion credit (10/10) is in the gradebook, and this score is saved as your starting point. You'll take the Chapter ${currentChapter} Test at the end of the chapter. <strong>This pre-assessment can only be taken once.</strong></div>` : '';
+    // Pre-assessments sit next to their chapter page: /pre-assessments/x.html -> /year1|year2/x.html
+    const chapterPageLink = examConfig.pretest
+        ? `<a href="/year${currentChapter >= 9 ? 2 : 1}/${escapeHtml(window.location.pathname.split('/').pop())}" class="btn btn-primary px-4 shadow-sm">Go to Chapter ${currentChapter} &raquo;</a>` : '';
     let titleColor = isRetake ? "text-warning" : "text-success";
     let retakeMsg = isRetake ? `<div class="alert alert-warning fw-bold mt-3"><i class="fas fa-exclamation-triangle"></i> Score is below 80%. You need to retake this test for exams and projects.</div>` : "";
     const saveFailedBanner = gradeSaveFailed ? `
@@ -1623,6 +1667,7 @@ async function processSubmission() {
                         ${badgeHtml}
                     </div>
                     ${retakeMsg}
+                    ${pretestNote}
                     <p class="fw-bold mt-2 mb-4 text-dark border-bottom pb-2">${finalScore} out of ${finalTotal} points</p>
                     <div class="review-section mt-3" style="max-height: 400px; overflow-y: auto; padding-right: 10px;">
                         <h6 class="fw-bold text-primary mb-3">Detailed Performance Review:</h6>
@@ -1632,6 +1677,7 @@ async function processSubmission() {
                 <div class="mt-4 no-print d-flex justify-content-center gap-2">
                     <button onclick="downloadPDFReport(event)" class="btn btn-primary text-white px-4 shadow-sm">📥 Download PDF Report</button>
                     <a href="/student" class="btn btn-primary px-4 shadow-sm">&laquo; Back to Portal</a>
+                    ${chapterPageLink}
                 </div>
             </div>
         </div>`;

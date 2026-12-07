@@ -8,16 +8,25 @@
   <link rel="shortcut icon" href="/images/favicon/favicon.ico">
   <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon/web-app-manifest-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon/web-app-manifest-512x512.png">
   
   <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400..700" rel="stylesheet"/>
+
   <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet"/>
-<link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>  <script type="module">
-    import { initPreTest } from "/js/preTestLogic.js?v=4";
-    window.initPreTest = initPreTest;
-  </script>
-<script type="module" src="/js/auth-guard.js?v=2"></script>
+  <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=30"></script>
+  
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
 </head>
 <body>
+  <!--Navigation-->
   <div class="container-fluid sticky-top px-0 no-print">
     <div id="nav-placeholder"></div>
   </div>
@@ -25,107 +34,32 @@
   <section class="container-ultrawide my-5">
     <div class="row">
       <div class="col-lg-9">
+        <!-- The Exam Container -->
         <div id="exam-container" class="mt-4">
             <div class="text-center p-5">
-                <div class="spinner-border text-info" role="status"></div>
-                <p class="mt-2 fw-bold">Loading Diagnostic Environment...</p>
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 fw-bold">Loading Secure Environment...</p>
             </div>
         </div>
       </div>
     </div>
   </section>
-
-  <script>
-    // Chapter 17 Comprehensive Diagnostic Pool
-    const ch17Pool = [
-        { question: "Which of the following best describes a Single Page Application (SPA)?", options: ["A website that has only one page of content, like a simple landing page.", "A web app that loads one HTML page and updates it as the user interacts.", "A web app that loads a brand-new HTML page every time the user clicks.", "A website that only works on phones because it fits on a single screen."], answer: "A web app that loads one HTML page and updates it as the user interacts." },
-        { question: "When a developer uses a 'Framework' like React or Vue, what is the primary benefit?", options: ["It makes the website's files much smaller so that every page loads instantly.", "It provides pre-written code and components to speed up development.", "It replaces HTML and CSS, so developers only have to write JavaScript.", "It automatically designs the layout and images for the whole site."], answer: "It provides pre-written code and components to speed up development." },
-        { question: "What is the primary role of an API Key?", options: ["To encrypt each user's password before it is sent to the API service.", "To unlock the developer's computer so it can connect to the internet.", "To identify and authenticate the calling program to the API service.", "To tell the API which data format, like JSON or XML, to send back."], answer: "To identify and authenticate the calling program to the API service." },
-        { question: "Which HTTP method is typically used to 'fetch' or 'retrieve' data from an API?", options: ["GET", "POST", "PUSH", "DELETE"], answer: "GET" },
-        { question: "Data from an API is typically delivered in this key-value text format:", options: ["CSV", "JSON", "HTML", "SQL"], answer: "JSON" },
-        { question: "The 'Internet of Things' (IoT) relies heavily on which hardware to collect information?", options: ["Graphics cards", "Sensors", "Touchscreens", "Hard drives"], answer: "Sensors" },
-        { question: "What is a major security concern regarding mass-produced IoT devices?", options: ["Weak default passwords.", "High electricity bills.", "Slow Wi-Fi connections.", "Short battery life."], answer: "Weak default passwords." },
-        { question: "Which AI application is most likely used to filter spam emails?", options: ["Pattern Recognition", "Computer Vision", "Binary Search", "Speech Synthesis"], answer: "Pattern Recognition" },
-        { question: "What acts as the architectural visual blueprint before any code is written?", options: ["A Database", "A Wireframe", "A Style Guide", "An API"], answer: "A Wireframe" },
-        { question: "Multi-Factor Authentication (MFA) requires:", options: ["One long, complex password.", "Two or more proofs of identity.", "A security question and a username.", "A fingerprint instead of a password."], answer: "Two or more proofs of identity." },
-        { question: "Designing for Voice interfaces like Alexa is known as:", options: ["GUI (Graphical User Interface)", "VUI (Voice User Interface)", "CLI (Command Line Interface)", "AR (Augmented Reality)"], answer: "VUI (Voice User Interface)" },
-        { question: "An HTTP status code of 404 indicates:", options: ["Success", "Forbidden", "Not Found", "Server Error"], answer: "Not Found" },
-        { question: "Which subset of AI improves systems through exposure to datasets?", options: ["Machine Learning", "Robotics", "Expert Systems", "Virtual Reality"], answer: "Machine Learning" },
-        { question: "A 'Full Stack Developer' works on:", options: ["Only the Back-End server code", "Only the Front-End design", "Both Front-End and Back-End", "Only the database and APIs"], answer: "Both Front-End and Back-End" },
-        { question: "Augmented Reality (AR) works by:", options: ["Replacing your view of the world with a fully digital one.", "Overlaying digital graphics onto the physical world.", "Projecting a hologram into the air that anyone can see.", "Recording the real world in 3D to watch again later on."], answer: "Overlaying digital graphics onto the physical world." }
-    ];
-
-    const config = {
-        questions: ch17Pool,
-        questionCount: 15,
-        chapterTitle: "Chapter 15: Emerging Tech & Web 3.0",
-        webhookUrl: "https://script.google.com/macros/s/AKfycbzgJFP8F23d1C8UtIT1jG-eosRq1YBaA2dfqCIQnPMuZeAfGd1gVPYrObO8UQgkIb3atQ/exec"
+<script>
+    window.onload = () => {
+        // Built exactly like the Chapter 15 Test (exams/the-game-never-ends.html): same question bank and mix (teacher 2026-12-07).
+        initAdaptiveExam({
+            chapter: 15,              // <--- CHANGE THIS (e.g., 1, 2, 3...)
+            type: 'web',             // <--- 'web' or 'cs'
+            chapterTitle: "Chapter 15: Emerging Tech & Web 3.0",
+            pretest: true,            // one try; saves "Ch15 Pre-Assessment [15 pts]" + "-Score" (js/examLogicWD.js)
+            webhookUrl: "/api/submit-exam",
+            questionTypes: { mc: 14, tf: 4, matching: 2 }
+        });
     };
-
-    window.onload = () => initPreTest(config);
   </script>
-
-<div id="footer-placeholder"></div>
-
-  <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
-
-  <!-- ENHANCED FOOTER (Removed sticky-bottom) -->
-  <footer class="bg-primary text-white pt-5 pb-3 mt-5 no-print">
-    <div class="container">
-      <div class="row g-4">
-        <!-- Brand/About -->
-        <div class="col-lg-3 col-md-6">
-          <h5 class="fw-bold mb-3" style="font-family: 'Gochi Hand', cursive;">Digital Arts Classes</h5>
-          <p class="x-small opacity-75 lh-base">
-            Professional Web Design &amp; Development curriculum for the modern era. Building the architects of tomorrow through standards-aligned coding labs and industry-ready projects.
-          </p>
-        </div>
-
-        <!-- Yearly Portals -->
-        <div class="col-lg-3 col-md-6">
-          <h6 class="text-uppercase fw-bold mb-3 x-small" style="letter-spacing: 1.5px; color: var(--secondary-color);">Yearly Portals</h6>
-          <ul class="list-unstyled x-small lh-lg">
-            <li><a href="/level1.html" class="text-white text-decoration-none opacity-75 link-hover">🚀 Year 1: Foundations</a></li>
-            <li><a href="/level2andUp.html" class="text-white text-decoration-none opacity-75 link-hover">⚔️ Year 2: Mastering</a></li>
-            <li><a href="/computerscience.html" class="text-white text-decoration-none opacity-75 link-hover">💻 Computer Science</a></li>
-          </ul>
-        </div>
-
-        <!-- Important Tools -->
-        <div class="col-lg-3 col-md-6">
-          <h6 class="text-uppercase fw-bold mb-3 x-small" style="letter-spacing: 1.5px; color: var(--secondary-color);">Study Tools</h6>
-          <ul class="list-unstyled x-small lh-lg">
-            <li><a href="/studyGuides/" class="text-white text-decoration-none opacity-75 link-hover">Interactive Study Guides</a></li>
-            <li><a href="/quizzes/" class="text-white text-decoration-none opacity-75 link-hover">Practice Exam Shuffle</a></li>
-            <li><a href="/techTalkA-Zguide/" class="text-white text-decoration-none opacity-75 link-hover">Architect's Dictionary</a></li>
-            <li><a href="/toLongDidntRead/" class="text-white text-decoration-none opacity-75 link-hover">TL;DR Summaries</a></li>
-          </ul>
-        </div>
-
-        <!-- Administrative -->
-        <div class="col-lg-3 col-md-6">
-          <h6 class="text-uppercase fw-bold mb-3 x-small" style="letter-spacing: 1.5px; color: var(--secondary-color);">Important Links</h6>
-          <ul class="list-unstyled x-small lh-lg">
-            <li><a href="/sitemap.html" class="text-white text-decoration-none fw-bold text-info link-hover">🗺️ Complete Site Map</a></li>
-            <li><a href="/grading.html" class="text-white text-decoration-none opacity-75 link-hover">Grading Policy</a></li>
-            <li><a href="/contact.html" class="text-white text-decoration-none opacity-75 link-hover">Contact Instructor</a></li>
-            <li><a href="/notices.html" class="text-white text-decoration-none opacity-75 link-hover">Legal &amp; Privacy</a></li>
-          </ul>
-        </div>
-      </div>
-      
-      <hr class="my-4 opacity-25">
-      
-      <div class="row">
-        <div class="col-12 text-center">
-          <p class="x-small mb-0 opacity-50 fw-light">
-            Copyright &copy; 2026 Danylle Miller Designs. Built for Cohort Hatchery Studios. All rights reserved.
-          </p>
-        </div>
-      </div>
-    </div>
-  </footer>
-  
+ <div id="footer-placeholder"></div>
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+
+<script src="/js/examLogicWD.js?v=22"></script>
 </body>
 </html>

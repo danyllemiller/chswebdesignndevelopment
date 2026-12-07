@@ -20,20 +20,24 @@
   <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet"/>
   <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
   
-  <script src="/js/bootstrap.bundle.js"></script>
+<script src="/js/bootstrap.bundle.js"></script>
   <script src="/js/jquery.js"></script>
-  <script src="/js/loader.js?v=29"></script>
-<script type="module" src="/js/preTestLogicCS.js?v=13"></script>
+  <script src="/js/loader.js?v=30"></script>
+  <script src="/js/examLogicCS.js?v=23"></script>
+  
   <script type="module" src="/js/auth-guard.js?v=2"></script>
 </head>
 <body>
+  <!--Navigation-->
   <div class="container-fluid sticky-top px-0 no-print">
     <div id="nav-placeholder"></div>
   </div>
 
   <section class="container-ultrawide my-5">
+<!-- Back to Lesson Link -->
     <nav class="mb-4 d-flex justify-content-between small fw-bold no-print">
-        <a href="/cs-interactive.html" class="text-decoration-none text-primary">&laquo; Back to Class</a>
+        <!-- Open workspace in new tab to avoid triggering tab lockdown -->
+        <a href="/cs-interactive.html" target="_blank" class="text-decoration-none text-primary">&laquo; Return to Workspace</a>
         <span class="text-muted text-uppercase tracking-widest">Pre-Assessment</span>
     </nav>
 
@@ -45,26 +49,40 @@
     </div>
   </section>
 
-<script type="module">
-    // Triggers the centralized MariaDB dynamic question loader for Unit 0
-    const runCSPreTest = () => {
-        if (window.initCSPreTest) {
-            window.initCSPreTest(0);
-        } else {
-            console.error("[Pre-Test Error] window.initCSPreTest engine was not found.");
+<script>
+    window.onload = async () => {
+        // Built exactly like the Unit 0 Test (exams/cs-unit-0-exam.html): same weighted 25-question draw (teacher 2026-12-07).
+        // Fetch questions from the API based on unit number
+        // Note: Using "a" string for Unit 0 (Basic Computer Knowledge) - matches database chapter ID
+        try {
+            const unit = "a";
+            const allQuestions = await window.fetchQuestionsForWeightedMix(unit);
+            // Unit "a" gets 100% unit "a" questions, target 25 questions
+            const questions = window.getWeightedQuestions(allQuestions, unit, 25);
+            
+            initAdaptiveExam({
+                unit: "a",
+                chapterTitle: "Unit 0 Pre-Assessment",
+                pretest: true,            // one try; saves "Unit0-Pre" + "Unit0-Pre-Score" (js/examLogicCS.js)
+                pretestId: "Unit0-Pre",
+                questionCount: questions.length,
+                useWeightedMix: true,
+                questions: questions
+            });
+        } catch (err) {
+            console.error("Failed to load exam questions:", err);
+            document.getElementById('exam-container').innerHTML = `
+                <div class="alert alert-danger text-center">
+                    <h4>Error Loading Exam</h4>
+                    <p>Could not load questions from the question bank. Please refresh or contact your instructor.</p>
+                </div>`;
         }
     };
-
-    // Ensure module scripts are fully processed before initialization execution
-    if (document.readyState === "loading") {
-        document.addEventListener('DOMContentLoaded', runCSPreTest);
-    } else {
-        runCSPreTest();
-    }
   </script>
+  
+<div id="footer-placeholder"></div>
 
-  <div id="footer-placeholder"></div>
-
-  <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+ 
+<a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
 </body>
 </html>

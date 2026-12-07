@@ -5,6 +5,13 @@
  * - Dynamic 5-Question Per Chapter pooling logic (15 or 20 total questions).
  * - Interactive CS Notebook iframe integration.
  * - Grade keep-highest logic preserved.
+ *
+ * Pre-assessments (pre-assessments/cs-unit-N.html) use it too, with config.pretest and
+ * config.pretestId ("Unit3-Pre"): teacher 2026-12-07, "all pre-tests should be just as difficult
+ * as the actual chapter or unit test". Same weighted 25-question draw as the unit test page, but
+ * one attempt, no unit/retake/school-hours gates, no study guide, and it saves the two pre-test
+ * columns -- "UnitN-Pre" (completion, 10/10) and "UnitN-Pre-Score" (number right) -- instead of
+ * "UnitN-Exam". Every pretest change is behind pretestMode, so the unit tests run exactly as before.
  */
 
 // ======================================================
@@ -207,6 +214,8 @@ let chapterTitle = "";
 let examIsActive = false;
 let examProgressId = "";
 let currentUnit = 1;
+let pretestMode = false;   // config.pretest: this page is a unit's pre-assessment
+let pretestId = "";        // its gradebook id, e.g. "Unit3-Pre"
 
 const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
 let attemptCount = 0;
@@ -809,6 +818,8 @@ function renderTestingWindowBlock(reason, label) {
 async function initExam(config) {
     // Extract unit number from config if provided (default to "a")
     currentUnit = config.unit || config.chapter || "a";
+    pretestMode = !!config.pretest;
+    pretestId = config.pretestId || `Unit${currentUnit}-Pre`;
 
     let pool = Array.isArray(config) ? config : (config.questions || []);
     
@@ -911,6 +922,11 @@ async function initExam(config) {
     // friendly heads-up so a student isn't left guessing why their score
     // never saved. Fails open on a network hiccup rather than hard-locking
     // someone who's actually eligible.
+    // A pre-test has none of the unit test's gates (the workspace only opens it after the
+    // Pre-Scale, and pre-tests were never limited to school hours); it is one attempt instead.
+    if (pretestMode) {
+        if (await hasTakenPretest()) { renderPretestTakenBlock(); return; }
+    } else {
     const prereq = await checkUnitPrerequisite(currentUnit);
     if (!prereq.ok) {
         renderPrerequisiteBlock(prereq, currentUnit);
@@ -928,6 +944,7 @@ async function initExam(config) {
         renderTestingWindowBlock(windowGate.reason, windowGate.label);
         return;
     }
+    }
 
     try {
         const profileRes = await fetch(`/api/student/profile?username=${encodeURIComponent(username)}`);
@@ -944,9 +961,34 @@ async function initExam(config) {
 
     const todayStr = new Date().toISOString().split('T')[0];
     const safeTitle = (chapterTitle || "Assessment").replace(/\s+/g, '_');
-    examProgressId = `Summative_${studentId}_${safeTitle}_${todayStr}`;
+    examProgressId = `${pretestMode ? 'PreTest' : 'Summative'}_${studentId}_${safeTitle}_${todayStr}`;
 
     renderAuthScreen();
+}
+
+// One attempt per pre-test: a score in the gradebook locks it. The teacher reopens it by
+// clearing that student's score, as before. Fails open on a network hiccup.
+async function hasTakenPretest() {
+    try {
+        const res = await fetch(`/api/student/grades?student_id=${encodeURIComponent(studentId)}`);
+        if (!res.ok) return false;
+        const { responses = [] } = await res.json();
+        return responses.some(r => r.exam_id === pretestId && r.score !== null && r.score !== undefined && r.score !== '');
+    } catch (e) {
+        console.error('[examLogicCS] Pre-test attempt check failed:', e);
+        return false;
+    }
+}
+
+function renderPretestTakenBlock() {
+    const container = document.getElementById('exam-container');
+    if (!container) return;
+    container.innerHTML = `
+        <div class="alert alert-info text-center shadow p-5">
+            <h4 class="fw-bold"><i class="fas fa-check-circle me-2"></i>Pre-Assessment Already Taken</h4>
+            <p class="mb-4">You already took the ${escapeHtml(chapterTitle)}. Each pre-assessment can only be taken once. If you need to take it again, ask Ms. Miller.</p>
+            <a href="/cs-interactive.html" class="btn btn-primary fw-bold">&laquo; Back to Class</a>
+        </div>`;
 }
 
 function renderAuthScreen() {
@@ -965,7 +1007,7 @@ function renderAuthScreen() {
 
     // Check attempt and cooldown restrictions
     loadAttemptData();
-    const examPermission = canTakeExam();
+    const examPermission = pretestMode ? { allowed: true } : canTakeExam(); // a pre-test is one attempt (hasTakenPretest), not 3 tries + cooldown
     
     if (!examPermission.allowed) {
         if (examPermission.reason === 'attempts') {
@@ -983,10 +1025,14 @@ function renderAuthScreen() {
     container.innerHTML = `
         <div class="card shadow border-primary mx-auto" style="max-width: 550px;">
             <div class="card-header bg-primary text-center py-3">
-                <h4 class="mb-0 text-white gochi">Summative Assessment</h4>
+                <h4 class="mb-0 text-white gochi">${pretestMode ? 'Pre-Assessment' : 'Summative Assessment'}</h4>
             </div>
             <div class="card-body p-4 text-center">
                 <h5 class="text-primary mb-3">${chapterTitle}</h5>
+                ${pretestMode ? `
+                <div class="alert alert-light border border-secondary small text-start mb-4">
+                    <strong>This is built just like the Unit Test</strong>: the same question bank and the same number of questions${(String(currentUnit) === 'a' || String(currentUnit) === '1') ? '' : ', including a few review questions from earlier units'}. You get <strong>one try</strong>. It shows what you already know before the unit starts, so you can see how much you grow by the test.
+                </div>` : ''}
 
                 <div class="alert alert-info py-3 mb-4 text-start border-info bg-light shadow-sm">
                     <div class="row align-items-center">
@@ -1290,7 +1336,7 @@ function confirmSubmit() {
     }
 
     showDacConfirm(
-        "Submit Summative Assessment?",
+        pretestMode ? "Submit Pre-Assessment?" : "Submit Summative Assessment?",
         "You have reached the end of the exam. Please review your answers if needed.\n\nAre you sure you are ready to submit your final answers for official grading?",
         processSubmission
     );
@@ -1311,7 +1357,7 @@ async function downloadPDFReport(event) {
         let y = 20;
 
         doc.setFontSize(22); doc.setTextColor(0, 51, 153); doc.setFont("helvetica", "bold");
-        doc.text("SUMMATIVE ASSESSMENT REPORT", 105, y, { align: "center" });
+        doc.text(pretestMode ? "PRE-ASSESSMENT REPORT" : "SUMMATIVE ASSESSMENT REPORT", 105, y, { align: "center" });
 
         y += 10;
         doc.setFontSize(14); doc.setTextColor(100); doc.setFont("helvetica", "italic");
@@ -1372,7 +1418,7 @@ async function downloadPDFReport(event) {
         });
 
         const safeTitle = (chapterTitle || "Assessment").replace(/\s+/g, '_');
-        doc.save(`Summative_${lName}_${fName}_${safeTitle}.pdf`);
+        doc.save(`${pretestMode ? 'PreAssessment' : 'Summative'}_${lName}_${fName}_${safeTitle}.pdf`);
     } catch (err) {
         console.error("PDF Error:", err);
         showDacAlert("Download Error", "We couldn't generate the PDF automatically.");
@@ -1471,7 +1517,7 @@ async function processSubmission() {
         const isCumulativeFinal = chapterTitle === 'CS Final Exam';
         const realUnitNum = parseInt(currentUnit, 10);
         const isRealUnitExam = !isCumulativeFinal && !isNaN(realUnitNum) && realUnitNum >= 1 && realUnitNum <= 7;
-        if ((isCumulativeFinal || isRealUnitExam) && finalPercentage < 80) {
+        if (!pretestMode && (isCumulativeFinal || isRealUnitExam) && finalPercentage < 80) {
             try {
                 const guideRes = await fetch('/api/student/study-guide/generate', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1515,7 +1561,7 @@ async function processSubmission() {
     // which getAssignmentCategory() (checks for the literal substring
     // "final") never recognized as the Final category, and which nobody
     // looking at the gradebook would recognize as "the final exam" either.
-    const finalAssignmentKey = String(unitNum) === '9' ? 'Final-Exam' : `Unit${unitNum}-Exam`;
+    const finalAssignmentKey = pretestMode ? pretestId : String(unitNum) === '9' ? 'Final-Exam' : `Unit${unitNum}-Exam`;
 
 // "Keep highest" grade logic — check existing grade and keep the higher one.
 // This check and the actual save used to share one try/catch, so a
@@ -1525,7 +1571,7 @@ async function processSubmission() {
 // isolated: a failed check just skips the "keep highest" comparison
 // (defaults to saving) instead of aborting the save entirely.
 let shouldSave = true;
-try {
+if (!pretestMode) try { // a pre-test always saves both of its columns (below)
     const gradesRes = await fetch(`/api/student/grades?student_id=${encodeURIComponent(studentId)}`);
     if (gradesRes.ok) {
         const gradesData = await gradesRes.json();
@@ -1554,20 +1600,21 @@ if (shouldSave) {
     // restart) that caused this to go unnoticed before.
     const MAX_SAVE_ATTEMPTS = 3;
     let lastErr = null;
+    // A pre-test saves full completion credit on "UnitN-Pre" first, then the number right on
+    // "UnitN-Pre-Score" with the per-question detail (the two columns js/quizLogic.js wrote).
+    const saveBodies = pretestMode
+        ? [{ student_id: studentId, exam_id: pretestId, score: 10, total_points: 10 },
+           { student_id: studentId, exam_id: pretestId + '-Score', score: finalScore, total_points: finalTotal,
+             chapter_title: chapterTitle, report_type: 'DIAGNOSTIC ASSESSMENT REPORT', question_details: questionDetails }]
+        : [{ student_id: studentId, exam_id: finalAssignmentKey, score: finalScore, total_points: finalTotal,
+             chapter_title: chapterTitle, report_type: 'SUMMATIVE ASSESSMENT REPORT', question_details: questionDetails }];
+    let savedCount = 0;
     for (let attempt = 1; attempt <= MAX_SAVE_ATTEMPTS && !gradeSaveSucceeded; attempt++) {
         try {
             const saveRes = await fetch('/api/submit-exam', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    student_id: studentId,
-                    exam_id: finalAssignmentKey,
-                    score: finalScore,
-                    total_points: finalTotal,
-                    chapter_title: chapterTitle,
-                    report_type: 'SUMMATIVE ASSESSMENT REPORT',
-                    question_details: questionDetails
-                })
+                body: JSON.stringify(saveBodies[savedCount])
             });
             if (!saveRes.ok) {
                 const errText = await saveRes.text();
@@ -1580,7 +1627,9 @@ if (shouldSave) {
                     } catch {}
                 }
             } else {
-                console.log("[examLogicCS] Grade saved:", finalAssignmentKey, finalScore, "/", finalTotal);
+                console.log("[examLogicCS] Grade saved:", saveBodies[savedCount].exam_id, saveBodies[savedCount].score, "/", saveBodies[savedCount].total_points);
+                savedCount++;
+                if (savedCount < saveBodies.length) { attempt--; continue; } // next column, same retry budget
                 gradeSaveSucceeded = true;
             }
         } catch (e) {
@@ -1637,9 +1686,10 @@ if (shouldSave) {
     }).join('');
 
     // Determine if retake is needed based on local percentage
-    let isRetake = finalPercentage < 80;
+    let isRetake = !pretestMode && finalPercentage < 80; // a pre-test is one attempt, no retake message
     let boxStyle = isRetake ? "background-color: #FFF2CC; border: 2px solid #ffc107;" : "background-color: var(--site-secondary); border: 2px solid var(--primary-color);";
-    let titleText = isRetake ? "Assessment Submitted - Retake Required" : "Assessment Submitted!";
+    let titleText = pretestMode ? "Pre-Assessment Submitted!" : isRetake ? "Assessment Submitted - Retake Required" : "Assessment Submitted!";
+    const pretestNote = pretestMode ? `<div class="alert alert-info small mt-3 mb-0">Your full completion credit (10/10) is in the gradebook, and this score is saved as your starting point. You'll take the Unit Test at the end of the unit. <strong>This pre-assessment can only be taken once.</strong></div>` : '';
     let titleColor = isRetake ? "text-warning" : "text-success";
     let retakeMsg = isRetake ? `<div class="alert alert-warning fw-bold mt-3"><i class="fas fa-exclamation-triangle"></i> Score is below 80%. You need to retake this test for exams and projects.</div>` : "";
 
@@ -1683,7 +1733,7 @@ if (shouldSave) {
     const UNIT_FIRST_CHAPTER = { 1: 1, 2: 3, 3: 5, 4: 9, 5: 11, 6: 14, 7: 17 };
     const backNavUnit = parseInt(currentUnit, 10);
     let backToClassUrl = '/cs-interactive.html';
-    if (!isNaN(backNavUnit) && backNavUnit >= 1 && backNavUnit <= 7) {
+    if (!pretestMode && !isNaN(backNavUnit) && backNavUnit >= 1 && backNavUnit <= 7) {
         if (!isRetake) {
             backToClassUrl = backNavUnit < 7
                 ? `/cs-interactive.html?goto=unit&unit=${backNavUnit + 1}`
@@ -1708,6 +1758,7 @@ if (shouldSave) {
                     </div>
                     ${saveFailedMsg}
                     ${retakeMsg}
+                    ${pretestNote}
                     ${studyGuideHtml}
                     <p class="fw-bold mt-2 mb-4 text-dark border-bottom pb-2">${finalScore} out of ${finalTotal} correct</p>
 
@@ -1723,6 +1774,12 @@ if (shouldSave) {
                 </div>
             </div>
         </div>`;
+
+    // The CS workspace (js/cs-interactive.js) opens a pre-test in its own window and listens for this
+    // to unlock the next tab, same as with the old pre-test engine.
+    if (pretestMode && gradeSaveSucceeded) {
+        try { (window.opener || window.parent || window).postMessage({ type: 'diagnostic_complete', score: finalScore }, '*'); } catch (e) {}
+    }
 }
 
 // ---------------------------------------------------------

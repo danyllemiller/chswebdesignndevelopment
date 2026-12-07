@@ -21,81 +21,45 @@
   <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
   <script src="/js/bootstrap.bundle.js"></script>
   <script src="/js/jquery.js"></script>
-  <script src="/js/loader.js?v=29"></script>
-  <script type="module">
-    import { initPreTest } from "/js/preTestLogic.js?v=4";
-    window.initPreTest = initPreTest;
-  </script>
-<script type="module" src="/js/auth-guard.js?v=2"></script>
+  <script src="/js/loader.js?v=30"></script>
+  
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
 </head>
 <body>
-  <!--Navigation-->
   <div class="container-fluid sticky-top px-0 no-print">
     <div id="nav-placeholder"></div>
   </div>
+
   <section class="container-ultrawide my-5">
     <div class="row">
       <div class="col-lg-9">
         <div id="exam-container" class="mt-4">
             <div class="text-center p-5">
-                <div class="spinner-border text-info" role="status"></div>
-                <p class="mt-2 fw-bold text-primary">Loading Diagnostic Environment...</p>
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 fw-bold">Loading Secure Environment...</p>
             </div>
         </div>
       </div>
     </div>
   </section>
-
-  <script>
-    // Selected Diagnostic Pool for Chapter 14 (15 Questions)
-    const ch14Pool = [
-        { question: "What does CMS stand for?", options: ["Computer Management System", "Code Master Server", "Content Management System", "Cascading Media Styles"], answer: "Content Management System" },
-        { question: "Which platform represents the 'Owner' model where you download free software and host it yourself?", options: ["WordPress.com", "WordPress.org", "Wix", "Squarespace"], answer: "WordPress.org" },
-        { question: "What is the WordPress 'Dashboard'?", options: ["The public homepage visitors see when they first arrive.", "The private back-end mission control for the website.", "A plugin that adds charts and visitor stats to the site.", "The database table where every post and page is stored."], answer: "The private back-end mission control for the website." },
-        { question: "What controls the 'Look' or visual design of a WordPress site?", options: ["A Theme", "A Plugin", "A Database", "A Widget"], answer: "A Theme" },
-        { question: "What is used to add new functionality (like a store or contact form) to a WordPress site?", options: ["A Plugin", "A Theme", "A Post", "A Page"], answer: "A Plugin" },
-        { question: "What is a WordPress 'Post'?", options: ["A permanent, timeless page like About Us or Contact Us.", "A timely, reverse-chronological news article or blog update.", "A comment a visitor leaves underneath an article or an update.", "A reusable block of content shown in the site's sidebar."], answer: "A timely, reverse-chronological news article or blog update." },
-        { question: "What is a WordPress 'Page'?", options: ["Timeless, permanent information like an 'About Us' section.", "A dated news article that appears at the top of the blog feed.", "A gallery of images uploaded to the Media Library.", "A template file that controls how the site looks."], answer: "Timeless, permanent information like an 'About Us' section." },
-        { question: "What is the modern default WordPress editor called?", options: ["The Classic Editor (TinyMCE)", "The Block Editor (Gutenberg)", "The Page Builder (Elementor)", "The Code Editor (HTML)"], answer: "The Block Editor (Gutenberg)" },
-        { question: "What programming language powers the logic and templates of WordPress?", options: ["Python", "JavaScript", "PHP", "Ruby"], answer: "PHP" },
-        { question: "What is the primary risk of installing too many WordPress plugins?", options: ["They take up dashboard space, so the admin menus become hard to navigate.", "They can slow the site, conflict with each other, and add security holes.", "They automatically change the theme, which can break the site's design.", "They charge the site owner a small fee each time a visitor uses them."], answer: "They can slow the site, conflict with each other, and add security holes." },
-        { question: "Which user role has absolute total control over every aspect of a WordPress site?", options: ["Subscriber", "Author", "Editor", "Administrator"], answer: "Administrator" },
-        { question: "How can you tell if a piece of software is truly a CMS?", options: ["It lets you write all of your HTML and CSS in a built-in code editor.", "It separates the content creation from the code structure and design.", "It hosts the website for you on the company's own servers.", "It comes with a drag-and-drop builder for designing every page."], answer: "It separates the content creation from the code structure and design." },
-        { question: "What is the primary disadvantage of a 'No-Code' builder like Wix?", options: ["Steep learning curve: you must know PHP to change the layout.", "Vendor lock-in: you can't take your site's code to a different host.", "No images: builders like Wix only support text and basic shapes on pages.", "No mobile view: builder sites can't adjust to small screens."], answer: "Vendor lock-in: you can't take your site's code to a different host." },
-        { question: "What is the purpose of the 'Permalink' setting?", options: ["To make a link permanent so it can never be changed or deleted", "To set the URL format, like /about-us instead of /?p=123", "To set which outside sites your pages are allowed to link to", "To set the site title that appears in the browser tab"], answer: "To set the URL format, like /about-us instead of /?p=123" },
-        { question: "Before updating the WordPress core or installing a major plugin, what is the single most important action a professional developer must take?", options: ["Announce the update to visitors with a blog post.", "Clear the browser cache and cookies first.", "Perform a complete database and file Backup.", "Delete unused themes to free up disk space."], answer: "Perform a complete database and file Backup." }
-    ];
-
-    const config = {
-        questions: ch14Pool,
-        questionCount: 10, // Diagnostic length
-        chapterTitle: "Chapter 12 Diagnostic",
-        // POINTING TO PRE-ASSESSMENT SCRIPT (atQ/exec)
-        webhookUrl: "https://script.google.com/macros/s/AKfycbzgJFP8F23d1C8UtIT1jG-eosRq1YBaA2dfqCIQnPMuZeAfGd1gVPYrObO8UQgkIb3atQ/exec"
+<script>
+    window.onload = () => {
+        // Built exactly like the Chapter 12 Test (exams/the-manager-cms-platforms.html): same question bank and mix (teacher 2026-12-07).
+        initAdaptiveExam({
+            chapter: 12,              // <--- CHANGE THIS (e.g., 1, 2, 3...)
+            type: 'web',             // <--- 'web' or 'cs'
+            chapterTitle: "Chapter 12 Diagnostic",
+            pretest: true,            // one try; saves "Ch12 Pre-Assessment [15 pts]" + "-Score" (js/examLogicWD.js)
+            webhookUrl: "/api/submit-exam",
+            questionTypes: { mc: 13, tf: 4, matching: 3 }
+        });
     };
-
-    window.onload = () => initPreTest(config);
   </script>
-
+  
 <div id="footer-placeholder"></div>
 
-  
-  <script>
-    (function() {
-        const url = "/includes/footer.html?v=" + new Date().getTime();
-        fetch(url).then(res => res.text()).then(html => {
-            const placeholder = document.getElementById("footer-placeholder");
-            if(placeholder) placeholder.innerHTML = html;
-            const scripts = placeholder.querySelectorAll("script");
-            scripts.forEach(oldScript => {
-                const newScript = document.createElement("script");
-                Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
-                newScript.appendChild(document.createTextNode(oldScript.innerHTML));
-                oldScript.parentNode.replaceChild(newScript, oldScript);
-            });
-        }).catch(err => console.error("Footer Load Error:", err));
-    })();
-  </script>
+ 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+<script src="/js/examLogicWD.js?v=22"></script>
 </body>
 </html>

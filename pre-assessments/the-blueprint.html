@@ -10,89 +10,57 @@
   <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
   
   <link href="/css/bootstrap.min.css" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400;500;600;700" rel="stylesheet"/>
-  
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400..700" rel="stylesheet"/>
+
   <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet"/>
   <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
-  
   <script src="/js/bootstrap.bundle.js"></script>
   <script src="/js/jquery.js"></script>
-  <script src="/js/loader.js?v=29"></script>
-  <script type="module">
-    import { initPreTest } from "/js/preTestLogic.js?v=4";
-    window.initPreTest = initPreTest;
-  </script>
-<script type="module" src="/js/auth-guard.js?v=2"></script>
+  <script src="/js/loader.js?v=30"></script>
+  
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
 </head>
 <body>
-  <!--Navigation-->
   <div class="container-fluid sticky-top px-0 no-print">
     <div id="nav-placeholder"></div>
   </div>
 
   <section class="container-ultrawide my-5">
-    <nav class="mb-4 d-flex justify-content-between small fw-bold no-print">
-        <a href="/year1/the-blueprint.html" class="text-decoration-none text-primary">&laquo; Back to Lesson</a>
-        <span class="text-muted text-uppercase tracking-widest">Chapter 3 Diagnostic</span>
-    </nav>
-
-    <div id="exam-container">
-        <div class="text-center p-5">
-            <div class="spinner-border text-info"></div>
-            <p class="mt-2 fw-bold text-primary">Syncing Architect Diagnostic Environment...</p>
+    <div class="row">
+      <div class="col-lg-9">
+        <nav class="mb-4 d-flex justify-content-between small fw-bold no-print">
+            <a href="/year1/the-blueprint.html" class="text-decoration-none text-primary">&laquo; Back to Lesson</a>
+            <span class="text-muted text-uppercase tracking-widest">Pre-Assessment</span>
+        </nav>
+        <div id="exam-container" class="mt-4">
+            <div class="text-center p-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 fw-bold">Loading Secure Architecture Environment...</p>
+            </div>
         </div>
+      </div>
     </div>
   </section>
 
   <script>
-    // 30-QUESTION DIAGNOSTIC POOL FOR CHAPTER 3 (The Blueprint)
-    // Note: The correct answer is ALWAYS placed at index 0 for the script to identify it.
-    // The preTestLogic.js will automatically shuffle these options for the student.
-    const diagPool = [
-        { question: "In the initial stages of design, which research type is best for discovering deep user motivations and 'The Why' behind their behavior?", options: ["Qualitative Research", "Quantitative Research", "Web Analytics", "Data Mining"], answer: "Qualitative Research" },
-        { question: "What type of data-gathering method results in measurable, statistical evidence like percentages or charts?", options: ["Quantitative Research", "Qualitative Research", "User Interview Research", "Field Observation Study"], answer: "Quantitative Research" },
-        { question: "When a UX researcher is looking for 'Pain Points,' what are they actually searching for?", options: ["Frustrations or barriers that prevent a user from completing a task.", "Features users praise most often when they talk about a competitor's site.", "High-traffic pages that should be redesigned first to improve search ranking.", "Tasks the development team finds the hardest or most expensive to build."], answer: "Frustrations or barriers that prevent a user from completing a task." },
-        { question: "A detailed profile of a fictional character that represents a specific segment of your real target audience is called a:", options: ["User Persona", "Target Market Segment", "User Journey Map", "Empathy Map"], answer: "User Persona" },
-        { question: "Which design tool is used to visualize a user's sensory experience—what they see, hear, do, and feel?", options: ["Empathy Map", "User Journey Map", "SWOT Analysis", "Competitive Matrix"], answer: "Empathy Map" },
-        { question: "In an Empathy Map, which quadrant captures the internal monologue or private worries of a user?", options: ["THINKS", "SAYS", "DOES", "FEELS"], answer: "THINKS" },
-        { question: "A strategic analysis used to identify a company's Strengths, Weaknesses, Opportunities, and Threats is called a:", options: ["SWOT Analysis", "ADDIE Model", "MoSCoW Method", "Competitive Analysis"], answer: "SWOT Analysis" },
-        { question: "What do we call a chart that compares your product’s features directly against other rival companies in the market?", options: ["Competitive Matrix", "SWOT Analysis", "User Story Map", "Product Roadmap Chart"], answer: "Competitive Matrix" },
-        { question: "Which strategy involves finding a 'market gap' or uncontested space where you face little to no competition?", options: ["Blue Ocean Strategy", "Red Ocean Strategy", "Market Penetration", "Competitive Parity"], answer: "Blue Ocean Strategy" },
-        { question: "What is the standard formula used to write a requirement from the user's perspective?", options: ["As a [user], I want to [action] so that [goal]", "User [name] needs [feature] because [reason]", "Given [state], when [action], then [result]", "Requirement #1: The site must have [feature]"], answer: "As a [user], I want to [action] so that [goal]" },
-        { question: "The 'Given/When/Then' logical format is primarily used to define which part of a feature?", options: ["Acceptance Criteria", "User Story", "Project Scope", "Sprint Retrospective"], answer: "Acceptance Criteria" },
-        { question: "The '3 Cs' of planning stand for Card, Conversation, and:", options: ["Confirmation", "Collaboration", "Completion", "Constraint"], answer: "Confirmation" },
-        { question: "Which prioritization technique helps a developer categorize features as Must, Should, Could, or Won't have?", options: ["MoSCoW Method", "Atomic Design", "ADDIE Model", "SWOT Analysis"], answer: "MoSCoW Method" },
-        { question: "The very first, most basic version of a website launched to gather real user feedback is known as the:", options: ["Minimum Viable Product (MVP)", "High-Fidelity Prototype (Hi-Fi)", "Public Beta Release", "Proof of Concept (POC)"], answer: "Minimum Viable Product (MVP)" },
-        { question: "In the MoSCoW method, which category represents 'bonus' features that are not required for the first launch?", options: ["Could Have", "Must Have", "Should Have", "Won't Have"], answer: "Could Have" },
-        { question: "What is the 5-step iterative framework used for professional project management in the tech industry?", options: ["ADDIE Model", "Agile Sprint", "Project Triangle", "Waterfall Model"], answer: "ADDIE Model" },
-        { question: "Which phase of the ADDIE model involves the creation of structural plans like Sitemaps and Wireframes?", options: ["Design", "Analyze", "Develop", "Implement"], answer: "Design" },
-        { question: "Which phase of the ADDIE model involves gathering feedback from users after the site has gone live?", options: ["Evaluate", "Analyze", "Implement", "Design"], answer: "Evaluate" },
-        { question: "Which diagram acts as a top-down 'tree' showing the logical organization and navigation of all pages on a site?", options: ["Sitemap", "Wireframe", "Flowchart", "Storyboard"], answer: "Sitemap" },
-        { question: "Which specific file is required by web servers to act as the 'front door' or top of the sitemap hierarchy?", options: ["index.html", "home.html", "main.html", "start.html"], answer: "index.html" },
-        { question: "A skeletal, black-and-white layout of a single webpage that excludes color and images is known as a:", options: ["Wireframe", "Mockup", "Sitemap", "Style Guide"], answer: "Wireframe" },
-        { question: "Which level of fidelity is characterized by a quick, hand-drawn paper sketch for rapid ideation?", options: ["Low-Fidelity (Lo-Fi)", "Mid-Fidelity (Mid-Fi)", "High-Fidelity (Hi-Fi)", "Production Ready"], answer: "Low-Fidelity (Lo-Fi)" },
-        { question: "Why is color purposefully excluded from Mid-Fidelity Wireframes?", options: ["To keep feedback focused on layout and function, not looks.", "Because clients only approve the color palette at launch.", "Because the developer picks the colors later while coding.", "So the wireframe prints clearly on black-and-white printers."], answer: "To keep feedback focused on layout and function, not looks." },
-        { question: "Which modular design methodology breaks interfaces down into fundamental components like Atoms and Molecules?", options: ["Atomic Design", "Responsive Design", "Semantic Coding", "Visual Hierarchy"], answer: "Atomic Design" },
-        { question: "In Atomic Design, a single HTML tag (like a button or a label) is considered an:", options: ["Atom", "Molecule", "Organism", "Template"], answer: "Atom" },
-        { question: "Which optical scanning pattern is typically used by visitors when reading text-heavy blog posts or forums?", options: ["F-Pattern", "Z-Pattern", "Circular Pattern", "L-Pattern"], answer: "F-Pattern" },
-        { question: "Which reading pattern is most common for simple, visual landing pages with a clear 'Hero' section?", options: ["Z-Pattern", "F-Pattern", "Diagonal Pattern", "Random Scan"], answer: "Z-Pattern" },
-        { question: "What are the three most critical on-page HTML tags that form the 'SEO Holy Trinity'?", options: ["Title Tag, Meta Description, H1 Tag", "Title Tag, Image Alt Text, Footer Links", "Meta Keywords, H2 Tags, Favicon", "H1 Tag, Image Captions, Nav Links"], answer: "Title Tag, Meta Description, H1 Tag" },
-        { question: "Professional best practice dictates that each unique webpage should contain how many <h1> tags?", options: ["Exactly One", "One per section", "At least two", "As many as needed"], answer: "Exactly One" },
-        { question: "A highly specific search phrase like 'best retro gaming shop in Las Vegas' is an example of a:", options: ["Long-tail Keyword", "Short-tail Keyword", "Branded Keyword", "Head Term"], answer: "Long-tail Keyword" }
-    ];
-
-    const config = {
-        questions: diagPool,
-        questionCount: 30,
-        chapterTitle: "Chapter 3 Diagnostic",
-        webhookUrl: "https://script.google.com/macros/s/AKfycbzgJFP8F23d1C8UtIT1jG-eosRq1YBaA2dfqCIQnPMuZeAfGd1gVPYrObO8UQgkIb3atQ/exec"
+    window.onload = () => {
+        // Built exactly like the Chapter 3 Test (exams/the-blueprint.html): same question bank and mix (teacher 2026-12-07).
+        initAdaptiveExam({
+            chapter: 3,              // <--- CHANGE THIS (e.g., 1, 2, 3...)
+            type: 'web',             // <--- 'web' or 'cs'
+            chapterTitle: "Chapter 3 Diagnostic",
+            pretest: true,            // one try; saves "Ch3 Pre-Assessment [15 pts]" + "-Score" (js/examLogicWD.js)
+            webhookUrl: "/api/submit-exam",
+            questionTypes: { mc: 13, tf: 4, matching: 3 }
+        });
     };
-
-    window.onload = () => initPreTest(config);
   </script>
-
+  
 <div id="footer-placeholder"></div>
 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+<script src="/js/examLogicWD.js?v=22"></script>
 </body>
 </html>
