@@ -635,6 +635,7 @@ async function initExam(config) {
     // A final or a pre-test has no chapter pre-work; instead it is one attempt per student.
     if (examConfig.finalMix || examConfig.pretest) {
         if (await hasSubmittedFinal()) { renderFinalTakenBlock(); return; }
+        if (examConfig.finalMix && !(await checkFinalOpen()).ok) { renderFinalLockedBlock(); return; }
     } else {
         const prework = await checkChapterPrework();
         if (!prework.ok) {
@@ -695,6 +696,78 @@ function renderFinalTakenBlock() {
             input.value = '';
             input.placeholder = 'Try again';
         }
+    });
+    document.getElementById('override-code-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('override-submit-btn')?.click(); }
+    });
+}
+
+// The semester finals stay locked until finals week (teacher 2026-12-08). The server decides
+// (/api/exam/check-prerequisite answers with wdFinal) and /api/submit-exam enforces it; this is the
+// up-front locked screen so nobody starts the test early. Same date as WD_FINAL_OPENS in
+// server/routes/gradebook.js. If the server doesn't answer with wdFinal, the page applies the date
+// itself, and a daily-code override is remembered in this browser.
+const WD_FINAL_OPENS = '2026-12-14';
+const finalOpenKey = () => `wdFinalOpen:${studentId}:${examKey}`;
+async function checkFinalOpen() {
+    try {
+        const res = await fetch(`/api/exam/check-prerequisite?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(examKey)}`);
+        if (res.ok) {
+            const data = await res.json();
+            if (data && data.wdFinal) return data;
+        }
+    } catch (e) {
+        console.error('[examLogicWD] Final lock check failed:', e);
+    }
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    if (today >= WD_FINAL_OPENS) return { ok: true };
+    try { if (localStorage.getItem(finalOpenKey()) === '1') return { ok: true }; } catch (e) {}
+    return { ok: false };
+}
+
+function renderFinalLockedBlock() {
+    const container = document.getElementById('exam-container');
+    if (!container) return;
+    const d = new Date(`${WD_FINAL_OPENS}T12:00:00`);
+    const opens = `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()]}, ${d.getMonth() + 1}/${d.getDate()}`;
+    container.innerHTML = `
+        <div class="alert alert-warning text-center shadow p-5">
+            <h4 class="fw-bold"><i class="fas fa-lock me-2"></i>The Semester Final Is Locked</h4>
+            <p class="mb-4">${escapeHtml(chapterTitle)} opens in finals week, on ${opens}. Ms. Miller will tell you when to take it.</p>
+            <a href="/student" class="btn btn-primary fw-bold">&laquo; Back to Portal</a>
+            <div class="mt-3">
+                <a href="#" id="override-toggle-link" class="small text-muted">Override</a>
+                <div id="override-box" class="d-none mt-2">
+                    <div class="input-group input-group-sm mx-auto" style="max-width: 220px;">
+                        <input type="text" id="override-code-input" class="form-control text-center" maxlength="6" inputmode="numeric">
+                        <button class="btn btn-outline-secondary" id="override-submit-btn">Go</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    document.getElementById('override-toggle-link')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('override-box')?.classList.remove('d-none');
+        document.getElementById('override-code-input')?.focus();
+    });
+    document.getElementById('override-submit-btn')?.addEventListener('click', async () => {
+        const input = document.getElementById('override-code-input');
+        const code = input ? input.value.trim() : '';
+        try {
+            // Saved on the server too, so /api/submit-exam accepts this student's final
+            const res = await fetch('/api/exam/unlock-prereq', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ student_id: studentId, unit_exam_id: examKey, code })
+            });
+            if (res.ok) {
+                try { localStorage.setItem(finalOpenKey(), '1'); } catch (e) {}
+                window.location.reload();
+                return;
+            }
+        } catch (e) {}
+        if (input) { input.value = ''; input.placeholder = 'Try again'; }
     });
     document.getElementById('override-code-input')?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') { e.preventDefault(); document.getElementById('override-submit-btn')?.click(); }

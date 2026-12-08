@@ -258,6 +258,21 @@ async function checkCsFinalPrereq(connection, studentId) {
         missingExams, lowExams, missingProjects, finalDay, earlyPct: CS_FINAL_EARLY_PCT };
 }
 
+// The Web Design semester finals (exams/wd1-final-exam.html, exams/wd2-final-exam.html) are locked
+// until finals week (teacher 2026-12-08: locked "until the week of the final ... 12/14-12/17"), then
+// stay open for makeups. The teacher's daily code (an override row, /api/exam/unlock-prereq) opens one
+// early for a student. js/examLogicWD.js keeps a copy of this date (WD_FINAL_OPENS) for its locked screen.
+const WD_FINAL_OPENS = '2026-12-14';
+const WD_FINAL_IDS = new Set(['WD1-Final-Exam', 'WD2-Final-Exam']);
+async function checkWdFinalPrereq(connection, studentId, examId) {
+    const out = { ok: true, wdFinal: true, opensOn: WD_FINAL_OPENS };
+    if (localIsoDate() >= WD_FINAL_OPENS) return out;
+    await ensureUnitPrereqOverridesTable(connection);
+    const [rows] = await connection.execute(
+        'SELECT id FROM unit_prereq_overrides WHERE student_id = ? AND unit_exam_id = ?', [studentId, examId]);
+    return { ...out, ok: rows.length > 0 };
+}
+
 // "Mon 12/14" for lock messages.
 function finalDayLabel(iso) {
     if (!iso) return '';
@@ -271,6 +286,7 @@ async function checkUnitPrerequisite(connection, studentId, examId) {
     const [[viewer]] = await connection.execute('SELECT section_id FROM students WHERE student_id = ? LIMIT 1', [studentId]);
     if (viewer && viewer.section_id === 'Teacher') return { ok: true };
     if (examId === 'Final-Exam') return checkCsFinalPrereq(connection, studentId);
+    if (WD_FINAL_IDS.has(examId)) return checkWdFinalPrereq(connection, studentId, examId);
     const wd = /^Ch(\d+)-Exam$/.exec(examId || '');
     if (wd) return checkWdChapterPrework(connection, studentId, examId, parseInt(wd[1], 10));
     const m = /^Unit(\d+)-Exam$/i.exec(examId || '');
@@ -526,6 +542,9 @@ router.post('/submit-exam', async (req, res) => {
         }
 
         const prereq = await checkUnitPrerequisite(connection, student_id, exam_id);
+        if (!prereq.ok && prereq.wdFinal) {
+            return { status: 403, body: { error: `The Web Design Final is locked. It opens ${finalDayLabel(prereq.opensOn)}.` } };
+        }
         if (!prereq.ok && prereq.final) {
             const reasons = [...prereq.missingExams.map(n => `take the Unit ${n} Test`),
                 ...prereq.lowExams.map(x => `get ${prereq.earlyPct}% on the Unit ${x.unit} Test (now ${x.pct}%)`),
