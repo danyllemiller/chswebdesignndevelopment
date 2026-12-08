@@ -5,8 +5,8 @@
   /* Admin menu groups slide out like Web Design's; let a 9-item group show without scrolling. */
   @media all and (min-width: 992px) {
     #adminMenu .dropdown:hover > .dropdown-menu { max-height: 85vh; width: 19rem; }
-    /* Desktop top bar fits the window, no sideways scrolling (Ms. Miller 12/7). Link text is 1.1rem
-       (half size was too small, so 0.765rem; then 20% bigger twice: 0.918rem 12/7, 1.1rem 12/8; still under the original 1.275rem). js/loader.js (fitNavToWindow) lowers --nav-fs only
+    /* Desktop top bar fits the window, no sideways scrolling (Ms. Miller 12/7). Link text is 1.25rem
+       (half size was too small, so 0.765rem; then 0.918rem 12/7, 1.1rem 12/8, and 1.25rem 12/8 once the search moved to its own row; still under the original 1.275rem). js/loader.js (fitNavToWindow) lowers --nav-fs only
        as far as a narrow window needs to keep every menu on one row, so the teacher's longer bar fits too.
        The phone menu keeps its tap-sized text; dropdown menus are unchanged. */
     #nav-placeholder .navbar > .container-fluid { flex-wrap: nowrap; }
@@ -16,8 +16,8 @@
     #nav-placeholder .navbar-nav > .nav-item > .nav-link { white-space: nowrap; padding-left: .45em; padding-right: .45em; }
     #nav-placeholder .navbar-nav > .nav-item > .nav-link,
     #nav-placeholder #login-menu-item .btn,
-    #nav-placeholder form[role="search"] .form-control { font-size: var(--nav-fs, 1.1rem); }
-    #nav-placeholder form[role="search"] .form-control { min-width: 0 !important; width: calc(var(--nav-fs, 1.1rem) * 13); }
+    #nav-placeholder form[role="search"] .form-control { font-size: var(--nav-fs, 1.25rem); }
+    #nav-placeholder form[role="search"] .form-control { min-width: 0 !important; width: calc(var(--nav-fs, 1.25rem) * 13); }
   }
 </style>
 
@@ -42,8 +42,9 @@
       <ul class="navbar-nav ms-auto align-items-lg-center fw-bold">        
         <li class="nav-item"><a class="nav-link" href="/index.html"><i class="fas fa-home me-1 text-primary"></i> Home</a></li>
 
-        <!-- SEARCH: every chapter and the student's own notes (student/search.html) -->
-        <li class="nav-item my-1 my-lg-0 mx-lg-2">
+        <!-- SEARCH: every chapter and the student's own notes (student/search.html). Phones only here;
+             on desktop it's the #nav-search-row under the top bar (below), so the menus have more room. -->
+        <li class="nav-item my-1 my-lg-0 mx-lg-2 d-lg-none">
           <form class="d-flex" role="search" action="/student/search.html">
             <div class="input-group input-group-sm flex-nowrap">
               <input class="form-control" type="search" name="q" placeholder="Search chapters &amp; notes" aria-label="Search the chapters and your notes" style="min-width: 9.5rem;">
@@ -335,6 +336,18 @@
     </div>
   </div>
 </nav>
+
+<!-- SEARCH on desktop: its own slim row under the top bar, so the menus have room to be bigger
+     (Ms. Miller 12/8). js/loader.js moves it from here to just below #nav-placeholder, so it isn't
+     part of the pinned header and scrolls away with the page. Phones use the search in the menu above. -->
+<div id="nav-search-row" class="d-none d-lg-flex justify-content-end bg-light border-bottom px-3 py-1 no-print">
+  <form class="d-flex" role="search" action="/student/search.html">
+    <div class="input-group input-group-sm flex-nowrap">
+      <input class="form-control" type="search" name="q" placeholder="Search chapters &amp; notes" aria-label="Search the chapters and your notes" style="width: 18rem;">
+      <button class="btn btn-outline-primary" type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+    </div>
+  </form>
+</div>
 
 <script>
   // Logout visual feedback — actual session clearing handled by /logout.html

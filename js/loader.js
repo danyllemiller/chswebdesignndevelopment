@@ -304,11 +304,11 @@ function initSummerCountdown() {
 // ==========================================
 // DESKTOP TOP BAR FITS THE WINDOW (Ms. Miller 12/7)
 // ==========================================
-// The link text is 1.1rem (includes/navbar.html). When a narrow window can't hold every menu
+// The link text is 1.25rem (includes/navbar.html). When a narrow window can't hold every menu
 // on one row (the teacher's bar has 11), this lowers --nav-fs just enough to fit, so the page
 // never scrolls sideways. It re-fits when the window resizes, when the menus for the logged-in
 // role appear, and when a badge shows. Phones (< 992px) keep the collapsed menu untouched.
-const NAV_FS_MAX = 1.1, NAV_FS_MIN = 0.45;
+const NAV_FS_MAX = 1.25, NAV_FS_MIN = 0.45;
 function fitNavToWindow() {
     const holder = document.getElementById('nav-placeholder');
     const nav = holder && holder.querySelector('nav.navbar');
@@ -359,6 +359,18 @@ async function loadIncludes() {
             if (resp.ok) {
                 const html = await resp.text();
                 navEl.innerHTML = html;
+
+                // The desktop search row (includes/navbar.html) goes just below the pinned header,
+                // so it scrolls with the page instead of making the header taller (12/8). Most pages
+                // pin a wrapper (<div class="container-fluid sticky-top">) around the placeholder, so
+                // the row goes after that wrapper.
+                const searchRow = navEl.querySelector('#nav-search-row');
+                if (searchRow) {
+                    document.querySelectorAll('#nav-search-row').forEach(el => { if (el !== searchRow) el.remove(); });
+                    const wrap = navEl.parentElement;
+                    const pinned = wrap && wrap !== document.body && wrap.classList.contains('sticky-top') && wrap.children.length === 1;
+                    (pinned ? wrap : navEl).after(searchRow);
+                }
 
                 initSummerCountdown();
                 initNavFit(navEl);
