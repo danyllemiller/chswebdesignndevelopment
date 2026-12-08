@@ -304,11 +304,11 @@ function initSummerCountdown() {
 // ==========================================
 // DESKTOP TOP BAR FITS THE WINDOW (Ms. Miller 12/7)
 // ==========================================
-// The link text is 0.918rem (includes/navbar.html). When a narrow window can't hold every menu
+// The link text is 1.1rem (includes/navbar.html). When a narrow window can't hold every menu
 // on one row (the teacher's bar has 11), this lowers --nav-fs just enough to fit, so the page
 // never scrolls sideways. It re-fits when the window resizes, when the menus for the logged-in
 // role appear, and when a badge shows. Phones (< 992px) keep the collapsed menu untouched.
-const NAV_FS_MAX = 0.918, NAV_FS_MIN = 0.45;
+const NAV_FS_MAX = 1.1, NAV_FS_MIN = 0.45;
 function fitNavToWindow() {
     const holder = document.getElementById('nav-placeholder');
     const nav = holder && holder.querySelector('nav.navbar');

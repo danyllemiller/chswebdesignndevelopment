@@ -5,8 +5,8 @@
   /* Admin menu groups slide out like Web Design's; let a 9-item group show without scrolling. */
   @media all and (min-width: 992px) {
     #adminMenu .dropdown:hover > .dropdown-menu { max-height: 85vh; width: 19rem; }
-    /* Desktop top bar fits the window, no sideways scrolling (Ms. Miller 12/7). Link text is 0.918rem
-       (half size was too small, so 0.765rem; students still found that too small, so 20% bigger again, 12/7). js/loader.js (fitNavToWindow) lowers --nav-fs only
+    /* Desktop top bar fits the window, no sideways scrolling (Ms. Miller 12/7). Link text is 1.1rem
+       (half size was too small, so 0.765rem; then 20% bigger twice: 0.918rem 12/7, 1.1rem 12/8; still under the original 1.275rem). js/loader.js (fitNavToWindow) lowers --nav-fs only
        as far as a narrow window needs to keep every menu on one row, so the teacher's longer bar fits too.
        The phone menu keeps its tap-sized text; dropdown menus are unchanged. */
     #nav-placeholder .navbar > .container-fluid { flex-wrap: nowrap; }
@@ -16,8 +16,8 @@
     #nav-placeholder .navbar-nav > .nav-item > .nav-link { white-space: nowrap; padding-left: .45em; padding-right: .45em; }
     #nav-placeholder .navbar-nav > .nav-item > .nav-link,
     #nav-placeholder #login-menu-item .btn,
-    #nav-placeholder form[role="search"] .form-control { font-size: var(--nav-fs, 0.918rem); }
-    #nav-placeholder form[role="search"] .form-control { min-width: 0 !important; width: calc(var(--nav-fs, 0.918rem) * 13); }
+    #nav-placeholder form[role="search"] .form-control { font-size: var(--nav-fs, 1.1rem); }
+    #nav-placeholder form[role="search"] .form-control { min-width: 0 !important; width: calc(var(--nav-fs, 1.1rem) * 13); }
   }
 </style>
 
