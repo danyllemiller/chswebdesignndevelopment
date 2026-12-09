@@ -96,7 +96,7 @@
               <a href="/proficiencyScales/the-cloud-collaboration-hosting.html"  class="list-group-item list-group-item-action text-primary fw-bold">🎯🚀 1. Proficiency Scale</a>
               <a href="/pre-assessments/the-cloud-collaboration-hosting.html"  class="list-group-item list-group-item-action text-dark">🚀 2. Pre-Assessment</a>
               <a href="/notes/the-cloud-collaboration-hosting.html"  class="list-group-item list-group-item-action text-dark">📝 3. Guided Notes</a>
-              <a href="/studentFiles/pixelPioneers.zip" class="list-group-item list-group-item-action text-dark">📁 4. Chapter Starter Files (.zip)</a>
+              <a href="/studentFiles/pixelPioneers.zip" class="list-group-item list-group-item-action text-dark">📁 4. Starter Files (.zip): backup only. Milestone 1 downloads them with Git.</a>
             </div>
           </div>
         </div>
@@ -359,30 +359,7 @@
           <li class="mb-0">In Git Bash, run <code>git add .</code> and <code>git commit -m "Resolve merge conflict in index.html"</code> to finalize the merge.</li>
         </ol>
 
-        <!-- Conflict Lab (Oct 2026): scaffolded starter repo, Ch11 Day 2 -->
-        <div class="card border-danger shadow-sm mb-4 text-start">
-          <div class="card-header bg-danger text-white fw-bold small">Conflict Lab: Resolve a Real Conflict (with a partner)</div>
-          <div class="card-body small p-3">
-            <p class="mb-2">Unzip the <a href="/studentFiles/pixelPioneers.zip">Chapter Starter Files</a> and open the <code>day2-conflict-lab</code> folder. The repo is built and its two branches already clash on the same lines.</p>
-            <ol class="mb-2">
-              <li class="mb-1">Open Git Bash inside <code>day2-conflict-lab</code> (right-click an empty spot in the folder → <strong>Open Git Bash here</strong>) and run <code>git merge feature/rebrand</code>.</li>
-              <li class="mb-1"><strong>In your editor,</strong> open <code>index.html</code> and do the <mark>highlighted</mark> part: replace the conflict with the one line you and your partner agree on. Save. Do it again for the hours line in <code>about.html</code>.</li>
-              <li class="mb-0">Back in Git Bash, run the last 2 lines.</li>
-            </ol>
-            <pre class="p-3 rounded no-copy mb-0"><code>git merge feature/rebrand
-
-&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
-    &lt;h1&gt;Local Legends Coffee Co.&lt;/h1&gt;
-=======
-    &lt;h1&gt;Local Legends Coffee Roasters&lt;/h1&gt;
-&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/rebrand
-
-<mark>    &lt;h1&gt;Local Legends Coffee Roasters&lt;/h1&gt;</mark>   (the line you agree on)
-
-git add index.html about.html
-git commit -m "Resolve rebrand conflicts"</code></pre>
-          </div>
-        </div>
+        <p class="small mb-4"><strong>You'll fix a real merge conflict yourself</strong> in the <a href="#conflict-lab">Conflict Lab</a>, right after Milestone 2, once your class folder and Git Bash are set up. Nothing to do here yet.</p>
 
         <div class="card border-success shadow-sm mt-4 mb-5">
             <div class="card-header bg-success text-white fw-bold">Quick Check: Git, GitHub &amp; the Command Line</div>
@@ -444,6 +421,7 @@ git commit -m "Resolve rebrand conflicts"</code></pre>
               </tbody>
             </table>
             </div>
+            <p class="mb-0 mt-2">Two practice activities (not graded) use their own throwaway folders: the <a href="#conflict-lab">Conflict Lab</a> after Milestone 2 (<code>day2-conflict-lab</code>) and the <a href="#link-hunt">Linux Link Hunt</a> (<code>day4-link-hunt</code>). Each one says exactly where to put it. Neither one goes in <code>portfolio-repo</code>.</p>
           </div>
         </div>
 
@@ -744,6 +722,74 @@ Date:   Tue Nov 17 10:35:02 2026 -0800
             </div>
         </div>
 
+        <!-- Conflict Lab (Oct 2026). Moved here 12/9/2026: it needs web2-agency-starter (Milestone 1) and Git Bash (Milestone 2) first. -->
+        <div class="card border-danger shadow-sm my-4 text-start" id="conflict-lab">
+            <div class="card-header bg-danger text-white fw-bold">Conflict Lab: Resolve a Real Merge Conflict (with a partner · practice, not graded)</div>
+            <div class="card-body small p-4">
+                <p class="mb-2"><strong>Do this after Milestone 2.</strong> About 10 minutes. You need Git Bash, your editor, and the <code>web2-agency-starter</code> folder on your Desktop from Milestone 1.</p>
+                <p class="mb-3 p-2 rounded border border-danger bg-light"><strong>📁 Work in:</strong> a practice folder named <code>day2-conflict-lab</code> that you unzip onto your Desktop in Step 1. It's a ready-made repo whose two branches already clash. <strong>Not <code>portfolio-repo</code>:</strong> nothing from this lab goes in your portfolio, and nothing gets pushed. You delete the folder at the end.</p>
+
+                <h6 class="fw-bold mt-3">Step 1 · Unzip the practice repo onto your Desktop</h6>
+                <ol class="mb-2">
+                    <li class="mb-1">In File Explorer, open <strong>Desktop → web2-agency-starter → ch11-the-cloud</strong>.</li>
+                    <li class="mb-1">Right-click <code>day2-conflict-lab.zip</code> → <strong>Extract All…</strong></li>
+                    <li class="mb-1">Click <strong>Browse…</strong> → click <strong>Desktop</strong> → <strong>Select Folder</strong> → <strong>Extract</strong>.</li>
+                    <li class="mb-1">Your Desktop now has a folder named <code>day2-conflict-lab</code>. Open it. You see <code>index.html</code>, <code>about.html</code>, and <code>YOUR-TURN.txt</code>.</li>
+                </ol>
+
+                <h6 class="fw-bold mt-3">Step 2 · Open Git Bash inside <code>day2-conflict-lab</code> and sign your name</h6>
+                <p class="mb-2">In <code>day2-conflict-lab</code>, right-click an empty spot → <strong>Show more options</strong> (Windows 11) → <strong>Open Git Bash here</strong>. <strong>Check:</strong> the line above the <code>$</code> ends in <code>day2-conflict-lab</code>.</p>
+                <p class="mb-2">Your name from Milestone 2 is saved in <code>portfolio-repo</code> only, so sign this folder too. Same 2 lines, with your name and email:</p>
+                <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/day2-conflict-lab"><code>git config user.name "Your First Last"
+git config user.email "the email you used for GitHub"</code></pre>
+
+                <h6 class="fw-bold mt-3">Step 3 · Merge the two branches</h6>
+                <p class="mb-2">On the <code>main</code> branch the headline says "Coffee <strong>Co.</strong>" On the <code>feature/rebrand</code> branch, the same line says "Coffee <strong>Roasters</strong>." Merge them:</p>
+                <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/day2-conflict-lab"><code>git merge feature/rebrand</code></pre>
+                <div class="alert alert-success py-2 px-3 mb-2"><strong>✅ What you should see:</strong> <code>CONFLICT (content): Merge conflict in about.html</code>, the same for <code>index.html</code>, and then <code>Automatic merge failed; fix conflicts and then commit the result.</code> That's supposed to happen. Git stopped, and now a human decides. (The line above the <code>$</code> may end in <code>(main|MERGING)</code>.)</div>
+
+                <h6 class="fw-bold mt-3">Step 4 · Fix both conflicts in your editor (with your partner)</h6>
+                <p class="mb-2">In your editor, open <code>index.html</code> from <code>day2-conflict-lab</code>. Find these 5 lines:</p>
+                <pre class="p-3 rounded no-copy mb-2" data-file="index.html"><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+    &lt;h1&gt;Local Legends Coffee Co.&lt;/h1&gt;
+=======
+    &lt;h1&gt;Local Legends Coffee Roasters&lt;/h1&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/rebrand</code></pre>
+                <ol class="mb-2">
+                    <li class="mb-1">With your partner, pick <strong>one</strong> line. Delete all 5 lines, including <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, and <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>, and type your one line in their place, for example <code>&lt;h1&gt;Local Legends Coffee Roasters&lt;/h1&gt;</code>. Save: <strong>Ctrl + S</strong>.</li>
+                    <li class="mb-1">Open <code>about.html</code> and do the same for the hours line ("Monday to Saturday from 7am to 3pm" or "daily from 6am to 2pm"). Save.</li>
+                    <li class="mb-1"><strong>Check both files:</strong> no <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, or <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> lines are left. Git won't stop you from saving them by mistake.</li>
+                </ol>
+                <p class="mb-2"><em>VS Code:</em> above each conflict you can click <strong>Accept Current Change</strong>, <strong>Accept Incoming Change</strong>, or <strong>Accept Both Changes</strong> instead of deleting lines. Then save.</p>
+
+                <h6 class="fw-bold mt-3">Step 5 · Finish the merge</h6>
+                <p class="mb-2">Back in Git Bash (still inside <code>day2-conflict-lab</code>):</p>
+                <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/day2-conflict-lab"><code>git add .
+git commit -m "Resolve rebrand conflicts"
+git log --oneline --graph</code></pre>
+                <div class="alert alert-success py-2 px-3 mb-2"><strong>✅ What you should see:</strong> your commit on top, with the two branches joining into it. Your codes will be different. Show your teacher.
+                    <pre class="p-2 rounded no-copy mt-2 mb-0" data-window="none"><code>*   c560863 Resolve rebrand conflicts
+|\
+| * 869217d Rebrand: add Roasters, new hours
+* | 3c5e349 Client update: Co. in name, closed Sundays
+|/
+* ec830bb Initial site: home and about pages</code></pre>
+                </div>
+                <details class="mb-3"><summary class="fw-bold text-primary" style="cursor: pointer;">🛠 If it doesn't work (click to open)</summary>
+                    <ul class="mt-2 mb-0">
+                        <li class="mb-1"><strong>"not something we can merge"</strong> or <strong>"not a git repository"</strong>: Git Bash isn't inside <code>day2-conflict-lab</code>. Check the line above the <code>$</code>. If you have <code>day2-conflict-lab</code> inside another <code>day2-conflict-lab</code>, open Git Bash in the inner one.</li>
+                        <li class="mb-1"><strong>"Author identity unknown"</strong>: run the 2 <code>git config</code> lines from Step 2, then commit again.</li>
+                        <li class="mb-1"><strong>"Committing is not possible because you have unmerged files"</strong>: you committed before <code>git add .</code>. Run <code>git add .</code>, then commit again.</li>
+                        <li class="mb-1"><strong>"Already up to date."</strong>: this folder was already merged. To start over, delete <code>day2-conflict-lab</code> from your Desktop and do Step 1 again.</li>
+                        <li class="mb-1"><strong>A screen full of <code>~</code> lines opened</strong> (you typed <code>git commit</code> without <code>-m</code>): press <strong>Esc</strong>, type <code>:q!</code>, and press Enter. Then commit again with <code>-m "Resolve rebrand conflicts"</code>.</li>
+                    </ul>
+                </details>
+
+                <h6 class="fw-bold mt-3">Step 6 · Clean up</h6>
+                <p class="mb-0">Close Git Bash. On your Desktop, right-click <code>day2-conflict-lab</code> → <strong>Delete</strong>. It was practice. Your <code>portfolio-repo</code> didn't change.</p>
+            </div>
+        </div>
+
       </div>
       
       <div class="col-lg-4 mt-4 mt-lg-0 text-center">
@@ -837,11 +883,12 @@ Date:   Tue Nov 17 10:35:02 2026 -0800
             <strong>Why the server OS matters to your file paths:</strong> Linux is <strong>case-sensitive</strong>. To a Linux server, <code>About.html</code> and <code>about.html</code> are two different files, so a link to <code>images/Logo.png</code> breaks if the file is really named <code>logo.png</code>, even though it worked fine on your Windows laptop or Mac (which ignore capital letters by default). That is why the agency rule is all-lowercase file names.
         </div>
 
-        <!-- Linux Link Hunt (Oct 2026): scaffolded starter site, Ch11 Day 4 -->
-        <div class="card border-primary shadow-sm mt-3 text-start">
-          <div class="card-header bg-primary text-white fw-bold small">Linux Link Hunt</div>
+        <!-- Linux Link Hunt (Oct 2026): scaffolded starter site, Ch11 Day 4. Folder steps 12/9/2026. -->
+        <div class="card border-primary shadow-sm mt-3 text-start" id="link-hunt">
+          <div class="card-header bg-primary text-white fw-bold small">Linux Link Hunt (practice, editor only, no Git)</div>
           <div class="card-body small p-3">
-            <p class="mb-2">Open <code>day4-link-hunt</code> from the <a href="/studentFiles/pixelPioneers.zip">Chapter Starter Files</a>. The site works on your laptop but breaks on the Linux server. Compare every link in <code>index.html</code> with <code>server-ls.txt</code> and fix only the four <mark>highlighted</mark> values marked <code>FIX</code>.</p>
+            <p class="mb-2 p-2 rounded border border-primary bg-light"><strong>📁 Work in:</strong> a copy of <code>day4-link-hunt</code> on your Desktop, not <code>portfolio-repo</code>. <strong>Copy it first:</strong> in File Explorer, open <strong>Desktop → web2-agency-starter → ch11-the-cloud</strong>, click <code>day4-link-hunt</code> once, press <strong>Ctrl + C</strong>, go to the <strong>Desktop</strong>, and press <strong>Ctrl + V</strong>.</p>
+            <p class="mb-2">The site works on your laptop but breaks on the Linux server. In your editor, open <code>server-ls.txt</code> (the server's real file names) and <code>index.html</code> from the copy on your Desktop. Compare every link in <code>index.html</code> with <code>server-ls.txt</code> and fix only the four <mark>highlighted</mark> values marked <code>FIX</code>. Save. You can delete the copy when you're done.</p>
             <pre class="p-3 rounded no-copy mb-0"><code>&lt;img src="<mark>images/Logo.svg</mark>" alt="Local Legends Coffee logo"&gt;
 &lt;a href="<mark>About.html</mark>"&gt;About&lt;/a&gt;
 &lt;a href="<mark>Menu.HTML</mark>"&gt;Menu&lt;/a&gt;
