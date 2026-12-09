@@ -27,6 +27,8 @@
 
   /* Background & Light Colors */
   --secondary-color: #c7c9db;         /* Pale Gray-White Highlight */
+  --bg-light-box: #eef0f7;            /* .bg-light boxes: lighter, so text and code read clearly (teacher 2026-12-09) */
+  --code-text-color: #06752b;         /* inline <code> text only: vivid green, 5:1+ on white and #eef0f7 (teacher 2026-12-09) */
   --secondary-light: #adb2cc;         /* Cool Neutral Gray */
   --secondary-muted: #9499b8;        /* Pale Blue-Gray */
 
@@ -243,7 +245,7 @@ width: 47px; height: 47px; background-color: var(--accent-lavender);
 .bg-danger { background-color: var(--primary-darkest) !important; color: var(--secondary-color) !important; }
 .bg-warning { background-color: var(--accent-warm) !important; color: var(--calendar-text-dark) !important; }
 .bg-info { background-color: var(--accent-turquoise) !important; color: var(--calendar-text-dark) !important; }
-.bg-light { background-color: var(--secondary-color) !important; color: var(--calendar-text-dark) !important; }
+.bg-light { background-color: var(--bg-light-box) !important; color: var(--calendar-text-dark) !important; }
 .bg-white { background-color: #ffffff !important; color: var(--calendar-text-dark) !important; }
 .bg-dark { background-color: var(--calendar-text-dark) !important; color: var(--secondary-color) !important; }
 
@@ -666,6 +668,10 @@ code, .code, .font-monospace {
   color: var(--tertiary-color) !important; 
   font-family: var(--font-family-monospace) !important;
 }
+/* Inline code text only (teacher 2026-12-09): the sage accent was too faint on
+   the lavender boxes. The sage accent stays everywhere else; code inside <pre>
+   blocks keeps the terminal look below. */
+code { color: var(--code-text-color) !important; }
 /* Code students TYPE from (no copy/paste): the Git Bash look of the practice
    Git Terminal (year2/git-terminal.html), near-black with light text. Teacher
    2026-12-02: the old pale sage-on-lavender was hard to read. Colored spans

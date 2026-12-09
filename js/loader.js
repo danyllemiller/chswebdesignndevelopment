@@ -226,10 +226,11 @@
     });
   }
 
-  if (!resourceExists('link[href*="/css/dacStyleSheets.css?v=2.0"]')) {
+  // Any version counts: adding a second, older copy would undo newer rules.
+  if (!resourceExists('link[href*="/css/dacStyleSheets.css"]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/css/dacStyleSheets.css?v=2.0';
+    css.href = '/css/dacStyleSheets.css?v=2.2';
     head.appendChild(css);
   }
 
