@@ -1205,6 +1205,22 @@ if (!courseCfg) {
   // same thing, this just carries it forward.
   const toolsHint = new URLSearchParams({ course }).toString() + (courseCfg.hasTracks ? `&track=${track}` : '');
 
+  // Minute counts ("(3 min)", "Team lab (29 min)", "(5 min, in your notebook)", "· 50 min") are
+  // Ms. Miller's pacing in the Jotability lesson plans, not for the agenda (teacher 12/9), so the
+  // slides leave them out. Spelled-out "minutes" are directions for students ("2-minute timer",
+  // "WPR Sprint (10 minutes)", "100 questions, 75 minutes") and stay. Same as student/agenda.html.
+  const AGENDA_MIN = String.raw`\d+(?:\s*[–-]\s*\d+)?\s*min\b\.?`;
+  const AGENDA_NO_MIN = [
+    [new RegExp(String.raw`\s*\(\s*${AGENDA_MIN}\s*\)`, 'gi'), ''],          // " (3 min)"
+    [new RegExp(String.raw`\(\s*${AGENDA_MIN}\s*[,;]\s*`, 'gi'), '('],       // "(5 min, in your notebook)"
+    [new RegExp(String.raw`\s*[,;]\s*${AGENDA_MIN}\s*\)`, 'gi'), ')'],       // "(P14, 12 min)"
+    [new RegExp(String.raw`\s*·\s*${AGENDA_MIN}(?=\s*(?:·|$))`, 'gi'), ''],  // "Make-Up Day · 50 min · ..."
+    [new RegExp(String.raw`\s*[–—-]\s*${AGENDA_MIN}\s*$`, 'gi'), ''],        // "Team lab — 29 min"
+  ];
+  const withoutMinutes = v => typeof v === 'string' ? AGENDA_NO_MIN.reduce((t, [re, to]) => t.replace(re, to), v)
+    : Array.isArray(v) ? v.map(withoutMinutes)
+    : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, withoutMinutes(x)])) : v;
+
   let content = {};   // block_num -> content object
   let schedule = {};  // track -> block_num -> date string
   let days = {};      // track -> date string -> block_num (from Jotability; a block can repeat)
@@ -1904,13 +1920,14 @@ if (!courseCfg) {
     try {
       const data = await fetch(`/api/agenda/get?course=${encodeURIComponent(course)}`).then(r => r.json());
       if (!data || !data.content) return;
+      const fresh = withoutMinutes(data.content || {});
       const changed = JSON.stringify(data.days || {}) !== JSON.stringify(days)
         || JSON.stringify(data.schedule || {}) !== JSON.stringify(schedule)
-        || JSON.stringify(data.content || {}) !== JSON.stringify(content)
+        || JSON.stringify(fresh) !== JSON.stringify(content)
         || JSON.stringify(data.jot || {}) !== JSON.stringify(jotBlocks);
       if (!changed || editing) return;
       const t = todayStop(), wasOnToday = t ? t.date === shownDate && t.block === currentBlock : currentBlock === findBlockForToday();
-      content = data.content || {};
+      content = fresh;
       schedule = data.schedule || {};
       days = data.days || {};
       alsoDays = data.also || {};
@@ -2441,7 +2458,7 @@ if (!courseCfg) {
     calendarLoad
   ])
     .then(([data]) => {
-      content = data.content || {};
+      content = withoutMinutes(data.content || {});
       schedule = data.schedule || {};
       days = data.days || {};
       alsoDays = data.also || {};
