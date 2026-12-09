@@ -571,7 +571,7 @@ git push</code></pre>
               <tbody>
                 <tr>
                   <td class="text-nowrap"><code class="text-warning">git init</code></td>
-                  <td>Makes a hidden folder named <code>.git</code> inside the folder you are in. That folder is Git&#39;s memory. Every snapshot you save goes in there.</td>
+                  <td><strong>Creates your repository on this laptop:</strong> a hidden folder named <code>.git</code> inside the folder you are in. Every commit you make is saved in there. (Your repository on GitHub is a second copy you make in Milestone 3.)</td>
                   <td>Without it, Git ignores the folder and every other Git command says <strong>"not a git repository."</strong> Do it <strong>once</strong> per project, and only <strong>inside</strong> the project folder. That&#39;s why you open <code>portfolio-repo</code> in VS Code and check that the terminal shows <code>portfolio-repo</code> first.</td>
                 </tr>
                 <tr>
@@ -620,6 +620,27 @@ git push</code></pre>
                     </ol>
                     <p class="mb-0 mt-2">Your commits are saved <strong>on this laptop only</strong>. GitHub comes next, in <a href="#milestone-3">Milestone 3</a>.</p>
                 </div>
+                <div class="mb-3" style="font-size: 1rem;">
+                    <div class="fw-bold mb-2">Your project lives in 2 repositories:</div>
+                    <div class="row g-2 align-items-stretch text-center">
+                        <div class="col-md-5"><div class="border border-danger border-3 rounded p-2 h-100">
+                            <div class="fw-bold text-danger mb-1">📍 Milestone 2 makes this one</div>
+                            <div class="fw-bold">💻 <code>portfolio-repo</code> on your laptop</div>
+                            <div>The repository is a hidden <code>.git</code> folder inside <code>portfolio-repo</code>. <strong>Every commit is saved here.</strong></div>
+                            <div class="mt-1"><strong>Made by:</strong> typing <code>git init</code></div>
+                        </div></div>
+                        <div class="col-md-2 d-flex flex-column justify-content-center">
+                            <div class="fw-bold">git push ➜</div>
+                            <div class="small">copies your commits up to GitHub (starts in Milestone 3)</div>
+                        </div>
+                        <div class="col-md-5"><div class="border border-secondary border-2 rounded p-2 h-100">
+                            <div class="text-muted mb-1">Comes next, in Milestone 3</div>
+                            <div class="fw-bold">☁️ <code>portfolio-repo</code> on GitHub</div>
+                            <div>An online copy of the same repository, so your work is safe and your teacher can see it.</div>
+                            <div class="mt-1"><strong>Made by:</strong> clicking <strong>New → Create repository</strong> on github.com. No git command makes it.</div>
+                        </div></div>
+                    </div>
+                </div>
                 <p><strong>Objective:</strong> Initialize local version control to protect client assets and execute a commit.</p>
                 <p class="mb-2"><strong>Time:</strong> about 12 minutes · <strong>You need:</strong> VS Code (or your editor and Git Bash) and your <code>portfolio-repo</code> folder from Milestone 1 · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> · <strong>Turn in:</strong> 1 screenshot</p>
                 <p class="mb-3 p-2 rounded border border-primary bg-light"><strong>📁 Work in:</strong> <code>portfolio-repo</code> on your Desktop, the whole time: VS Code has <code>portfolio-repo</code> open, with its terminal at the bottom. <strong>When you're done:</strong> <code>git log</code> in <code>portfolio-repo</code> shows 3 commits with your name.</p>
@@ -630,7 +651,7 @@ git push</code></pre>
 
                 <h6 class="fw-bold mt-3">Step 2 · Turn on Git (<code>git init</code>) and sign your work</h6>
                 <ul class="mb-2">
-                    <li class="mb-1"><strong>Line 1, <code>git init</code>,</strong> tells Git to start watching this folder (<code>portfolio-repo</code>). It makes a hidden <code>.git</code> folder where your snapshots get saved. You do this once for this project.</li>
+                    <li class="mb-1"><strong>Line 1, <code>git init</code>, creates your repository on this laptop.</strong> It makes a hidden folder named <code>.git</code> inside <code>portfolio-repo</code>. That hidden folder <em>is</em> the repository: every commit you make in Steps 3–5 is saved in it. You do this once for this project.</li>
                     <li class="mb-1"><strong>Lines 2 and 3, <code>git config</code>,</strong> put your name on every snapshot. <strong>Don't add <code>--global</code></strong>. These laptops are shared, so this sets your name for this folder only.</li>
                 </ul>
                 <div class="alert alert-warning border border-warning py-2 px-3 mb-2">✏️ <strong>Don't copy the git config lines exactly.</strong> The <mark class="yours">yellow</mark> parts are Jordan's. Type <strong>your</strong> first and last name and <strong>your</strong> GitHub email there instead. Keep both quote marks, and type <strong>nothing after the last quote mark</strong>.</div>
@@ -638,6 +659,7 @@ git push</code></pre>
 git config user.name "<mark>Jordan Reyes</mark>"
 git config user.email "<mark>jordan.reyes@example.com</mark>"</code></pre>
                 <div class="alert alert-success py-2 px-3 mb-2"><strong>✅ What you should see</strong> after <code>git init</code>: a line that ends in <code>/Desktop/portfolio-repo/.git/</code>, like <code>Initialized empty Git repository in C:/Users/…/Desktop/portfolio-repo/.git/</code>. The two <code>git config</code> lines print nothing. That means they worked.</div>
+                <p class="mb-2"><strong>Want to see your repository?</strong> In File Explorer, open <strong>Desktop → portfolio-repo</strong> and click <strong>View → Show → Hidden items</strong>. A faded <code>.git</code> folder appears (Mac Finder: press <strong>Command + Shift + .</strong>). VS Code hides it on purpose. Look, but don't change or delete anything inside it: that's where your commits are.</p>
                 <p class="mb-2"><strong>"error: no action specified"</strong> or <strong>"wrong number of arguments"</strong> after a <code>git config</code> line? You typed extra words after the last quote mark. Press <strong>↑</strong> to bring the line back, delete everything after the closing quote mark, and press <strong>Enter</strong>.</p>
                 <p class="mb-2"><strong>"Initialized empty Git repository in ...<code>/Desktop/.git/</code>"</strong> (no <code>portfolio-repo</code> in it)? VS Code had the Desktop open, not your folder. Type <code>rm -rf .git</code> to turn Git off on the Desktop (in VS Code on Windows, type <code>Remove-Item -Recurse -Force .git</code> instead). Then go back to Step 1 and open <code>portfolio-repo</code>.<br><strong>"Reinitialized existing Git repository in ...<code>/portfolio-repo/.git/</code>"</strong>: Git was already on in your folder. Nothing changed. Keep going.<br><strong>"Reinitialized existing Git repository in ...<code>/web2-agency-starter/.git/</code>"</strong>: wrong folder. That's the class's folder. Don't delete anything there. Go back to Step 1 and open <code>portfolio-repo</code>.</p>
 
@@ -1024,6 +1046,27 @@ git log --oneline --graph</code></pre>
                     </ol>
                     <p class="mb-0 mt-2">Then your <code>portfolio-repo</code> folder on the laptop and your <code>portfolio-repo</code> repo on GitHub match.</p>
                 </div>
+                <div class="mb-3" style="font-size: 1rem;">
+                    <div class="fw-bold mb-2">Your project lives in 2 repositories:</div>
+                    <div class="row g-2 align-items-stretch text-center">
+                        <div class="col-md-5"><div class="border border-secondary border-2 rounded p-2 h-100">
+                            <div class="text-muted mb-1">✔ You made this one in Milestone 2</div>
+                            <div class="fw-bold">💻 <code>portfolio-repo</code> on your laptop</div>
+                            <div>The repository is a hidden <code>.git</code> folder inside <code>portfolio-repo</code>. <strong>Every commit is saved here.</strong></div>
+                            <div class="mt-1"><strong>Made by:</strong> typing <code>git init</code></div>
+                        </div></div>
+                        <div class="col-md-2 d-flex flex-column justify-content-center">
+                            <div class="fw-bold">git push ➜</div>
+                            <div class="small">copies your commits up to GitHub (starts in Milestone 3)</div>
+                        </div>
+                        <div class="col-md-5"><div class="border border-danger border-3 rounded p-2 h-100">
+                            <div class="fw-bold text-danger mb-1">📍 Milestone 3 makes this one</div>
+                            <div class="fw-bold">☁️ <code>portfolio-repo</code> on GitHub</div>
+                            <div>An online copy of the same repository, so your work is safe and your teacher can see it.</div>
+                            <div class="mt-1"><strong>Made by:</strong> clicking <strong>New → Create repository</strong> on github.com. No git command makes it.</div>
+                        </div></div>
+                    </div>
+                </div>
                 <p><strong>Objective:</strong> Synchronize a local Git repository with a remote GitHub cloud hub for the PixelPioneers account.</p>
                 <p class="mb-2"><strong>Time:</strong> about 10 minutes · <strong>You need:</strong> your GitHub username and password (on your GitHub Account card) and your <code>portfolio-repo</code> with 3 commits from Milestone 2 · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> (it has Practice GitHub built in) · <strong>Turn in:</strong> 1 screenshot</p>
                 <p class="mb-3 p-2 rounded border border-primary bg-light"><strong>📁 Work in:</strong> github.com (Steps 1–2), then the terminal inside <code>portfolio-repo</code> (Steps 3–4). <strong>What you push:</strong> your <code>portfolio-repo</code> folder, up to a new, empty repo on <strong>your</strong> GitHub that's also named <code>portfolio-repo</code>. Same name on the laptop and on GitHub.</p>
@@ -1047,9 +1090,9 @@ git log --oneline --graph</code></pre>
 git branch -M main
 git push -u origin main</code></pre>
                 <ul class="mb-2">
-                    <li><code>git remote add origin</code> connects your <code>portfolio-repo</code> folder to your <code>portfolio-repo</code> repo on GitHub. <code>origin</code> is the nickname for that address.</li>
+                    <li><code>git remote add origin</code> tells the repository on your laptop where your new GitHub repository is (the address from Step 2). <code>origin</code> is the nickname for that address.</li>
                     <li><code>git branch -M main</code> names your branch <code>main</code> so it matches GitHub.</li>
-                    <li><code>git push -u origin main</code> uploads all 3 commits.</li>
+                    <li><code>git push -u origin main</code> copies your 3 commits from the laptop repository up to the GitHub repository.</li>
                 </ul>
 
                 <h6 class="fw-bold mt-3">Step 4 · Sign in</h6>
