@@ -60,6 +60,9 @@ let testAttempts = {};
 let calendarConfig = null;
 let privacyMode = false;
 let showSummaryColumns = true;
+// Off (the default): only this week's columns and earlier ones somebody turned in (isCurrentColumn).
+// On: every assignment. Kept across a refresh like the rest of the view, not across visits.
+let showAllColumns = false;
 // Points or percent in the score cells (the "Show %" toolbar button). Display
 // only: typing in a cell is always points, and Copy Scores still copies points
 // for IC. Remembered on this computer.
@@ -203,6 +206,9 @@ const toggleHtml = `
         <button type="button" id="btnToggleSummaries" class="btn btn-sm btn-outline-primary active fw-bold shadow-sm" title="Toggle Summary Columns">
             <i class="fas fa-table-columns me-1"></i> Summaries
         </button>
+        <button type="button" id="btnToggleAllColumns" class="btn btn-sm btn-outline-primary fw-bold shadow-sm" title="Off: only assignments due this week, plus earlier ones somebody has turned in. On: every assignment, including later chapters. Grades always count every assignment.">
+            <i class="fas fa-eye me-1"></i> All Assignments
+        </button>
         <button type="button" id="btnToggleScoreMode" class="btn btn-sm btn-outline-primary fw-bold shadow-sm" title="Show scores as points or as percents (display only: you still type points)">
             <i class="fas fa-percent me-1"></i> <span id="scoreModeLabel">Show %</span>
         </button>
@@ -250,6 +256,11 @@ const toggleHtml = `
             applyFiltersAndRender();
         });
     }
+
+    document.getElementById('btnToggleAllColumns')?.addEventListener('click', () => {
+        setAllColumnsButton(!showAllColumns);
+        applyFiltersAndRender();
+    });
 
     const btnToggleScoreMode = document.getElementById('btnToggleScoreMode');
     const paintScoreMode = () => {
@@ -1101,6 +1112,16 @@ function setNeedsIcButton(active) {
     btn.classList.toggle('text-white', active);
 }
 
+function setAllColumnsButton(on) {
+    showAllColumns = !!on;
+    const btn = document.getElementById('btnToggleAllColumns');
+    if (!btn) return;
+    btn.classList.toggle('active', showAllColumns);
+    btn.classList.toggle('btn-outline-primary', !showAllColumns);
+    btn.classList.toggle('btn-primary', showAllColumns);
+    btn.classList.toggle('text-white', showAllColumns);
+}
+
 function saveView() {
     const val = id => document.getElementById(id)?.value;
     const period = val('periodFilter');
@@ -1110,7 +1131,7 @@ function saveView() {
             period, student: val('studentFilter') || 'All', category: val('categoryFilter') || 'All',
             needsIc: !!document.getElementById('needsIcFilterBtn')?.classList.contains('active'),
             sortStudents: currentSortMode, sortAssignments: assignmentSortMode,
-            sortDir: assignmentSortDir, summaries: showSummaryColumns
+            sortDir: assignmentSortDir, summaries: showSummaryColumns, allColumns: showAllColumns
         }));
     } catch (e) { /* storage blocked: the view just isn't remembered */ }
 }
@@ -1138,6 +1159,7 @@ function restoreView(saved) {
         document.getElementById('btnToggleSummaries')?.classList.toggle('active', showSummaryColumns);
     }
     setNeedsIcButton(!!saved.needsIc);
+    setAllColumnsButton(!!saved.allColumns);
     const periodSel = document.getElementById('periodFilter');
     if (!hasOption(periodSel, saved.period)) return;
     periodSel.value = saved.period;
@@ -1597,6 +1619,38 @@ function resolveDueDate(key, periodFilterVal) {
     return reg?.dueDate || window.earliestSubmissions[key]?.global || '';
 }
 
+// The filter for the columns drawn when "All Assignments" is off (see renderGradebook): due this
+// week (Monday through Sunday), or due before this week and turned in by somebody in the view
+// (a score other than EX, or a project waiting on self + peer grading). dueDate is the column's
+// resolved due date: the period's own, the assignment's, or else its first turn-in.
+function isCurrentColumn(students, grades, assignmentMap) {
+    const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const monday = new Date(); monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+    const weekStart = ymd(monday), weekEnd = ymd(sunday);
+
+    const turnedIn = new Set();
+    const inView = new Set(students.map(s => String(s.studentId)));
+    students.forEach(s => {
+        Object.entries(grades[s.studentId] || {}).forEach(([k, g]) => {
+            const score = g && typeof g === 'object' ? g.score : g;
+            if (score !== undefined && score !== null && score !== '' && String(score).toUpperCase() !== 'EX') turnedIn.add(cleanKey(k));
+        });
+    });
+    pendingProjects.forEach(p => {
+        const [sid, examId] = p.split('::');
+        if (inView.has(sid)) turnedIn.add(cleanKey(examId));
+    });
+
+    return key => {
+        const due = String(assignmentMap.get(key)?.dueDate || '').slice(0, 10);
+        if (due > weekEnd) return false;
+        if (due && due >= weekStart) return true;
+        return turnedIn.has(cleanKey(key));
+    };
+}
+
 function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
     const thead = document.getElementById('gradebookHead');
     const tbody = document.getElementById('gradebookBody');
@@ -1686,7 +1740,9 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
     // "Weight" uses the active view's course when filtered; falls back to CS
     // for an unfiltered/mixed view, since it's just an ordering aid there.
     const sortWeights = COURSE_WEIGHTS[courseKeyForView] || COURSE_WEIGHTS.CS;
-    const sortedKeys = Array.from(assignmentMap.keys()).sort((a, b) => {
+    // gradedKeys: every assignment in the view; the grade columns (Points, Possible, %) always
+    // count all of them. sortedKeys (below) is just the columns drawn on screen.
+    const gradedKeys = Array.from(assignmentMap.keys()).sort((a, b) => {
         let cmp;
         if (assignmentSortMode === 'weight') {
             const wA = sortWeights[getAssignmentCategory(a, courseKeyForView, allAssignments[a]?.category)] || 0;
@@ -1699,6 +1755,14 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
         }
         return assignmentSortDir === 'desc' ? -cmp : cmp;
     });
+    // Ms. Miller 12/9: no empty columns for chapters that haven't started. Unless "All
+    // Assignments" is on, a column shows only if it's due this week (Mon-Sun), or it was due
+    // before that and somebody in the view has turned it in. Due after this week = hidden, even
+    // with an early turn-in (one student's January pre-scales); it shows in its own due week,
+    // and Needs IC Entry Only always shows every column with a new score. "Somebody" is anyone in
+    // the period, even with one student picked, so that student's missing work still shows.
+    const sortedKeys = (showAllColumns || needsIcOnly) ? gradedKeys
+        : gradedKeys.filter(isCurrentColumn(getFilteredStudents(currentPeriod, 'All'), grades, assignmentMap));
 
     if (needsIcOnly && sortedKeys.length === 0) {
         thead.innerHTML = '';
@@ -1851,7 +1915,8 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
         
         let earned = 0, possible = 0, catEarned = {assignment:0, project_quiz:0, final:0, career:0}, catPossible = {assignment:0, project_quiz:0, final:0, career:0};
 
-        sortedKeys.forEach(key => {
+        // Every assignment counts toward the grade, shown on screen or not.
+        gradedKeys.forEach(key => {
             // CS-only mastery exemption: once a student scores 80%+ on a
             // unit's exam, that unit's chapter classwork (cs_chN_*) is
             // exempt -- it exists to build toward mastery, which no longer
