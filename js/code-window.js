@@ -12,6 +12,7 @@
 // changes. Blocks that aren't code (citations, pseudocode, diagrams, tables)
 // are left as they are. A block can opt out with data-window="none", or set
 // its file name with data-file="about.html" and its language with data-lang.
+// A terminal block can name the folder it runs in: data-path="~/Desktop/portfolio-repo".
 // Colors: css/code-window.css. Nothing is downloaded from outside the site.
 (function () {
   'use strict';
@@ -238,8 +239,10 @@
 
     if (lang === 'terminal') {
       const w = makeWindow(pre, 'term');
-      w.innerHTML = `<div class="cw-titlebar" aria-hidden="true"><span class="cw-gitico"></span>MINGW64:/c/Users/student<span class="cw-winbtns"><span>&#8212;</span><span>&#9744;</span><span>&#10005;</span></span></div>`
-        + `<div class="cw-prompt" aria-hidden="true"><span class="t-user">student@CHS-LAPTOP</span> <span class="t-mingw">MINGW64</span> <span class="t-path">~</span></div>`;
+      // data-path="~/Desktop/portfolio-repo": the folder Git Bash was opened in (Ch 11, teacher 12/9)
+      const path = /^~(\/[\w./-]*)?$/.test(pre.dataset.path || '') ? pre.dataset.path : '~';
+      w.innerHTML = `<div class="cw-titlebar" aria-hidden="true"><span class="cw-gitico"></span>MINGW64:/c/Users/student${esc(path.slice(1))}<span class="cw-winbtns"><span>&#8212;</span><span>&#9744;</span><span>&#10005;</span></span></div>`
+        + `<div class="cw-prompt" aria-hidden="true"><span class="t-user">student@CHS-LAPTOP</span> <span class="t-mingw">MINGW64</span> <span class="t-path">${esc(path)}</span></div>`;
       w.appendChild(pre);
       if (rich) return;
       const html = text.split('\n').map(l => {
