@@ -447,8 +447,10 @@
 
         <h6 class="fw-bold mt-3">The 3 lines you type after every change</h6>
         <p class="small mb-2">Change a file in your editor and <strong>Save</strong>. Then, in the terminal inside <code>portfolio-repo</code>:</p>
+        <p class="small mb-2"><strong>On this whole page, a <mark class="yours">yellow</mark> highlight means "type your own here."</strong> Everything that isn't yellow, you type exactly as shown.</p>
+        <div class="alert alert-warning border border-warning py-2 px-3 mb-2">✏️ <strong>The <mark class="yours">yellow</mark> message is yours to write:</strong> say what you changed, between the quote marks.</div>
         <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/portfolio-repo"><code>git add .
-git commit -m "say what you changed"
+git commit -m "<mark>Change headline color to blue</mark>"
 git push</code></pre>
         <p class="small mb-2"><code>git push</code> starts in Milestone 3, after your folder is connected to GitHub. Until then, it's just the first 2 lines.</p>
         <ul class="small mb-4">
@@ -464,9 +466,17 @@ git push</code></pre>
         </div>
 
         <!-- LAB 1 CARD (rewritten 12/9/2026: files in File Explorer + the editor; Git Bash only for git clone) -->
-        <div class="card border-success shadow-sm my-4 text-start">
+        <div class="card border-success shadow-sm my-4 text-start" id="milestone-1">
             <div class="card-header bg-success text-white fw-bold">Milestone 1: Agency File Architecture Setup [25 pts]</div>
             <div class="card-body small p-4">
+                <div class="p-3 mb-3 rounded border border-success border-2" style="font-size: 1.1rem; border-left-width: 8px !important;">
+                    <div class="fw-bold mb-2">🎯 Milestone 1: do these 3 things, then turn in 1 screenshot</div>
+                    <ol class="mb-0">
+                        <li class="mb-1"><strong>Download</strong> the class folder <code>web2-agency-starter</code> to your Desktop (Step 1).</li>
+                        <li class="mb-1"><strong>Copy</strong> <code>day1-portfolio-repo</code> out of it onto your Desktop, and <strong>rename the copy</strong> <code>portfolio-repo</code> (Step 2).</li>
+                        <li class="mb-1"><strong>Make a <code>js</code> folder</strong> inside <code>portfolio-repo</code>, with an empty <strong><code>main.js</code></strong> file inside <code>js</code> (Step 3). ⭐ This is the graded part, so don't skip it.</li>
+                    </ol>
+                </div>
                 <p><strong>Objective:</strong> Construct the client's file architecture (folders and files) in a code editor, starting from class files downloaded with Git.</p>
                 <p class="mb-2"><strong>Time:</strong> about 10 minutes · <strong>You need:</strong> a laptop with VS Code and Git (or another editor and Git Bash) · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> · <strong>Turn in:</strong> 1 screenshot</p>
                 <p class="mb-3 p-2 rounded border border-primary bg-light"><strong>📁 Work in:</strong> the <strong>Desktop</strong> (Steps 1–2), then <code>portfolio-repo</code> (Step 3). <strong>When you're done:</strong> your Desktop has a folder named <code>portfolio-repo</code> with a <code>js</code> folder inside it, and <code>main.js</code> inside <code>js</code>.<br><em>Already made <code>portfolio-repo</code> in class? Use that one and skip to Step 3.</em></p>
@@ -501,7 +511,7 @@ git push</code></pre>
                 <p class="mb-2">Leave the original <code>day1-portfolio-repo</code> inside <code>web2-agency-starter</code> alone. You don't rename or change anything inside <code>web2-agency-starter</code>.</p>
                 <p class="mb-2"><strong>Why rename it?</strong> Git doesn't care what the folder on your laptop is called. <code>portfolio-repo</code> matches the repo you'll make on GitHub in Milestone 3 and every step on this page, so everyone's folder has the same name and it's easy to tell which folder is yours.</p>
 
-                <h6 class="fw-bold mt-3">Step 3 · <strong>MILESTONE STEP 1:</strong> inside <code>portfolio-repo</code>, make <code>js/main.js</code> in your editor</h6>
+                <h6 class="fw-bold mt-3">Step 3 · Make a <code>js</code> folder and a <code>main.js</code> file inside <code>portfolio-repo</code> (<strong>MILESTONE STEP 1</strong>)</h6>
                 <p class="mb-2">Everything in <code>portfolio-repo</code> is built except the <code>js</code> folder. That part is yours: a folder named <code>js</code> inside <code>portfolio-repo</code>, with an empty file named <code>main.js</code> inside <code>js</code>. Pick your editor:</p>
                 <div class="row g-2 mb-2">
                     <div class="col-md-6"><div class="border rounded p-2 h-100 bg-light"><strong>VS Code</strong>
@@ -565,7 +575,7 @@ git push</code></pre>
                   <td>Without it, Git ignores the folder and every other Git command says <strong>"not a git repository."</strong> Do it <strong>once</strong> per project, and only <strong>inside</strong> the project folder. That&#39;s why you open <code>portfolio-repo</code> in VS Code and check that the terminal shows <code>portfolio-repo</code> first.</td>
                 </tr>
                 <tr>
-                  <td class="text-nowrap"><code class="text-warning">git config user.name "…"<br>git config user.email "…"</code></td>
+                  <td class="text-nowrap"><code class="text-warning">git config user.name "<mark>Jordan Reyes</mark>"<br>git config user.email "<mark>jordan.reyes@example.com</mark>"</code></td>
                   <td>Saves your name and email in this project&#39;s settings.</td>
                   <td>Every commit is stamped with who made it. Git won&#39;t commit until it knows ("Author identity unknown"). GitHub uses the email to link your commits to your account. No <code>--global</code>: that would sign your name on every project on this laptop, including the next student&#39;s. So your name is saved in <code>portfolio-repo</code> only. In any other folder (like <code>web2-agency-starter</code>), Git doesn&#39;t know you, and that&#39;s fine: you only commit in <code>portfolio-repo</code>.</td>
                 </tr>
@@ -597,9 +607,19 @@ git push</code></pre>
         <div class="alert alert-info small mb-4"><strong>The rhythm you'll repeat all year:</strong> change a file <strong>in your editor</strong> and Save → in the terminal, <code>git add .</code> (pack the box) → <code>git commit -m "what changed"</code> (seal it and write the label). <code>git init</code> and <code>git config</code> happen only once, at the start.</div>
 
         <!-- LAB 2 CARD -->
-        <div class="card border-success shadow-sm my-4 text-start">
+        <div class="card border-success shadow-sm my-4 text-start" id="milestone-2">
             <div class="card-header bg-success text-white fw-bold">Milestone 2: Local Agency Backup [25 pts]</div>
             <div class="card-body small p-4">
+                <div class="p-3 mb-3 rounded border border-success border-2" style="font-size: 1.1rem; border-left-width: 8px !important;">
+                    <div class="fw-bold mb-2">🎯 Milestone 2: do these 4 things, then turn in 1 screenshot</div>
+                    <ol class="mb-0">
+                        <li class="mb-1"><strong>Open <code>portfolio-repo</code> in VS Code</strong>, with its terminal (Step 1).</li>
+                        <li class="mb-1"><strong>Turn on Git</strong> and <strong>sign your name</strong>: <code>git init</code> and the 2 <code>git config</code> lines (Step 2).</li>
+                        <li class="mb-1"><strong>Make 3 commits</strong>: one right away, one after you change the headline in <code>index.html</code>, one after you add a comment to <code>main.js</code> (Steps 3–5).</li>
+                        <li class="mb-1"><strong>Check your history</strong> with <code>git log</code> (Step 6).</li>
+                    </ol>
+                    <p class="mb-0 mt-2">Your commits are saved <strong>on this laptop only</strong>. GitHub comes next, in <a href="#milestone-3">Milestone 3</a>.</p>
+                </div>
                 <p><strong>Objective:</strong> Initialize local version control to protect client assets and execute a commit.</p>
                 <p class="mb-2"><strong>Time:</strong> about 12 minutes · <strong>You need:</strong> VS Code (or your editor and Git Bash) and your <code>portfolio-repo</code> folder from Milestone 1 · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> · <strong>Turn in:</strong> 1 screenshot</p>
                 <p class="mb-3 p-2 rounded border border-primary bg-light"><strong>📁 Work in:</strong> <code>portfolio-repo</code> on your Desktop, the whole time: VS Code has <code>portfolio-repo</code> open, with its terminal at the bottom. <strong>When you're done:</strong> <code>git log</code> in <code>portfolio-repo</code> shows 3 commits with your name.</p>
@@ -611,15 +631,17 @@ git push</code></pre>
                 <h6 class="fw-bold mt-3">Step 2 · Turn on Git (<code>git init</code>) and sign your work</h6>
                 <ul class="mb-2">
                     <li class="mb-1"><strong>Line 1, <code>git init</code>,</strong> tells Git to start watching this folder (<code>portfolio-repo</code>). It makes a hidden <code>.git</code> folder where your snapshots get saved. You do this once for this project.</li>
-                    <li class="mb-1"><strong>Lines 2 and 3, <code>git config</code>,</strong> put your name on every snapshot. Type your own first and last name and the email you used for GitHub. Keep the quote marks. <strong>Don't add <code>--global</code></strong>. These laptops are shared, so this sets your name for this folder only.</li>
+                    <li class="mb-1"><strong>Lines 2 and 3, <code>git config</code>,</strong> put your name on every snapshot. <strong>Don't add <code>--global</code></strong>. These laptops are shared, so this sets your name for this folder only.</li>
                 </ul>
+                <div class="alert alert-warning border border-warning py-2 px-3 mb-2">✏️ <strong>Don't copy the git config lines exactly.</strong> The <mark class="yours">yellow</mark> parts are Jordan's. Type <strong>your</strong> first and last name and <strong>your</strong> GitHub email there instead. Keep both quote marks, and type <strong>nothing after the last quote mark</strong>.</div>
                 <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/portfolio-repo"><code>git init
-git config user.name "Your First Last"
-git config user.email "the email you used for GitHub"</code></pre>
+git config user.name "<mark>Jordan Reyes</mark>"
+git config user.email "<mark>jordan.reyes@example.com</mark>"</code></pre>
                 <div class="alert alert-success py-2 px-3 mb-2"><strong>✅ What you should see</strong> after <code>git init</code>: a line that ends in <code>/Desktop/portfolio-repo/.git/</code>, like <code>Initialized empty Git repository in C:/Users/…/Desktop/portfolio-repo/.git/</code>. The two <code>git config</code> lines print nothing. That means they worked.</div>
+                <p class="mb-2"><strong>"error: no action specified"</strong> or <strong>"wrong number of arguments"</strong> after a <code>git config</code> line? You typed extra words after the last quote mark. Press <strong>↑</strong> to bring the line back, delete everything after the closing quote mark, and press <strong>Enter</strong>.</p>
                 <p class="mb-2"><strong>"Initialized empty Git repository in ...<code>/Desktop/.git/</code>"</strong> (no <code>portfolio-repo</code> in it)? VS Code had the Desktop open, not your folder. Type <code>rm -rf .git</code> to turn Git off on the Desktop (in VS Code on Windows, type <code>Remove-Item -Recurse -Force .git</code> instead). Then go back to Step 1 and open <code>portfolio-repo</code>.<br><strong>"Reinitialized existing Git repository in ...<code>/portfolio-repo/.git/</code>"</strong>: Git was already on in your folder. Nothing changed. Keep going.<br><strong>"Reinitialized existing Git repository in ...<code>/web2-agency-starter/.git/</code>"</strong>: wrong folder. That's the class's folder. Don't delete anything there. Go back to Step 1 and open <code>portfolio-repo</code>.</p>
 
-                <h6 class="fw-bold mt-3">Step 3 · <strong>MILESTONE STEP 2:</strong> Commit 1</h6>
+                <h6 class="fw-bold mt-3">Step 3 · Commit 1 (<strong>MILESTONE STEP 2</strong>)</h6>
                 <p class="mb-2">Stage every file, then save a snapshot with a message that says what changed. Don't forget the space and the dot in <code>git add .</code></p>
                 <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/portfolio-repo"><code>git add .
 git commit -m "Add js folder and main.js"</code></pre>
@@ -630,9 +652,10 @@ git commit -m "Add js folder and main.js"</code></pre>
                     <li class="mb-1">Find <code>&lt;h1&gt;My Developer Portfolio&lt;/h1&gt;</code>. Change only the words between the tags to your own name, for example <code>&lt;h1&gt;Jordan Reyes, Web Developer&lt;/h1&gt;</code>.</li>
                     <li class="mb-1">Save: <strong>Ctrl + S</strong>. (In VS Code, a white dot on the file's tab means it isn't saved yet.)</li>
                 </ol>
-                <p class="mb-2">Click in the terminal. Write the commit message in <strong>your own words</strong>, with your name in it, so it says exactly what you changed. For example:</p>
+                <p class="mb-2">Click in the terminal.</p>
+                <div class="alert alert-warning border border-warning py-2 px-3 mb-2">✏️ <strong>The <mark class="yours">yellow</mark> message is an example.</strong> Write your own, with <strong>your</strong> name in it, so it says exactly what you changed.</div>
                 <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/portfolio-repo"><code>git add .
-git commit -m "Change headline to Jordan Reyes"</code></pre>
+git commit -m "<mark>Change headline to Jordan Reyes</mark>"</code></pre>
 
                 <h6 class="fw-bold mt-3">Step 5 · Commit 3: add a comment to main.js</h6>
                 <ol>
@@ -670,6 +693,8 @@ Date:   Tue Nov 17 10:35:02 2026 -0800
                     <ul class="mt-2 mb-0">
                         <li class="mb-1"><strong>"Author identity unknown"</strong> or <strong>"Please tell me who you are"</strong>: first check that the terminal shows <code>portfolio-repo</code> right before where you type. (If it doesn't, you're in the wrong folder: do Step 1 again.) If it does, run the two <code>git config</code> lines from Step 2, then run your <code>git commit</code> line again.</li>
                         <li class="mb-1"><strong>"fatal: not a git repository"</strong>: the terminal is in the wrong folder. Do Step 1 again and open <code>portfolio-repo</code>.</li>
+                        <li class="mb-1"><strong>"error: no action specified"</strong> or <strong>"wrong number of arguments"</strong>: a <code>git config</code> line has extra words after the last quote mark. Type it again with only your name (or email) between the quote marks.</li>
+                        <li class="mb-1"><strong>Your <code>git log</code> says "Jordan Reyes"</strong>: you typed the example. Run the two <code>git config</code> lines again with your own name and email. Your next commits will show your name.</li>
                         <li class="mb-1"><strong>"nothing to commit, working tree clean"</strong>: your change wasn't saved. Go back to your editor, make the change, press <strong>Ctrl + S</strong>, then <code>git add .</code> and commit.</li>
                         <li class="mb-1"><strong>"error: switch `m' requires a value"</strong>: you typed <code>git commit -m</code> with no message. Type it again with your message in quote marks: <code>git commit -m "Change headline to Jordan Reyes"</code></li>
                         <li class="mb-1"><strong>A strange screen full of <code>~</code> lines opened</strong> (you typed <code>git commit</code> without <code>-m</code>): press <strong>Esc</strong>, type <code>:q!</code>, and press Enter. Then commit again with <code>-m "your message"</code>.</li>
@@ -680,6 +705,7 @@ Date:   Tue Nov 17 10:35:02 2026 -0800
                 <p class="mb-2">With your <code>git log</code> showing all 3 commits and your name, press <strong>Windows + PrtScn</strong> (saves to Pictures → Screenshots). Click <strong>Jump to Dropbox</strong> below → <strong>Choose Files</strong> → pick the newest screenshot → <strong>Upload to Teacher Server</strong>.</p>
                 <p class="mb-2"><strong>Full credit checklist:</strong> ☐ 3 commits show in <code>git log</code> · ☐ your name is the Author on all 3 · ☐ every message says what changed, in your own words · ☐ your partner checked them</p>
                 <p class="mb-3 text-danger fw-bold">Turn In: A screenshot of your terminal showing <code>git log</code> with all 3 commits and your name as the Author.</p>
+                <p class="mb-3 p-2 rounded border border-warning"><strong>⏭ Next:</strong> your 3 commits are saved <strong>on this laptop only</strong>. GitHub doesn't have them yet. In <a href="#milestone-3">Milestone 3</a> you make a new, empty repo on GitHub named <code>portfolio-repo</code> and push your folder up to it.</p>
                 <a href="/student/notes.html?chapter=11&amp;day=1&amp;turnin=Milestone%202%3A%20Local%20Agency%20Backup%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 1</a>
             </div>
         </div>
@@ -731,9 +757,11 @@ Date:   Tue Nov 17 10:35:02 2026 -0800
 
                 <h6 class="fw-bold mt-3">Step 2 · Open <code>day2-conflict-lab</code> in VS Code and sign your name</h6>
                 <p class="mb-2">In VS Code, click <strong>File → Open Folder</strong> → <strong>Desktop</strong> → click <code>day2-conflict-lab</code> once → <strong>Select Folder</strong> (Mac: <strong>Open</strong>). Then click <strong>Terminal → New Terminal</strong>. <strong>Check:</strong> the terminal shows <code>day2-conflict-lab</code> right before where you type.</p>
-                <p class="mb-2">Your name from Milestone 2 is saved in <code>portfolio-repo</code> only, so sign this folder too. Same 2 lines, with your name and email:</p>
-                <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/day2-conflict-lab"><code>git config user.name "Your First Last"
-git config user.email "the email you used for GitHub"</code></pre>
+                <p class="mb-2">Your name from Milestone 2 is saved in <code>portfolio-repo</code> only, so sign this folder too. Same 2 lines as Milestone 2:</p>
+                <div class="alert alert-warning border border-warning py-2 px-3 mb-2">✏️ <strong>Don't copy the git config lines exactly.</strong> The <mark class="yours">yellow</mark> parts are Jordan's. Type <strong>your</strong> first and last name and <strong>your</strong> GitHub email there instead. Keep both quote marks, and type <strong>nothing after the last quote mark</strong>.</div>
+                <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/day2-conflict-lab"><code>git config user.name "<mark>Jordan Reyes</mark>"
+git config user.email "<mark>jordan.reyes@example.com</mark>"</code></pre>
+                <p class="mb-2"><strong>"error: no action specified"</strong> or <strong>"wrong number of arguments"</strong> after a <code>git config</code> line? You typed extra words after the last quote mark. Press <strong>↑</strong> to bring the line back, delete everything after the closing quote mark, and press <strong>Enter</strong>.</p>
 
                 <h6 class="fw-bold mt-3">Step 3 · Merge the two branches</h6>
                 <p class="mb-2">On the <code>main</code> branch the headline says "Coffee <strong>Co.</strong>" On the <code>feature/rebrand</code> branch, the same line says "Coffee <strong>Roasters</strong>." Merge them:</p>
@@ -975,7 +1003,7 @@ git log --oneline --graph</code></pre>
                 <tr>
                   <td class="text-nowrap"><code class="text-warning">git clone &lt;address&gt;</code></td>
                   <td>Downloads a repo with all its history, and sets <code>origin</code> for you.</td>
-                  <td>That&#39;s why a cloned repo never needs <code>git init</code> or <code>git remote add</code>. Your <code>portfolio-repo</code> was copied with <code>cp</code>, so you did both yourself.</td>
+                  <td>That&#39;s why a cloned repo never needs <code>git init</code> or <code>git remote add</code>. Your <code>portfolio-repo</code> was copied in File Explorer, so you did both yourself.</td>
                 </tr>
               </tbody>
             </table>
@@ -984,14 +1012,23 @@ git log --oneline --graph</code></pre>
         </div>
 
         <!-- LAB 3 CARD -->
-        <div class="card border-success shadow-sm my-4 mt-5 text-start">
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="milestone-3">
             <div class="card-header bg-success text-white fw-bold">Milestone 3: Syncing with the Agency Hub [25 pts]</div>
             <div class="card-body small p-4">
+                <div class="p-3 mb-3 rounded border border-success border-2" style="font-size: 1.1rem; border-left-width: 8px !important;">
+                    <div class="fw-bold mb-2">🎯 Milestone 3: do these 3 things, then turn in 1 screenshot</div>
+                    <ol class="mb-0">
+                        <li class="mb-1">On github.com, <strong>make a new, empty repo</strong> named <code>portfolio-repo</code>, with <strong>no</strong> README (Step 1).</li>
+                        <li class="mb-1"><strong>Copy the repo's address</strong> (Step 2).</li>
+                        <li class="mb-1">In the terminal inside <code>portfolio-repo</code>, <strong>connect your folder to that repo and push</strong> (Steps 3–4).</li>
+                    </ol>
+                    <p class="mb-0 mt-2">Then your <code>portfolio-repo</code> folder on the laptop and your <code>portfolio-repo</code> repo on GitHub match.</p>
+                </div>
                 <p><strong>Objective:</strong> Synchronize a local Git repository with a remote GitHub cloud hub for the PixelPioneers account.</p>
                 <p class="mb-2"><strong>Time:</strong> about 10 minutes · <strong>You need:</strong> your GitHub username and password (on your GitHub Account card) and your <code>portfolio-repo</code> with 3 commits from Milestone 2 · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> (it has Practice GitHub built in) · <strong>Turn in:</strong> 1 screenshot</p>
                 <p class="mb-3 p-2 rounded border border-primary bg-light"><strong>📁 Work in:</strong> github.com (Steps 1–2), then the terminal inside <code>portfolio-repo</code> (Steps 3–4). <strong>What you push:</strong> your <code>portfolio-repo</code> folder, up to a new, empty repo on <strong>your</strong> GitHub that's also named <code>portfolio-repo</code>. Same name on the laptop and on GitHub.</p>
 
-                <h6 class="fw-bold mt-3">Step 1 · Make an empty repo on GitHub</h6>
+                <h6 class="fw-bold mt-3">Step 1 · Make a new, empty repo on GitHub named <code>portfolio-repo</code></h6>
                 <ol>
                     <li class="mb-1">In Chrome, go to <strong>github.com/new</strong>. Sign in if it asks.</li>
                     <li class="mb-1"><strong>Repository name:</strong> <code>portfolio-repo</code></li>
@@ -1003,9 +1040,10 @@ git log --oneline --graph</code></pre>
                 <h6 class="fw-bold mt-3">Step 2 · Copy your repo's address</h6>
                 <p class="mb-2">On the next page, find the <strong>Quick setup</strong> box. Make sure <strong>HTTPS</strong> is selected. Click the copy button next to the address that ends in <code>.git</code>. It looks like <code>https://github.com/your-username/portfolio-repo.git</code>.</p>
 
-                <h6 class="fw-bold mt-3">Step 3 · <strong>MILESTONE STEP 3:</strong> connect your folder and push</h6>
+                <h6 class="fw-bold mt-3">Step 3 · Connect your folder and push (<strong>MILESTONE STEP 3</strong>)</h6>
                 <p class="mb-2">Open <code>portfolio-repo</code> in VS Code with its terminal (<strong>File → Open Folder</strong> → Desktop → <code>portfolio-repo</code>, then <strong>Terminal → New Terminal</strong>). <strong>Check:</strong> the terminal shows <code>portfolio-repo</code> right before where you type. Type <code>git remote add origin</code> and a space, then paste your address with <strong>Ctrl + V</strong> (Mac: Command + V; in Git Bash: right-click → Paste). Press Enter. Then type the other two lines.</p>
-                <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/portfolio-repo"><code>git remote add origin https://github.com/YOUR-USERNAME/portfolio-repo.git
+                <div class="alert alert-warning border border-warning py-2 px-3 mb-2">✏️ <strong>The <mark class="yours">yellow</mark> address must be yours.</strong> Paste the one you copied in Step 2. It has <strong>your</strong> GitHub username in it. Don't type <code>YOUR-USERNAME</code>.</div>
+                <pre class="p-3 rounded no-copy mb-2" data-path="~/Desktop/portfolio-repo"><code>git remote add origin <mark>https://github.com/YOUR-USERNAME/portfolio-repo.git</mark>
 git branch -M main
 git push -u origin main</code></pre>
                 <ul class="mb-2">
@@ -1249,9 +1287,18 @@ MIT License — Copyright (c) 2026 CHS Web Design Agency</code></pre>
         </div>
 
         <!-- LAB 4 CARD -->
-        <div class="card border-success shadow-sm my-4 mt-5 text-start">
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="milestone-4">
             <div class="card-header bg-success text-white fw-bold">Milestone 4: Client Infrastructure Proposal [25 pts]</div>
             <div class="card-body small p-4">
+                <div class="p-3 mb-3 rounded border border-success border-2" style="font-size: 1.1rem; border-left-width: 8px !important;">
+                    <div class="fw-bold mb-2">🎯 Milestone 4: do these 4 things, then turn in 1 screenshot</div>
+                    <ol class="mb-0">
+                        <li class="mb-1"><strong>Pick your client</strong> and <strong>plan your 3 answers</strong> (Steps 1–2).</li>
+                        <li class="mb-1"><strong>Copy <code>README.md</code></strong> from <code>web2-agency-starter</code> into <code>portfolio-repo</code> (Step 3).</li>
+                        <li class="mb-1">In your editor, <strong>fill in the Hosting Recommendation</strong> in the copy in <code>portfolio-repo</code> (Step 4).</li>
+                        <li class="mb-1"><strong>Push</strong> <code>portfolio-repo</code> to GitHub (Step 5).</li>
+                    </ol>
+                </div>
                 <p><strong>Objective:</strong> Document project infrastructure using standard Markdown practices for a client hand-off.</p>
                 <p class="mb-2"><strong>Time:</strong> about 20 minutes · <strong>You need:</strong> VS Code (or your editor and Git Bash), your <code>portfolio-repo</code> from Milestones 1–3, and your GitHub login · <strong>No laptop?</strong> <a href="/year2/git-terminal.html">Git Terminal (practice)</a> · <strong>Turn in:</strong> 1 screenshot</p>
                 <p class="mb-3 p-2 rounded border border-primary bg-light"><strong>📁 Work in:</strong> <code>portfolio-repo</code>. You open <code>web2-agency-starter</code> only to <strong>copy</strong> one file, <code>README.md</code>, out of it. Then you fill in <strong>the copy in <code>portfolio-repo</code></strong>, and you commit and push from the terminal inside <code>portfolio-repo</code>. <strong>When you're done:</strong> your <code>portfolio-repo</code> page on GitHub shows the README with your Hosting Recommendation.</p>
@@ -1283,7 +1330,7 @@ MIT License — Copyright (c) 2026 CHS Web Design Agency</code></pre>
                 </ol>
                 <div class="alert alert-warning py-2 px-3 mb-2"><strong>Copy it first, then type.</strong> Don't type your answers into the README inside <code>web2-agency-starter</code>, and don't run <code>git</code> in that folder. It's the class's copy: you can't push it, and Git doesn't know your name there ("Author identity unknown").</div>
 
-                <h6 class="fw-bold mt-3">Step 4 · <strong>MILESTONE STEP 4:</strong> write the Hosting Recommendation</h6>
+                <h6 class="fw-bold mt-3">Step 4 · Write the Hosting Recommendation (<strong>MILESTONE STEP 4</strong>)</h6>
                 <ol>
                     <li class="mb-1">In your editor, in <code>portfolio-repo</code>'s <code>README.md</code>, find <code>## Hosting Recommendation</code>. Don't change the title, Installation, Features, or License sections. They're already written.</li>
                     <li class="mb-1">Replace each <code>______</code> with your answer from Step 2. Keep the dash at the start of each line, and don't delete the <code>##</code> heading.</li>
@@ -1722,7 +1769,7 @@ git push</code></pre>
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
     <script type="module" src="/js/student/project-grading.js?v=11"></script>
   <!-- Code students type: VS Code / Git Bash windows (js/code-window.js) -->
-  <link href="/css/code-window.css?v=1" rel="stylesheet"/>
+  <link href="/css/code-window.css?v=2" rel="stylesheet"/>
   <script src="/js/code-window.js?v=2" defer></script>
 </body>
 </html>

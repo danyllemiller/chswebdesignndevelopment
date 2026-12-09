@@ -70,3 +70,10 @@
   .cw [class^="t-"], .cw .t-cmdline::before { color: #000 !important; }
   .cw-tabs, .cw-tab, .cw-status, .cw-titlebar { background: #eee !important; color: #000 !important; }
 }
+
+/* Yellow = "type your own here" (Ch 11, 12/9). Dark text on yellow, inside the black
+   terminal/code pictures, in inline code, and in the ✏️ banners (mark.yours). */
+.cw mark, pre mark, code mark, mark.yours {
+  background: #ffd43b !important; color: #111111 !important;
+  padding: 0 .2em; border-radius: 3px;
+}
