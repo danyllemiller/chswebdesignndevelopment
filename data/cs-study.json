@@ -2099,5 +2099,596 @@
     "why": "Concentration of power: whoever builds it decides how it works."
    }
   ]
+ },
+ "14": {
+  "name": "Advanced Data Structures",
+  "unit": 6,
+  "file": "advanced_data_structures",
+  "practice": [
+   {
+    "q": "A rule-based filter blocks emails containing \"FREE MONEY.\" An AI filter learned from millions of labeled emails. What's the key difference?",
+    "options": [
+     "The AI learned patterns from examples, not fixed rules.",
+     "The rule-based filter learned from more examples than the AI.",
+     "The AI filter can only block emails with the word FREE.",
+     "The rule-based filter rewrites its own rules every night."
+    ],
+    "why": "AI learns from data; traditional programs follow rules people wrote."
+   },
+   {
+    "q": "A function counts down from 10 by calling itself with 9, then 8, and so on. What technique is this?",
+    "options": [
+     "Recursion",
+     "Encapsulation",
+     "Binary search",
+     "A lookup table"
+    ],
+    "why": "Recursion = a function calling itself on a smaller version of the problem."
+   },
+   {
+    "q": "To find \"Martinez\" in a sorted class list, you check the middle name, toss out half, and repeat. What algorithm is this?",
+    "options": [
+     "Binary search",
+     "Linear search",
+     "Bubble sort",
+     "Hashing"
+    ],
+    "why": "Binary search halves a sorted list each step."
+   },
+   {
+    "q": "A weather widget on the school site pulls live forecasts from a weather service using that service's request rules. What is that connection?",
+    "options": [
+     "An API",
+     "A linked list",
+     "A data dictionary",
+     "A heuristic"
+    ],
+    "why": "An API defines how two programs talk and share data."
+   },
+   {
+    "q": "Instead of writing their own calendar code, a team imports a well-tested calendar library. What concept is this?",
+    "options": [
+     "Code reuse through a library",
+     "Decomposition into modules",
+     "Recursion on each date",
+     "Encryption of the dates"
+    ],
+    "why": "Libraries let you reuse tested code instead of rebuilding it."
+   },
+   {
+    "q": "What must a search algorithm do to be correct?",
+    "options": [
+     "Find the right result for every valid input",
+     "Run in under one second on any computer",
+     "Use less memory than every other algorithm",
+     "Be written in fewer than 20 lines of code"
+    ],
+    "why": "Correct = the expected output for every valid input."
+   },
+   {
+    "q": "A data structure bundles a pet's name and age with methods like feed() and play(). What is it?",
+    "options": [
+     "An object",
+     "An array",
+     "A linked list",
+     "A dictionary"
+    ],
+    "why": "Objects bundle properties with the methods that act on them."
+   },
+   {
+    "q": "A school app looks up a student by ID number instantly, without checking every student. Which structure makes that possible?",
+    "options": [
+     "A dictionary (key-value pairs)",
+     "A plain list checked in order",
+     "A linked list read node by node",
+     "A loop that compares each name"
+    ],
+    "why": "A dictionary jumps straight to an item by its key."
+   },
+   {
+    "q": "Before coding a video-streaming site, the team splits it into accounts, playback, and search modules. What is this step?",
+    "options": [
+     "Decomposition",
+     "Recursion",
+     "Encapsulation",
+     "Binary search"
+    ],
+    "why": "Decomposition breaks a large system into smaller modules."
+   },
+   {
+    "q": "Two programs both sort 10,000 names correctly. What does comparing their efficiency measure?",
+    "options": [
+     "Which one uses less time and memory",
+     "Which one has more comments in its code",
+     "Which one sorts the names more correctly",
+     "Which one uses a newer coding language"
+    ],
+    "why": "Efficiency = speed and memory use."
+   },
+   {
+    "q": "A function that finds the highest score also works for finding the tallest player and the oldest building. What does this show?",
+    "options": [
+     "A generalizable pattern",
+     "A security vulnerability",
+     "An overfit model",
+     "Algorithmic bias"
+    ],
+    "why": "One solution that fits many similar problems."
+   },
+   {
+    "q": "A game tracks 200 enemies. Why store them in one list instead of 200 separate variables?",
+    "options": [
+     "One loop can update every enemy in the list.",
+     "Lists always run faster than any variable could.",
+     "Games can only save data that's inside a list.",
+     "200 variables would use far less memory instead."
+    ],
+    "why": "A list lets one loop process every item."
+   },
+   {
+    "q": "A function works perfectly, but it's one 300-character line with names like x1, q, and zz. What is it missing?",
+    "options": [
+     "Readability",
+     "Correctness",
+     "Recursion",
+     "Efficiency"
+    ],
+    "why": "Correct code that no one can follow lacks readability."
+   },
+   {
+    "q": "A lookup structure finds items instantly but uses three times the memory of a slower one. What does this show?",
+    "options": [
+     "A tradeoff between speed and memory",
+     "A bug that makes the whole program unsafe",
+     "A structure that is always the best choice",
+     "A mistake in how the memory was measured"
+    ],
+    "why": "Speed vs. memory is a classic data-structure tradeoff."
+   },
+   {
+    "q": "You need to insert items into the middle of a long list all the time. Why might a linked list fit better than an array?",
+    "options": [
+     "It inserts without shifting every item after it.",
+     "It finds item #500 instantly by its index number.",
+     "It always uses less memory than an array does.",
+     "It keeps every item sorted automatically for you."
+    ],
+    "why": "Linked lists insert easily; arrays access by index quickly."
+   }
+  ]
+ },
+ "15": {
+  "name": "Modularity & Procedures",
+  "unit": 6,
+  "file": "modularity_procedures",
+  "practice": [
+   {
+    "q": "A fitness app pulls your step count from your watch company's servers using a defined set of request rules. What is that connection?",
+    "options": [
+     "An API",
+     "A library",
+     "A parameter",
+     "A global variable"
+    ],
+    "why": "An API lets different applications communicate and share data."
+   },
+   {
+    "q": "After Leo changes how dates are stored in one module, the report screen starts crashing. What does this show?",
+    "options": [
+     "An unintended implication of changing connected code",
+     "A vulnerability that an attacker hid inside the code",
+     "A return value that was too large to display on screen",
+     "Version control deleting the report screen's code"
+    ],
+    "why": "One change can break another part that depended on the old behavior."
+   },
+   {
+    "q": "Before her new feature merges, a teammate reads Ana's code looking for bugs and style problems. What is this?",
+    "options": [
+     "A code review",
+     "A test case",
+     "A license check",
+     "A recursion step"
+    ],
+    "why": "Code review catches problems before code ships."
+   },
+   {
+    "q": "One student builds a quiz app's scoring module while another builds its screens, and they combine them later. What does modularity allow?",
+    "options": [
+     "Teammates can build separate parts at the same time.",
+     "Each teammate can skip testing their own part.",
+     "The app no longer needs any documentation at all.",
+     "Both students must edit the very same lines at once."
+    ],
+    "why": "Separate components let a team work in parallel."
+   },
+   {
+    "q": "A project has comments in the code and a README explaining why the team chose its database. What is this?",
+    "options": [
+     "Documentation",
+     "Encapsulation",
+     "Version control",
+     "A code review"
+    ],
+    "why": "Documentation explains how the code works and why."
+   },
+   {
+    "q": "A BankAccount object keeps its balance private and only lets other code change it through deposit() and withdraw(). What principle is this?",
+    "options": [
+     "Encapsulation",
+     "Recursion",
+     "A global variable",
+     "Iteration"
+    ],
+    "why": "Encapsulation hides inner data behind specific methods."
+   },
+   {
+    "q": "Instead of writing PDF-making code from scratch, a developer imports a well-tested package. Why?",
+    "options": [
+     "To reuse tested code instead of reinventing it",
+     "Because writing brand-new code is against the law",
+     "To make the app's file size as large as possible",
+     "So the code never has to be tested ever again"
+    ],
+    "why": "Libraries save time with code that's already tested."
+   },
+   {
+    "q": "Before putting a free code library into an app you'll sell, why check its license?",
+    "options": [
+     "It sets what you're legally allowed to do with it.",
+     "It tells you how fast the library's code will run.",
+     "It lists every bug the library has ever had in it.",
+     "It proves the code has no security problems at all."
+    ],
+    "why": "Licenses define how code can be changed, shared, or sold."
+   },
+   {
+    "q": "A school app has separate, swappable pieces for login, grades, and messages, each maintained on its own. What principle is this?",
+    "options": [
+     "Modularity",
+     "Recursion",
+     "Overfitting",
+     "A heuristic"
+    ],
+    "why": "Modularity = separate modules that each handle one job."
+   },
+   {
+    "q": "In the function area(width, height), what are width and height?",
+    "options": [
+     "Parameters",
+     "Return values",
+     "Global variables",
+     "Libraries"
+    ],
+    "why": "Parameters are the inputs a procedure needs."
+   },
+   {
+    "q": "A block named printReceipt() is written once and called from six places in a store app. What is it?",
+    "options": [
+     "A procedure (function)",
+     "A parameter list",
+     "A library license",
+     "A global variable"
+    ],
+    "why": "A procedure is a named, reusable block of code."
+   },
+   {
+    "q": "A function figures out a tip and hands the number back to the code that called it. What is that number?",
+    "options": [
+     "A return value",
+     "A parameter",
+     "An argument list",
+     "A global variable"
+    ],
+    "why": "The return value is what a function sends back."
+   },
+   {
+    "q": "A function totals the files in folders inside folders by calling itself on each smaller folder. What technique is this?",
+    "options": [
+     "Recursion",
+     "Encapsulation",
+     "A lookup table",
+     "A time-driven trigger"
+    ],
+    "why": "Recursion solves smaller versions of the same problem."
+   },
+   {
+    "q": "A bug in a login page lets someone get in without a password. What is this flaw called?",
+    "options": [
+     "A vulnerability",
+     "A return value",
+     "An API call",
+     "Documentation"
+    ],
+    "why": "A vulnerability is a weakness an attacker can exploit."
+   },
+   {
+    "q": "Five developers edit the same project and can see exactly who changed what, without overwriting each other. What makes this possible?",
+    "options": [
+     "Version control, like Git",
+     "A custom menu in Sheets",
+     "A shared clipboard app",
+     "A time-driven trigger"
+    ],
+    "why": "Version control tracks every change over time."
+   },
+   {
+    "q": "Why are global variables risky in a big program?",
+    "options": [
+     "Any part of the code can change them, causing surprise bugs.",
+     "They can only hold numbers, never any text or lists.",
+     "They're deleted every single time a function runs.",
+     "They make the whole program impossible to save."
+    ],
+    "why": "Keep variables in the smallest scope that works."
+   }
+  ]
+ },
+ "16": {
+  "name": "The Software Development Lifecycle",
+  "unit": 6,
+  "file": "software_development_lifecycle",
+  "practice": [
+   {
+    "q": "Why would a developer make every button in an app reachable with the Tab key?",
+    "options": [
+     "So people who can't use a mouse can still use the app",
+     "So the app runs faster on older keyboards and laptops",
+     "So the code takes up less memory on the user's device",
+     "So the app passes its copyright and license review"
+    ],
+    "why": "Keyboard navigation removes a motor barrier."
+   },
+   {
+    "q": "A parent holding a baby can only use one hand on their phone. Which barrier type is this?",
+    "options": [
+     "Situational",
+     "Cognitive",
+     "Auditory",
+     "Visual"
+    ],
+    "why": "A situational disability is a temporary or environmental limit."
+   },
+   {
+    "q": "How has AI changed the daily work of people in law offices?",
+    "options": [
+     "It automates routine work like reviewing documents.",
+     "It has already replaced every lawyer in the country.",
+     "It has made storing legal documents online illegal.",
+     "It has had no effect at all on how law offices work."
+    ],
+    "why": "AI takes over routine analysis, which changes daily tasks."
+   },
+   {
+    "q": "Before sharing student test data with researchers, a district removes names and ID numbers. What is this?",
+    "options": [
+     "De-identification (anonymization)",
+     "Data minimization (collecting less)",
+     "Data governance rules",
+     "End-to-end encryption"
+    ],
+    "why": "De-identification removes what could identify a person."
+   },
+   {
+    "q": "A flashlight app asks for your contacts and your location. Which principle is it breaking?",
+    "options": [
+     "Data minimization",
+     "De-identification",
+     "Cross-platform design",
+     "Version control"
+    ],
+    "why": "Only collect the personal data the app actually needs."
+   },
+   {
+    "q": "How do a task board and team chat help a dev team spread across three cities?",
+    "options": [
+     "They keep communication, tasks, and code in sync.",
+     "They let each person skip the code review step.",
+     "They make the code run faster on every computer.",
+     "They replace the need for version control entirely."
+    ],
+    "why": "Collaborative tools streamline communication, tracking, and integration."
+   },
+   {
+    "q": "A note-taking app runs on Windows, Mac, and Chromebooks from one codebase. What is this called?",
+    "options": [
+     "Cross-platform development",
+     "Data governance planning",
+     "Copyleft licensing",
+     "Situational accessibility design"
+    ],
+    "why": "Cross-platform = one program, several operating systems."
+   },
+   {
+    "q": "A school has rules about who can see student records, how long they're kept, and how errors get fixed. What is this?",
+    "options": [
+     "Data governance",
+     "Data minimization",
+     "A feedback loop",
+     "Digital piracy"
+    ],
+    "why": "Data governance keeps data available, accurate, secure, and legal."
+   },
+   {
+    "q": "Downloading a paid game for free from an unauthorized site is what?",
+    "options": [
+     "Digital piracy",
+     "Fair use",
+     "Open source",
+     "De-identification"
+    ],
+    "why": "Illegal copying or use of software and media is piracy."
+   },
+   {
+    "q": "Why is digital piracy an ethically complicated issue?",
+    "options": [
+     "It hurts creators, but some regions can't afford the tools.",
+     "It's legal as long as you don't sell any of the copies you make.",
+     "It only affects big companies, never individual creators.",
+     "It always helps creators by spreading their work faster."
+    ],
+    "why": "It harms creators' income yet can be the only access some people have."
+   },
+   {
+    "q": "An app tracks how long each user watches each video. What's the developer's responsibility?",
+    "options": [
+     "Clearly disclose the tracking and keep the data secure.",
+     "Hide the tracking so users don't change their habits.",
+     "Sell the data so the app can stay free for its users.",
+     "Remove the Terms of Service so nothing is promised."
+    ],
+    "why": "Disclose what's tracked and protect it."
+   },
+   {
+    "q": "A team ships a beta, collects complaints, fixes them, and ships again. What is this cycle called?",
+    "options": [
+     "A feedback loop",
+     "A code review",
+     "A license check",
+     "Data governance"
+    ],
+    "why": "User input on each version guides the next one."
+   },
+   {
+    "q": "One app gives you a code editor, a debugger, and a terminal together. What is it?",
+    "options": [
+     "An IDE",
+     "An API",
+     "A library",
+     "A CSV file"
+    ],
+    "why": "An Integrated Development Environment bundles the tools of the trade."
+   },
+   {
+    "q": "Why do people argue about how to regulate new tech like delivery drones?",
+    "options": [
+     "Fast growth solves problems, but without rules it can cause harm.",
+     "Regulation always makes new technology cheaper to build and sell.",
+     "New technology can never cause any harm to anyone at all.",
+     "Laws can't apply to anything that flies or drives on its own."
+    ],
+    "why": "Innovation vs. regulation: speed and benefits vs. safeguards."
+   },
+   {
+    "q": "A game studio's characters, code, and soundtrack are all legally protected from copying. What category covers this?",
+    "options": [
+     "Intellectual property",
+     "Data governance policy",
+     "Open source code",
+     "Fair use protection"
+    ],
+    "why": "IP protects creations of the mind."
+   },
+   {
+    "q": "Why does open-source software matter in the intellectual property debate?",
+    "options": [
+     "Anyone can legally use, change, and share the code.",
+     "It's code that no one is allowed to change or share.",
+     "It's software that's always free of bugs and flaws.",
+     "It's code that only big companies are allowed to use."
+    ],
+    "why": "Open source encourages collaboration by sharing code openly."
+   },
+   {
+    "q": "What's a common criticism of very strict IP laws in tech?",
+    "options": [
+     "They can create monopolies and block new ideas.",
+     "They make it far too easy for anyone to copy code.",
+     "They force every company to share all of its code.",
+     "They stop creators from earning any money at all."
+    ],
+    "why": "Strict IP can keep others from building on existing ideas."
+   },
+   {
+    "q": "How does a privacy law like GDPR change how apps are built?",
+    "options": [
+     "Apps must build in consent and security, which takes time.",
+     "Apps no longer need to have any privacy policy at all.",
+     "Apps can collect any data as long as it's encrypted.",
+     "Apps must be released as open source in every single country."
+    ],
+    "why": "Privacy rules add required features, which can slow development."
+   },
+   {
+    "q": "Which SDLC phase is about understanding what users actually need before any code is written?",
+    "options": [
+     "Planning and requirements",
+     "Testing and debugging",
+     "Deployment and release",
+     "Maintenance and bug-fix updates"
+    ],
+    "why": "Requirements come first, before design and code."
+   },
+   {
+    "q": "After a team adds dark mode, the app's print button stops working. What does this show?",
+    "options": [
+     "An unintended implication of changing code",
+     "A successful feedback loop doing its job",
+     "A license problem caused by dark mode",
+     "A situational accessibility barrier"
+    ],
+    "why": "New code can break older features that used to work."
+   },
+   {
+    "q": "Why does a QA tester type a 500-character name into a sign-up form before release?",
+    "options": [
+     "It's a test case to catch bugs before users do.",
+     "It makes the form load faster for real users.",
+     "It's required to get the app's license approved.",
+     "It fills the database with realistic sample users."
+    ],
+    "why": "Test cases check behavior and catch bugs early."
+   },
+   {
+    "q": "What can happen when someone's detailed personal data is exposed online?",
+    "options": [
+     "They can be targeted with manipulative ads or doxed.",
+     "Their devices run faster because data was cleared.",
+     "Their accounts get stronger passwords automatically.",
+     "Nothing, because exposed data can't be used by anyone."
+    ],
+    "why": "Exposed data can be used to manipulate or harm people."
+   },
+   {
+    "q": "What's the goal of a usability test?",
+    "options": [
+     "Make the app easy, efficient, and frustration-free",
+     "Make the code shorter and faster to compile",
+     "Make the app's license easier to understand",
+     "Make sure the app works the same on every operating system"
+    ],
+    "why": "Usability is about the user's experience."
+   },
+   {
+    "q": "A tester finds a search box that can be tricked into showing other users' private data. What is this?",
+    "options": [
+     "A security vulnerability",
+     "A feedback loop",
+     "A usability and design issue",
+     "A copyleft license"
+    ],
+    "why": "A vulnerability is a flaw attackers can exploit."
+   },
+   {
+    "q": "A library's license says you can use it any way you like, even inside a paid app. Which license family is this?",
+    "options": [
+     "Permissive",
+     "Copyleft",
+     "Proprietary",
+     "Trademark"
+    ],
+    "why": "Permissive licenses allow almost any use."
+   },
+   {
+    "q": "A license says anyone may change the code but must share their changes under the same license. Which family is it?",
+    "options": [
+     "Copyleft",
+     "Permissive",
+     "Proprietary",
+     "Trademark"
+    ],
+    "why": "Copyleft keeps changes open under the same terms."
+   }
+  ]
  }
 }
