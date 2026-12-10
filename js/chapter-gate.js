@@ -8,6 +8,7 @@
 // Include in <head> right after loader.js:
 //   <script src="/js/chapter-gate.js?v=1" data-chapter="4"></script>
 // Fails open (shows the page) if the check can't be reached, so a server hiccup never blocks class.
+// Add ?lockpreview to a chapter page's address to see the locked view (teacher or student).
 (function () {
     const me = document.currentScript;
     const chapter = parseInt(me && me.dataset.chapter, 10);
@@ -57,8 +58,22 @@
         const hub = scope && [...scope.querySelectorAll('.card')].find(c => /materials hub/i.test((c.querySelector('.card-header') || {}).textContent || ''));
         if (!scope || !hub) return; // unexpected layout: leave the page alone
 
-        // Everything before the row that holds the hub (prev/next links, chapter title, subtitle) stays.
-        const firstRow = [...scope.children].find(el => el.contains(hub));
+        // Only the prev/next links, the chapter title and its subtitle stay. Most pages have those as
+        // direct children of the section; Ch 1, 2 and 8 wrap the title and the hub row in a col-12, so
+        // the work happens inside the closest box that holds both the title and the hub.
+        const h1 = scope.querySelector('h1');
+        const lca = (a, b) => { const up = new Set(); for (let n = a; n; n = n.parentElement) up.add(n); for (let n = b; n; n = n.parentElement) if (up.has(n)) return n; return null; };
+        let box = h1 ? lca(h1, hub) : null;
+        if (!box || !scope.contains(box)) box = scope;
+        const kids = [...box.children];
+        const firstRow = kids.find(el => el.contains(hub));
+        const titleBlock = h1 && kids.find(el => el.contains(h1));
+        const keep = new Set();
+        kids.slice(0, kids.indexOf(firstRow)).forEach(el => {
+            if (el.tagName === 'NAV' || el.tagName === 'SCRIPT') keep.add(el);
+            else if (el === titleBlock && (el === h1 || !el.querySelector('h2, section, .row'))) keep.add(el);
+            else if (el.tagName === 'P' && el.previousElementSibling === h1) keep.add(el);
+        });
         const page = location.pathname.split('/').pop();
         const step = (n, done, href, label) => done
             ? `<div class="chgate-step done"><span class="chgate-box">✅</span><span><b>${n}. ${label}</b></span><span class="chgate-go">Done</span></div>`
@@ -85,10 +100,13 @@
                 </div>
             </div>
             <div class="chgate-hub"></div>`;
-        scope.insertBefore(gate, firstRow);
+        box.insertBefore(gate, firstRow);
         gate.querySelector('.chgate-hub').appendChild(hub);
-        let el = firstRow;
-        while (el) { if (el !== gate) el.classList.add('chgate-hidden'); el = el.nextElementSibling; }
+        kids.forEach(el => { if (!keep.has(el)) el.classList.add('chgate-hidden'); });
+        // ...and anything after that box, up to the section (submission zone, later rows).
+        for (let n = box; n && n !== scope; n = n.parentElement) {
+            for (let sib = n.nextElementSibling; sib; sib = sib.nextElementSibling) sib.classList.add('chgate-hidden');
+        }
 
         gate.querySelector('.chgate-override-link').addEventListener('click', e => {
             e.preventDefault();
@@ -117,6 +135,9 @@
     (async () => {
         const auth = await authReady;
         const studentId = auth && auth.user && auth.user.student_id;
+        if (new URLSearchParams(location.search).has('lockpreview')) {
+            await domReady; lockPage({ preScaleOk: false, preTestOk: false }, studentId); clearTimeout(failSafe); return reveal();
+        }
         if (!auth || !auth.isAuthenticated || auth.isTeacher || !studentId) { await domReady; clearTimeout(failSafe); return reveal(); }
         const result = await check(studentId);
         await domReady;
