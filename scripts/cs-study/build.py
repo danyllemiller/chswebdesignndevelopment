@@ -102,7 +102,7 @@ def page(title, kind, n, body, extra_head='', active=None):
     <hr class="my-5 no-print">
     <div class="no-print">
       <h2 class="h5 fw-bold text-primary mb-3">More ways to study Chapter {n}</h2>
-{buttons(n, active=active, new_tab=False)}
+{buttons(n, active=active)}
     </div>
   </section>
   <div id="footer-placeholder"></div>
@@ -125,8 +125,10 @@ def tools(n):
     ]
 
 
-def buttons(n, active=None, new_tab=True):
-    tgt = ' target="_blank" rel="noopener"' if new_tab else ''
+def buttons(n, active=None, top=False):
+    # Everything opens in the same tab. On a chapter page (shown inside the CS
+    # workspace's frame), target="_top" swaps the whole tab, not just the frame.
+    tgt = ' target="_top"' if top else ''
     out = ['      <div class="row row-cols-2 row-cols-md-4 g-2 text-center">']
     for key, label, href in tools(n):
         # The page the student is on is the filled (active) button; the rest are outlines.
@@ -304,8 +306,8 @@ def patch_chapter_page(n, c):
   <section id="study-tools" class="card border-primary border-2 shadow-sm mt-5 mb-4">
     <div class="card-body">
       <h3 class="fw-bold text-primary mb-1">📚 Study Chapter {n}</h3>
-      <p class="text-muted mb-3">The vocab list, quick summaries, and practice questions like the Unit {UNIT_OF[n]} test's. Each one opens in a new tab.</p>
-{buttons(n)}
+      <p class="text-muted mb-3">The vocab list, quick summaries, and practice questions like the Unit {UNIT_OF[n]} test's.</p>
+{buttons(n, top=True)}
     </div>
   </section>
   {FOOT_END}'''
@@ -332,7 +334,7 @@ def patch_review_games(n):
   <section class="container my-5 no-print" style="max-width: 980px;">
     <hr class="mb-5">
     <h2 class="h5 fw-bold text-primary mb-3">More ways to study Chapter {n}</h2>
-{buttons(n, active='games', new_tab=False)}
+{buttons(n, active='games')}
   </section>
   {ROW_END}'''
     s = re.sub(re.escape(ROW_START) + r'.*?' + re.escape(ROW_END) + r'\n?', '', s, flags=re.S)

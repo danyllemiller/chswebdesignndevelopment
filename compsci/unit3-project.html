@@ -65,7 +65,7 @@
             <div class="card-body p-4">
                 <p>Build a real, 4-tab Google Sheets workbook that tells <strong>one continuous story</strong> about one month of a checking account: decode it, store it well, show it clearly, and predict from it.</p>
                 <p class="mb-0"><strong>Deliverable:</strong> A Google Sheets workbook with 4 tabs (see below), built around one transaction dataset that carries through Stages 2 and 3, plus the savings data in Stage 4. Turn in a PDF export or a text file with your share link below.</p>
-                <p class="mb-0 mt-2 small text-muted"><i class="fas fa-circle-info me-1"></i>New to spreadsheets entirely &mdash; rows, columns, cells? <a href="/compsci/mastering_spreadsheets.html#section-7-0a" target="_blank" rel="noopener">Start here: Spreadsheet Basics, From Zero &raquo;</a></p>
+                <p class="mb-0 mt-2 small text-muted"><i class="fas fa-circle-info me-1"></i>New to spreadsheets entirely &mdash; rows, columns, cells? <a href="/compsci/mastering_spreadsheets.html#section-7-0a">Start here: Spreadsheet Basics, From Zero &raquo;</a></p>
             </div>
         </div>
 
@@ -82,16 +82,16 @@
                             <li class="mb-1">Add a column for the <strong>ASCII character</strong> each code decodes to (a single capital letter).</li>
                             <li class="mb-0">Add a final column, <strong>Meaning</strong>: Transaction Type letters stand for <strong>D</strong>eposit, <strong>P</strong>urchase, or ATM <strong>W</strong>ithdrawal; Category letters stand for <strong>I</strong>ncome, <strong>F</strong>ood, <strong>G</strong>as, <strong>E</strong>ntertainment, or <strong>B</strong>ills. This key is what makes the Check Register in Stage 2 readable.</li>
                         </ul>
-                        <div class="mt-1"><a href="/compsci/language_of_computers.html#section-5-5" target="_blank" rel="noopener">How to: Ch 5.5, Doing This in Google Sheets &raquo;</a></div>
+                        <div class="mt-1"><a href="/compsci/language_of_computers.html#section-5-5">How to: Ch 5.5, Doing This in Google Sheets &raquo;</a></div>
                     </li>
                     <li class="mb-4">
                         <strong>Stage 2 &mdash; Tab &ldquo;Organize the Register&rdquo;:</strong> Now that you can read the codes, copy the <strong>Check Register</strong> (20 transactions for October) from the <strong>Raw Data</strong> section below into this tab. Organize that <em>same</em> dataset two different ways and compare them:
                         <ul class="mt-2 mb-0">
                             <li class="mb-1"><strong>Version A &mdash; One Flat Table:</strong> Keep the full Check Register exactly as given, all columns together in one table.</li>
-                            <li class="mb-1"><strong>Version B &mdash; Split Into Related Tables:</strong> Two columns repeat the exact same words over and over &mdash; <strong>Type Name</strong> and <strong>Category Name</strong>. Move each one into its own small lookup table (code + name, one row per code), and remove those name columns from the register so each row keeps only the one-letter code. Not sure what this looks like? <a href="/compsci/storing_data.html#section-6-1-2" target="_blank" rel="noopener">See the worked example in 6.1.2</a> first &mdash; it walks through the exact same move on a different dataset.</li>
+                            <li class="mb-1"><strong>Version B &mdash; Split Into Related Tables:</strong> Two columns repeat the exact same words over and over &mdash; <strong>Type Name</strong> and <strong>Category Name</strong>. Move each one into its own small lookup table (code + name, one row per code), and remove those name columns from the register so each row keeps only the one-letter code. Not sure what this looks like? <a href="/compsci/storing_data.html#section-6-1-2">See the worked example in 6.1.2</a> first &mdash; it walks through the exact same move on a different dataset.</li>
                             <li class="mb-0"><strong>Explain your choice:</strong> If your bank renamed the "Entertainment" category to "Fun," which version would be easier to update, and why? Write 2&ndash;3 real sentences comparing <strong>speed</strong>, <strong>size</strong>, and <strong>ease of updating</strong>, specific to this register &mdash; not generic pros/cons.</li>
                         </ul>
-                        <div class="mt-1"><a href="/compsci/storing_data.html#section-6-1" target="_blank" rel="noopener">How to: Ch 6.1, Organizing Data &raquo;</a></div>
+                        <div class="mt-1"><a href="/compsci/storing_data.html#section-6-1">How to: Ch 6.1, Organizing Data &raquo;</a></div>
                     </li>
                     <li class="mb-4">
                         <strong>Stage 3 &mdash; Tab &ldquo;My Money Dashboard&rdquo;:</strong> Using that <em>same</em> Check Register (Version A), build the dashboard you'd actually check every month. Every number must come from a live formula referencing the register &mdash; never typed in by hand &mdash; so it stays correct when next month's transactions are added.
@@ -101,7 +101,7 @@
                             <li class="mb-1"><strong>Chart 1 &mdash; Transactions by Category:</strong> five <code>=COUNTIF(...)</code> formulas on the <strong>Category Name</strong> column, one each for "Income", "Food", "Gas", "Entertainment", and "Bills" &mdash; then chart those 5 counts as a bar or pie chart.</li>
                             <li class="mb-0"><strong>Chart 2 &mdash; Transactions by Type:</strong> the same move on the <strong>Type Name</strong> column &mdash; one <code>=COUNTIF(...)</code> each for "Deposit", "Purchase", and "ATM Withdrawal" &mdash; then chart those 3 counts as a bar or pie chart.</li>
                         </ul>
-                        <div class="mt-1"><a href="/compsci/mastering_spreadsheets.html#section-7-1" target="_blank" rel="noopener">How to: Ch 7.1&ndash;7.2, Formulas &amp; Data Visualisation &raquo;</a></div>
+                        <div class="mt-1"><a href="/compsci/mastering_spreadsheets.html#section-7-1">How to: Ch 7.1&ndash;7.2, Formulas &amp; Data Visualisation &raquo;</a></div>
                     </li>
                     <li class="mb-0">
                         <strong>Stage 4 &mdash; Tab &ldquo;Will I Hit My Goal?&rdquo;:</strong> You're saving up for something that costs <strong>$350</strong>. Copy the <strong>Savings Account Balance</strong> table from the <strong>Raw Data</strong> section below into this tab &mdash; it's your savings balance at the end of each of the last 14 weeks. Build a prediction using this exact method:
@@ -112,7 +112,7 @@
                             <li class="mb-1"><strong>When do you hit $350?</strong> Add one formula: <code>=(350 - [Week 14 balance]) / [average weekly change]</code>. That's how many weeks after Week 14 you'll reach your goal. Round it <em>up</em> to a whole week and write it as a sentence: "I'll have $350 by Week __."</li>
                             <li class="mb-0">Write one sentence checking your prediction: some weeks your savings went <em>down</em>. If Week 15 came in $30 below what you predicted, would that mean your model was wrong, or that something real happened that week? Explain which, and why.</li>
                         </ol>
-                        <div class="mt-1"><a href="/compsci/computational_modeling.html#section-8-1" target="_blank" rel="noopener">How to: Ch 8.1, Building a Model &raquo;</a></div>
+                        <div class="mt-1"><a href="/compsci/computational_modeling.html#section-8-1">How to: Ch 8.1, Building a Model &raquo;</a></div>
                     </li>
                 </ol>
             </div>

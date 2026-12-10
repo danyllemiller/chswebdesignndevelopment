@@ -1024,7 +1024,7 @@ function initCSInteractive(student) {
         const params = new URLSearchParams();
         if (unitNum !== '') params.set('unit', unitNum);
         if (chapterNum !== null && chapterNum !== undefined) params.set('chapter', chapterNum);
-        window.open(`/cs-flashcards.html?${params.toString()}`, '_blank');
+        window.location.href = `/cs-flashcards.html?${params.toString()}`;
     });
 
     // Hide ALL workspace views by default - user must select a mode
