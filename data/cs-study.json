@@ -636,5 +636,633 @@
     "why": "File → Download → PDF, or Share → Copy link."
    }
   ]
+ },
+ "5": {
+  "name": "The Language of Computers",
+  "unit": 3,
+  "file": "language_of_computers",
+  "practice": [
+   {
+    "q": "Every photo, song, and text on your phone is stored and processed in which number system?",
+    "options": [
+     "Binary (base 2)",
+     "Decimal (base 10)",
+     "Hexadecimal (base 16)",
+     "Octal (base 8)"
+    ],
+    "why": "Binary is the foundation. Hex is only a shorter way for people to write it."
+   },
+   {
+    "q": "Inside a chip, what does a 1 in binary physically mean?",
+    "options": [
+     "A transistor switched on",
+     "A pixel lit up on screen",
+     "A file saved to the drive",
+     "A key pressed on the keyboard"
+    ],
+    "why": "Each bit is a transistor's state: on = 1, off = 0."
+   },
+   {
+    "q": "A file is 4 bytes long. How many bits is that?",
+    "options": [
+     "32",
+     "4",
+     "16",
+     "8"
+    ],
+    "why": "1 byte = 8 bits, so 4 × 8 = 32."
+   },
+   {
+    "q": "A game stores each player's level in one byte. What's the highest level it can store?",
+    "options": [
+     "255 (256 values, counting 0)",
+     "256 (one level per pattern)",
+     "128 (half of the patterns)",
+     "512 (two levels for each bit)"
+    ],
+    "why": "8 bits make 256 patterns. Counting starts at 0, so the top value is 255."
+   },
+   {
+    "q": "When you type the letter G, how does the computer store it?",
+    "options": [
+     "As a binary number from a standard like ASCII or Unicode",
+     "As a tiny picture of the letter G that gets saved in the RAM",
+     "As a hex color code the screen turns into ink",
+     "As a logic gate that stays switched on for G"
+    ],
+    "why": "Character encoding gives each character its own number."
+   },
+   {
+    "q": "The CPU grabs an instruction, works out what it means, then carries it out, over and over. What is this called?",
+    "options": [
+     "The fetch-decode-execute cycle",
+     "The input-process-output cycle",
+     "The compile-run-debug cycle",
+     "The read-write-delete cycle"
+    ],
+    "why": "Fetch (get it), decode (understand it), execute (do it)."
+   },
+   {
+    "q": "One laptop's CPU is 2.4 GHz and another's is 3.6 GHz. What does the GHz number tell you?",
+    "options": [
+     "About how many cycles it runs each second",
+     "How much data the RAM can hold at once",
+     "How many apps can be installed on it",
+     "How fast it downloads things from the internet"
+    ],
+    "why": "Clock speed = roughly how many operations per second."
+   },
+   {
+    "q": "Why would a programmer write 11111111 as FF?",
+    "options": [
+     "Hex is shorter and easier for people to read.",
+     "The CPU runs hex faster than it runs binary.",
+     "Hex takes up less space on the hard drive.",
+     "Binary can't store any number above 100."
+    ],
+    "why": "Hex is for humans. The computer still stores the same binary."
+   },
+   {
+    "q": "A photo is showing on your screen. How is it made out of binary?",
+    "options": [
+     "It's a grid of pixels, each with a binary color code.",
+     "It's stored as text describing what's in the photo.",
+     "Each color is a logic gate that stays switched on.",
+     "It's one long sound wave that the screen turns into light."
+    ],
+    "why": "Every picture on a screen is pixels with binary color values."
+   },
+   {
+    "q": "What tiny part acts as an on/off switch and is the base of all digital logic?",
+    "options": [
+     "A transistor",
+     "A resistor",
+     "A pixel",
+     "A byte"
+    ],
+    "why": "A transistor switches. A resistor only slows electricity down."
+   },
+   {
+    "q": "A door alarm sounds only if the door is open AND the system is armed. Which logic gate matches?",
+    "options": [
+     "AND",
+     "OR",
+     "NOT",
+     "XOR"
+    ],
+    "why": "AND outputs 1 only when both inputs are 1."
+   },
+   {
+    "q": "A phone screen wakes up if you tap it OR press the power button. Which logic gate is that?",
+    "options": [
+     "OR",
+     "AND",
+     "NOT",
+     "NAND"
+    ],
+    "why": "OR outputs 1 when at least one input is 1."
+   },
+   {
+    "q": "A gate turns an input of 1 into 0 and an input of 0 into 1. Which gate is it?",
+    "options": [
+     "NOT",
+     "AND",
+     "OR",
+     "NAND"
+    ],
+    "why": "NOT (the inverter) flips its single input."
+   },
+   {
+    "q": "You have a game and 12 tabs open. Where is the data they're using right now held for the fastest access?",
+    "options": [
+     "RAM",
+     "The hard drive",
+     "The CPU's clock",
+     "The monitor's pixels"
+    ],
+    "why": "RAM holds data that's actively in use. The hard drive is slower, long-term storage."
+   },
+   {
+    "q": "How does code written in Python end up running on the CPU?",
+    "options": [
+     "An interpreter turns it into machine code the CPU can run.",
+     "The CPU reads Python's English words directly as written.",
+     "The monitor turns it into pixels first, then the CPU reads them.",
+     "Hexadecimal turns it into colors that the CPU can read."
+    ],
+    "why": "A compiler or interpreter translates human-readable code into binary machine code."
+   }
+  ]
+ },
+ "6": {
+  "name": "Storing Data",
+  "unit": 3,
+  "file": "storing_data",
+  "practice": [
+   {
+    "q": "An old thermometer has a liquid line; a new one shows \"72°.\" What's the difference?",
+    "options": [
+     "The liquid is analog (continuous); the display is digital (steps).",
+     "The liquid is digital (exact); the display is analog (a guess).",
+     "Both are analog, because both measure the same temperature.",
+     "Both are digital, because both of them show you a number you can read."
+    ],
+    "why": "Analog is continuous and infinitely variable; digital comes in discrete steps."
+   },
+   {
+    "q": "An image format stores each pixel's brightness in one byte. How many brightness levels is that?",
+    "options": [
+     "256",
+     "8",
+     "128",
+     "255"
+    ],
+    "why": "One byte holds 256 values (0 through 255)."
+   },
+   {
+    "q": "How does a computer store the 😀 emoji in a text message?",
+    "options": [
+     "As a binary number assigned to it by Unicode",
+     "As a tiny photo saved along with each message",
+     "As a hex color code for the yellow face",
+     "As the pixels your keyboard drew on screen"
+    ],
+    "why": "Every character, including emoji, maps to a number in a standard like Unicode."
+   },
+   {
+    "q": "How is a selfie stored on your phone?",
+    "options": [
+     "As a grid of pixels, each with a binary color value",
+     "As a written description of each face in the shot",
+     "As one sound wave that the screen turns into light",
+     "As a set of logic gates that stay switched on"
+    ],
+    "why": "Digital images are grids of pixels with color values."
+   },
+   {
+    "q": "You zip a folder of code files and unzip it later. What do you get back?",
+    "options": [
+     "Every file exactly as it was, byte for byte",
+     "Smaller files with a few unneeded lines removed",
+     "Files that look the same but lost some detail",
+     "Only the files that changed since the last zip"
+    ],
+    "why": "Zip is lossless: the original is rebuilt perfectly."
+   },
+   {
+    "q": "Which file is the best fit for lossy compression?",
+    "options": [
+     "A playlist of songs for your phone",
+     "A spreadsheet of grades for a class",
+     "The source code for a class project",
+     "A contract you need to sign and send"
+    ],
+    "why": "Tiny quality losses are fine for music. Text, code, and data must stay exact."
+   },
+   {
+    "q": "A new employee wonders what the column \"cust_stat\" means and which values it allows. Where should they look?",
+    "options": [
+     "The data dictionary",
+     "The file's metadata",
+     "The privacy policy",
+     "The version history"
+    ],
+    "why": "A data dictionary explains each field's meaning, format, and valid values."
+   },
+   {
+    "q": "Why does it matter where a school stores student records?",
+    "options": [
+     "It affects security, cost, speed, and who controls them.",
+     "It decides how many students can enroll at the school each year.",
+     "It changes how grades are calculated each term.",
+     "It controls what color the records show up in."
+    ],
+    "why": "Storage choices trade off access, security, cost, and speed."
+   },
+   {
+    "q": "You delete a photo and empty the trash. What's true right after?",
+    "options": [
+     "The bits are still there until something overwrites them.",
+     "The photo is erased instantly, bit by bit, forever.",
+     "The photo is moved into RAM until you restart.",
+     "The photo is quietly uploaded to the cloud as a backup copy."
+    ],
+    "why": "Deleting removes the pointer and marks the space free; the data stays for now."
+   },
+   {
+    "q": "A school app works for 50 users and keeps working fine when 5,000 sign up. What quality is that?",
+    "options": [
+     "Scalability",
+     "Fidelity",
+     "Compression",
+     "Metadata"
+    ],
+    "why": "Scalable systems handle growth without failing or a full redesign."
+   },
+   {
+    "q": "Why might a bank keep customer data on its own local servers instead of a cloud service?",
+    "options": [
+     "For full control and security without a third party",
+     "Because local servers never run out of storage space",
+     "Because cloud storage can't hold numbers or dates",
+     "Because local servers are free to buy and to run"
+    ],
+    "why": "Local storage keeps sensitive data under the owner's own control."
+   },
+   {
+    "q": "A podcaster raises the sampling rate on her recordings. What happens?",
+    "options": [
+     "Better sound quality and bigger files",
+     "Better sound quality and smaller files",
+     "Faster uploads and the same file size",
+     "Worse sound quality and smaller files"
+    ],
+    "why": "More samples per second = closer to the original sound and more data."
+   },
+   {
+    "q": "A photo you post still holds the GPS location where it was taken. What is that hidden information called?",
+    "options": [
+     "Metadata",
+     "Cache",
+     "Fidelity",
+     "A data dictionary"
+    ],
+    "why": "Metadata is data about the file, stored along with it."
+   },
+   {
+    "q": "Which of these is structured data?",
+    "options": [
+     "A sign-up sheet with Name, Grade, and Email columns",
+     "A voice memo describing who signed up for it",
+     "A photo of a whiteboard listing club members",
+     "A long text thread planning the club's event"
+    ],
+    "why": "Structured data sits in neat rows and columns."
+   },
+   {
+    "q": "Folders inside folders inside folders on your computer are an example of which data structure?",
+    "options": [
+     "Hierarchical (a tree)",
+     "Flat file (one list)",
+     "Key-value (label → value)",
+     "Table (rows and columns)"
+    ],
+    "why": "Hierarchical data branches like a tree."
+   }
+  ]
+ },
+ "7": {
+  "name": "Mastering Spreadsheets",
+  "unit": 3,
+  "file": "mastering_spreadsheets",
+  "practice": [
+   {
+    "q": "A streaming service studies 3 billion viewing records from 200 million users to spot trends. What is data at that scale called?",
+    "options": [
+     "Big Data",
+     "A data dictionary",
+     "Metadata",
+     "A pivot table"
+    ],
+    "why": "Big Data is so large that software must find the patterns."
+   },
+   {
+    "q": "A school district wants to analyze 40 million attendance records. What matters most when choosing the software?",
+    "options": [
+     "It can handle that many rows without freezing.",
+     "It has the most chart colors to choose from.",
+     "It's the same app students use for essays.",
+     "It prints every single row on its own page."
+    ],
+    "why": "Tools for big datasets need the power and scalability to handle them."
+   },
+   {
+    "q": "A class votes on a field trip: 45% zoo, 30% museum, 25% park. Which chart fits best?",
+    "options": [
+     "A pie chart",
+     "A line chart",
+     "A scatter plot",
+     "A histogram"
+    ],
+    "why": "Parts of a whole → pie chart."
+   },
+   {
+    "q": "You want to show how your phone's battery dropped every hour of the school day. Which chart works best?",
+    "options": [
+     "A line chart",
+     "A pie chart",
+     "A word cloud",
+     "A data table"
+    ],
+    "why": "Change over time → line chart."
+   },
+   {
+    "q": "Kids who carry umbrellas show up wetter on average. Umbrellas don't make people wet; rainy days cause both. What describes this link?",
+    "options": [
+     "Correlation",
+     "Causation",
+     "An outlier",
+     "Aggregation"
+    ],
+    "why": "Correlation means they move together. It doesn't prove one causes the other."
+   },
+   {
+    "q": "A coach clicks \"This Season\" or \"Last Season\" and the charts on the screen update instantly. What is this tool?",
+    "options": [
+     "An interactive dashboard",
+     "A spreadsheet pivot table",
+     "A static printed chart",
+     "A data dictionary page"
+    ],
+    "why": "Dashboards let users filter and explore the data themselves."
+   },
+   {
+    "q": "A grocery chain's software scans years of receipts and finds that people who buy chips on Fridays also buy salsa. What process found that?",
+    "options": [
+     "Data mining",
+     "Data cleaning",
+     "Sensitivity testing",
+     "Encryption"
+    ],
+    "why": "Data mining searches large datasets for hidden patterns."
+   },
+   {
+    "q": "Before averaging a club survey, Rosa removes 30 duplicate responses and the blank rows. Why?",
+    "options": [
+     "Duplicates and gaps would skew the results.",
+     "Sheets can't hold more than 100 rows at once.",
+     "Blank rows make the chart colors look wrong.",
+     "It's required before a file can be shared."
+    ],
+    "why": "Data cleaning comes first so errors don't lead to wrong conclusions."
+   },
+   {
+    "q": "Most mile times in a gym class are 6 to 8 minutes, but one says 45 minutes. What is that 45?",
+    "options": [
+     "An outlier",
+     "The median",
+     "A correlation",
+     "An aggregate"
+    ],
+    "why": "An outlier is far from the rest. Check it before you average it in."
+   },
+   {
+    "q": "A survey about school lunch is only given to students in the after-school sports program. What's the problem?",
+    "options": [
+     "It doesn't represent all the students who eat lunch.",
+     "It has too many questions to be useful at all.",
+     "Students in sports can't answer survey questions honestly.",
+     "Survey answers can't be typed into a spreadsheet."
+    ],
+    "why": "Reaching only one group biases the data."
+   },
+   {
+    "q": "=AVERAGE(C2:C200) turns 199 test scores into one number. What is that called?",
+    "options": [
+     "Aggregation",
+     "Conditional formatting",
+     "Data mining",
+     "An absolute reference"
+    ],
+    "why": "Aggregate functions summarize many rows into one value."
+   },
+   {
+    "q": "You need sales totals by month AND by store from 8,000 rows, without changing the original data. What tool fits?",
+    "options": [
+     "A pivot table",
+     "Sorting the original rows",
+     "Conditional formatting",
+     "A line chart"
+    ],
+    "why": "A pivot table builds a separate summary and leaves your data alone."
+   },
+   {
+    "q": "Your formula =B2*$E$1 multiplies each price by the tax rate in E1. Why the $ signs?",
+    "options": [
+     "E1 stays locked when the formula is copied down.",
+     "They format the answer as dollars and cents.",
+     "They tell Sheets that E1 holds a money value.",
+     "They make the whole formula recalculate a lot faster."
+    ],
+    "why": "$ makes an absolute reference that doesn't shift when copied."
+   },
+   {
+    "q": "To argue that a new homework app raised grades, what should Theo show?",
+    "options": [
+     "A chart of grades before and after, with the numbers",
+     "A list of every student's name and ID number",
+     "A screenshot of the homework app's home screen",
+     "A quote from one friend who says they really like the app"
+    ],
+    "why": "A clear claim uses specific evidence and the right visual."
+   },
+   {
+    "q": "Why turn a table of 500 daily temperatures into a chart before presenting it?",
+    "options": [
+     "Patterns and outliers become easier to see.",
+     "Charts take up less space in the file.",
+     "Tables can't be shown on a projector.",
+     "Charts make the numbers more accurate."
+    ],
+    "why": "Visualizations reveal what's hard to spot in raw numbers."
+   }
+  ]
+ },
+ "8": {
+  "name": "Computational Modeling",
+  "unit": 3,
+  "file": "computational_modeling",
+  "practice": [
+   {
+    "q": "A model of a school lunch line tracks only arrival times and serving speed, not what each student orders. Why?",
+    "options": [
+     "Modeling every detail is impossible, so it keeps what matters most.",
+     "Lunch orders are private, so a computer model isn't allowed to use them.",
+     "Computers can't store text like menu items inside a model.",
+     "Simpler models always give more accurate predictions."
+    ],
+    "why": "Abstraction: keep the important variables and leave the rest out."
+   },
+   {
+    "q": "Which job is the best fit for a computational model?",
+    "options": [
+     "Predicting how flu could spread through a school over 3 weeks",
+     "Listing the names of all of the students who are absent from school today",
+     "Adding up the cafeteria's total sales from last Friday",
+     "Spell-checking the school's flu-season newsletter"
+    ],
+    "why": "Models predict how a system will behave under changing conditions."
+   },
+   {
+    "q": "Why is a city's traffic a \"complex system\" to model?",
+    "options": [
+     "Many parts interact in ways that are hard to predict.",
+     "Every car is made of thousands of smaller parts.",
+     "Traffic data is stored in a lot of spreadsheets.",
+     "Every single road in the city has a different speed limit sign on it."
+    ],
+    "why": "Complex = many interacting parts, hard to predict without a computer."
+   },
+   {
+    "q": "A theme park model adds a random-number generator for when guests arrive. Why?",
+    "options": [
+     "To copy the natural unpredictability of real arrivals",
+     "To make the simulation run a lot faster on the school's computer",
+     "To hide the guests' real names for their privacy",
+     "To make every run give the exact same result"
+    ],
+    "why": "Randomness models real-world chance."
+   },
+   {
+    "q": "Why would a school model car-line traffic before moving the pickup lane?",
+    "options": [
+     "To test what-if changes before spending real money",
+     "To prove for sure that the new lane will work before anyone tries it",
+     "Because a model is required by state law",
+     "To make the change go faster once it starts"
+    ],
+    "why": "Models let you try scenarios safely and cheaply first."
+   },
+   {
+    "q": "A hurricane model is run on last year's starting conditions and compared with where the storm really went. What is being checked?",
+    "options": [
+     "The model's validity",
+     "The model's speed",
+     "The model's file size",
+     "The model's processing power"
+    ],
+    "why": "Validity = how closely the model matches reality."
+   },
+   {
+    "q": "A model predicted 300 students at the dance, but only 80 came. What's a likely reason?",
+    "options": [
+     "It left out a key variable, like a big game that night.",
+     "The computer ran the model much too fast for it to be accurate.",
+     "Models can only predict numbers smaller than 100.",
+     "Its random numbers weren't random enough to count."
+    ],
+    "why": "Wrong predictions usually mean a missing variable, bad data, or a wrong relationship."
+   },
+   {
+    "q": "A model predicts last season's game scores perfectly but misses badly on this season's games. What's wrong?",
+    "options": [
+     "Overfitting: it memorized the past, not the pattern",
+     "Underfitting: it learned far too much from the past seasons",
+     "Validity: it matched the real games too closely",
+     "Abstraction: it kept too few of the variables"
+    ],
+    "why": "An overfit model is too narrow to predict new events."
+   },
+   {
+    "q": "\"If the cafeteria opens a second line, the wait time will drop by half.\" What is this statement?",
+    "options": [
+     "A hypothesis",
+     "A proven fact",
+     "An algorithm",
+     "An outlier"
+    ],
+    "why": "A hypothesis is a testable prediction."
+   },
+   {
+    "q": "A simulation's results don't match what researchers expected, so they adjust their assumptions and run it again. What role did the simulation play?",
+    "options": [
+     "It exposed flaws so they could refine their hypothesis.",
+     "It proved their first hypothesis was correct all along.",
+     "It replaced the need for any real-world data at all.",
+     "It made the final decision for the researchers."
+    ],
+    "why": "Comparing results to expectations is how models refine hypotheses."
+   },
+   {
+    "q": "In a plant-growth model, how do you find out whether sunlight alone affects height?",
+    "options": [
+     "Change only the sunlight and watch the height.",
+     "Change sunlight, water, and soil all at once.",
+     "Delete sunlight from the model completely.",
+     "Run the model once and trust that result."
+    ],
+    "why": "Change one variable at a time to isolate its effect."
+   },
+   {
+    "q": "What makes a simulation different from a static model?",
+    "options": [
+     "It runs the model over time under new conditions.",
+     "It uses real data instead of any math or code.",
+     "It's always more accurate than any static model could be.",
+     "It's printed out instead of kept on a screen."
+    ],
+    "why": "A simulation puts the model in motion."
+   },
+   {
+    "q": "Why not model every grain of sand in a beach-erosion simulation?",
+    "options": [
+     "More detail needs far more processing power and time.",
+     "Grains of sand can't be represented with numbers.",
+     "More detailed models are always less accurate.",
+     "Simulations aren't allowed to include small objects."
+    ],
+    "why": "Detail vs. cost is the main tradeoff in modeling."
+   },
+   {
+    "q": "In a model of a fish pond, what are the \"variables\"?",
+    "options": [
+     "Things that can change, like fish count and water temperature",
+     "The fixed steps the computer always follows in order",
+     "The final answers the model prints at the very end",
+     "The programmer's notes that explain how the model is supposed to work"
+    ],
+    "why": "Variables are the elements that can change."
+   },
+   {
+    "q": "Meteorologists use code built from math and past weather to predict where a storm will go. What is this?",
+    "options": [
+     "A computational model",
+     "A data dictionary",
+     "A pivot table",
+     "An office suite"
+    ],
+    "why": "A computational model represents a real system in math or code."
+   }
+  ]
  }
 }
