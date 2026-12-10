@@ -8,6 +8,8 @@
 // Include in <head> right after loader.js:
 //   <script src="/js/chapter-gate.js?v=1" data-chapter="4"></script>
 // Fails open (shows the page) if the check can't be reached, so a server hiccup never blocks class.
+// Never put « » or the words next/previous in a link here: includes/footer.html rewrites any such
+// link into the chapter's prev/next link (12/10 the Start buttons became "Next: Chapter 4").
 // Add ?lockpreview to a chapter page's address to see the locked view (teacher or student).
 (function () {
     const me = document.currentScript;
@@ -77,7 +79,7 @@
         const page = location.pathname.split('/').pop();
         const step = (n, done, href, label) => done
             ? `<div class="chgate-step done"><span class="chgate-box">✅</span><span><b>${n}. ${label}</b></span><span class="chgate-go">Done</span></div>`
-            : `<a class="chgate-step todo" href="${href}"><span class="chgate-box">⬜</span><span><b>${n}. ${label}</b></span><span class="chgate-go">Start &raquo;</span></a>`;
+            : `<a class="chgate-step todo" href="${href}"><span class="chgate-box">⬜</span><span><b>${n}. ${label}</b></span><span class="chgate-go">Start &rarr;</span></a>`;
 
         const gate = document.createElement('div');
         gate.className = 'chgate-card';
