@@ -1264,5 +1264,349 @@
     "why": "A computational model represents a real system in math or code."
    }
   ]
+ },
+ "9": {
+  "name": "Problem Solving & Algorithms",
+  "unit": 4,
+  "file": "problem_solving_algorithms",
+  "practice": [
+   {
+    "q": "Before building a school-store app, Ana splits it into a menu, a cart, and a checkout, and plans each one separately. What is she doing?",
+    "options": [
+     "Decomposition",
+     "Abstraction",
+     "Iteration",
+     "Encryption"
+    ],
+    "why": "Decomposition breaks a big problem into smaller, manageable parts."
+   },
+   {
+    "q": "Which of these is an algorithm?",
+    "options": [
+     "Turn-by-turn directions from school to the park, in order",
+     "A map of the whole city with no route marked on it anywhere",
+     "A sticky note that just says \"get to the park somehow\"",
+     "A photo of the park's front gate from the parking lot"
+    ],
+    "why": "An algorithm is a precise, ordered set of steps that solves a problem."
+   },
+   {
+    "q": "A grading algorithm is tested with 0, 100, a blank, and 87.5, and gives the right letter grade every time. What does this show?",
+    "options": [
+     "Correctness: the right output for every valid input",
+     "Efficiency: it uses very little memory to run",
+     "Readability: other coders can follow its steps easily",
+     "Scalability: it handles more users without failing"
+    ],
+    "why": "A correct algorithm gives the expected output for every valid input."
+   },
+   {
+    "q": "Two apps both find a word in a dictionary. One takes 2 seconds; the other takes 0.01 seconds and less memory. What is being compared?",
+    "options": [
+     "Efficiency",
+     "Correctness",
+     "Accessibility",
+     "Abstraction"
+    ],
+    "why": "Efficiency measures resource use: mainly speed and memory."
+   },
+   {
+    "q": "One search algorithm is faster but uses a lot of memory; another is slower but simple to read. What are you weighing?",
+    "options": [
+     "Tradeoffs between speed, memory, and readability",
+     "Whether the app uses buttons or types in a command line",
+     "Which programming language has the better name",
+     "How many people have downloaded the app so far"
+    ],
+    "why": "Algorithm tradeoffs balance speed, memory, and maintainability."
+   },
+   {
+    "q": "A delivery app suggests a route in under a second that's very good but not guaranteed to be the shortest. What approach is this?",
+    "options": [
+     "A heuristic",
+     "A brute-force search",
+     "An infinite loop",
+     "A data dictionary"
+    ],
+    "why": "A heuristic is fast and good enough, not guaranteed exact."
+   },
+   {
+    "q": "Which of these is a computational artifact?",
+    "options": [
+     "A podcast episode edited on a laptop",
+     "A broken keyboard in the storage closet",
+     "A handwritten note on notebook paper",
+     "The laptop's power cord and its charger"
+    ],
+    "why": "A computational artifact is anything a person creates using a computer."
+   },
+   {
+    "q": "The same \"sort by score\" code works for a game leaderboard and a class ranking. What has the programmer found?",
+    "options": [
+     "A generalizable pattern",
+     "An infinite loop",
+     "A one-time heuristic shortcut",
+     "An overfit model"
+    ],
+    "why": "One solution that adapts to many problems is a generalizable pattern."
+   },
+   {
+    "q": "A team releases a simple homework app, gathers feedback, improves it, and releases again every two weeks. What approach is this?",
+    "options": [
+     "Iterative development",
+     "Top-down decomposition",
+     "Data mining",
+     "A heuristic approach"
+    ],
+    "why": "Iterative development builds and improves in small repeating cycles."
+   },
+   {
+    "q": "Before spending months on a new app, a team builds a rough working version to show a few students. What is it called?",
+    "options": [
+     "A prototype",
+     "A final release",
+     "A data dictionary",
+     "A test bank"
+    ],
+    "why": "A prototype tests ideas and gets feedback early and cheaply."
+   },
+   {
+    "q": "Why add captions and screen-reader labels to a class video app?",
+    "options": [
+     "So people with different abilities can use it",
+     "So the app loads faster on older phones",
+     "So the app takes up less storage space",
+     "So the code is a lot easier for teammates to read"
+    ],
+    "why": "Accessibility lets everyone perceive, understand, and use the artifact."
+   },
+   {
+    "q": "A music app builds your \"Daily Mix\" from what you've played before. What is AI doing?",
+    "options": [
+     "Finding patterns in data to make predictions",
+     "Playing songs in the exact order they were added",
+     "Encrypting your playlists so no one else can see them",
+     "Storing each of the songs as a hex color code"
+    ],
+    "why": "AI recognizes complex patterns in data to predict or adapt."
+   },
+   {
+    "q": "Testers say the Save button is hard to find, so the team moves it in the next version. How did feedback help?",
+    "options": [
+     "It helped the app solve the users' real problem.",
+     "It proved the first version was already perfect.",
+     "It made the code run faster on every single device.",
+     "It replaced the need for any more testing at all."
+    ],
+    "why": "User feedback keeps the product aimed at the real problem."
+   },
+   {
+    "q": "Why does a team follow plan → design → build → test → deploy instead of just coding?",
+    "options": [
+     "It gives them a structured way to build and ship software.",
+     "It guarantees the app will never have a single bug in it.",
+     "It means the team will never need any user feedback.",
+     "It's the only way a computer is able to run the code."
+    ],
+    "why": "A development process (the SDLC) keeps a team organized from plan to release."
+   },
+   {
+    "q": "On a group coding project, why assign roles and track everyone's changes?",
+    "options": [
+     "To coordinate the work so the product meets its goals",
+     "So that only one person ever has to write any code",
+     "So the project is allowed to skip testing at the end",
+     "So the files take up less space in the shared cloud"
+    ],
+    "why": "Roles and change tracking keep a team's work coordinated."
+   },
+   {
+    "q": "In decomposition, what is a \"procedure\"?",
+    "options": [
+     "A named block of reusable steps",
+     "A group of related modules in one file",
+     "A variable that holds a list",
+     "A loop that never stops"
+    ],
+    "why": "Procedure = reusable steps. Module = related procedures. Object = data plus actions."
+   }
+  ]
+ },
+ "10": {
+  "name": "Control Structures & Events",
+  "unit": 4,
+  "file": "control_structures_events",
+  "practice": [
+   {
+    "q": "Instead of making score1, score2, … score25, a programmer stores all 25 scores under one name. What makes that possible?",
+    "options": [
+     "A list (array)",
+     "A for loop",
+     "An event handler",
+     "A nested IF"
+    ],
+    "why": "A list holds many related items under one variable."
+   },
+   {
+    "q": "A team keeps a slightly slower but clear version of a function instead of a faster, confusing one. Why?",
+    "options": [
+     "Clear code is easier for the team to read and maintain.",
+     "Slower code always uses less memory on the school's server.",
+     "Confusing code can't be saved in a shared file.",
+     "Faster code isn't allowed in a school project."
+    ],
+    "why": "Readability often matters more than a small speed gain."
+   },
+   {
+    "q": "What does a control structure do?",
+    "options": [
+     "Controls which code runs and how many times",
+     "Stores many values under one variable name",
+     "Translates code into binary machine code",
+     "Draws the buttons and menus users can see"
+    ],
+    "why": "Control structures handle decisions (if/else) and repetition (loops)."
+   },
+   {
+    "q": "A game gives a bonus life only IF the score passes 1,000. What kind of logic is that?",
+    "options": [
+     "Selection",
+     "Iteration",
+     "Sequence",
+     "Recursion"
+    ],
+    "why": "Choosing whether code runs is selection."
+   },
+   {
+    "q": "A program draws 20 stars by repeating the same \"draw a star\" block. What control structure is that?",
+    "options": [
+     "Iteration (a loop)",
+     "Selection (an IF)",
+     "Sequence (in order)",
+     "An event handler"
+    ],
+    "why": "Repeating a block of code is iteration."
+   },
+   {
+    "q": "A function has an IF inside an IF inside another IF inside another IF. What's the main risk?",
+    "options": [
+     "The logic gets hard to follow, so bugs slip in.",
+     "The computer runs out of IF statements to use.",
+     "Nested IFs only work inside of spreadsheets.",
+     "The code will always end up in an infinite loop."
+    ],
+    "why": "Deep nesting hurts readability. A lookup table can replace it."
+   },
+   {
+    "q": "Which of these is an event handler?",
+    "options": [
+     "A function that runs when the user taps Play",
+     "A list holding the names of every game level",
+     "A variable that stores the player's score",
+     "A loop that counts from 1 to 10 at startup"
+    ],
+    "why": "An event handler waits for an event, then runs."
+   },
+   {
+    "q": "A drawing app sits idle until you drag the mouse, then draws a line. What programming model is this?",
+    "options": [
+     "Event-driven",
+     "Fixed-sequence",
+     "Lossless",
+     "Hierarchical"
+    ],
+    "why": "Event-driven programs react to user actions instead of running in a fixed order."
+   },
+   {
+    "q": "You press the spacebar and your character jumps. In programming terms, what is the key press?",
+    "options": [
+     "An event",
+     "A loop",
+     "An index",
+     "A test case"
+    ],
+    "why": "The action the program notices is the event; the code it triggers is the handler."
+   },
+   {
+    "q": "A while loop checks count < 10, but nothing in the loop ever changes count. What happens?",
+    "options": [
+     "An infinite loop that freezes the program",
+     "A syntax error before the code even starts",
+     "It runs exactly 10 times and then stops",
+     "The loop is skipped because count is too small"
+    ],
+    "why": "If the condition never becomes false, the loop never ends."
+   },
+   {
+    "q": "A for loop goes through a list of 30 email addresses and sends each one a reminder. How many times does the loop body run?",
+    "options": [
+     "30, once per item",
+     "1, for the whole list",
+     "29, skipping the first",
+     "31, with one extra check"
+    ],
+    "why": "A for loop over a list runs once for every item."
+   },
+   {
+    "q": "A list holds [\"red\", \"blue\", \"green\", \"gold\"]. With indexes starting at 0, what is at index 2?",
+    "options": [
+     "green",
+     "blue",
+     "gold",
+     "red"
+    ],
+    "why": "Index 0 = red, 1 = blue, 2 = green."
+   },
+   {
+    "q": "A developer tests a \"calculate average\" function with normal scores, an empty list, and the word \"ten.\" What approach is this?",
+    "options": [
+     "Systematic testing",
+     "Random guessing",
+     "Data mining",
+     "Overfitting"
+    ],
+    "why": "Systematic testing covers normal, edge-case, and invalid inputs."
+   },
+   {
+    "q": "Typing -5 into an \"age\" box on purpose to see whether the form rejects it is one what?",
+    "options": [
+     "Test case",
+     "Event handler",
+     "Lookup table",
+     "Control structure"
+    ],
+    "why": "Each specific input you try on purpose is a test case."
+   },
+   {
+    "q": "A loop meant to print pages 1 through 10 prints only pages 1 through 9. What is this bug called?",
+    "options": [
+     "An off-by-one error",
+     "An infinite loop",
+     "A syntax error",
+     "A lookup error"
+    ],
+    "why": "Running one time too many or too few is an off-by-one error."
+   },
+   {
+    "q": "A spreadsheet script should email the teacher every night at 9 PM. Which trigger fits?",
+    "options": [
+     "Time-driven",
+     "On edit",
+     "On form submit",
+     "On open"
+    ],
+    "why": "Time-driven triggers run on a schedule, with nobody present."
+   },
+   {
+    "q": "What are the three parts of a for loop?",
+    "options": [
+     "Initialize, condition, increment",
+     "Input, process, output",
+     "Fetch, decode, execute, then store",
+     "Sequence, selection, iteration"
+    ],
+    "why": "Start the counter, check the condition, change the counter."
+   }
+  ]
  }
 }
