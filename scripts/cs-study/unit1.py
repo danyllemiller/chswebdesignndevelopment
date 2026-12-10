@@ -173,7 +173,7 @@ CH[2] = dict(
           "To find each applicant's passwords for their new work accounts.",
           "To count how many followers each applicant has."],
          "Your digital footprint can open or close doors to jobs and colleges."),
-        ("Which post helps build a positive digital footprint?",
+        ("A college admissions officer searches your name online. Which post would help you?",
          "A video of the robot your team built for the science fair",
          ["A rant about a teacher who gave you a bad grade",
           "A photo that clearly shows your new house number and street name",

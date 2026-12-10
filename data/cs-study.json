@@ -202,7 +202,7 @@
     "why": "Your digital footprint can open or close doors to jobs and colleges."
    },
    {
-    "q": "Which post helps build a positive digital footprint?",
+    "q": "A college admissions officer searches your name online. Which post would help you?",
     "options": [
      "A video of the robot your team built for the science fair",
      "A rant about a teacher who gave you a bad grade",
@@ -586,7 +586,7 @@
     "why": "Give the lowest permission that still lets them do the job."
    },
    {
-    "q": "Your partner clicks your shared Slides link and sees \"You need access.\" What should you fix?",
+    "q": "You turned in your slides' Share link, but your teacher gets a page asking them to request permission. What setting did you miss?",
     "options": [
      "The General access setting in the Share box",
      "The theme and font choices in the toolbar",
@@ -606,7 +606,7 @@
     "why": "One idea per slide. The details go in the speaker notes so you can say them."
    },
    {
-    "q": "Your partner wants to fix your grammar, but you want to approve each change first. Which mode should they use?",
+    "q": "You want your partner's edits to show up as proposals you can accept or reject one at a time. Which mode should they switch to?",
     "options": [
      "Suggesting",
      "Editing",
@@ -930,7 +930,7 @@
     "why": "Metadata is data about the file, stored along with it."
    },
    {
-    "q": "Which of these is structured data?",
+    "q": "Your club wants to sort its members by grade level with one click. Which of these makes that possible?",
     "options": [
      "A sign-up sheet with Name, Grade, and Email columns",
      "A voice memo describing who signed up for it",
@@ -1224,12 +1224,12 @@
     "why": "Change one variable at a time to isolate its effect."
    },
    {
-    "q": "What makes a simulation different from a static model?",
+    "q": "Lena's model of the school's water use is a set of formulas on paper. What would turn it into a simulation?",
     "options": [
-     "It runs the model over time under new conditions.",
-     "It uses real data instead of any math or code.",
-     "It's always more accurate than any static model could be.",
-     "It's printed out instead of kept on a screen."
+     "Running it over time to see how use changes in new conditions",
+     "Replacing every one of the formulas with last year's real data",
+     "Printing all of the formulas on a bigger poster for the class",
+     "Adding more decimal places to every number in the model"
     ],
     "why": "A simulation puts the model in motion."
    },
@@ -1321,7 +1321,7 @@
     "why": "Algorithm tradeoffs balance speed, memory, and maintainability."
    },
    {
-    "q": "A delivery app suggests a route in under a second that's very good but not guaranteed to be the shortest. What approach is this?",
+    "q": "A spell-checker instantly suggests the likeliest fix instead of comparing your word to every word ever written. It's usually right, but not always. What approach is this?",
     "options": [
      "A heuristic",
      "A brute-force search",
@@ -1331,7 +1331,7 @@
     "why": "A heuristic is fast and good enough, not guaranteed exact."
    },
    {
-    "q": "Which of these is a computational artifact?",
+    "q": "For the tech showcase, each student must bring a computational artifact. Which one qualifies?",
     "options": [
      "A podcast episode edited on a laptop",
      "A broken keyboard in the storage closet",
@@ -1411,7 +1411,7 @@
     "why": "A development process (the SDLC) keeps a team organized from plan to release."
    },
    {
-    "q": "On a group coding project, why assign roles and track everyone's changes?",
+    "q": "Four students split up a game project. Why should each take a set role and log every change they make?",
     "options": [
      "To coordinate the work so the product meets its goals",
      "So that only one person ever has to write any code",
@@ -1498,7 +1498,7 @@
     "why": "Deep nesting hurts readability. A lookup table can replace it."
    },
    {
-    "q": "Which of these is an event handler?",
+    "q": "In a quiz game, which piece of code waits for something to happen before it runs?",
     "options": [
      "A function that runs when the user taps Play",
      "A list holding the names of every game level",
@@ -1625,7 +1625,7 @@
     "why": "Repeatable errors that are unfair to one group are algorithmic bias."
    },
    {
-    "q": "Which is a real example of algorithmic bias?",
+    "q": "Which situation should a fairness review flag as algorithmic bias?",
     "options": [
      "A scholarship screener trained on past winners favors one school",
      "A calculator app gives a wrong answer because of a typo in its code",
@@ -1695,7 +1695,7 @@
     "why": "Algorithms transfer across disciplines."
    },
    {
-    "q": "Which is an example of a computing innovation changing a cultural habit?",
+    "q": "Which change in everyday life came from a computing innovation?",
     "options": [
      "Group chats replacing phone calls for making weekend plans",
      "A faster processor making a video game load in fewer seconds",
@@ -1705,7 +1705,7 @@
     "why": "Cultural impact = a change in how people live and connect."
    },
    {
-    "q": "How has technology changed the job market?",
+    "q": "Your grandparents' first jobs and the jobs open today look very different. What part did technology play?",
     "options": [
      "It automated some jobs and created new tech and gig jobs.",
      "It removed jobs without creating any new kinds of work.",
@@ -1715,7 +1715,7 @@
     "why": "Technology both removes and creates work."
    },
    {
-    "q": "How do shared docs and video calls help teams in different countries work together?",
+    "q": "A student club in Texas builds a project with a club in Japan. What makes that teamwork possible?",
     "options": [
      "Translation, shared files, and messages across time zones",
      "They make everyone on the team speak the very same language",
@@ -1755,12 +1755,12 @@
     "why": "A proxy can carry unfairness the designers never intended."
    },
    {
-    "q": "How has unequal access to computing affected different regions of the world?",
+    "q": "Two regions had the same income in 1995, but only one built fast internet everywhere. What most likely happened?",
     "options": [
-     "Connected regions gained advantages; others fell behind.",
-     "Every region gained the same advantages at the same time.",
-     "Unconnected regions grew their economies fastest of all.",
-     "It has had no real effect on jobs or education anywhere."
+     "The connected one pulled ahead in jobs and education.",
+     "Both of them grew at exactly the same rate anyway.",
+     "The unconnected one pulled ahead by staying offline.",
+     "Internet access made no difference to either one."
     ],
     "why": "The digital divide widens economic and educational gaps."
    },
@@ -1782,7 +1782,7 @@
   "file": "ethics_societal_impact",
   "practice": [
    {
-    "q": "Why do AI-powered apps often raise privacy concerns?",
+    "q": "A free AI photo app asks for your camera roll, contacts, and location. Why is that a privacy concern?",
     "options": [
      "They need huge amounts of data, often personal details.",
      "They can only run while the phone is in airplane mode.",
@@ -1951,7 +1951,7 @@
    {
     "q": "What's the best way to prevent that kind of blame game?",
     "options": [
-     "Decide who is responsible before anything goes wrong.",
+     "Agree on who answers for problems before the drones fly.",
      "Let the drone decide who was responsible afterward.",
      "Stop using drones for every kind of delivery forever.",
      "Wait to see which company hires the best lawyer."
@@ -1979,9 +1979,9 @@
     "why": "AI repeats patterns; it hasn't experienced or tested anything."
    },
    {
-    "q": "Which three algorithm patterns show up in almost every field?",
+    "q": "A coder moves from a music app to a hospital to a farm. Which three algorithm patterns will she keep running into?",
     "options": [
-     "Sorting, matching, and classification",
+     "Classification, sorting, and matching",
      "Fetching, decoding, and executing",
      "Encrypting, compressing, and storing",
      "Inputting, printing, and deleting"
@@ -2069,11 +2069,11 @@
     "why": "Transferability: one solution, many fields."
    },
    {
-    "q": "You use AI to help write a lab report, and it adds a wrong measurement. Who is responsible?",
+    "q": "Marco's history essay includes a made-up quote that a chatbot gave him. Who has to answer for it?",
     "options": [
-     "You are, because you turned it in.",
-     "The AI company, because it wrote it.",
-     "Your teacher, for allowing AI tools.",
+     "Marco, because he turned it in.",
+     "The chatbot company, since it wrote it.",
+     "His teacher, for allowing AI tools.",
      "No one, because the AI wrote that part."
     ],
     "why": "You're responsible for whatever you turn in."
@@ -2238,7 +2238,7 @@
    {
     "q": "A lookup structure finds items instantly but uses three times the memory of a slower one. What does this show?",
     "options": [
-     "A tradeoff between speed and memory",
+     "Speed gained at a cost in memory: a tradeoff",
      "A bug that makes the whole program unsafe",
      "A structure that is always the best choice",
      "A mistake in how the memory was measured"
@@ -2323,7 +2323,7 @@
     "why": "Encapsulation hides inner data behind specific methods."
    },
    {
-    "q": "Instead of writing PDF-making code from scratch, a developer imports a well-tested package. Why?",
+    "q": "Maya's app needs to make PDFs, so she imports a popular, well-tested PDF package instead of coding it herself. Why?",
     "options": [
      "To reuse tested code instead of reinventing it",
      "Because writing brand-new code is against the law",
@@ -2510,7 +2510,7 @@
     "why": "Data governance keeps data available, accurate, secure, and legal."
    },
    {
-    "q": "Downloading a paid game for free from an unauthorized site is what?",
+    "q": "Jay shares a link where friends can grab a $60 game without paying the studio. What is this?",
     "options": [
      "Digital piracy",
      "Fair use",
@@ -2570,7 +2570,7 @@
     "why": "Innovation vs. regulation: speed and benefits vs. safeguards."
    },
    {
-    "q": "A game studio's characters, code, and soundtrack are all legally protected from copying. What category covers this?",
+    "q": "A songwriter's lyrics, a coder's app, and an artist's logo are all protected by law. What category covers all three?",
     "options": [
      "Intellectual property",
      "Data governance policy",
@@ -2580,17 +2580,17 @@
     "why": "IP protects creations of the mind."
    },
    {
-    "q": "Why does open-source software matter in the intellectual property debate?",
+    "q": "Why do some developers publish their code as open source instead of keeping it private?",
     "options": [
-     "Anyone can legally use, change, and share the code.",
-     "It's code that no one is allowed to change or share.",
-     "It's software that's always free of bugs and flaws.",
-     "It's code that only big companies are allowed to use."
+     "So anyone can legally use, change, and share it",
+     "So that no one else is allowed to change or share it",
+     "So the code is guaranteed to be free of any bugs",
+     "So only big companies are allowed to use the code"
     ],
     "why": "Open source encourages collaboration by sharing code openly."
    },
    {
-    "q": "What's a common criticism of very strict IP laws in tech?",
+    "q": "A huge company patents a basic app feature and sues every small app that uses it. What criticism of strict IP laws does this show?",
     "options": [
      "They can create monopolies and block new ideas.",
      "They make it far too easy for anyone to copy code.",
@@ -2610,9 +2610,9 @@
     "why": "Privacy rules add required features, which can slow development."
    },
    {
-    "q": "Which SDLC phase is about understanding what users actually need before any code is written?",
+    "q": "A team interviews teachers about what a grading app must do, before anyone writes code. Which SDLC phase is this?",
     "options": [
-     "Planning and requirements",
+     "Requirements gathering (planning)",
      "Testing and debugging",
      "Deployment and release",
      "Maintenance and bug-fix updates"
@@ -2640,7 +2640,7 @@
     "why": "Test cases check behavior and catch bugs early."
    },
    {
-    "q": "What can happen when someone's detailed personal data is exposed online?",
+    "q": "A data leak posts a student's address, school, and daily schedule online. What's the real-world risk?",
     "options": [
      "They can be targeted with manipulative ads or doxed.",
      "Their devices run faster because data was cleared.",
@@ -2688,6 +2688,497 @@
      "Trademark"
     ],
     "why": "Copyleft keeps changes open under the same terms."
+   }
+  ]
+ },
+ "17": {
+  "name": "How the Internet Works",
+  "unit": 7,
+  "file": "how_the_internet_works",
+  "practice": [
+   {
+    "q": "Out of billions of devices online, how does a video reach your laptop and not your neighbor's?",
+    "options": [
+     "Your laptop's unique IP address routes the data to it.",
+     "Your laptop's screen size is sent ahead to the server.",
+     "Your Wi-Fi password is attached to every video packet.",
+     "The video plays on every device, and yours picks it up."
+    ],
+    "why": "Every device has a unique IP address for routing."
+   },
+   {
+    "q": "You take your laptop from home Wi-Fi to school Wi-Fi. What changes?",
+    "options": [
+     "Its IP address changes; its MAC address stays the same.",
+     "Its MAC address changes; its IP address stays the same.",
+     "Both its IP and its MAC address change to brand-new ones.",
+     "Neither address changes, since it's still the same laptop."
+    ],
+    "why": "The network assigns the IP. The MAC is built into the hardware."
+   },
+   {
+    "q": "A family upgrades their internet so four people can stream at once without buffering. What increased?",
+    "options": [
+     "Bandwidth",
+     "Latency",
+     "Topology",
+     "Redundancy"
+    ],
+    "why": "Bandwidth = how much data the connection moves per second."
+   },
+   {
+    "q": "You text a 5 MB photo to a friend across the country. What happens to it on the way?",
+    "options": [
+     "In small packets that can take different routes, then reassemble",
+     "As one big file that travels down a single wire the whole way",
+     "As a phone call that stays connected until the photo arrives",
+     "As a copy that every router on the internet keeps for itself"
+    ],
+    "why": "Packet switching splits data up and puts it back together."
+   },
+   {
+    "q": "You type youtube.com into the browser. What turns that name into an address computers can use?",
+    "options": [
+     "DNS",
+     "A switch",
+     "A MAC address",
+     "A firewall"
+    ],
+    "why": "DNS translates domain names into IP addresses."
+   },
+   {
+    "q": "One of a game's five servers crashes, but players don't notice anything. What property is that?",
+    "options": [
+     "Fault tolerance",
+     "Latency",
+     "Bandwidth",
+     "Topology"
+    ],
+    "why": "Fault tolerance = keeps running when a part fails."
+   },
+   {
+    "q": "What does a router do?",
+    "options": [
+     "Connects networks and forwards packets toward their destination",
+     "Connects devices inside one network, like printers to laptops",
+     "Stores the website files that other computers ask it for",
+     "Translates web addresses into IP numbers for the browser"
+    ],
+    "why": "Routers connect separate networks. Switches connect devices inside one."
+   },
+   {
+    "q": "A school lab connects 30 computers and a printer in one room. Which device links them inside that local network?",
+    "options": [
+     "A switch",
+     "A router",
+     "A modem",
+     "A DNS server"
+    ],
+    "why": "A switch connects devices within one LAN."
+   },
+   {
+    "q": "In an online game, your shots register half a second late. What's the problem?",
+    "options": [
+     "High latency",
+     "Too much redundancy",
+     "A star topology",
+     "A fixed MAC address"
+    ],
+    "why": "Latency is the delay for data to travel."
+   },
+   {
+    "q": "Adding a 21st device to a 20-device mesh network takes 20 new connections. What does that say about mesh networks?",
+    "options": [
+     "They're very redundant but hard to scale up.",
+     "They're cheap to grow but break if one cable fails.",
+     "They're fast, because each device needs only one link.",
+     "They need no routers, so they can't reach the internet."
+    ],
+    "why": "Lots of redundant links = reliable, but each new device adds many links."
+   },
+   {
+    "q": "On ticket-sale day, a concert site gets 50 times its normal traffic. What can happen?",
+    "options": [
+     "It slows down or drops packets once it passes capacity.",
+     "It speeds up, because more users means more servers.",
+     "Nothing, because websites don't have any traffic limit.",
+     "The site's DNS name changes to handle all of the crowd."
+    ],
+    "why": "Heavy load past capacity slows speeds or drops packets."
+   },
+   {
+    "q": "Why does a hospital pay for a second internet line from a different company?",
+    "options": [
+     "If one line fails, the other keeps it running.",
+     "To double its latency during an emergency.",
+     "To get a second MAC address for every device.",
+     "Because one line can't reach more than one server."
+    ],
+    "why": "Redundancy keeps the network up when one part fails."
+   },
+   {
+    "q": "A diagram shows which devices connect to which in the school's network. What is that layout called?",
+    "options": [
+     "Topology",
+     "Bandwidth",
+     "Latency",
+     "Traceroute"
+    ],
+    "why": "Topology = the physical or logical layout of a network."
+   },
+   {
+    "q": "A homework site handles 10 times more students during finals with no slowdown and no redesign. What quality is that?",
+    "options": [
+     "Scalability",
+     "Latency",
+     "Topology",
+     "Fault tolerance"
+    ],
+    "why": "Scalable systems grow without slowing down or a redesign."
+   },
+   {
+    "q": "A machine at the district office stores everyone's files and sends them when a laptop asks. What is it?",
+    "options": [
+     "A server",
+     "A switch",
+     "A router",
+     "A client"
+    ],
+    "why": "A server provides files and services to client devices."
+   },
+   {
+    "q": "Every computer in the school goes offline when one router in a closet fails. What is that router?",
+    "options": [
+     "A single point of failure",
+     "A redundant backup path",
+     "A mesh topology",
+     "A fault-tolerant node"
+    ],
+    "why": "One part whose failure takes everything down."
+   }
+  ]
+ },
+ "18": {
+  "name": "Cybersecurity Threats",
+  "unit": 7,
+  "file": "cybersecurity_threats",
+  "practice": [
+   {
+    "q": "A program tries aaaa, aaab, aaac, and so on until it gets into an account. What attack is this?",
+    "options": [
+     "Brute force",
+     "Phishing",
+     "Spear phishing",
+     "Man-in-the-middle"
+    ],
+    "why": "Brute force tries every possible combination."
+   },
+   {
+    "q": "On a big release night, a game's login page stops answering because 80,000 infected home routers keep sending it requests. What attack is this?",
+    "options": [
+     "A DDoS attack",
+     "A Trojan horse",
+     "Spear phishing",
+     "A zero-day exploit"
+    ],
+    "why": "DDoS floods a server so legitimate users can't connect."
+   },
+   {
+    "q": "What does a firewall do?",
+    "options": [
+     "Inspects traffic and blocks what breaks its rules",
+     "Encrypts every file saved on the hard drive",
+     "Backs up all of the network's files and data every night",
+     "Guesses passwords to test how strong they are"
+    ],
+    "why": "A firewall monitors and controls traffic in and out of a network."
+   },
+   {
+    "q": "A substitute teacher's account can see attendance for their classes but not the gradebook settings. What principle is that?",
+    "options": [
+     "Least privilege",
+     "Fault tolerance",
+     "Data minimization",
+     "Security through obscurity"
+    ],
+    "why": "Each account gets only the access its job needs."
+   },
+   {
+    "q": "Malware spreads from laptop to laptop across a school network without anyone opening anything. What is it?",
+    "options": [
+     "A worm",
+     "A virus",
+     "A Trojan",
+     "Spyware"
+    ],
+    "why": "Worms spread by themselves. Viruses need a host file and a person."
+   },
+   {
+    "q": "A free keyboard app quietly records everything you type and sends it to a stranger. What is it?",
+    "options": [
+     "Spyware",
+     "Ransomware",
+     "A worm",
+     "A firewall"
+    ],
+    "why": "Spyware secretly collects what you do and sends it to others."
+   },
+   {
+    "q": "A city's files are locked, and a message demands Bitcoin for the unlock key. What attack is this?",
+    "options": [
+     "Ransomware",
+     "Spyware",
+     "A DDoS attack",
+     "Brute force"
+    ],
+    "why": "Ransomware encrypts files and demands payment for the key."
+   },
+   {
+    "q": "What does \"malware\" mean?",
+    "options": [
+     "Any software built to damage or exploit a system",
+     "Any software that has a bug somewhere in its code",
+     "Any app downloaded from outside an official store",
+     "Any program that uses a lot of memory to run"
+    ],
+    "why": "Malware is malicious by design."
+   },
+   {
+    "q": "On café Wi-Fi, an attacker secretly reads and changes messages between you and a website. What attack is this?",
+    "options": [
+     "Man-in-the-middle",
+     "Brute force",
+     "A DDoS attack",
+     "Credential stuffing"
+    ],
+    "why": "The attacker sits between two parties who think they're talking directly."
+   },
+   {
+    "q": "Why is password-free hotel Wi-Fi risky?",
+    "options": [
+     "Traffic often isn't encrypted, so others can intercept it.",
+     "It always installs a virus on any device that joins it.",
+     "It changes your device's MAC address permanently.",
+     "It blocks you from reaching any https websites at all."
+    ],
+    "why": "Unencrypted traffic can be captured by anyone on the network."
+   },
+   {
+    "q": "An email to the principal uses her name, her school, and a real upcoming event to ask for her login. What is this?",
+    "options": [
+     "Spear phishing",
+     "A DDoS attack",
+     "Brute force",
+     "A computer worm"
+    ],
+    "why": "Spear phishing is personalized to one target."
+   },
+   {
+    "q": "A text \"from your bank\" asks you to verify your card number through a link. What's the goal?",
+    "options": [
+     "To get your private info by posing as someone you trust",
+     "To test whether your phone can receive bank text messages",
+     "To update the bank's records after a recent system change",
+     "To slow your phone down with a flood of text messages"
+    ],
+    "why": "Phishing impersonates a trusted source to steal information."
+   },
+   {
+    "q": "Why is talking an employee into reading out their password called social engineering instead of hacking?",
+    "options": [
+     "It manipulates a person instead of breaking the technology.",
+     "It uses a social media app to break into the system.",
+     "It only works on the engineers who already know the system well.",
+     "It breaks the encryption on the company's network."
+    ],
+    "why": "Social engineering targets people, not machines."
+   },
+   {
+    "q": "A \"free photo filter\" app secretly installs malware when you run it. What kind of malware is this?",
+    "options": [
+     "A Trojan horse",
+     "A worm",
+     "A botnet",
+     "A zero-day bug"
+    ],
+    "why": "A Trojan is disguised as something useful so you install it."
+   },
+   {
+    "q": "A hacker controls 50,000 infected smart cameras and makes them attack a website together. What are those cameras?",
+    "options": [
+     "A botnet",
+     "A firewall",
+     "A mesh network",
+     "A server farm"
+    ],
+    "why": "A botnet is a network of hijacked devices controlled remotely."
+   },
+   {
+    "q": "A scammer makes a fake account that looks like your coach's and asks parents to send money. What is this?",
+    "options": [
+     "Fraud by spoofing (impersonation)",
+     "A brute-force attack on the coach's account",
+     "Ransomware",
+     "Least privilege"
+    ],
+    "why": "Faking an identity for gain is fraud/spoofing."
+   },
+   {
+    "q": "Hackers are already using a bug the app's maker doesn't know about. Why is that so dangerous?",
+    "options": [
+     "No patch exists yet, because the maker doesn't know.",
+     "The bug only affects apps that are zero days old.",
+     "Zero-day bugs can never be fixed by any update.",
+     "Firewalls are required to let that traffic through."
+    ],
+    "why": "A zero-day has no fix until the developer finds out."
+   },
+   {
+    "q": "A school web form shows other students' answers if you change one number in the address bar. What is that weakness called?",
+    "options": [
+     "A vulnerability",
+     "A firewall rule",
+     "A botnet",
+     "A backup"
+    ],
+    "why": "Vulnerabilities are the weak spots threats exploit."
+   },
+   {
+    "q": "Passwords leaked from a game site are used to log into the same people's email accounts. What attack is this?",
+    "options": [
+     "Credential stuffing",
+     "Spear phishing",
+     "A DDoS attack",
+     "A zero-day exploit"
+    ],
+    "why": "Reused passwords let one leak unlock other accounts."
+   }
+  ]
+ },
+ "19": {
+  "name": "Defending Systems",
+  "unit": 7,
+  "file": "defending_systems",
+  "practice": [
+   {
+    "q": "Why does needing your password AND a code from an app make an account safer?",
+    "options": [
+     "A thief needs two different proofs, not just one.",
+     "The code makes your password longer and harder to guess.",
+     "The app encrypts your password before you type it in.",
+     "The code blocks every other device from the network."
+    ],
+    "why": "MFA requires two or more different proofs of identity."
+   },
+   {
+    "q": "A school network blocks traffic to gaming sites and any connection that breaks its rules. What is doing that?",
+    "options": [
+     "A firewall",
+     "An encryption key",
+     "A backup server",
+     "A MAC address"
+    ],
+    "why": "A firewall monitors and controls traffic based on security rules."
+   },
+   {
+    "q": "How does encrypting a laptop's drive protect the files if the laptop is stolen?",
+    "options": [
+     "Without the key, the data is unreadable code.",
+     "It deletes every file the moment it's stolen.",
+     "It sends all of the files to the police right away.",
+     "It makes the laptop impossible to turn on at all."
+    ],
+    "why": "Encryption scrambles data so only the key holder can read it."
+   },
+   {
+    "q": "A company records every employee's keystrokes \"for security.\" What's the ethical tension?",
+    "options": [
+     "Protecting company data vs. employees' privacy",
+     "Saving money vs. buying faster computers for staff",
+     "Typing fast vs. typing accurately during the workday",
+     "Using Windows computers vs. using Mac computers"
+    ],
+    "why": "Security monitoring competes with respecting people's privacy."
+   },
+   {
+    "q": "A three-person bakery decides not to buy a $40,000 security system. Why can that be the right call?",
+    "options": [
+     "The cost outweighs the bakery's actual risk.",
+     "Small businesses can't ever be attacked online.",
+     "Security systems only work for big companies.",
+     "Bakeries don't have to follow any of the laws."
+    ],
+    "why": "Feasibility: the cost and lost productivity can outweigh the real risk."
+   },
+   {
+    "q": "Why do staff complain after the school adds MFA and 16-character passwords?",
+    "options": [
+     "Stronger security makes logging in less convenient.",
+     "MFA makes accounts easier for hackers to get into.",
+     "Long passwords use up more of the server's memory.",
+     "The new rules make the whole Wi-Fi network slower."
+    ],
+    "why": "More security usually means more friction for users."
+   },
+   {
+    "q": "Why are backups considered a security control?",
+    "options": [
+     "If ransomware locks the files, you restore instead of paying.",
+     "Backups stop any malware from ever reaching the network at all.",
+     "Backups make every user's password stronger automatically.",
+     "Backups encrypt all of the network's traffic in real time."
+    ],
+    "why": "A good backup takes the power away from ransomware."
+   },
+   {
+    "q": "A district forces everyone to pick a new password every 30 days. What often happens?",
+    "options": [
+     "People pick weaker, predictable ones like Fall2026!",
+     "Accounts become impossible for attackers to reach.",
+     "The network runs faster after each password change.",
+     "Users stop needing MFA on their accounts at all."
+    ],
+    "why": "Forced frequent changes push people toward weak patterns."
+   },
+   {
+    "q": "Why give a new hire access to only the files their job needs?",
+    "options": [
+     "If their account is hacked, less is exposed.",
+     "New hires can't open files above a certain size.",
+     "It makes the files load faster for everyone else.",
+     "The law bans new hires from opening shared files."
+    ],
+    "why": "Least-privilege access limits the damage from any one account."
+   },
+   {
+    "q": "When ranking which security fix to fund first, what should you weigh?",
+    "options": [
+     "Likelihood, impact, cost, and consequence",
+     "Color, size, brand name, and warranty length",
+     "Speed, memory, readability, and code length",
+     "Bandwidth, latency, topology, and network load"
+    ],
+    "why": "These four factors decide which controls are worth it."
+   },
+   {
+    "q": "\"A former employee uses an old login to steal customer data\" is an example of what?",
+    "options": [
+     "A threat model (scenario)",
+     "A firewall rule",
+     "A nightly backup schedule plan",
+     "A data dictionary"
+    ],
+    "why": "A threat model describes who might attack what, and how."
+   },
+   {
+    "q": "Every extra step a security measure adds for users is called what?",
+    "options": [
+     "Friction",
+     "Latency",
+     "Bandwidth",
+     "Redundancy"
+    ],
+    "why": "Friction is the inconvenience security adds."
    }
   ]
  }
