@@ -548,6 +548,8 @@ async function init() {
     existingExams = data.exams  || {};
     periods       = data.sections || [];
     if (periods.length === 0) periods = ['A1','A2','B1','B2'];
+    snapshotSaved();
+    initPreLinks();
     render();
     initSmartPanel();
     document.getElementById('loading-state').classList.add('d-none');
@@ -590,15 +592,69 @@ function followSource(f, root) {
     : root.querySelector(`.asgn-date[data-exam="${id}"]`);
 }
 
+// A follower copies the test's dates only when the test date is today or
+// later. When the test already happened, the pre-work keeps the date it was
+// saved with, so a Save never moves a past due date (that would flag work
+// turned in on time as Late).
 function applyFollowers() {
   const root = document.getElementById('assignment-list');
   if (!root) return;
+  const today = new Date().toLocaleDateString('en-CA');
   root.querySelectorAll('[data-follows]').forEach(f => {
     const src = followSource(f, root);
-    if (!src) return;
-    f.value = src.value;
-    f.classList.toggle('has-date', !!src.value);
+    const main = root.querySelector(`.asgn-date[data-exam="${CSS.escape(f.dataset.follows)}"]`);
+    if (!src || !main) return;
+    const saved = savedSnap[f.dataset.exam] || {};
+    const savedVal = f.classList.contains('period-date')
+      ? (saved.period_due_dates || {})[f.dataset.period] || ''
+      : saved.due_date || '';
+    f.value = (main.value && main.value >= today) ? src.value : savedVal;
+    f.classList.toggle('has-date', !!f.value);
   });
+}
+
+// Dates as last loaded or saved, for followers whose test is already past.
+let savedSnap = {};
+function snapshotSaved(ids) {
+  for (const id of (ids || Object.keys(existingExams))) {
+    const ex = existingExams[id] || {};
+    savedSnap[id] = { due_date: ex.due_date || '', period_due_dates: { ...(ex.period_due_dates || {}) } };
+  }
+}
+
+// Pre-work groups (the next unit's or chapter's Pre-Scale + Pre-Test) the
+// teacher set to keep their own date instead of the test's: e.g. after a
+// semester break, when the pre-work is first thing back. A WD group starts out
+// unlinked when its saved pre-work date is a week or more after the test.
+const preLinkOff = new Set();
+function initPreLinks() {
+  const gap = (a, b) => (new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000;
+  for (const g of preGroups()) {
+    if (!g.key.startsWith('wd')) continue;   // CS: always the test day (one semester, no break inside)
+    const t = existingExams[g.testId]?.due_date;
+    if (!t) continue;
+    if (g.ids.some(id => { const d = existingExams[id]?.due_date; return d && gap(t, d) >= 7; })) preLinkOff.add(g.key);
+  }
+}
+
+function togglePreLink(key, on) {
+  captureToState();
+  if (on) preLinkOff.delete(key); else preLinkOff.add(key);
+  render();
+}
+
+// Every "next unit/chapter pre-work follows this test" pair on both tabs.
+function preGroups() {
+  const out = [];
+  for (const u of CS_MAP) {
+    if (!CS_MAP.some(x => x.unitNum === u.unitNum + 1)) continue;
+    out.push({ key: `cs${u.unitNum + 1}`, testId: `Unit${u.unitNum}-Exam`, ids: csPreIds(u.unitNum + 1) });
+  }
+  for (const c of WD_MAP) {
+    if (!wdHasNextPre(c.ch)) continue;
+    out.push({ key: `wd${c.ch + 1}`, testId: `Ch${c.ch}-Exam`, ids: wdPreIds(c.ch + 1) });
+  }
+  return out;
 }
 
 function switchCourse(course, btn) {
@@ -673,32 +729,51 @@ function assignmentRow(examId, label, type, pts, courseId) {
     ${periodRows(examId, type)}`;
 }
 
-// A row whose dates always match another row's (main date and every period's
-// date). Read-only here; change the row it follows instead.
-function followerRow(examId, label, followsId, note, pts, courseId) {
+// The next unit's/chapter's Pre-Scale + Pre-Test, under the test they go
+// with. Checked (the default): both are due the same day as that test, in
+// every period, and the rows are read-only. Unchecked: they keep their own
+// date (e.g. first day back after a semester break).
+function preGroupRows(key, rows, followsId, testLabel, courseId) {
+  const linked = !preLinkOff.has(key);
   const lock = `readonly tabindex="-1" data-follows="${followsId}" style="min-width:155px;background:#f1f3f5;cursor:not-allowed"`;
-  let prows = '';
-  for (const p of periods) {
-    prows += `<div class="period-row">
-      <label class="fw-bold text-muted">${p}</label>
-      <input type="date" class="form-control form-control-sm period-date" data-exam="${examId}" data-period="${p}" ${lock}>
+  let html = `
+    <div class="assignment-row type-pre" style="padding-top:.35rem;padding-bottom:.35rem">
+      <label class="small mb-0" style="cursor:pointer">
+        <input type="checkbox" class="form-check-input me-1" ${linked ? 'checked' : ''} onchange="togglePreLink('${key}', this.checked)">
+        <i class="fas fa-link fa-xs me-1"></i>Pre-work below is due the <b>same day as the ${testLabel}</b>
+        <span class="text-muted">(uncheck only for a break, like first day back after winter break)</span>
+      </label>
     </div>`;
-  }
-  return `
+  for (const r of rows) {
+    if (!linked) { html += assignmentRow(r.id, r.label, 'pre', 10, courseId); continue; }
+    let prows = '';
+    for (const p of periods) {
+      prows += `<div class="period-row">
+        <label class="fw-bold text-muted">${p}</label>
+        <input type="date" class="form-control form-control-sm period-date" data-exam="${r.id}" data-period="${p}" ${lock}>
+      </div>`;
+    }
+    html += `
     <div class="assignment-row type-pre">
       <div class="asgn-label">
-        ${label}
+        ${r.label}
         <span class="type-badge badge-pre ms-1">Pre-Test</span>
-        <div class="small text-muted fw-normal"><i class="fas fa-link fa-xs me-1"></i>${note}</div>
       </div>
-      <input type="date" class="form-control form-control-sm asgn-date" data-exam="${examId}" data-type="pre" data-pts="${pts}" data-course="${courseId}" ${lock}>
-      ${periodToggleBtn(examId)}
+      <input type="date" class="form-control form-control-sm asgn-date" data-exam="${r.id}" data-type="pre" data-pts="10" data-course="${courseId}" ${lock}>
+      ${periodToggleBtn(r.id)}
     </div>
-    ${periods.length ? `<div class="period-rows" id="prows-${examId}">${prows}</div>` : ''}`;
+    ${periods.length ? `<div class="period-rows" id="prows-${r.id}">${prows}</div>` : ''}`;
+  }
+  return html;
 }
 
 // CS pre-work ids for one unit: its Pre-Scale and its Pre-Test.
 function csPreIds(n) { return [`Unit${n} Pre-Scale`, `Unit${n}-Pre`]; }
+// WD pre-work ids for one chapter: its Pre-Scale and its Pre-Assessment.
+function wdPreIds(n) { return [`Ch${n} Pre-Scale`, wdPreId(n)]; }
+// Ch 1 and Ch 9 start a course (WD1, WD2), so their pre-work has its own
+// date; every other chapter's pre-work follows the chapter before's test.
+function wdHasNextPre(n) { return n !== 8 && WD_MAP.some(c => c.ch === n + 1); }
 
 // Real course_id values (must exist as rows in the `courses` table — the
 // exams.course_id FK enforces this). WD is split at the Ch8/Ch9 boundary to
@@ -742,9 +817,10 @@ function renderCS() {
     // unit's test, in every period, so they follow the test row's dates.
     if (CS_MAP.some(u => u.unitNum === n + 1)) {
       const [scaleId, preId] = csPreIds(n + 1);
-      const note = `Same day as the Unit ${n} test (change the test date above)`;
-      html += followerRow(scaleId, `Unit ${n + 1} Pre-Scale`, `Unit${n}-Exam`, note, 10, COURSE_ID_CS);
-      html += followerRow(preId, `Unit ${n + 1} Pre-Test`, `Unit${n}-Exam`, note, 10, COURSE_ID_CS);
+      html += preGroupRows(`cs${n + 1}`, [
+        { id: scaleId, label: `Unit ${n + 1} Pre-Scale` },
+        { id: preId,   label: `Unit ${n + 1} Pre-Test` }
+      ], `Unit${n}-Exam`, `Unit ${n} test`, COURSE_ID_CS);
     }
 
     html += `</div></div>`;
@@ -768,7 +844,12 @@ function renderWD() {
       </div>
       <div class="card-body p-0">`;
 
-    html += assignmentRow(wdPreId(n), `Ch ${n} Pre-Assessment`, 'pre', 10, courseId);
+    // Ch 1 and Ch 9 start a course, so their pre-work gets its own date.
+    // Every other chapter's pre-work sits under the previous chapter's test.
+    if (!WD_MAP.some(c => wdHasNextPre(c.ch) && c.ch + 1 === n)) {
+      html += assignmentRow(`Ch${n} Pre-Scale`, `Ch ${n} Pre-Scale`, 'pre', 10, courseId);
+      html += assignmentRow(wdPreId(n), `Ch ${n} Pre-Assessment`, 'pre', 10, courseId);
+    }
 
     for (const lab of ch.labs) {
       html += assignmentRow(lab.id, lab.title, 'lab', lab.pts, courseId);
@@ -779,6 +860,14 @@ function renderWD() {
     }
 
     html += assignmentRow(`Ch${n}-Exam`, `Ch ${n}: ${ch.title} — Exam`, 'exam', 20, courseId);
+
+    if (wdHasNextPre(n)) {
+      const [scaleId, preId] = wdPreIds(n + 1);
+      html += preGroupRows(`wd${n + 1}`, [
+        { id: scaleId, label: `Ch ${n + 1} Pre-Scale` },
+        { id: preId,   label: `Ch ${n + 1} Pre-Assessment` }
+      ], `Ch${n}-Exam`, `Ch ${n} test`, courseId);
+    }
 
     html += `</div></div>`;
   }
@@ -808,7 +897,8 @@ function renderWD() {
 // anything new shows up here automatically instead of staying invisible.
 function collectAllKnownCurriculumIds() {
   const csPre = CS_MAP.flatMap(u => csPreIds(u.unitNum));
-  return new Set([...collectCSIds(), ...csPre, ...collectWDIds(1, 16)]);
+  const wdPre = WD_MAP.flatMap(c => wdPreIds(c.ch));
+  return new Set([...collectCSIds(), ...csPre, ...collectWDIds(1, 16), ...wdPre]);
 }
 
 // Retired activities keep their exams row (and any grades already in it) but
@@ -951,6 +1041,7 @@ async function saveAll(syncCal) {
           period_due_dates: a.period_due_dates || {}
         };
       });
+      snapshotSaved(assignments.map(a => a.exam_id));
       const calMsg = syncCal ? ` | ${data.calendar_synced} calendar event(s) synced` : '';
       status.innerHTML = `<span class="text-success"><i class="fas fa-check me-1"></i>${data.exams_saved} saved${calMsg}</span>`;
     } else {
@@ -1413,7 +1504,7 @@ function getMeetingDays(calMap, prefix, startDate, endDate) {
 }
 
 function collectCSIds() {
-  const ids = [];
+  const ids = [...csPreIds(1)];   // Units 2-7 pre-work follows the test before them
   for (const unit of CS_MAP) {
     const n = unit.unitNum;
     for (const ch of unit.chapters) {
@@ -1434,7 +1525,7 @@ function collectWDIds(chStart, chEnd) {
   for (const ch of WD_MAP) {
     if (ch.ch < chStart || ch.ch > chEnd) continue;
     const n = ch.ch;
-    ids.push(wdPreId(n));
+    if (n === chStart) ids.push(...wdPreIds(n));   // the rest follow the test before them
     for (const lab of ch.labs)       ids.push(lab.id);
     for (const ms  of ch.milestones) ids.push(ms.id);
     ids.push(`Ch${n}-Exam`);
