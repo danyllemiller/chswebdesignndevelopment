@@ -1608,5 +1608,496 @@
     "why": "Start the counter, check the condition, change the counter."
    }
   ]
+ },
+ "11": {
+  "name": "Culture, Equity & Bias",
+  "unit": 5,
+  "file": "culture_equity_bias",
+  "practice": [
+   {
+    "q": "A face-unlock feature works for most users but often fails for people with darker skin. What is this?",
+    "options": [
+     "Algorithmic bias",
+     "A heuristic",
+     "An off-by-one error",
+     "Data compression"
+    ],
+    "why": "Repeatable errors that are unfair to one group are algorithmic bias."
+   },
+   {
+    "q": "Which is a real example of algorithmic bias?",
+    "options": [
+     "A scholarship screener trained on past winners favors one school",
+     "A calculator app gives a wrong answer because of a typo in its code",
+     "A video app recommends cooking videos to a user who loves cooking",
+     "The school's printer jams more often on Mondays than on Fridays"
+    ],
+    "why": "Training on a skewed past repeats its unfairness."
+   },
+   {
+    "q": "What's the best way to reduce bias in a speech-recognition app before release?",
+    "options": [
+     "Train and test it with voices from every kind of user",
+     "Train it only on the voices of the team that built it",
+     "Release it fast and fix complaints as they come in",
+     "Make the microphone icon bigger and brighter on screen"
+    ],
+    "why": "Diverse, representative data reduces bias before it reaches users."
+   },
+   {
+    "q": "Why might a company make sure its app team includes people of different ages, cultures, and abilities?",
+    "options": [
+     "They catch blind spots a team of similar people would miss.",
+     "Diverse teams always write their code faster than other teams do.",
+     "It's the only way to get an app accepted into app stores.",
+     "So the app can be translated into every language at once."
+    ],
+    "why": "Who was in the room shapes what the team notices."
+   },
+   {
+    "q": "Students in one town have slow internet and no CS classes, while a nearby city has both. What is this gap called?",
+    "options": [
+     "An equity deficit (the digital divide)",
+     "Algorithmic bias in the school system",
+     "An accountability gap",
+     "A data breach"
+    ],
+    "why": "Unequal access to technology and CS education is the equity deficit."
+   },
+   {
+    "q": "Why should a homework app still work on older phones with limited data plans?",
+    "options": [
+     "Some users only have older devices and slow connections.",
+     "Older phones run apps faster than newer ones do.",
+     "App stores only accept apps that still run on very old phones.",
+     "Limited data plans make every app load more quickly."
+    ],
+    "why": "Designing for access to resources reaches every user."
+   },
+   {
+    "q": "Why add text-to-speech and adjustable fonts to a reading app?",
+    "options": [
+     "So people of all abilities can use it",
+     "So it uses less battery on older phones",
+     "So the app downloads a lot faster",
+     "So the code is shorter to write"
+    ],
+    "why": "Accessibility features let everyone use the software."
+   },
+   {
+    "q": "Code built to spot cats in photos is adapted to spot tumors in X-rays. What does this show?",
+    "options": [
+     "An algorithm from one field solving a problem in another",
+     "Algorithmic bias spreading from the pet photos into medicine",
+     "A data breach exposing pet photos to the hospitals",
+     "A heuristic replacing hospital doctors completely"
+    ],
+    "why": "Algorithms transfer across disciplines."
+   },
+   {
+    "q": "Which is an example of a computing innovation changing a cultural habit?",
+    "options": [
+     "Group chats replacing phone calls for making weekend plans",
+     "A faster processor making a video game load in fewer seconds",
+     "A spreadsheet adding up a club's dues automatically",
+     "A laptop battery lasting two hours longer than before"
+    ],
+    "why": "Cultural impact = a change in how people live and connect."
+   },
+   {
+    "q": "How has technology changed the job market?",
+    "options": [
+     "It automated some jobs and created new tech and gig jobs.",
+     "It removed jobs without creating any new kinds of work.",
+     "It made every job require a computer science degree.",
+     "It stopped the gig economy from growing at all."
+    ],
+    "why": "Technology both removes and creates work."
+   },
+   {
+    "q": "How do shared docs and video calls help teams in different countries work together?",
+    "options": [
+     "Translation, shared files, and messages across time zones",
+     "They make everyone on the team speak the very same language",
+     "They remove the need for any meetings or any deadlines",
+     "They keep each country's work completely separate"
+    ],
+    "why": "Collaboration tools connect people across cultures."
+   },
+   {
+    "q": "A team designing a new social app plans ahead for addictive scrolling and fake news. Why?",
+    "options": [
+     "To spot likely harms early and design ways to reduce them",
+     "Because apps with fake news load more slowly on phones",
+     "To make the app more addictive so people use it more often",
+     "Because the law bans every social app without a news feed"
+    ],
+    "why": "Responsible design predicts harms and builds in protections."
+   },
+   {
+    "q": "A test shows a hiring tool is 92% accurate overall. Why should the team still check results group by group?",
+    "options": [
+     "A good average can hide a group the tool fails.",
+     "Averages are always lower than the real accuracy.",
+     "Checking by group makes the tool run faster.",
+     "92% already means the tool is perfectly fair."
+    ],
+    "why": "Disaggregated results reveal the hidden average."
+   },
+   {
+    "q": "A loan tool uses zip code to guess who will repay, and denies more people from certain neighborhoods. Where did the bias enter?",
+    "options": [
+     "The chosen proxy: zip code stood in for something else.",
+     "The hardware: the server was too slow to be fair.",
+     "The interface: the buttons were too hard to find on a phone.",
+     "The encryption: the data was scrambled the wrong way."
+    ],
+    "why": "A proxy can carry unfairness the designers never intended."
+   },
+   {
+    "q": "How has unequal access to computing affected different regions of the world?",
+    "options": [
+     "Connected regions gained advantages; others fell behind.",
+     "Every region gained the same advantages at the same time.",
+     "Unconnected regions grew their economies fastest of all.",
+     "It has had no real effect on jobs or education anywhere."
+    ],
+    "why": "The digital divide widens economic and educational gaps."
+   },
+   {
+    "q": "To predict how smart glasses might change daily life in five years, what should you study?",
+    "options": [
+     "Where the technology is heading now and how people use it",
+     "Only the price of the very first pair of smart glasses ever sold",
+     "The number of buttons on this year's smart glasses",
+     "Whether the glasses come in more than one frame color"
+    ],
+    "why": "Forecasting impact means studying the current direction."
+   }
+  ]
+ },
+ "12": {
+  "name": "Ethics & Societal Impact",
+  "unit": 5,
+  "file": "ethics_societal_impact",
+  "practice": [
+   {
+    "q": "Why do AI-powered apps often raise privacy concerns?",
+    "options": [
+     "They need huge amounts of data, often personal details.",
+     "They can only run while the phone is in airplane mode.",
+     "They delete all of your data as soon as you close them.",
+     "They're much too slow to collect any information at all."
+    ],
+    "why": "AI runs on data, often more than users realize they're sharing."
+   },
+   {
+    "q": "A warehouse adds robots that sort packages. What's the most likely effect on jobs?",
+    "options": [
+     "Some sorting jobs disappear while new tech jobs appear.",
+     "Every warehouse job disappears and none are created.",
+     "Nothing changes, because robots can't sort packages.",
+     "Workers all earn more money without learning any new skills."
+    ],
+    "why": "Automation shifts work and the skills it needs."
+   },
+   {
+    "q": "An AI that recommends students for advanced classes was trained mostly on one school's data and now overlooks students from other schools. What is this?",
+    "options": [
+     "Algorithmic bias from unrepresentative training data",
+     "A neural network working exactly the way it should",
+     "A deepfake that was accidentally created by the training process",
+     "A Turing Test that the AI has managed to pass"
+    ],
+    "why": "Skewed training data produces skewed results."
+   },
+   {
+    "q": "In a tic-tac-toe AI, what is the exact arrangement of X's and O's at one moment called?",
+    "options": [
+     "The state",
+     "The heuristic",
+     "The training data",
+     "The Turing Test"
+    ],
+    "why": "State = the current snapshot of the problem."
+   },
+   {
+    "q": "How does a video app decide what to suggest to you next?",
+    "options": [
+     "It compares your history with millions of other users'.",
+     "It plays the videos in the order they were uploaded.",
+     "It picks random videos so that everyone sees the same ones.",
+     "It shows only videos your friends uploaded today."
+    ],
+    "why": "Recommendation engines match your patterns to others'."
+   },
+   {
+    "q": "You ask a smart speaker, \"Will it rain tomorrow?\" and it answers in a full sentence. What makes that possible?",
+    "options": [
+     "Natural Language Processing (NLP)",
+     "Computer vision and image analysis",
+     "A minimax decision search",
+     "Lossless audio compression"
+    ],
+    "why": "NLP understands and generates human language."
+   },
+   {
+    "q": "How does a delivery robot avoid a dog that runs in front of it?",
+    "options": [
+     "Computer vision analyzes its camera input to spot the dog.",
+     "NLP listens for the dog barking and then tells the robot to stop.",
+     "A decision tree maps where every dog in the city lives.",
+     "Training data tells it exactly where dogs always walk."
+    ],
+    "why": "Computer vision identifies objects from camera and sensor input."
+   },
+   {
+    "q": "What is a neural network?",
+    "options": [
+     "Layers of connected nodes, inspired by the brain, that find patterns",
+     "A group of computers that are wired together inside one school building",
+     "A list of rules that a programmer writes out one at a time",
+     "A social network that was built only for AI researchers to use"
+    ],
+    "why": "Neural networks learn patterns through layers of connected nodes."
+   },
+   {
+    "q": "A chess AI maps out each possible move and each reply the opponent could make. What structure is that?",
+    "options": [
+     "A decision tree",
+     "A neural network",
+     "A pivot table",
+     "A linked list"
+    ],
+    "why": "A decision tree branches out moves and counter-moves."
+   },
+   {
+    "q": "Why doesn't a chess AI check every possible future game before it moves?",
+    "options": [
+     "There are far too many possibilities to check in time.",
+     "Chess rules don't allow computers to look ahead.",
+     "It already knows every possible move from its training data.",
+     "Checking every move would break the game's rules."
+    ],
+    "why": "So it uses heuristics: good-enough shortcuts."
+   },
+   {
+    "q": "A game AI assumes you'll always make your best move, then picks the move that leaves it safest. What algorithm is this?",
+    "options": [
+     "Minimax",
+     "Heuristic search",
+     "Natural language processing",
+     "Data mining"
+    ],
+    "why": "Minimax limits the worst-case loss against a perfect opponent."
+   },
+   {
+    "q": "Why are deepfake videos an ethical problem?",
+    "options": [
+     "Realistic fakes can spread lies, scams, and defamation.",
+     "They take up too much storage space on video sites.",
+     "They can only be made by big Hollywood studios with huge budgets.",
+     "They make the real videos load more slowly online."
+    ],
+    "why": "Convincing fakes can be used for misinformation and fraud."
+   },
+   {
+    "q": "A judge texts with two hidden partners and can't tell which one is a computer. What test is this?",
+    "options": [
+     "The Turing Test",
+     "A test case",
+     "A CAPTCHA puzzle",
+     "A minimax test"
+    ],
+    "why": "The Turing Test checks whether a machine's conversation passes as human."
+   },
+   {
+    "q": "A spam filter that learns from thousands of labeled emails, instead of following rules a programmer typed, is an example of what?",
+    "options": [
+     "Machine learning",
+     "Traditional programming",
+     "Lossless compression",
+     "A time-driven trigger"
+    ],
+    "why": "Machine learning learns the rules from data."
+   },
+   {
+    "q": "Before an AI can tell ripe strawberries from unripe ones, what does it need?",
+    "options": [
+     "Training data: lots of labeled strawberry photos",
+     "A faster processor so it can guess more quickly",
+     "A neural network with no data to learn from",
+     "A minimax search through every strawberry field"
+    ],
+    "why": "Training data is what a model learns its patterns from."
+   }
+  ]
+ },
+ "13": {
+  "name": "AI & Cross-Disciplinary Tech",
+  "unit": 5,
+  "file": "ai_cross_disciplinary",
+  "practice": [
+   {
+    "q": "A delivery drone drops a package through a skylight, and the maker, the store, and the pilot each blame the others. What is this?",
+    "options": [
+     "An accountability gap",
+     "An AI hallucination",
+     "Algorithmic bias",
+     "Transferability"
+    ],
+    "why": "An accountability gap = something went wrong and no one is clearly responsible."
+   },
+   {
+    "q": "What's the best way to prevent that kind of blame game?",
+    "options": [
+     "Decide who is responsible before anything goes wrong.",
+     "Let the drone decide who was responsible afterward.",
+     "Stop using drones for every kind of delivery forever.",
+     "Wait to see which company hires the best lawyer."
+    ],
+    "why": "Assign responsibility up front, before deployment."
+   },
+   {
+    "q": "A chatbot gives you a history date in a very confident tone. Should you trust it?",
+    "options": [
+     "Not without checking; AI can make things up.",
+     "Yes, confident answers come from verified sources.",
+     "Yes, chatbots can't give answers they don't know.",
+     "No, chatbots are always wrong about history facts."
+    ],
+    "why": "Confidence isn't proof. Check important answers."
+   },
+   {
+    "q": "An AI writes a workout plan that sounds perfect. What's the honest limit?",
+    "options": [
+     "It copied patterns but has never trained or tested it.",
+     "It can't write any plan longer than one page of text.",
+     "It only knows workouts that were invented after 2020.",
+     "It needs a coach's password before it's able to write."
+    ],
+    "why": "AI repeats patterns; it hasn't experienced or tested anything."
+   },
+   {
+    "q": "Which three algorithm patterns show up in almost every field?",
+    "options": [
+     "Sorting, matching, and classification",
+     "Fetching, decoding, and executing",
+     "Encrypting, compressing, and storing",
+     "Inputting, printing, and deleting"
+    ],
+    "why": "These three patterns transfer across fields."
+   },
+   {
+    "q": "A photo app sorts your pictures into \"pets,\" \"food,\" and \"people.\" What kind of algorithm is that?",
+    "options": [
+     "Classification",
+     "Matching",
+     "Sorting by date",
+     "Minimax"
+    ],
+    "why": "Classification puts items into categories by their features."
+   },
+   {
+    "q": "A medical scan tool flags X-rays that might show a broken bone. What should happen next?",
+    "options": [
+     "A doctor reviews the flagged scans and decides.",
+     "The tool sends the patient straight to surgery.",
+     "The flagged scans are deleted to save space.",
+     "The patient reads the flag and treats it at home."
+    ],
+    "why": "In high-stakes fields, the algorithm flags and a human decides."
+   },
+   {
+    "q": "A student's report cites a news article that a chatbot invented. What is that called?",
+    "options": [
+     "An AI hallucination",
+     "A deepfake",
+     "An equity deficit",
+     "A data breach"
+    ],
+    "why": "A hallucination is a confident answer the AI made up."
+   },
+   {
+    "q": "Which statement about AI and jobs is the most honest?",
+    "options": [
+     "Some jobs are lost, many change, and some new ones appear.",
+     "AI will soon replace every single job that people do today.",
+     "AI has no effect on jobs at all, only on school homework.",
+     "AI creates more jobs than it changes, with no job losses."
+    ],
+    "why": "The honest picture is mixed: lost, changed, and new jobs."
+   },
+   {
+    "q": "A tutoring program pairs students with tutors whose subjects and schedules fit. What type of algorithm is this?",
+    "options": [
+     "Matching",
+     "Sorting",
+     "Classification",
+     "Iteration"
+    ],
+    "why": "Matching asks which pairs fit best."
+   },
+   {
+    "q": "A music app always sorts new releases by \"most streamed.\" What's a side effect?",
+    "options": [
+     "New artists rarely get seen, since big hits stay on top.",
+     "Songs actually play faster when they're sorted that way.",
+     "Every song gets exactly the same number of plays.",
+     "The app can't show any songs from before 2020."
+    ],
+    "why": "Whatever you sort by wins."
+   },
+   {
+    "q": "The same sorting code runs a snack-shop menu and an ER patient list. What changes the most?",
+    "options": [
+     "The stakes: how much it matters when it's wrong",
+     "The code: the ER needs a different coding language",
+     "The speed: the snack shop's list sorts much slower",
+     "The data type: an ER list can't use any numbers"
+    ],
+    "why": "Same steps, much higher stakes."
+   },
+   {
+    "q": "Why can the same matching algorithm pair kidney donors with patients and tutors with students?",
+    "options": [
+     "The steps don't care what the data means.",
+     "Kidneys and tutors share the same database.",
+     "Matching algorithms only ever work in medicine.",
+     "The algorithm is rewritten from scratch each time."
+    ],
+    "why": "Transferability: one solution, many fields."
+   },
+   {
+    "q": "You use AI to help write a lab report, and it adds a wrong measurement. Who is responsible?",
+    "options": [
+     "You are, because you turned it in.",
+     "The AI company, because it wrote it.",
+     "Your teacher, for allowing AI tools.",
+     "No one, because the AI wrote that part."
+    ],
+    "why": "You're responsible for whatever you turn in."
+   },
+   {
+    "q": "The best AI tutoring app costs $20 a month and needs fast internet. Which impact is this?",
+    "options": [
+     "Unequal access, widening the digital divide",
+     "An accountability gap between the companies",
+     "A hallucination built into the app's answers",
+     "Concentration of power in the hands of students"
+    ],
+    "why": "Cost and internet needs leave some users out."
+   },
+   {
+    "q": "Why does it matter that only a few huge companies can afford to build the biggest AI systems?",
+    "options": [
+     "Those few groups get to set the rules for everyone.",
+     "It makes AI answers more accurate for every user.",
+     "It means AI will soon be free for everyone to use.",
+     "It guarantees the AI will never be biased at all."
+    ],
+    "why": "Concentration of power: whoever builds it decides how it works."
+   }
+  ]
  }
 }
