@@ -569,6 +569,36 @@ function render() {
       this.classList.toggle('has-date', !!this.value);
     });
   });
+  // Rows that follow another row's date (CS: the next unit's Pre-Scale and
+  // Pre-Test follow this unit's test) copy it now and every time it changes.
+  applyFollowers();
+  el.querySelectorAll('[data-follows]').forEach(f => {
+    const src = followSource(f, el);
+    if (!src) return;
+    const copy = () => applyFollowers();
+    src.addEventListener('change', copy);
+    src.addEventListener('input', copy);
+  });
+}
+
+// The input a follower row copies: the same field (main date or the same
+// period's date) on the row named in data-follows.
+function followSource(f, root) {
+  const id = CSS.escape(f.dataset.follows);
+  return f.classList.contains('period-date')
+    ? root.querySelector(`.period-date[data-exam="${id}"][data-period="${CSS.escape(f.dataset.period)}"]`)
+    : root.querySelector(`.asgn-date[data-exam="${id}"]`);
+}
+
+function applyFollowers() {
+  const root = document.getElementById('assignment-list');
+  if (!root) return;
+  root.querySelectorAll('[data-follows]').forEach(f => {
+    const src = followSource(f, root);
+    if (!src) return;
+    f.value = src.value;
+    f.classList.toggle('has-date', !!src.value);
+  });
 }
 
 function switchCourse(course, btn) {
@@ -643,6 +673,33 @@ function assignmentRow(examId, label, type, pts, courseId) {
     ${periodRows(examId, type)}`;
 }
 
+// A row whose dates always match another row's (main date and every period's
+// date). Read-only here; change the row it follows instead.
+function followerRow(examId, label, followsId, note, pts, courseId) {
+  const lock = `readonly tabindex="-1" data-follows="${followsId}" style="min-width:155px;background:#f1f3f5;cursor:not-allowed"`;
+  let prows = '';
+  for (const p of periods) {
+    prows += `<div class="period-row">
+      <label class="fw-bold text-muted">${p}</label>
+      <input type="date" class="form-control form-control-sm period-date" data-exam="${examId}" data-period="${p}" ${lock}>
+    </div>`;
+  }
+  return `
+    <div class="assignment-row type-pre">
+      <div class="asgn-label">
+        ${label}
+        <span class="type-badge badge-pre ms-1">Pre-Test</span>
+        <div class="small text-muted fw-normal"><i class="fas fa-link fa-xs me-1"></i>${note}</div>
+      </div>
+      <input type="date" class="form-control form-control-sm asgn-date" data-exam="${examId}" data-type="pre" data-pts="${pts}" data-course="${courseId}" ${lock}>
+      ${periodToggleBtn(examId)}
+    </div>
+    ${periods.length ? `<div class="period-rows" id="prows-${examId}">${prows}</div>` : ''}`;
+}
+
+// CS pre-work ids for one unit: its Pre-Scale and its Pre-Test.
+function csPreIds(n) { return [`Unit${n} Pre-Scale`, `Unit${n}-Pre`]; }
+
 // Real course_id values (must exist as rows in the `courses` table — the
 // exams.course_id FK enforces this). WD is split at the Ch8/Ch9 boundary to
 // match the real Web Design I / Web Design II course records; CS has no such
@@ -662,6 +719,12 @@ function renderCS() {
       </div>
       <div class="card-body p-0">`;
 
+    // Unit 1's pre-work starts the course, so it gets its own date.
+    if (n === 1) {
+      html += assignmentRow('Unit1 Pre-Scale', 'Unit 1 Pre-Scale', 'pre', 10, COURSE_ID_CS);
+      html += assignmentRow('Unit1-Pre', 'Unit 1 Pre-Test', 'pre', 10, COURSE_ID_CS);
+    }
+
     // Per-chapter labs and milestones
     for (const ch of unit.chapters) {
       for (const lab of (ch.labs || [])) {
@@ -674,6 +737,15 @@ function renderCS() {
 
     // Unit CFA (Common Formative Assessment)
     html += assignmentRow(`Unit${n}-Exam`, `Unit ${n} CFA`, 'exam', 100, COURSE_ID_CS);
+
+    // The next unit's Pre-Scale and Pre-Test are due the SAME DAY as this
+    // unit's test, in every period, so they follow the test row's dates.
+    if (CS_MAP.some(u => u.unitNum === n + 1)) {
+      const [scaleId, preId] = csPreIds(n + 1);
+      const note = `Same day as the Unit ${n} test (change the test date above)`;
+      html += followerRow(scaleId, `Unit ${n + 1} Pre-Scale`, `Unit${n}-Exam`, note, 10, COURSE_ID_CS);
+      html += followerRow(preId, `Unit ${n + 1} Pre-Test`, `Unit${n}-Exam`, note, 10, COURSE_ID_CS);
+    }
 
     html += `</div></div>`;
   }
@@ -735,7 +807,8 @@ function renderWD() {
 // schedule them. Built dynamically off existingExams rather than hardcoded so
 // anything new shows up here automatically instead of staying invisible.
 function collectAllKnownCurriculumIds() {
-  return new Set([...collectCSIds(), ...collectWDIds(1, 16)]);
+  const csPre = CS_MAP.flatMap(u => csPreIds(u.unitNum));
+  return new Set([...collectCSIds(), ...csPre, ...collectWDIds(1, 16)]);
 }
 
 // Retired activities keep their exams row (and any grades already in it) but
@@ -853,6 +926,7 @@ async function saveAll(syncCal) {
   const status = document.getElementById('save-status');
   status.textContent = 'Saving…';
 
+  applyFollowers();
   const assignments = collectAssignments();
 
   if (!assignments.length) {
@@ -934,6 +1008,7 @@ function importCSV(event) {
       const inp = document.querySelector(`.asgn-date[data-exam="${CSS.escape(examId)}"]`);
       if (inp) { inp.value = date; inp.classList.add('has-date'); applied++; }
     }
+    applyFollowers();
     alert(`Imported ${applied} date(s). Review and click Save to confirm.`);
     event.target.value = '';
   };
