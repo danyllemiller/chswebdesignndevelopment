@@ -109,7 +109,8 @@ function unitExamRow(n, grades) {
     const r = grades[`Unit${n}-Exam`] ||
         Object.entries(grades).find(([k]) => k.match(new RegExp(`^Unit\\s*-?\\s*${n}\\b`, 'i')) && k.match(/Summative/i))?.[1];
     if (!r) return null;
-    const attempts = Math.max(1, Number(r.attempts) || 0);   // a saved score means at least 1
+    // null = the server didn't send a count; a saved score means at least 1 try
+    const attempts = r.attempts === null || r.attempts === undefined ? null : Math.max(1, Number(r.attempts) || 0);
     if (String(r.score).toUpperCase() === 'EX') return { pct: null, score: 'EX', max: r.max, attempts };
     const sc = parseFloat(r.score), mx = parseFloat(r.max);
     return { pct: mx > 0 ? Math.round(sc / mx * 100) : 0, score: sc, max: mx, attempts };
@@ -1168,7 +1169,7 @@ const checkProgressAndGate = async (isAutoAdvance = false) => {
                 if (gradesRes.ok) {
                     const gradesData = await gradesRes.json();
                     (gradesData.responses || []).forEach(r => {
-                        grades[r.exam_id] = { score: r.score, max: r.total_points, attempts: Number(r.attempts) || 0 };
+                        grades[r.exam_id] = { score: r.score, max: r.total_points, attempts: r.attempts === undefined ? null : Number(r.attempts) };
                     });
                     gradesLoaded = true;
                 }
@@ -1399,7 +1400,7 @@ else if (activeTab.type === 'EXAM') {
                     const scoreLine = examRow.pct === null
                         ? 'Your score is <strong>excused</strong>.'
                         : `Your best score: <strong>${examRow.pct}%</strong> (${examRow.score} out of ${examRow.max}).`;
-                    const attemptsLine = `<p class="mb-2">Attempts so far: <strong>${examRow.attempts}</strong></p>`;
+                    const attemptsLine = examRow.attempts ? `<p class="mb-2">Attempts so far: <strong>${examRow.attempts}</strong></p>` : '';
                     if (examPassed) {
                         dom.examOverlay.innerHTML = `
                             <i class="fas fa-circle-check text-success fa-4x mb-3 border p-3 rounded-circle bg-white shadow-sm"></i>
@@ -1488,7 +1489,7 @@ if (!hasExam) {
                         <i class="fas fa-circle-check text-success fa-4x mb-3 border p-3 rounded-circle bg-white shadow-sm"></i>
                         <h3 class="fw-bold">CS Final: Done</h3>
                         <p class="fs-5 mb-2">${ex ? 'Your score is <strong>excused</strong>.' : `Your score: <strong>${pct}%</strong> (${finalRow.score} out of ${finalRow.max}).`}</p>
-                        <p class="mb-2">Attempts so far: <strong>${Math.max(1, Number(finalRow.attempts) || 0)}</strong></p>
+                        ${finalRow.attempts === null || finalRow.attempts === undefined ? '' : `<p class="mb-2">Attempts so far: <strong>${Math.max(1, Number(finalRow.attempts) || 0)}</strong></p>`}
                         <p class="text-muted px-4 mb-2">You do <strong>not</strong> need to take it again.</p>
                         <div class="mt-2"><a href="#" id="btn-final-reopen" class="small text-muted">Ms. Miller said to retake it? Open the Final</a></div>`;
                     setTimeout(() => {
