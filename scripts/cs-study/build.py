@@ -129,10 +129,11 @@ def buttons(n, active=None, new_tab=True):
     tgt = ' target="_blank" rel="noopener"' if new_tab else ''
     out = ['      <div class="row row-cols-2 row-cols-md-4 g-2 text-center">']
     for key, label, href in tools(n):
+        # The page the student is on is the filled (active) button; the rest are outlines.
         if key == active:
-            continue
-        cls = 'btn-primary' if key == 'techtalk' else 'btn-outline-primary'
-        out.append(f'        <div class="col"><a class="btn {cls} w-100 fw-bold h-100" href="{href}"{tgt}>{label}</a></div>')
+            out.append(f'        <div class="col"><a class="btn btn-primary w-100 fw-bold h-100" href="{href}" aria-current="page">{label}</a></div>')
+        else:
+            out.append(f'        <div class="col"><a class="btn btn-outline-primary w-100 fw-bold h-100" href="{href}"{tgt}>{label}</a></div>')
     out.append('      </div>')
     return '\n'.join(out)
 
@@ -320,6 +321,27 @@ def patch_chapter_page(n, c):
     open(p, 'w', encoding='utf-8').write(s)
 
 
+ROW_START, ROW_END = '<!-- CS-STUDY-ROW:START -->', '<!-- CS-STUDY-ROW:END -->'
+
+
+def patch_review_games(n):
+    """Add the study-button row (Review Games filled) to the chapter's Review Games page."""
+    p = os.path.join(ROOT, 'reviewGames', FILES[n] + '.html')
+    s = open(p, encoding='utf-8').read()
+    row = f'''{ROW_START}
+  <section class="container my-5 no-print" style="max-width: 980px;">
+    <hr class="mb-5">
+    <h2 class="h5 fw-bold text-primary mb-3">More ways to study Chapter {n}</h2>
+{buttons(n, active='games', new_tab=False)}
+  </section>
+  {ROW_END}'''
+    s = re.sub(re.escape(ROW_START) + r'.*?' + re.escape(ROW_END) + r'\n?', '', s, flags=re.S)
+    anchor = '<div id="footer-placeholder">'
+    assert s.count(anchor) == 1, p
+    s = s.replace(anchor, row + '\n' + anchor)
+    open(p, 'w', encoding='utf-8').write(s)
+
+
 def main():
     content = load_content()
     sheets = json.load(open(os.path.join(ROOT, 'data', 'cs-worksheets.json'), encoding='utf-8'))
@@ -344,6 +366,7 @@ def main():
         for folder, text in out.items():
             open(os.path.join(ROOT, folder, f + '.html'), 'w', encoding='utf-8').write(text)
         patch_chapter_page(n, c)
+        patch_review_games(n)
         study[str(n)] = {
             'name': c['name'], 'unit': UNIT_OF[n], 'file': f,
             'practice': [{'q': q, 'options': [r] + w, 'why': why} for q, r, w, why in c['practice']],
