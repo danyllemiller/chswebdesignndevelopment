@@ -82,7 +82,7 @@
             { id: 'techtalk',     label: "Tech Talk A-Z",       folder: "techTalkA-ZGuide" },
             { id: 'tldr',         label: "TL;DR Version",       folder: "toLongDidntRead" },
             { id: 'infographic',  label: "Infographic",         folder: "infographics" },
-            { id: 'quiz',         label: "Review Quiz",         folder: "quizes" },
+            { id: 'quiz',         label: "Review Quiz",         folder: "quizzes" },
             { id: 'studyGuides',   label: "Study Guide",         folder: "studyGuides" },
             { id: 'reviewGames',  label: "Review Games",        folder: "reviewGames" }
         ];
@@ -90,7 +90,7 @@
         var buttonsToShow = allDestinations.filter(function(dest) {
             if ((currentFolder === 'year1' || currentFolder === 'year2') && dest.id === 'chapter') return false;
             if (currentFolder === 'infographics' && dest.id === 'infographic') return false;
-            if (currentFolder === 'quizes' && dest.id === 'quiz') return false;
+            if (currentFolder === 'quizzes' && dest.id === 'quiz') return false;
             if (currentFolder === 'techTalkA-ZGuide' && dest.id === 'techtalk') return false;
             if (currentFolder === 'toLongDidntRead' && dest.id === 'tldr') return false;
             return true;

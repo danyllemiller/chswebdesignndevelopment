@@ -46,6 +46,12 @@
     .flip-hint { text-align: center; font-size: .8rem; color: #6c757d; margin-top: -.75rem; }
     .deck-empty { text-align: center; padding: 3rem 1rem; color: #6c757d; }
     #card-counter { font-variant-numeric: tabular-nums; }
+    .flip-face.is-practice { align-items: flex-start; justify-content: flex-start; text-align: left; overflow: hidden; }
+    .practice-q { font-weight: 700; font-size: 1.1rem; margin: .6rem 0 .8rem; }
+    .practice-opts { list-style: none; padding: 0; margin: 0; }
+    .practice-opts li { padding: .35rem .6rem; border: 1px solid #ced4da; border-radius: 8px; margin-bottom: .4rem; }
+    .practice-right { font-size: 1.15rem; margin: .6rem 0 .8rem; }
+    .practice-why { font-weight: 400; opacity: .9; }
   </style>
 </head>
 <body class="bg-light">
@@ -65,18 +71,14 @@
           <i class="fas fa-spell-check me-1"></i> Vocabulary
         </button>
         <button type="button" class="btn btn-outline-primary" id="btn-deck-question">
-          <i class="fas fa-circle-question me-1"></i> Question Bank
+          <i class="fas fa-circle-question me-1"></i> Test Practice
         </button>
       </div>
 
       <div class="row g-2 align-items-end">
         <div class="col" id="chapter-picker-wrap">
-          <label class="form-label small fw-bold mb-1" for="chapter-picker">Chapter</label>
+          <label class="form-label small fw-bold mb-1" for="chapter-picker">Study</label>
           <select id="chapter-picker" class="form-select form-select-sm"></select>
-        </div>
-        <div class="col d-none" id="unit-picker-wrap">
-          <label class="form-label small fw-bold mb-1" for="unit-picker">Unit</label>
-          <select id="unit-picker" class="form-select form-select-sm"></select>
         </div>
       </div>
     </div>
@@ -101,25 +103,27 @@
 <div id="footer-placeholder"></div>
 
 <script type="module">
+// Two decks, one picker. "Study" = one chapter or a whole unit.
+//   Vocabulary    -> data/cs-worksheets.json vocab
+//   Test Practice -> data/cs-study.json practice: same ideas as the unit test,
+//                    new situations and wording (scripts/cs-study/, 12/10/26)
+// URL: ?chapter=3  or  ?unit=2  plus  &deck=practice (deck=question still works).
 const params = new URLSearchParams(window.location.search);
-const initialUnit = parseInt(params.get('unit'), 10) || 1;
-const initialChapter = parseInt(params.get('chapter'), 10) || 1;
-const initialDeck = params.get('deck') === 'question' ? 'question' : 'vocab';
+const urlChapter = parseInt(params.get('chapter'), 10);
+const urlUnit = parseInt(params.get('unit'), 10);
+const initialDeck = /^(practice|question)$/.test(params.get('deck') || '') ? 'practice' : 'vocab';
+const UNIT_CHAPTERS = { 1: [1, 2], 2: [3, 4], 3: [5, 6, 7, 8], 4: [9, 10], 5: [11, 12, 13], 6: [14, 15, 16], 7: [17, 18, 19] };
 
-let vocabData = null;   // { "1": {title, vocab:[{term,definition}], ...}, ... }
-let questionData = null; // { "1": [{q,a}], ... }
+let vocabData = {};
+let practiceData = {};
 let currentDeck = initialDeck;
-let currentChapter = initialChapter;
-let currentUnit = initialUnit;
-let cards = [];       // [{front, back}]
-let order = [];        // shuffled index order
+let scope = urlChapter ? String(urlChapter) : (urlUnit ? 'u' + urlUnit : '1');
+let cards = [];       // [{front, back, practice}]
+let order = [];
 let pos = 0;
 let flipped = false;
 
 const chapterPicker = document.getElementById('chapter-picker');
-const unitPicker = document.getElementById('unit-picker');
-const chapterPickerWrap = document.getElementById('chapter-picker-wrap');
-const unitPickerWrap = document.getElementById('unit-picker-wrap');
 const deckArea = document.getElementById('deck-area');
 const controlsArea = document.getElementById('controls-area');
 const cardCounter = document.getElementById('card-counter');
@@ -129,44 +133,77 @@ const btnDeckQuestion = document.getElementById('btn-deck-question');
 function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
-
-async function loadData() {
-    const [vRes, qRes] = await Promise.all([
-        fetch('/data/cs-worksheets.json?v=' + Date.now()),
-        fetch('/data/cs-flashcards.json?v=' + Date.now())
-    ]);
-    vocabData = vRes.ok ? await vRes.json() : {};
-    questionData = qRes.ok ? await qRes.json() : {};
+function shuffled(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
 }
 
-function populatePickers() {
+async function loadData() {
+    const [vRes, pRes] = await Promise.all([
+        fetch('/data/cs-worksheets.json?v=' + Date.now()),
+        fetch('/data/cs-study.json?v=' + Date.now())
+    ]);
+    vocabData = vRes.ok ? await vRes.json() : {};
+    practiceData = pRes.ok ? await pRes.json() : {};
+}
+
+function chapterName(ch) {
+    if (practiceData[ch]) return practiceData[ch].name;
+    return ((vocabData[ch] && vocabData[ch].title) || '').replace(/^Chapter \d+ Worksheet:\s*/, '');
+}
+
+function populatePicker() {
     chapterPicker.innerHTML = '';
+    const chGroup = document.createElement('optgroup');
+    chGroup.label = 'One chapter';
     Object.keys(vocabData).sort((a, b) => Number(a) - Number(b)).forEach(ch => {
         const opt = document.createElement('option');
         opt.value = ch;
-        opt.textContent = `Ch ${ch}: ${(vocabData[ch].title || '').replace(/^Chapter \d+ Worksheet:\s*/, '')}`;
-        chapterPicker.appendChild(opt);
+        opt.textContent = `Ch ${ch}: ${chapterName(ch)}`;
+        chGroup.appendChild(opt);
     });
-    if (vocabData[String(currentChapter)]) chapterPicker.value = String(currentChapter);
-
-    unitPicker.innerHTML = '';
-    Object.keys(questionData).sort((a, b) => Number(a) - Number(b)).forEach(u => {
+    const uGroup = document.createElement('optgroup');
+    uGroup.label = 'A whole unit (for the unit test)';
+    Object.entries(UNIT_CHAPTERS).forEach(([u, chs]) => {
         const opt = document.createElement('option');
-        opt.value = u;
-        opt.textContent = `Unit ${u}`;
-        unitPicker.appendChild(opt);
+        opt.value = 'u' + u;
+        opt.textContent = `Unit ${u} (Ch ${chs[0]}–${chs[chs.length - 1]})`;
+        uGroup.appendChild(opt);
     });
-    if (questionData[String(currentUnit)]) unitPicker.value = String(currentUnit);
+    chapterPicker.append(chGroup, uGroup);
+    if ([...chapterPicker.options].some(o => o.value === scope)) chapterPicker.value = scope;
+    else scope = chapterPicker.value;
+}
+
+function scopeChapters() {
+    return scope.startsWith('u') ? (UNIT_CHAPTERS[scope.slice(1)] || []).map(String) : [scope];
 }
 
 function buildCards() {
-    if (currentDeck === 'vocab') {
-        const sheet = vocabData[String(currentChapter)];
-        cards = (sheet && Array.isArray(sheet.vocab)) ? sheet.vocab.map(v => ({ front: v.term, back: v.definition })) : [];
-    } else {
-        const list = questionData[String(currentUnit)];
-        cards = Array.isArray(list) ? list.map(c => ({ front: c.q, back: c.a })) : [];
-    }
+    cards = [];
+    scopeChapters().forEach(ch => {
+        if (currentDeck === 'vocab') {
+            const sheet = vocabData[ch];
+            (sheet && sheet.vocab || []).forEach(v => cards.push({ front: v.term, back: v.definition }));
+        } else {
+            const chapter = practiceData[ch];
+            (chapter && chapter.practice || []).forEach(p => {
+                const opts = shuffled(p.options.map((t, i) => ({ t, right: i === 0 })));
+                const rightIdx = opts.findIndex(o => o.right);
+                cards.push({
+                    practice: true,
+                    front: `<div class="practice-q">${escapeHtml(p.q)}</div><ol class="practice-opts">` +
+                        opts.map((o, i) => `<li><b>${String.fromCharCode(65 + i)}.</b> ${escapeHtml(o.t)}</li>`).join('') + '</ol>',
+                    back: `<div class="practice-right">✅ <b>${String.fromCharCode(65 + rightIdx)}.</b> ${escapeHtml(opts[rightIdx].t)}</div>` +
+                        `<div class="practice-why">${escapeHtml(p.why)}</div>`
+                });
+            });
+        }
+    });
     order = cards.map((_, i) => i);
     pos = 0;
     flipped = false;
@@ -174,10 +211,7 @@ function buildCards() {
 }
 
 function shuffleOrder() {
-    for (let i = order.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [order[i], order[j]] = [order[j], order[i]];
-    }
+    order = shuffled(order);
     pos = 0;
     flipped = false;
     renderCard();
@@ -185,31 +219,37 @@ function shuffleOrder() {
 
 function renderCard() {
     if (cards.length === 0) {
-        deckArea.innerHTML = `<div class="deck-empty"><i class="fas fa-inbox fa-2x mb-3"></i><p>No flashcards found for this ${currentDeck === 'vocab' ? 'chapter' : 'unit'} yet.</p></div>`;
+        deckArea.innerHTML = `<div class="deck-empty"><i class="fas fa-inbox fa-2x mb-3"></i><p>No ${currentDeck === 'vocab' ? 'vocab' : 'practice'} cards for this yet.</p></div>`;
         controlsArea.classList.add('d-none');
         return;
     }
     controlsArea.classList.remove('d-none');
-    const idx = order[pos];
-    const card = cards[idx];
+    const card = cards[order[pos]];
+    const face = card.practice ? ' is-practice' : '';
+    const front = card.practice ? card.front : `<span class="flip-text">${escapeHtml(card.front)}</span>`;
+    const back = card.practice ? card.back : `<span class="flip-text">${escapeHtml(card.back)}</span>`;
     deckArea.innerHTML = `
         <div class="card-scene">
             <div class="flip-card ${flipped ? 'is-flipped' : ''}" id="flip-card">
-                <div class="flip-face flip-front">
-                    <span class="flip-label">Question</span>
-                    <span class="flip-text">${escapeHtml(card.front)}</span>
+                <div class="flip-face flip-front${face}">
+                    <span class="flip-label">${card.practice ? 'Question: pick an answer, then flip' : 'Word'}</span>
+                    <div class="w-100">${front}</div>
                 </div>
-                <div class="flip-face flip-back">
+                <div class="flip-face flip-back${face}">
                     <span class="flip-label" style="opacity:.7;">Answer</span>
-                    <span class="flip-text">${escapeHtml(card.back)}</span>
+                    <div class="w-100">${back}</div>
                 </div>
             </div>
         </div>
         <p class="flip-hint"><i class="fas fa-hand-pointer me-1"></i> Tap the card to flip it</p>
     `;
-    document.getElementById('flip-card').addEventListener('click', () => {
+    // The faces are stacked absolutely, so size the card to its taller face.
+    const fc = document.getElementById('flip-card');
+    const tallest = Math.max(...[...fc.querySelectorAll('.flip-face')].map(f => f.scrollHeight));
+    fc.style.minHeight = Math.max(260, tallest) + 'px';
+    fc.addEventListener('click', () => {
         flipped = !flipped;
-        document.getElementById('flip-card').classList.toggle('is-flipped', flipped);
+        fc.classList.toggle('is-flipped', flipped);
     });
     cardCounter.textContent = `${pos + 1} / ${cards.length}`;
 }
@@ -227,38 +267,24 @@ function goNext() {
     renderCard();
 }
 
-btnDeckVocab.addEventListener('click', () => {
-    currentDeck = 'vocab';
-    btnDeckVocab.classList.add('active');
-    btnDeckQuestion.classList.remove('active');
-    chapterPickerWrap.classList.remove('d-none');
-    unitPickerWrap.classList.add('d-none');
+function setDeck(deck) {
+    currentDeck = deck;
+    btnDeckVocab.classList.toggle('active', deck === 'vocab');
+    btnDeckQuestion.classList.toggle('active', deck === 'practice');
     buildCards();
-});
-btnDeckQuestion.addEventListener('click', () => {
-    currentDeck = 'question';
-    btnDeckQuestion.classList.add('active');
-    btnDeckVocab.classList.remove('active');
-    unitPickerWrap.classList.remove('d-none');
-    chapterPickerWrap.classList.add('d-none');
-    buildCards();
-});
-chapterPicker.addEventListener('change', () => { currentChapter = parseInt(chapterPicker.value, 10); buildCards(); });
-unitPicker.addEventListener('change', () => { currentUnit = parseInt(unitPicker.value, 10); buildCards(); });
+}
+
+btnDeckVocab.addEventListener('click', () => setDeck('vocab'));
+btnDeckQuestion.addEventListener('click', () => setDeck('practice'));
+chapterPicker.addEventListener('change', () => { scope = chapterPicker.value; buildCards(); });
 document.getElementById('btn-prev').addEventListener('click', goPrev);
 document.getElementById('btn-next').addEventListener('click', goNext);
 document.getElementById('btn-shuffle').addEventListener('click', shuffleOrder);
 
 (async function init() {
     await loadData();
-    populatePickers();
-    if (initialDeck === 'question') {
-        btnDeckQuestion.click();
-    } else {
-        currentDeck = 'vocab';
-        unitPickerWrap.classList.add('d-none');
-        buildCards();
-    }
+    populatePicker();
+    setDeck(initialDeck);
 })();
 </script>
 

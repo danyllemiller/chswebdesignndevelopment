@@ -1,0 +1,640 @@
+{
+ "1": {
+  "name": "Essential Computer Skills",
+  "unit": 1,
+  "file": "essential_computer_skills",
+  "practice": [
+   {
+    "q": "Someone keeps leaving cruel comments on Maya's gaming stream. What should she do?",
+    "options": [
+     "Block them, screenshot the comments, and tell a trusted adult.",
+     "Post a comeback in the chat so everyone knows she won't back down.",
+     "Delete all of her accounts so it can't happen again.",
+     "Erase the comments quietly and hope the person stops."
+    ],
+    "why": "Fighting back makes it worse. Evidence plus an adult is how it actually gets stopped."
+   },
+   {
+    "q": "A caller says they're from your bank's fraud team and asks you to read back the code they just texted you. What is going on?",
+    "options": [
+     "Social engineering: tricking you into handing over access.",
+     "A routine security check that every bank is required to do by law.",
+     "Two-factor authentication working the way it should.",
+     "Encryption protecting your account from the caller."
+    ],
+    "why": "Social engineering attacks the person, not the computer. A real bank never asks for that code."
+   },
+   {
+    "q": "Which student is acting like a good digital citizen?",
+    "options": [
+     "Jada fact-checks a post and reports the scam account behind it.",
+     "Leo shares every viral post fast so his friends see it first.",
+     "Ana logs in with a friend's password because the friend said OK.",
+     "Ben posts his class schedule so friends can always find him."
+    ],
+    "why": "A digital citizen acts safely, ethically, and responsibly online."
+   },
+   {
+    "q": "Before sending a message to the class group chat, Omar rereads it to make sure it won't come across as rude. What is he practicing?",
+    "options": [
+     "Netiquette",
+     "Encryption",
+     "Phishing",
+     "Fair Use"
+    ],
+    "why": "Netiquette is being respectful online, the way you would be face to face."
+   },
+   {
+    "q": "A \"Get to know me!\" post asks for your first pet's name, your mom's maiden name, and the street you grew up on. Why is answering it risky?",
+    "options": [
+     "Those are common answers to account security questions.",
+     "Posts with family names get flagged as spam and removed.",
+     "Followers can't see posts that list personal details.",
+     "It uses up the storage space on your social media account."
+    ],
+    "why": "Oversharing hands identity thieves the answers to your security questions."
+   },
+   {
+    "q": "A video claims a new law bans phones in every school starting Monday. What's the best way to check if it's true?",
+    "options": [
+     "Check who made it and look for it on trusted news sites.",
+     "Check how many likes and shares the video already has.",
+     "Read the comments to see whether most people agree.",
+     "Trust it if it shows up near the top of your feed."
+    ],
+    "why": "Reliable info comes from a credible author and is confirmed by established news sources."
+   },
+   {
+    "q": "A website offers a paid photo-editing app for free as a \"cracked\" download. Why is that a bad idea?",
+    "options": [
+     "It's illegal and often hides malware; use the official store.",
+     "It's fine as long as you delete it after your project.",
+     "It's legal because the website is the one giving it away for free.",
+     "It's safe if you turn off antivirus while it installs."
+    ],
+    "why": "Only download from official app stores or the developer's own verified site."
+   },
+   {
+    "q": "You sit down at a library computer and someone's email is still open. What's the right thing to do?",
+    "options": [
+     "Sign them out without reading or sending anything.",
+     "Read the newest message to find out whose it is.",
+     "Leave it open in case the owner comes back for it.",
+     "Send them an email warning them to log out next time."
+    ],
+    "why": "Logging them out protects them. Reading or posting would be unethical."
+   },
+   {
+    "q": "At the airport you join free Wi-Fi that has no password. What is the main risk?",
+    "options": [
+     "Others on the network can capture data you send unencrypted.",
+     "The airport can charge you for every website you visit.",
+     "Your phone's battery drains much faster on networks like this one.",
+     "Websites load slowly, so your forms time out and vanish."
+    ],
+    "why": "Open networks don't encrypt traffic, so anyone nearby on the same network can intercept it."
+   },
+   {
+    "q": "A text says: \"Your package is on hold. Confirm your login here.\" with a link. What should you do?",
+    "options": [
+     "Don't tap it; delete the text and report it as phishing.",
+     "Tap the link but only type your username, not the password.",
+     "Reply STOP so the sender takes you off their list.",
+     "Forward it to friends to see if they got one too."
+    ],
+    "why": "Phishing uses fake urgency. Don't click, delete it, and report it."
+   },
+   {
+    "q": "Your laptop keeps asking to install a security update. Why shouldn't you keep putting it off?",
+    "options": [
+     "Updates patch known holes that attackers try to use.",
+     "Updates are needed to keep your files from deleting.",
+     "Skipping updates makes your warranty run out sooner.",
+     "Updates only add new themes and have nothing to do with safety."
+    ],
+    "why": "Keeping the OS and apps updated is one of the best ways to prevent attacks."
+   },
+   {
+    "q": "After typing her password, Lena must also approve a prompt on her phone. What is this, and why does it help?",
+    "options": [
+     "2FA: someone with only her password still can't get in.",
+     "Encryption: it scrambles her password while she types.",
+     "A firewall: it blocks other phones from her account.",
+     "A CAPTCHA: it proves to the website that she isn't a robot."
+    ],
+    "why": "Two-factor authentication adds a second proof of identity on top of the password."
+   },
+   {
+    "q": "Which password is the strongest?",
+    "options": [
+     "Kt7#mPq!2vL9x",
+     "sunshine2026",
+     "JakeSmith2009!",
+     "Ab1!"
+    ],
+    "why": "Strong = 12+ characters mixing upper and lowercase, numbers, and symbols, with nothing personal in it."
+   },
+   {
+    "q": "You opened a strange attachment and now pop-ups won't stop. What should you do first?",
+    "options": [
+     "Go offline right away, then run a full antivirus scan.",
+     "Restart a few times and wait for it to fix itself.",
+     "Keep working, but don't open any more attachments.",
+     "Close the pop-ups and delete the email it came in."
+    ],
+    "why": "Disconnecting stops the malware from spreading or sending your data out."
+   },
+   {
+    "q": "A hacker gets into one student's school account and uses it to email malware to every teacher. What does this show?",
+    "options": [
+     "One weak account can open the door to the whole network.",
+     "Only teachers' accounts need to have strong passwords.",
+     "School email systems can't be reached by outside hackers.",
+     "Malware can only harm the account that opened it first."
+    ],
+    "why": "That's why cybersecurity is everyone's responsibility, not just the IT team's."
+   }
+  ]
+ },
+ "2": {
+  "name": "Ethics, Privacy & Law",
+  "unit": 1,
+  "file": "ethics_privacy_law",
+  "practice": [
+   {
+    "q": "You log in to a site, close the tab, and come back the next day still logged in. What made that possible?",
+    "options": [
+     "A cookie the site saved in your browser.",
+     "The site's firewall remembering your password.",
+     "Encryption copying your login to your router.",
+     "Your Wi-Fi network storing the web page."
+    ],
+    "why": "Cookies are small files a site saves on your device to remember and track you."
+   },
+   {
+    "q": "Dev finds a cool logo through an image search and wants to print it on T-shirts to sell. Is that OK?",
+    "options": [
+     "No, unless the owner gives him permission to use it.",
+     "Yes, anything in search results is free to use.",
+     "Yes, as long as he changes the colors and font a little.",
+     "Yes, as long as he sells fewer than 100 shirts."
+    ],
+    "why": "Finding something online doesn't make it free. Copyright still protects it."
+   },
+   {
+    "q": "A game company's privacy policy promises your data is safe, but hackers steal its whole user list anyway. What does this show?",
+    "options": [
+     "A privacy promise can't stop every data breach.",
+     "The company broke copyright law by being hacked.",
+     "Privacy policies only protect users who pay.",
+     "Your data was never actually being stored."
+    ],
+    "why": "No system is completely secure, whatever the policy says."
+   },
+   {
+    "q": "Why might a manager hiring for a summer job look up applicants online?",
+    "options": [
+     "What people post can show how they act and affect hiring.",
+     "It's the law for every job applicant under age 18.",
+     "To find each applicant's passwords for their new work accounts.",
+     "To count how many followers each applicant has."
+    ],
+    "why": "Your digital footprint can open or close doors to jobs and colleges."
+   },
+   {
+    "q": "Which post helps build a positive digital footprint?",
+    "options": [
+     "A video of the robot your team built for the science fair",
+     "A rant about a teacher who gave you a bad grade",
+     "A photo that clearly shows your new house number and street name",
+     "A screenshot of a friend's private message to you"
+    ],
+    "why": "Positive footprints show your skills, projects, and service."
+   },
+   {
+    "q": "When you type your card number on a checkout page, it's turned into scrambled code before it travels. What is this called?",
+    "options": [
+     "Encryption",
+     "Compression",
+     "Attribution",
+     "Tracking"
+    ],
+    "why": "Encryption turns readable data into code that unauthorized people can't read."
+   },
+   {
+    "q": "Carmen uses a chart from a science website in her slides. What should she add to give proper attribution?",
+    "options": [
+     "The creator's name and a link to where she found it.",
+     "A note saying \"not my picture\" under the chart.",
+     "Her own name, since she's the one who put it into the slides.",
+     "Nothing. Charts are facts, so no credit is needed."
+    ],
+    "why": "Attribution names the original creator and the source."
+   },
+   {
+    "q": "Which use of a copyrighted song is MOST likely to count as Fair Use?",
+    "options": [
+     "Playing 15 seconds of it in a class report on the artist",
+     "Using the whole song as music in a paid advertisement",
+     "Uploading the full song to your own channel, with credit to the artist",
+     "Selling a playlist download that includes the song"
+    ],
+    "why": "Fair Use covers limited use for teaching, news, commentary, or parody."
+   },
+   {
+    "q": "A student writes an original short story. Who gets to decide whether it's copied, shared, or sold?",
+    "options": [
+     "The student, because copyright gives creators those rights.",
+     "The school, because it was typed on a school laptop.",
+     "Anyone who reads it, as soon as it has been posted online for free.",
+     "The website it's posted on, once it's been uploaded."
+    ],
+    "why": "Copyright gives the creator exclusive rights to their original work."
+   },
+   {
+    "q": "A photographer wants people to reuse her photos for free as long as they credit her. What should she attach to them?",
+    "options": [
+     "A Creative Commons license, like CC BY",
+     "A Fair Use notice under each photo",
+     "A privacy policy that lists her rules",
+     "A cookie that tracks who saves them"
+    ],
+    "why": "Creative Commons licenses let creators choose how others may legally reuse their work."
+   },
+   {
+    "q": "Tyler posts a false rumor about a classmate on his public account. Why can this bring legal trouble when saying it privately might not?",
+    "options": [
+     "Public posts spread and last, so they can count as defamation.",
+     "Every post counts as a signed legal contract with the app's owners.",
+     "Only public posts are protected by Fair Use rules.",
+     "Private messages can never be used as evidence."
+    ],
+    "why": "Public posts are published and permanent, so they carry legal weight."
+   },
+   {
+    "q": "Which of these is PII?",
+    "options": [
+     "Your full name together with your home address",
+     "The average age of students at your school",
+     "Your favorite color, food, and your favorite movie",
+     "The number of visitors a website got today"
+    ],
+    "why": "PII is data that can identify one specific person, alone or combined."
+   },
+   {
+    "q": "A login page's address starts with https:// and shows a padlock. What does that tell you?",
+    "options": [
+     "Data between you and the site is encrypted.",
+     "The site has been checked and is free of scams.",
+     "The site can't save any cookies on your device.",
+     "The page is the official government version."
+    ],
+    "why": "HTTPS = secure connection. It doesn't prove the site itself is honest."
+   },
+   {
+    "q": "Before joining a new photo app, what will its privacy policy tell you?",
+    "options": [
+     "What data it collects and whether it shares or sells it",
+     "How many people are using the app right now",
+     "Which of the posted photos break copyright rules on the app",
+     "How to turn on encryption for each message"
+    ],
+    "why": "Read the privacy policy to know what you're giving away."
+   },
+   {
+    "q": "A video app keeps recommending clips that match opinions you already have. What's the downside?",
+    "options": [
+     "An echo chamber that hides other points of view",
+     "Your device storage filling up with saved videos",
+     "A copyright strike being added to your account",
+     "Your viewing data becoming fully encrypted"
+    ],
+    "why": "Personalization can limit what you see to what you already agree with."
+   }
+  ]
+ },
+ "3": {
+  "name": "How Computers Work",
+  "unit": 2,
+  "file": "how_computers_work",
+  "practice": [
+   {
+    "q": "You drive a car with a wheel and pedals without knowing how the engine works. Which computing idea is the same?",
+    "options": [
+     "Abstraction: complex details hidden behind simple controls",
+     "Encryption: details scrambled so that nobody else can read them",
+     "Iteration: the same steps repeated until they work",
+     "Compilation: simple controls turned into machine code"
+    ],
+    "why": "Abstraction lets you use something without knowing how it works inside."
+   },
+   {
+    "q": "You say \"set a timer for 10 minutes\" and your phone just does it. What is abstraction hiding from you?",
+    "options": [
+     "The code, signals, and circuits that make it happen",
+     "The timer's ringtone until the countdown is done",
+     "Your voice recording from the phone's real owner",
+     "How much battery the timer is going to use up"
+    ],
+    "why": "A simple command hides a huge amount of complexity underneath."
+   },
+   {
+    "q": "Which of these is application software?",
+    "options": [
+     "A design app like Canva",
+     "The Windows operating system",
+     "A printer's device driver",
+     "The RAM chips in a laptop"
+    ],
+    "why": "Application software does a job for the user. The OS and drivers are system software."
+   },
+   {
+    "q": "Which item is an output device?",
+    "options": [
+     "A projector",
+     "A webcam",
+     "A microphone",
+     "A barcode scanner"
+    ],
+    "why": "Output devices show or play results. The others send information in."
+   },
+   {
+    "q": "Scanning a QR code with your phone's camera is which stage of the information processing cycle?",
+    "options": [
+     "Input",
+     "Process",
+     "Output",
+     "Storage"
+    ],
+    "why": "The camera is bringing information into the device."
+   },
+   {
+    "q": "You add 8 + 5 on a calculator app. Which order matches Input → Process → Output?",
+    "options": [
+     "You tap 8 + 5 =, the CPU adds them, 13 shows on screen",
+     "The CPU adds them, you tap 8 + 5 =, 13 shows on screen",
+     "13 shows on screen, you tap 8 + 5 =, the CPU adds them",
+     "You tap 8 + 5 =, 13 shows on screen, the CPU adds them"
+    ],
+    "why": "You give input, the CPU processes it, then the result is output."
+   },
+   {
+    "q": "Which part of a computer actually does the calculating and decision-making?",
+    "options": [
+     "The CPU",
+     "The RAM",
+     "The hard drive",
+     "The monitor"
+    ],
+    "why": "The CPU processes. RAM only holds what the CPU is working on."
+   },
+   {
+    "q": "A game wants to play a sound through your speakers. What passes that request to the hardware?",
+    "options": [
+     "The operating system, using a device driver",
+     "The game itself, talking straight to the speaker",
+     "The web browser, which handles every sound",
+     "The user, who has to click a confirm button"
+    ],
+    "why": "The OS translates an app's requests into instructions the hardware understands."
+   },
+   {
+    "q": "Put these layers in order from the physical machine up: User, Operating System, Hardware, Application Software.",
+    "options": [
+     "Hardware → Operating System → Application Software → User",
+     "User → Application Software → Operating System → Hardware",
+     "Hardware → Application Software → Operating System → User",
+     "Operating System → Hardware → Application Software → User"
+    ],
+    "why": "Start with what you could hold (hardware) and end with the person using it."
+   },
+   {
+    "q": "What is the main job of an operating system like iOS or ChromeOS?",
+    "options": [
+     "Manage the hardware and give apps a platform to run on",
+     "Edit the user's documents, photos, and videos",
+     "Store all of the user's files out in the cloud",
+     "Make the internet connection faster for every app on the device"
+    ],
+    "why": "System software runs the machine so application software can do its jobs."
+   },
+   {
+    "q": "Your printer won't print. What should you do first?",
+    "options": [
+     "Clearly identify and describe exactly what's wrong",
+     "Update the operating system on your computer",
+     "Uninstall and reinstall the printer's driver",
+     "Restart every device connected to the network"
+    ],
+    "why": "You can't fix a problem until you've defined it. That's step 1."
+   },
+   {
+    "q": "Your Wi-Fi is slow. Kai restarts the router, moves closer, and closes 10 tabs all at once, and it gets faster. What's wrong with his approach?",
+    "options": [
+     "He can't tell which change actually fixed it.",
+     "Restarting a router always makes the Wi-Fi slower.",
+     "He should have changed even more things at once.",
+     "Closing tabs never has any effect on speed."
+    ],
+    "why": "Change one thing at a time so you can pinpoint the fix."
+   },
+   {
+    "q": "Your wireless mouse stops working. Which test best tells you whether the mouse or the computer is the problem?",
+    "options": [
+     "Try the same mouse on a different computer",
+     "Restart the computer a few times in a row",
+     "Update the operating system on the computer",
+     "Turn the screen brightness all the way up"
+    ],
+    "why": "Moving the part to another computer isolates which side has the problem."
+   },
+   {
+    "q": "Why does an IT tech write down every step they try while fixing a laptop?",
+    "options": [
+     "To track what's been tried and help the next person who hits it",
+     "Because the laptop won't restart until each step is logged",
+     "So the laptop's warranty is automatically renewed",
+     "To prove that the user caused the problem in the first place"
+    ],
+    "why": "Documenting saves time and shares the fix with others."
+   },
+   {
+    "q": "Which layer of a computing system could you actually hold in your hand?",
+    "options": [
+     "Hardware",
+     "Operating system",
+     "Application software",
+     "Device driver"
+    ],
+    "why": "Hardware is the physical circuitry and memory everything else runs on."
+   }
+  ]
+ },
+ "4": {
+  "name": "Intro to Office Software",
+  "unit": 2,
+  "file": "intro_to_office_software",
+  "practice": [
+   {
+    "q": "Jordan has been typing in a Google Doc for 20 minutes when the browser suddenly crashes. What happened to his essay?",
+    "options": [
+     "It's safe: Docs saved it to Drive as he typed.",
+     "It's gone unless he pressed Ctrl+S before the crash.",
+     "Only the first page saved, when he named the file.",
+     "It lived in the browser, so the crash erased it."
+    ],
+    "why": "Cloud files save themselves continuously."
+   },
+   {
+    "q": "Ellie needs to type a two-page thank-you letter to her job mentor. Which app should she use?",
+    "options": [
+     "Google Docs or Word, since it's a document",
+     "Google Sheets, since it has neat rows and lines",
+     "Google Slides, since she can add a picture",
+     "Google Forms, since it collects her answers"
+    ],
+    "why": "Letters, essays, and resumes are documents."
+   },
+   {
+    "q": "Your club needs to track 40 fundraiser orders and total the money. Which kind of app fits best?",
+    "options": [
+     "Google Sheets or Excel",
+     "Google Docs or Word",
+     "Google Slides or PowerPoint",
+     "Gmail or Outlook"
+    ],
+    "why": "Spreadsheets are built for numbers and data. They're the wrong tool for essays."
+   },
+   {
+    "q": "You leave a comment in a shared Doc and want Priya to get an email about it. What should you do?",
+    "options": [
+     "Type @Priya inside the comment",
+     "Highlight the comment in yellow",
+     "Write the comment in bold letters",
+     "Add Priya's name to the file title"
+    ],
+    "why": "An @mention notifies that person."
+   },
+   {
+    "q": "A teammate's comment says \"Add a source here,\" and you've added one. Now what?",
+    "options": [
+     "Click Resolve so the comment clears.",
+     "Delete the sentence it's attached to.",
+     "Reply \"ok\" and leave the comment open.",
+     "Copy the doc to get rid of all comments."
+    ],
+    "why": "Resolve clears a comment once it's taken care of."
+   },
+   {
+    "q": "What happens when you type slides.new into the browser's address bar?",
+    "options": [
+     "A brand-new Google Slides deck opens.",
+     "It searches the web for slide templates.",
+     "It opens your most recent slide deck.",
+     "It downloads PowerPoint to your computer."
+    ],
+    "why": "doc.new, sheet.new, and slides.new start a new file instantly."
+   },
+   {
+    "q": "Nico made his section titles bold and size 18 instead of using Heading 2. What will go wrong?",
+    "options": [
+     "His table of contents and screen readers won't find them.",
+     "The titles will print in a different color than shown.",
+     "Docs will remove the bold as soon as he shares it.",
+     "The file will be too big to turn in as a PDF."
+    ],
+    "why": "Only real Heading styles create document structure."
+   },
+   {
+    "q": "Why does Word on a laptop have a Save button while Google Docs doesn't?",
+    "options": [
+     "Word's file lives on the computer; a Doc lives in the cloud.",
+     "Google took the Save button out to make more room on the toolbar.",
+     "Docs files can't be saved at all, only downloaded.",
+     "Word only saves files while the laptop is offline."
+    ],
+    "why": "Where the file lives explains most of the differences."
+   },
+   {
+    "q": "Google Workspace puts Docs, Sheets, and Slides together in one package. What is that kind of package called?",
+    "options": [
+     "An office suite",
+     "An operating system",
+     "A device driver",
+     "A web browser"
+    ],
+    "why": "An office suite bundles document, spreadsheet, and presentation apps."
+   },
+   {
+    "q": "Why use the numbered-list button instead of typing \"1.\" and \"2.\" yourself?",
+    "options": [
+     "It renumbers itself when steps are added or moved.",
+     "Typed numbers won't print or turn into a PDF.",
+     "Docs deletes typed numbers when the file is shared.",
+     "Typed lists always end up in the wrong font size."
+    ],
+    "why": "Real lists line up, renumber, and work with screen readers."
+   },
+   {
+    "q": "Your teacher only needs to read and grade your doc. Which permission should you give?",
+    "options": [
+     "Viewer or Commenter",
+     "Editor",
+     "Owner",
+     "Anyone with the link can edit"
+    ],
+    "why": "Give the lowest permission that still lets them do the job."
+   },
+   {
+    "q": "Your partner clicks your shared Slides link and sees \"You need access.\" What should you fix?",
+    "options": [
+     "The General access setting in the Share box",
+     "The theme and font choices in the toolbar",
+     "The file name at the top of the slide deck",
+     "The cookie settings in your web browser"
+    ],
+    "why": "General access controls who can open the file from its link."
+   },
+   {
+    "q": "A slide has a full paragraph of tiny text. What's the best fix?",
+    "options": [
+     "Keep one main idea on it and move the rest to the notes",
+     "Shrink the font more so all of the text fits",
+     "Split the paragraph into two narrow columns",
+     "Add a bright background color so the small text stands out"
+    ],
+    "why": "One idea per slide. The details go in the speaker notes so you can say them."
+   },
+   {
+    "q": "Your partner wants to fix your grammar, but you want to approve each change first. Which mode should they use?",
+    "options": [
+     "Suggesting",
+     "Editing",
+     "Viewing",
+     "Presenting"
+    ],
+    "why": "Suggesting mode proposes each change and waits for you to accept or reject it."
+   },
+   {
+    "q": "Someone in your group pasted over the whole conclusion two days ago. What can bring it back?",
+    "options": [
+     "Version history",
+     "The Undo button",
+     "Suggesting mode",
+     "The table of contents"
+    ],
+    "why": "Version history shows who changed what and can restore an earlier version."
+   },
+   {
+    "q": "How do you turn in a Google Slides project in this class?",
+    "options": [
+     "Download it as a PDF, or turn in its Share link.",
+     "Email it to your teacher's personal account.",
+     "Upload a photo of your screen showing it.",
+     "Print it and hand in the printed slides."
+    ],
+    "why": "File → Download → PDF, or Share → Copy link."
+   }
+  ]
+ }
+}
