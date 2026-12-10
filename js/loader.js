@@ -230,7 +230,7 @@
   if (!resourceExists('link[href*="/css/dacStyleSheets.css"]')) {
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = '/css/dacStyleSheets.css?v=2.2';
+    css.href = '/css/dacStyleSheets.css?v=2.3';
     head.appendChild(css);
   }
 
