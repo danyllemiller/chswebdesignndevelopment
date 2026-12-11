@@ -191,7 +191,7 @@ const sessionGuardReady = (function loadSessionGuard() {
     if (window.ExamSessionGuard) return Promise.resolve(window.ExamSessionGuard);
     return new Promise(resolve => {
         const s = document.createElement('script');
-        s.src = '/js/exam-session-guard.js?v=1';
+        s.src = '/js/exam-session-guard.js?v=2';
         s.onload = () => resolve(window.ExamSessionGuard || null);
         s.onerror = () => resolve(null);
         document.head.appendChild(s);
@@ -452,6 +452,7 @@ function setupTabLockdown() {
     tabLockdownActive = true;
     document.addEventListener('visibilitychange', () => {
         if (window.__timeclockModalOpen) return;
+        if (window.__examReloginOpen) return;   // away logging back in (js/exam-session-guard.js), not cheating
         if (examIsActive && document.visibilityState === 'hidden') {
             tabSwitchCount++;
             if (tabSwitchCount === 1) {

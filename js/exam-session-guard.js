@@ -70,6 +70,9 @@
                     <p data-g="msg" style="margin:12px 0 0;font-size:.95rem;color:#555;" aria-live="polite">Still logged out. Checking every few seconds…</p>
                 </div>`;
             document.body.appendChild(box);
+            // Logging in means leaving this tab; the tests' tab-switch lockdown
+            // skips while this is set, so it isn't counted as cheating.
+            window.__examReloginOpen = true;
             const msg = box.querySelector('[data-g="msg"]');
             let timer = null, busy = false;
             async function tryNow(fromClick) {
@@ -80,6 +83,7 @@
                     clearInterval(timer);
                     window.removeEventListener('focus', onFocus);
                     box.remove();
+                    window.__examReloginOpen = false;
                     waiting = null;
                     resolve(true);
                 } else if (fromClick) {
