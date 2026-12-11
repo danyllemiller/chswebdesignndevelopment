@@ -386,7 +386,11 @@ const GIT = {
             if (l.name) print('user.name=' + l.name); if (l.email) print('user.email=' + l.email);
             return true;
         }
-        const key = args[0], val = args.slice(1).join(' ');
+        // like real git (12/9): extra words after the quote marks are an error; an unquoted
+        // two-word name saves only the first word
+        if (args.length > 3) { err('error: no action specified'); print('(Tip: put only your name or email between the quote marks, and type nothing after the last quote mark.)', 'gt-tip'); return false; }
+        const key = args[0], val = args[1] || '';
+        if (args.length === 3) print(`(Tip: only "${val}" was saved. Put your whole name in quote marks: git config ${key} "${args[1]} ${args[2]}")`, 'gt-tip');
         const map = { 'user.name': 'name', 'user.email': 'email', 'init.defaultbranch': 'defaultBranch' };
         const k = map[String(key || '').toLowerCase()];
         if (!k) { err(key ? `error: key '${key}' isn't supported in the practice terminal` : 'usage: git config [--global] user.name "Your Name"'); return false; }
@@ -916,7 +920,7 @@ function checks() {
     const r = pr && pr.c['.git'] && pr.c['.git'].repo ? { root: repoPath, node: pr, repo: pr.c['.git'].repo } : null;
     let commits = [], id = r && headId(r.repo);
     while (r && id && r.repo.commits[id]) { commits.push(r.repo.commits[id]); id = r.repo.commits[id].parent; }
-    const placeholder = n => !n || /^(your (first )?(name|last)|your first last|your name)$/i.test(n.trim());
+    const placeholder = n => !n || /^(your (first )?(name|last)|your first last|your name|jordan reyes)$/i.test(n.trim());
     const tree = r ? workTree(r) : {};
     const remote = S.gh.repos['portfolio-repo'], rHead = remote && remote.branches[remote.defaultBranch];
     const rTree = rHead ? remote.commits[rHead].tree : {};

@@ -710,7 +710,7 @@ function renderPrerequisiteBlock(prereq, unit) {
         <div class="alert alert-warning text-center shadow p-5">
             <h4 class="fw-bold"><i class="fas fa-lock me-2"></i>${prereq.final ? 'The CS Final Is Locked' : 'This Unit Is Locked'}</h4>
             ${reasonsHtml.join('')}
-            <a href="/cs-interactive.html" class="btn btn-warning fw-bold">&laquo; Back to Class</a>
+            <a href="/cs-interactive.html" data-back-to-class class="btn btn-warning fw-bold">&laquo; Back to Class</a>
             <div class="mt-3">
                 <a href="#" id="override-toggle-link" class="small text-muted">Override</a>
                 <div id="override-box" class="d-none mt-2">
@@ -782,7 +782,7 @@ function renderRetakeBlock(requirement, message, unit) {
         <div class="alert alert-warning text-center shadow p-5">
             <h4 class="fw-bold"><i class="fas fa-lock me-2"></i>${label}</h4>
             <p class="mb-4">${escapeHtml(message)}</p>
-            <a href="/cs-interactive.html" class="btn btn-warning fw-bold">&laquo; Back to Class</a>${flashcardsLink}
+            <a href="/cs-interactive.html" data-back-to-class class="btn btn-warning fw-bold">&laquo; Back to Class</a>${flashcardsLink}
         </div>`;
 }
 
@@ -811,7 +811,7 @@ function renderTestingWindowBlock(reason, label) {
         <div class="alert alert-warning text-center shadow p-5">
             <h4 class="fw-bold"><i class="fas fa-lock me-2"></i>Testing Closed</h4>
             <p class="mb-4">${escapeHtml(message)}</p>
-            <a href="/cs-interactive.html" class="btn btn-warning fw-bold">&laquo; Back to Class</a>
+            <a href="/cs-interactive.html" data-back-to-class class="btn btn-warning fw-bold">&laquo; Back to Class</a>
         </div>`;
 }
 
@@ -987,7 +987,7 @@ function renderPretestTakenBlock() {
         <div class="alert alert-info text-center shadow p-5">
             <h4 class="fw-bold"><i class="fas fa-check-circle me-2"></i>Pre-Assessment Already Taken</h4>
             <p class="mb-4">You already took the ${escapeHtml(chapterTitle)}. Each pre-assessment can only be taken once. If you need to take it again, ask Ms. Miller.</p>
-            <a href="/cs-interactive.html" class="btn btn-primary fw-bold">&laquo; Back to Class</a>
+            <a href="/cs-interactive.html" data-back-to-class class="btn btn-primary fw-bold">&laquo; Back to Class</a>
         </div>`;
 }
 
@@ -1769,8 +1769,7 @@ if (shouldSave) {
                 </div>
                 <div class="mt-4 no-print d-flex justify-content-center gap-2">
                     <button onclick="downloadPDFReport(event)" class="btn btn-primary text-white px-4 shadow-sm">📥 Download PDF Report</button>
-                    <a href="${backToClassUrl}" class="btn btn-primary px-4 shadow-sm">&laquo; Back to Class</a>
-                    <button onclick="window.location.reload()" class="btn btn-outline-secondary px-4">Return to Portal</button>
+                    <a href="${backToClassUrl}" data-back-to-class class="btn btn-primary px-4 shadow-sm">&laquo; Back to Class</a>
                 </div>
             </div>
         </div>`;
@@ -1781,6 +1780,29 @@ if (shouldSave) {
         try { (window.opener || window.parent || window).postMessage({ type: 'diagnostic_complete', score: finalScore }, '*'); } catch (e) {}
     }
 }
+
+// ---------------------------------------------------------
+// BACK TO CLASS: the class workspace opens tests in their own tab. Send that
+// class tab to the right place (it reloads with the new score) and close this
+// test tab, so students don't end up with two class tabs, one still showing
+// "Launch Secure Exam". If this tab wasn't opened by the workspace (the
+// browser won't let a page close a tab it didn't open), just go there here.
+// ---------------------------------------------------------
+document.addEventListener('click', (e) => {
+    const link = e.target.closest && e.target.closest('a[data-back-to-class]');
+    if (!link) return;
+    e.preventDefault();
+    const url = link.getAttribute('href') || '/cs-interactive.html';
+    try {
+        const op = window.opener;
+        if (op && !op.closed && op.location.origin === window.location.origin) {
+            op.location.href = url;
+            op.focus();
+            window.close();
+        }
+    } catch (err) { /* opener is another site or gone */ }
+    setTimeout(() => { window.location.href = url; }, 400);
+});
 
 // ---------------------------------------------------------
 // EXPLICIT GLOBAL BINDING

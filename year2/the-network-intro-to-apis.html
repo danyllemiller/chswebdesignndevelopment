@@ -17,7 +17,7 @@
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400;500;600;700&family=Source+Code+Pro:wght@400;600&family=Gochi+Hand&display=swap" rel="stylesheet"/>
   
-  <link href="/css/dacStyleSheets.css?v=2.1" rel="stylesheet"/>
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
   <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
   
   <!-- Security Guard: Kicks out anyone not logged in -->
@@ -25,7 +25,8 @@
 
   <script src="/js/bootstrap.bundle.js"></script>
   <script src="/js/jquery.js"></script>
-  <script src="/js/loader.js?v=33"></script>
+  <script src="/js/loader.js?v=34"></script>
+  <script src="/js/chapter-gate.js?v=3" data-chapter="13"></script>
 </head>
 <body class="bg-white">
 
@@ -399,10 +400,11 @@ ls</code></pre>
                 </ol>
 
                 <h6 class="fw-bold mt-3">Step 4 · Back it up to your GitHub</h6>
-                <p class="mb-2">Use your own name and the email you used for GitHub. Don't add <code>--global</code>; these laptops are shared.</p>
+                <p class="mb-2">Don't add <code>--global</code>; these laptops are shared.</p>
+                <div class="alert alert-warning border border-warning py-2 px-3 mb-2">✏️ <strong>Don't copy the git config lines exactly.</strong> The <mark class="yours">yellow</mark> parts are Jordan's. Type <strong>your</strong> first and last name and <strong>your</strong> GitHub email there instead. Keep both quote marks, and type <strong>nothing after the last quote mark</strong>.</div>
                 <pre class="p-3 rounded no-copy mb-2"><code>git init
-git config user.name "Your First Last"
-git config user.email "the email you used for GitHub"
+git config user.name "<mark>Jordan Reyes</mark>"
+git config user.email "<mark>jordan.reyes@example.com</mark>"
 git add .
 git commit -m "Milestone 1: movie.json and api_reference.json"</code></pre>
                 <p class="mb-2">In Chrome, go to <strong>github.com/new</strong>. Repository name: <code>astro-anna-app</code>. Choose <strong>Public</strong>. Leave <strong>Add a README</strong> off. Click <strong>Create repository</strong>, then copy the address that ends in <code>.git</code>. Back in Git Bash (paste with <strong>right-click → Paste</strong>):</p>
@@ -555,11 +557,11 @@ console.log("3. The rest of my code kept running!");
                 <details class="mb-3"><summary class="fw-bold text-primary" style="cursor: pointer;">💻 On a different laptop? (no <code>astro-anna-app</code> on the Desktop, or it isn't yours)</summary>
                     <pre class="p-3 rounded no-copy mt-2 mb-1"><code>cd ~/Desktop
 mv astro-anna-app old-astro
-git clone https://github.com/YOUR-USERNAME/astro-anna-app.git
+git clone <mark>https://github.com/YOUR-USERNAME/astro-anna-app.git</mark>
 cd astro-anna-app
-git config user.name "Your First Last"
-git config user.email "the email you used for GitHub"</code></pre>
-                    <p class="mb-0">Skip the <code>mv</code> line if there's no <code>astro-anna-app</code> folder on the Desktop. Use your own GitHub username in the clone line.</p>
+git config user.name "<mark>Jordan Reyes</mark>"
+git config user.email "<mark>jordan.reyes@example.com</mark>"</code></pre>
+                    <p class="mb-0">Skip the <code>mv</code> line if there's no <code>astro-anna-app</code> folder on the Desktop. Change the <mark class="yours">yellow</mark> parts to yours: your GitHub username in the clone line, and your own name and email between the quote marks.</p>
                 </details>
                 <h6 class="fw-bold mt-3">Step 1 · Rename app.js to script.js</h6>
                 <pre class="p-3 rounded no-copy mb-2"><code>cd ~/Desktop/astro-anna-app
@@ -836,11 +838,11 @@ API_KEY=abc123yoursecretkey</pre>
                 <details class="mb-3"><summary class="fw-bold text-primary" style="cursor: pointer;">💻 On a different laptop? (no <code>astro-anna-app</code> on the Desktop, or it isn't yours)</summary>
                     <pre class="p-3 rounded no-copy mt-2 mb-1"><code>cd ~/Desktop
 mv astro-anna-app old-astro
-git clone https://github.com/YOUR-USERNAME/astro-anna-app.git
+git clone <mark>https://github.com/YOUR-USERNAME/astro-anna-app.git</mark>
 cd astro-anna-app
-git config user.name "Your First Last"
-git config user.email "the email you used for GitHub"</code></pre>
-                    <p class="mb-0">Skip the <code>mv</code> line if there's no <code>astro-anna-app</code> folder on the Desktop. Use your own GitHub username in the clone line.</p>
+git config user.name "<mark>Jordan Reyes</mark>"
+git config user.email "<mark>jordan.reyes@example.com</mark>"</code></pre>
+                    <p class="mb-0">Skip the <code>mv</code> line if there's no <code>astro-anna-app</code> folder on the Desktop. Change the <mark class="yours">yellow</mark> parts to yours: your GitHub username in the clone line, and your own name and email between the quote marks.</p>
                 </details>
                 <h6 class="fw-bold mt-3">Step 1 · Add a search box</h6>
                 <p class="mb-2">Type <code>notepad index.html</code>. Find this line:</p>
@@ -1251,7 +1253,7 @@ resultsSection.append(title, pic);</code></pre>
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
     <script type="module" src="/js/student/project-grading.js?v=11"></script>
   <!-- Code students type: VS Code / Git Bash windows (js/code-window.js) -->
-  <link href="/css/code-window.css?v=1" rel="stylesheet"/>
-  <script src="/js/code-window.js?v=1" defer></script>
+  <link href="/css/code-window.css?v=2" rel="stylesheet"/>
+  <script src="/js/code-window.js?v=2" defer></script>
 </body>
 </html>

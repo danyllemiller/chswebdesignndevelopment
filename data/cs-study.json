@@ -1,0 +1,3185 @@
+{
+ "1": {
+  "name": "Essential Computer Skills",
+  "unit": 1,
+  "file": "essential_computer_skills",
+  "practice": [
+   {
+    "q": "Someone keeps leaving cruel comments on Maya's gaming stream. What should she do?",
+    "options": [
+     "Block them, screenshot the comments, and tell a trusted adult.",
+     "Post a comeback in the chat so everyone knows she won't back down.",
+     "Delete all of her accounts so it can't happen again.",
+     "Erase the comments quietly and hope the person stops."
+    ],
+    "why": "Fighting back makes it worse. Evidence plus an adult is how it actually gets stopped."
+   },
+   {
+    "q": "A caller says they're from your bank's fraud team and asks you to read back the code they just texted you. What is going on?",
+    "options": [
+     "Social engineering: tricking you into handing over access.",
+     "A routine security check that every bank is required to do by law.",
+     "Two-factor authentication working the way it should.",
+     "Encryption protecting your account from the caller."
+    ],
+    "why": "Social engineering attacks the person, not the computer. A real bank never asks for that code."
+   },
+   {
+    "q": "Which student is acting like a good digital citizen?",
+    "options": [
+     "Jada fact-checks a post and reports the scam account behind it.",
+     "Leo shares every viral post fast so his friends see it first.",
+     "Ana logs in with a friend's password because the friend said OK.",
+     "Ben posts his class schedule so friends can always find him."
+    ],
+    "why": "A digital citizen acts safely, ethically, and responsibly online."
+   },
+   {
+    "q": "Before sending a message to the class group chat, Omar rereads it to make sure it won't come across as rude. What is he practicing?",
+    "options": [
+     "Netiquette",
+     "Encryption",
+     "Phishing",
+     "Fair Use"
+    ],
+    "why": "Netiquette is being respectful online, the way you would be face to face."
+   },
+   {
+    "q": "A \"Get to know me!\" post asks for your first pet's name, your mom's maiden name, and the street you grew up on. Why is answering it risky?",
+    "options": [
+     "Those are common answers to account security questions.",
+     "Posts with family names get flagged as spam and removed.",
+     "Followers can't see posts that list personal details.",
+     "It uses up the storage space on your social media account."
+    ],
+    "why": "Oversharing hands identity thieves the answers to your security questions."
+   },
+   {
+    "q": "A video claims a new law bans phones in every school starting Monday. What's the best way to check if it's true?",
+    "options": [
+     "Check who made it and look for it on trusted news sites.",
+     "Check how many likes and shares the video already has.",
+     "Read the comments to see whether most people agree.",
+     "Trust it if it shows up near the top of your feed."
+    ],
+    "why": "Reliable info comes from a credible author and is confirmed by established news sources."
+   },
+   {
+    "q": "A website offers a paid photo-editing app for free as a \"cracked\" download. Why is that a bad idea?",
+    "options": [
+     "It's illegal and often hides malware; use the official store.",
+     "It's fine as long as you delete it after your project.",
+     "It's legal because the website is the one giving it away for free.",
+     "It's safe if you turn off antivirus while it installs."
+    ],
+    "why": "Only download from official app stores or the developer's own verified site."
+   },
+   {
+    "q": "You sit down at a library computer and someone's email is still open. What's the right thing to do?",
+    "options": [
+     "Sign them out without reading or sending anything.",
+     "Read the newest message to find out whose it is.",
+     "Leave it open in case the owner comes back for it.",
+     "Send them an email warning them to log out next time."
+    ],
+    "why": "Logging them out protects them. Reading or posting would be unethical."
+   },
+   {
+    "q": "At the airport you join free Wi-Fi that has no password. What is the main risk?",
+    "options": [
+     "Others on the network can capture data you send unencrypted.",
+     "The airport can charge you for every website you visit.",
+     "Your phone's battery drains much faster on networks like this one.",
+     "Websites load slowly, so your forms time out and vanish."
+    ],
+    "why": "Open networks don't encrypt traffic, so anyone nearby on the same network can intercept it."
+   },
+   {
+    "q": "A text says: \"Your package is on hold. Confirm your login here.\" with a link. What should you do?",
+    "options": [
+     "Don't tap it; delete the text and report it as phishing.",
+     "Tap the link but only type your username, not the password.",
+     "Reply STOP so the sender takes you off their list.",
+     "Forward it to friends to see if they got one too."
+    ],
+    "why": "Phishing uses fake urgency. Don't click, delete it, and report it."
+   },
+   {
+    "q": "Your laptop keeps asking to install a security update. Why shouldn't you keep putting it off?",
+    "options": [
+     "Updates patch known holes that attackers try to use.",
+     "Updates are needed to keep your files from deleting.",
+     "Skipping updates makes your warranty run out sooner.",
+     "Updates only add new themes and have nothing to do with safety."
+    ],
+    "why": "Keeping the OS and apps updated is one of the best ways to prevent attacks."
+   },
+   {
+    "q": "After typing her password, Lena must also approve a prompt on her phone. What is this, and why does it help?",
+    "options": [
+     "2FA: someone with only her password still can't get in.",
+     "Encryption: it scrambles her password while she types.",
+     "A firewall: it blocks other phones from her account.",
+     "A CAPTCHA: it proves to the website that she isn't a robot."
+    ],
+    "why": "Two-factor authentication adds a second proof of identity on top of the password."
+   },
+   {
+    "q": "Which password is the strongest?",
+    "options": [
+     "Kt7#mPq!2vL9x",
+     "sunshine2026",
+     "JakeSmith2009!",
+     "Ab1!"
+    ],
+    "why": "Strong = 12+ characters mixing upper and lowercase, numbers, and symbols, with nothing personal in it."
+   },
+   {
+    "q": "You opened a strange attachment and now pop-ups won't stop. What should you do first?",
+    "options": [
+     "Go offline right away, then run a full antivirus scan.",
+     "Restart a few times and wait for it to fix itself.",
+     "Keep working, but don't open any more attachments.",
+     "Close the pop-ups and delete the email it came in."
+    ],
+    "why": "Disconnecting stops the malware from spreading or sending your data out."
+   },
+   {
+    "q": "A hacker gets into one student's school account and uses it to email malware to every teacher. What does this show?",
+    "options": [
+     "One weak account can open the door to the whole network.",
+     "Only teachers' accounts need to have strong passwords.",
+     "School email systems can't be reached by outside hackers.",
+     "Malware can only harm the account that opened it first."
+    ],
+    "why": "That's why cybersecurity is everyone's responsibility, not just the IT team's."
+   }
+  ]
+ },
+ "2": {
+  "name": "Ethics, Privacy & Law",
+  "unit": 1,
+  "file": "ethics_privacy_law",
+  "practice": [
+   {
+    "q": "You log in to a site, close the tab, and come back the next day still logged in. What made that possible?",
+    "options": [
+     "A cookie the site saved in your browser.",
+     "The site's firewall remembering your password.",
+     "Encryption copying your login to your router.",
+     "Your Wi-Fi network storing the web page."
+    ],
+    "why": "Cookies are small files a site saves on your device to remember and track you."
+   },
+   {
+    "q": "Dev finds a cool logo through an image search and wants to print it on T-shirts to sell. Is that OK?",
+    "options": [
+     "No, unless the owner gives him permission to use it.",
+     "Yes, anything in search results is free to use.",
+     "Yes, as long as he changes the colors and font a little.",
+     "Yes, as long as he sells fewer than 100 shirts."
+    ],
+    "why": "Finding something online doesn't make it free. Copyright still protects it."
+   },
+   {
+    "q": "A game company's privacy policy promises your data is safe, but hackers steal its whole user list anyway. What does this show?",
+    "options": [
+     "A privacy promise can't stop every data breach.",
+     "The company broke copyright law by being hacked.",
+     "Privacy policies only protect users who pay.",
+     "Your data was never actually being stored."
+    ],
+    "why": "No system is completely secure, whatever the policy says."
+   },
+   {
+    "q": "Why might a manager hiring for a summer job look up applicants online?",
+    "options": [
+     "What people post can show how they act and affect hiring.",
+     "It's the law for every job applicant under age 18.",
+     "To find each applicant's passwords for their new work accounts.",
+     "To count how many followers each applicant has."
+    ],
+    "why": "Your digital footprint can open or close doors to jobs and colleges."
+   },
+   {
+    "q": "A college admissions officer searches your name online. Which post would help you?",
+    "options": [
+     "A video of the robot your team built for the science fair",
+     "A rant about a teacher who gave you a bad grade",
+     "A photo that clearly shows your new house number and street name",
+     "A screenshot of a friend's private message to you"
+    ],
+    "why": "Positive footprints show your skills, projects, and service."
+   },
+   {
+    "q": "When you type your card number on a checkout page, it's turned into scrambled code before it travels. What is this called?",
+    "options": [
+     "Encryption",
+     "Compression",
+     "Attribution",
+     "Tracking"
+    ],
+    "why": "Encryption turns readable data into code that unauthorized people can't read."
+   },
+   {
+    "q": "Carmen uses a chart from a science website in her slides. What should she add to give proper attribution?",
+    "options": [
+     "The creator's name and a link to where she found it.",
+     "A note saying \"not my picture\" under the chart.",
+     "Her own name, since she's the one who put it into the slides.",
+     "Nothing. Charts are facts, so no credit is needed."
+    ],
+    "why": "Attribution names the original creator and the source."
+   },
+   {
+    "q": "Which use of a copyrighted song is MOST likely to count as Fair Use?",
+    "options": [
+     "Playing 15 seconds of it in a class report on the artist",
+     "Using the whole song as music in a paid advertisement",
+     "Uploading the full song to your own channel, with credit to the artist",
+     "Selling a playlist download that includes the song"
+    ],
+    "why": "Fair Use covers limited use for teaching, news, commentary, or parody."
+   },
+   {
+    "q": "A student writes an original short story. Who gets to decide whether it's copied, shared, or sold?",
+    "options": [
+     "The student, because copyright gives creators those rights.",
+     "The school, because it was typed on a school laptop.",
+     "Anyone who reads it, as soon as it has been posted online for free.",
+     "The website it's posted on, once it's been uploaded."
+    ],
+    "why": "Copyright gives the creator exclusive rights to their original work."
+   },
+   {
+    "q": "A photographer wants people to reuse her photos for free as long as they credit her. What should she attach to them?",
+    "options": [
+     "A Creative Commons license, like CC BY",
+     "A Fair Use notice under each photo",
+     "A privacy policy that lists her rules",
+     "A cookie that tracks who saves them"
+    ],
+    "why": "Creative Commons licenses let creators choose how others may legally reuse their work."
+   },
+   {
+    "q": "Tyler posts a false rumor about a classmate on his public account. Why can this bring legal trouble when saying it privately might not?",
+    "options": [
+     "Public posts spread and last, so they can count as defamation.",
+     "Every post counts as a signed legal contract with the app's owners.",
+     "Only public posts are protected by Fair Use rules.",
+     "Private messages can never be used as evidence."
+    ],
+    "why": "Public posts are published and permanent, so they carry legal weight."
+   },
+   {
+    "q": "Which of these is PII?",
+    "options": [
+     "Your full name together with your home address",
+     "The average age of students at your school",
+     "Your favorite color, food, and your favorite movie",
+     "The number of visitors a website got today"
+    ],
+    "why": "PII is data that can identify one specific person, alone or combined."
+   },
+   {
+    "q": "A login page's address starts with https:// and shows a padlock. What does that tell you?",
+    "options": [
+     "Data between you and the site is encrypted.",
+     "The site has been checked and is free of scams.",
+     "The site can't save any cookies on your device.",
+     "The page is the official government version."
+    ],
+    "why": "HTTPS = secure connection. It doesn't prove the site itself is honest."
+   },
+   {
+    "q": "Before joining a new photo app, what will its privacy policy tell you?",
+    "options": [
+     "What data it collects and whether it shares or sells it",
+     "How many people are using the app right now",
+     "Which of the posted photos break copyright rules on the app",
+     "How to turn on encryption for each message"
+    ],
+    "why": "Read the privacy policy to know what you're giving away."
+   },
+   {
+    "q": "A video app keeps recommending clips that match opinions you already have. What's the downside?",
+    "options": [
+     "An echo chamber that hides other points of view",
+     "Your device storage filling up with saved videos",
+     "A copyright strike being added to your account",
+     "Your viewing data becoming fully encrypted"
+    ],
+    "why": "Personalization can limit what you see to what you already agree with."
+   }
+  ]
+ },
+ "3": {
+  "name": "How Computers Work",
+  "unit": 2,
+  "file": "how_computers_work",
+  "practice": [
+   {
+    "q": "You drive a car with a wheel and pedals without knowing how the engine works. Which computing idea is the same?",
+    "options": [
+     "Abstraction: complex details hidden behind simple controls",
+     "Encryption: details scrambled so that nobody else can read them",
+     "Iteration: the same steps repeated until they work",
+     "Compilation: simple controls turned into machine code"
+    ],
+    "why": "Abstraction lets you use something without knowing how it works inside."
+   },
+   {
+    "q": "You say \"set a timer for 10 minutes\" and your phone just does it. What is abstraction hiding from you?",
+    "options": [
+     "The code, signals, and circuits that make it happen",
+     "The timer's ringtone until the countdown is done",
+     "Your voice recording from the phone's real owner",
+     "How much battery the timer is going to use up"
+    ],
+    "why": "A simple command hides a huge amount of complexity underneath."
+   },
+   {
+    "q": "Which of these is application software?",
+    "options": [
+     "A design app like Canva",
+     "The Windows operating system",
+     "A printer's device driver",
+     "The RAM chips in a laptop"
+    ],
+    "why": "Application software does a job for the user. The OS and drivers are system software."
+   },
+   {
+    "q": "Which item is an output device?",
+    "options": [
+     "A projector",
+     "A webcam",
+     "A microphone",
+     "A barcode scanner"
+    ],
+    "why": "Output devices show or play results. The others send information in."
+   },
+   {
+    "q": "Scanning a QR code with your phone's camera is which stage of the information processing cycle?",
+    "options": [
+     "Input",
+     "Process",
+     "Output",
+     "Storage"
+    ],
+    "why": "The camera is bringing information into the device."
+   },
+   {
+    "q": "You add 8 + 5 on a calculator app. Which order matches Input → Process → Output?",
+    "options": [
+     "You tap 8 + 5 =, the CPU adds them, 13 shows on screen",
+     "The CPU adds them, you tap 8 + 5 =, 13 shows on screen",
+     "13 shows on screen, you tap 8 + 5 =, the CPU adds them",
+     "You tap 8 + 5 =, 13 shows on screen, the CPU adds them"
+    ],
+    "why": "You give input, the CPU processes it, then the result is output."
+   },
+   {
+    "q": "Which part of a computer actually does the calculating and decision-making?",
+    "options": [
+     "The CPU",
+     "The RAM",
+     "The hard drive",
+     "The monitor"
+    ],
+    "why": "The CPU processes. RAM only holds what the CPU is working on."
+   },
+   {
+    "q": "A game wants to play a sound through your speakers. What passes that request to the hardware?",
+    "options": [
+     "The operating system, using a device driver",
+     "The game itself, talking straight to the speaker",
+     "The web browser, which handles every sound",
+     "The user, who has to click a confirm button"
+    ],
+    "why": "The OS translates an app's requests into instructions the hardware understands."
+   },
+   {
+    "q": "Put these layers in order from the physical machine up: User, Operating System, Hardware, Application Software.",
+    "options": [
+     "Hardware → Operating System → Application Software → User",
+     "User → Application Software → Operating System → Hardware",
+     "Hardware → Application Software → Operating System → User",
+     "Operating System → Hardware → Application Software → User"
+    ],
+    "why": "Start with what you could hold (hardware) and end with the person using it."
+   },
+   {
+    "q": "What is the main job of an operating system like iOS or ChromeOS?",
+    "options": [
+     "Manage the hardware and give apps a platform to run on",
+     "Edit the user's documents, photos, and videos",
+     "Store all of the user's files out in the cloud",
+     "Make the internet connection faster for every app on the device"
+    ],
+    "why": "System software runs the machine so application software can do its jobs."
+   },
+   {
+    "q": "Your printer won't print. What should you do first?",
+    "options": [
+     "Clearly identify and describe exactly what's wrong",
+     "Update the operating system on your computer",
+     "Uninstall and reinstall the printer's driver",
+     "Restart every device connected to the network"
+    ],
+    "why": "You can't fix a problem until you've defined it. That's step 1."
+   },
+   {
+    "q": "Your Wi-Fi is slow. Kai restarts the router, moves closer, and closes 10 tabs all at once, and it gets faster. What's wrong with his approach?",
+    "options": [
+     "He can't tell which change actually fixed it.",
+     "Restarting a router always makes the Wi-Fi slower.",
+     "He should have changed even more things at once.",
+     "Closing tabs never has any effect on speed."
+    ],
+    "why": "Change one thing at a time so you can pinpoint the fix."
+   },
+   {
+    "q": "Your wireless mouse stops working. Which test best tells you whether the mouse or the computer is the problem?",
+    "options": [
+     "Try the same mouse on a different computer",
+     "Restart the computer a few times in a row",
+     "Update the operating system on the computer",
+     "Turn the screen brightness all the way up"
+    ],
+    "why": "Moving the part to another computer isolates which side has the problem."
+   },
+   {
+    "q": "Why does an IT tech write down every step they try while fixing a laptop?",
+    "options": [
+     "To track what's been tried and help the next person who hits it",
+     "Because the laptop won't restart until each step is logged",
+     "So the laptop's warranty is automatically renewed",
+     "To prove that the user caused the problem in the first place"
+    ],
+    "why": "Documenting saves time and shares the fix with others."
+   },
+   {
+    "q": "Which layer of a computing system could you actually hold in your hand?",
+    "options": [
+     "Hardware",
+     "Operating system",
+     "Application software",
+     "Device driver"
+    ],
+    "why": "Hardware is the physical circuitry and memory everything else runs on."
+   }
+  ]
+ },
+ "4": {
+  "name": "Intro to Office Software",
+  "unit": 2,
+  "file": "intro_to_office_software",
+  "practice": [
+   {
+    "q": "Jordan has been typing in a Google Doc for 20 minutes when the browser suddenly crashes. What happened to his essay?",
+    "options": [
+     "It's safe: Docs saved it to Drive as he typed.",
+     "It's gone unless he pressed Ctrl+S before the crash.",
+     "Only the first page saved, when he named the file.",
+     "It lived in the browser, so the crash erased it."
+    ],
+    "why": "Cloud files save themselves continuously."
+   },
+   {
+    "q": "Ellie needs to type a two-page thank-you letter to her job mentor. Which app should she use?",
+    "options": [
+     "Google Docs or Word, since it's a document",
+     "Google Sheets, since it has neat rows and lines",
+     "Google Slides, since she can add a picture",
+     "Google Forms, since it collects her answers"
+    ],
+    "why": "Letters, essays, and resumes are documents."
+   },
+   {
+    "q": "Your club needs to track 40 fundraiser orders and total the money. Which kind of app fits best?",
+    "options": [
+     "Google Sheets or Excel",
+     "Google Docs or Word",
+     "Google Slides or PowerPoint",
+     "Gmail or Outlook"
+    ],
+    "why": "Spreadsheets are built for numbers and data. They're the wrong tool for essays."
+   },
+   {
+    "q": "You leave a comment in a shared Doc and want Priya to get an email about it. What should you do?",
+    "options": [
+     "Type @Priya inside the comment",
+     "Highlight the comment in yellow",
+     "Write the comment in bold letters",
+     "Add Priya's name to the file title"
+    ],
+    "why": "An @mention notifies that person."
+   },
+   {
+    "q": "A teammate's comment says \"Add a source here,\" and you've added one. Now what?",
+    "options": [
+     "Click Resolve so the comment clears.",
+     "Delete the sentence it's attached to.",
+     "Reply \"ok\" and leave the comment open.",
+     "Copy the doc to get rid of all comments."
+    ],
+    "why": "Resolve clears a comment once it's taken care of."
+   },
+   {
+    "q": "What happens when you type slides.new into the browser's address bar?",
+    "options": [
+     "A brand-new Google Slides deck opens.",
+     "It searches the web for slide templates.",
+     "It opens your most recent slide deck.",
+     "It downloads PowerPoint to your computer."
+    ],
+    "why": "doc.new, sheet.new, and slides.new start a new file instantly."
+   },
+   {
+    "q": "Nico made his section titles bold and size 18 instead of using Heading 2. What will go wrong?",
+    "options": [
+     "His table of contents and screen readers won't find them.",
+     "The titles will print in a different color than shown.",
+     "Docs will remove the bold as soon as he shares it.",
+     "The file will be too big to turn in as a PDF."
+    ],
+    "why": "Only real Heading styles create document structure."
+   },
+   {
+    "q": "Why does Word on a laptop have a Save button while Google Docs doesn't?",
+    "options": [
+     "Word's file lives on the computer; a Doc lives in the cloud.",
+     "Google took the Save button out to make more room on the toolbar.",
+     "Docs files can't be saved at all, only downloaded.",
+     "Word only saves files while the laptop is offline."
+    ],
+    "why": "Where the file lives explains most of the differences."
+   },
+   {
+    "q": "Google Workspace puts Docs, Sheets, and Slides together in one package. What is that kind of package called?",
+    "options": [
+     "An office suite",
+     "An operating system",
+     "A device driver",
+     "A web browser"
+    ],
+    "why": "An office suite bundles document, spreadsheet, and presentation apps."
+   },
+   {
+    "q": "Why use the numbered-list button instead of typing \"1.\" and \"2.\" yourself?",
+    "options": [
+     "It renumbers itself when steps are added or moved.",
+     "Typed numbers won't print or turn into a PDF.",
+     "Docs deletes typed numbers when the file is shared.",
+     "Typed lists always end up in the wrong font size."
+    ],
+    "why": "Real lists line up, renumber, and work with screen readers."
+   },
+   {
+    "q": "Your teacher only needs to read and grade your doc. Which permission should you give?",
+    "options": [
+     "Viewer or Commenter",
+     "Editor",
+     "Owner",
+     "Anyone with the link can edit"
+    ],
+    "why": "Give the lowest permission that still lets them do the job."
+   },
+   {
+    "q": "You turned in your slides' Share link, but your teacher gets a page asking them to request permission. What setting did you miss?",
+    "options": [
+     "The General access setting in the Share box",
+     "The theme and font choices in the toolbar",
+     "The file name at the top of the slide deck",
+     "The cookie settings in your web browser"
+    ],
+    "why": "General access controls who can open the file from its link."
+   },
+   {
+    "q": "A slide has a full paragraph of tiny text. What's the best fix?",
+    "options": [
+     "Keep one main idea on it and move the rest to the notes",
+     "Shrink the font more so all of the text fits",
+     "Split the paragraph into two narrow columns",
+     "Add a bright background color so the small text stands out"
+    ],
+    "why": "One idea per slide. The details go in the speaker notes so you can say them."
+   },
+   {
+    "q": "You want your partner's edits to show up as proposals you can accept or reject one at a time. Which mode should they switch to?",
+    "options": [
+     "Suggesting",
+     "Editing",
+     "Viewing",
+     "Presenting"
+    ],
+    "why": "Suggesting mode proposes each change and waits for you to accept or reject it."
+   },
+   {
+    "q": "Someone in your group pasted over the whole conclusion two days ago. What can bring it back?",
+    "options": [
+     "Version history",
+     "The Undo button",
+     "Suggesting mode",
+     "The table of contents"
+    ],
+    "why": "Version history shows who changed what and can restore an earlier version."
+   },
+   {
+    "q": "How do you turn in a Google Slides project in this class?",
+    "options": [
+     "Download it as a PDF, or turn in its Share link.",
+     "Email it to your teacher's personal account.",
+     "Upload a photo of your screen showing it.",
+     "Print it and hand in the printed slides."
+    ],
+    "why": "File → Download → PDF, or Share → Copy link."
+   }
+  ]
+ },
+ "5": {
+  "name": "The Language of Computers",
+  "unit": 3,
+  "file": "language_of_computers",
+  "practice": [
+   {
+    "q": "Every photo, song, and text on your phone is stored and processed in which number system?",
+    "options": [
+     "Binary (base 2)",
+     "Decimal (base 10)",
+     "Hexadecimal (base 16)",
+     "Octal (base 8)"
+    ],
+    "why": "Binary is the foundation. Hex is only a shorter way for people to write it."
+   },
+   {
+    "q": "Inside a chip, what does a 1 in binary physically mean?",
+    "options": [
+     "A transistor switched on",
+     "A pixel lit up on screen",
+     "A file saved to the drive",
+     "A key pressed on the keyboard"
+    ],
+    "why": "Each bit is a transistor's state: on = 1, off = 0."
+   },
+   {
+    "q": "A file is 4 bytes long. How many bits is that?",
+    "options": [
+     "32",
+     "4",
+     "16",
+     "8"
+    ],
+    "why": "1 byte = 8 bits, so 4 × 8 = 32."
+   },
+   {
+    "q": "A game stores each player's level in one byte. What's the highest level it can store?",
+    "options": [
+     "255 (256 values, counting 0)",
+     "256 (one level per pattern)",
+     "128 (half of the patterns)",
+     "512 (two levels for each bit)"
+    ],
+    "why": "8 bits make 256 patterns. Counting starts at 0, so the top value is 255."
+   },
+   {
+    "q": "When you type the letter G, how does the computer store it?",
+    "options": [
+     "As a binary number from a standard like ASCII or Unicode",
+     "As a tiny picture of the letter G that gets saved in the RAM",
+     "As a hex color code the screen turns into ink",
+     "As a logic gate that stays switched on for G"
+    ],
+    "why": "Character encoding gives each character its own number."
+   },
+   {
+    "q": "The CPU grabs an instruction, works out what it means, then carries it out, over and over. What is this called?",
+    "options": [
+     "The fetch-decode-execute cycle",
+     "The input-process-output cycle",
+     "The compile-run-debug cycle",
+     "The read-write-delete cycle"
+    ],
+    "why": "Fetch (get it), decode (understand it), execute (do it)."
+   },
+   {
+    "q": "One laptop's CPU is 2.4 GHz and another's is 3.6 GHz. What does the GHz number tell you?",
+    "options": [
+     "About how many cycles it runs each second",
+     "How much data the RAM can hold at once",
+     "How many apps can be installed on it",
+     "How fast it downloads things from the internet"
+    ],
+    "why": "Clock speed = roughly how many operations per second."
+   },
+   {
+    "q": "Why would a programmer write 11111111 as FF?",
+    "options": [
+     "Hex is shorter and easier for people to read.",
+     "The CPU runs hex faster than it runs binary.",
+     "Hex takes up less space on the hard drive.",
+     "Binary can't store any number above 100."
+    ],
+    "why": "Hex is for humans. The computer still stores the same binary."
+   },
+   {
+    "q": "A photo is showing on your screen. How is it made out of binary?",
+    "options": [
+     "It's a grid of pixels, each with a binary color code.",
+     "It's stored as text describing what's in the photo.",
+     "Each color is a logic gate that stays switched on.",
+     "It's one long sound wave that the screen turns into light."
+    ],
+    "why": "Every picture on a screen is pixels with binary color values."
+   },
+   {
+    "q": "What tiny part acts as an on/off switch and is the base of all digital logic?",
+    "options": [
+     "A transistor",
+     "A resistor",
+     "A pixel",
+     "A byte"
+    ],
+    "why": "A transistor switches. A resistor only slows electricity down."
+   },
+   {
+    "q": "A door alarm sounds only if the door is open AND the system is armed. Which logic gate matches?",
+    "options": [
+     "AND",
+     "OR",
+     "NOT",
+     "XOR"
+    ],
+    "why": "AND outputs 1 only when both inputs are 1."
+   },
+   {
+    "q": "A phone screen wakes up if you tap it OR press the power button. Which logic gate is that?",
+    "options": [
+     "OR",
+     "AND",
+     "NOT",
+     "NAND"
+    ],
+    "why": "OR outputs 1 when at least one input is 1."
+   },
+   {
+    "q": "A gate turns an input of 1 into 0 and an input of 0 into 1. Which gate is it?",
+    "options": [
+     "NOT",
+     "AND",
+     "OR",
+     "NAND"
+    ],
+    "why": "NOT (the inverter) flips its single input."
+   },
+   {
+    "q": "You have a game and 12 tabs open. Where is the data they're using right now held for the fastest access?",
+    "options": [
+     "RAM",
+     "The hard drive",
+     "The CPU's clock",
+     "The monitor's pixels"
+    ],
+    "why": "RAM holds data that's actively in use. The hard drive is slower, long-term storage."
+   },
+   {
+    "q": "How does code written in Python end up running on the CPU?",
+    "options": [
+     "An interpreter turns it into machine code the CPU can run.",
+     "The CPU reads Python's English words directly as written.",
+     "The monitor turns it into pixels first, then the CPU reads them.",
+     "Hexadecimal turns it into colors that the CPU can read."
+    ],
+    "why": "A compiler or interpreter translates human-readable code into binary machine code."
+   }
+  ]
+ },
+ "6": {
+  "name": "Storing Data",
+  "unit": 3,
+  "file": "storing_data",
+  "practice": [
+   {
+    "q": "An old thermometer has a liquid line; a new one shows \"72°.\" What's the difference?",
+    "options": [
+     "The liquid is analog (continuous); the display is digital (steps).",
+     "The liquid is digital (exact); the display is analog (a guess).",
+     "Both are analog, because both measure the same temperature.",
+     "Both are digital, because both of them show you a number you can read."
+    ],
+    "why": "Analog is continuous and infinitely variable; digital comes in discrete steps."
+   },
+   {
+    "q": "An image format stores each pixel's brightness in one byte. How many brightness levels is that?",
+    "options": [
+     "256",
+     "8",
+     "128",
+     "255"
+    ],
+    "why": "One byte holds 256 values (0 through 255)."
+   },
+   {
+    "q": "How does a computer store the 😀 emoji in a text message?",
+    "options": [
+     "As a binary number assigned to it by Unicode",
+     "As a tiny photo saved along with each message",
+     "As a hex color code for the yellow face",
+     "As the pixels your keyboard drew on screen"
+    ],
+    "why": "Every character, including emoji, maps to a number in a standard like Unicode."
+   },
+   {
+    "q": "How is a selfie stored on your phone?",
+    "options": [
+     "As a grid of pixels, each with a binary color value",
+     "As a written description of each face in the shot",
+     "As one sound wave that the screen turns into light",
+     "As a set of logic gates that stay switched on"
+    ],
+    "why": "Digital images are grids of pixels with color values."
+   },
+   {
+    "q": "You zip a folder of code files and unzip it later. What do you get back?",
+    "options": [
+     "Every file exactly as it was, byte for byte",
+     "Smaller files with a few unneeded lines removed",
+     "Files that look the same but lost some detail",
+     "Only the files that changed since the last zip"
+    ],
+    "why": "Zip is lossless: the original is rebuilt perfectly."
+   },
+   {
+    "q": "Which file is the best fit for lossy compression?",
+    "options": [
+     "A playlist of songs for your phone",
+     "A spreadsheet of grades for a class",
+     "The source code for a class project",
+     "A contract you need to sign and send"
+    ],
+    "why": "Tiny quality losses are fine for music. Text, code, and data must stay exact."
+   },
+   {
+    "q": "A new employee wonders what the column \"cust_stat\" means and which values it allows. Where should they look?",
+    "options": [
+     "The data dictionary",
+     "The file's metadata",
+     "The privacy policy",
+     "The version history"
+    ],
+    "why": "A data dictionary explains each field's meaning, format, and valid values."
+   },
+   {
+    "q": "Why does it matter where a school stores student records?",
+    "options": [
+     "It affects security, cost, speed, and who controls them.",
+     "It decides how many students can enroll at the school each year.",
+     "It changes how grades are calculated each term.",
+     "It controls what color the records show up in."
+    ],
+    "why": "Storage choices trade off access, security, cost, and speed."
+   },
+   {
+    "q": "You delete a photo and empty the trash. What's true right after?",
+    "options": [
+     "The bits are still there until something overwrites them.",
+     "The photo is erased instantly, bit by bit, forever.",
+     "The photo is moved into RAM until you restart.",
+     "The photo is quietly uploaded to the cloud as a backup copy."
+    ],
+    "why": "Deleting removes the pointer and marks the space free; the data stays for now."
+   },
+   {
+    "q": "A school app works for 50 users and keeps working fine when 5,000 sign up. What quality is that?",
+    "options": [
+     "Scalability",
+     "Fidelity",
+     "Compression",
+     "Metadata"
+    ],
+    "why": "Scalable systems handle growth without failing or a full redesign."
+   },
+   {
+    "q": "Why might a bank keep customer data on its own local servers instead of a cloud service?",
+    "options": [
+     "For full control and security without a third party",
+     "Because local servers never run out of storage space",
+     "Because cloud storage can't hold numbers or dates",
+     "Because local servers are free to buy and to run"
+    ],
+    "why": "Local storage keeps sensitive data under the owner's own control."
+   },
+   {
+    "q": "A podcaster raises the sampling rate on her recordings. What happens?",
+    "options": [
+     "Better sound quality and bigger files",
+     "Better sound quality and smaller files",
+     "Faster uploads and the same file size",
+     "Worse sound quality and smaller files"
+    ],
+    "why": "More samples per second = closer to the original sound and more data."
+   },
+   {
+    "q": "A photo you post still holds the GPS location where it was taken. What is that hidden information called?",
+    "options": [
+     "Metadata",
+     "Cache",
+     "Fidelity",
+     "A data dictionary"
+    ],
+    "why": "Metadata is data about the file, stored along with it."
+   },
+   {
+    "q": "Your club wants to sort its members by grade level with one click. Which of these makes that possible?",
+    "options": [
+     "A sign-up sheet with Name, Grade, and Email columns",
+     "A voice memo describing who signed up for it",
+     "A photo of a whiteboard listing club members",
+     "A long text thread planning the club's event"
+    ],
+    "why": "Structured data sits in neat rows and columns."
+   },
+   {
+    "q": "Folders inside folders inside folders on your computer are an example of which data structure?",
+    "options": [
+     "Hierarchical (a tree)",
+     "Flat file (one list)",
+     "Key-value (label → value)",
+     "Table (rows and columns)"
+    ],
+    "why": "Hierarchical data branches like a tree."
+   }
+  ]
+ },
+ "7": {
+  "name": "Mastering Spreadsheets",
+  "unit": 3,
+  "file": "mastering_spreadsheets",
+  "practice": [
+   {
+    "q": "A streaming service studies 3 billion viewing records from 200 million users to spot trends. What is data at that scale called?",
+    "options": [
+     "Big Data",
+     "A data dictionary",
+     "Metadata",
+     "A pivot table"
+    ],
+    "why": "Big Data is so large that software must find the patterns."
+   },
+   {
+    "q": "A school district wants to analyze 40 million attendance records. What matters most when choosing the software?",
+    "options": [
+     "It can handle that many rows without freezing.",
+     "It has the most chart colors to choose from.",
+     "It's the same app students use for essays.",
+     "It prints every single row on its own page."
+    ],
+    "why": "Tools for big datasets need the power and scalability to handle them."
+   },
+   {
+    "q": "A class votes on a field trip: 45% zoo, 30% museum, 25% park. Which chart fits best?",
+    "options": [
+     "A pie chart",
+     "A line chart",
+     "A scatter plot",
+     "A histogram"
+    ],
+    "why": "Parts of a whole → pie chart."
+   },
+   {
+    "q": "You want to show how your phone's battery dropped every hour of the school day. Which chart works best?",
+    "options": [
+     "A line chart",
+     "A pie chart",
+     "A word cloud",
+     "A data table"
+    ],
+    "why": "Change over time → line chart."
+   },
+   {
+    "q": "Kids who carry umbrellas show up wetter on average. Umbrellas don't make people wet; rainy days cause both. What describes this link?",
+    "options": [
+     "Correlation",
+     "Causation",
+     "An outlier",
+     "Aggregation"
+    ],
+    "why": "Correlation means they move together. It doesn't prove one causes the other."
+   },
+   {
+    "q": "A coach clicks \"This Season\" or \"Last Season\" and the charts on the screen update instantly. What is this tool?",
+    "options": [
+     "An interactive dashboard",
+     "A spreadsheet pivot table",
+     "A static printed chart",
+     "A data dictionary page"
+    ],
+    "why": "Dashboards let users filter and explore the data themselves."
+   },
+   {
+    "q": "A grocery chain's software scans years of receipts and finds that people who buy chips on Fridays also buy salsa. What process found that?",
+    "options": [
+     "Data mining",
+     "Data cleaning",
+     "Sensitivity testing",
+     "Encryption"
+    ],
+    "why": "Data mining searches large datasets for hidden patterns."
+   },
+   {
+    "q": "Before averaging a club survey, Rosa removes 30 duplicate responses and the blank rows. Why?",
+    "options": [
+     "Duplicates and gaps would skew the results.",
+     "Sheets can't hold more than 100 rows at once.",
+     "Blank rows make the chart colors look wrong.",
+     "It's required before a file can be shared."
+    ],
+    "why": "Data cleaning comes first so errors don't lead to wrong conclusions."
+   },
+   {
+    "q": "Most mile times in a gym class are 6 to 8 minutes, but one says 45 minutes. What is that 45?",
+    "options": [
+     "An outlier",
+     "The median",
+     "A correlation",
+     "An aggregate"
+    ],
+    "why": "An outlier is far from the rest. Check it before you average it in."
+   },
+   {
+    "q": "A survey about school lunch is only given to students in the after-school sports program. What's the problem?",
+    "options": [
+     "It doesn't represent all the students who eat lunch.",
+     "It has too many questions to be useful at all.",
+     "Students in sports can't answer survey questions honestly.",
+     "Survey answers can't be typed into a spreadsheet."
+    ],
+    "why": "Reaching only one group biases the data."
+   },
+   {
+    "q": "=AVERAGE(C2:C200) turns 199 test scores into one number. What is that called?",
+    "options": [
+     "Aggregation",
+     "Conditional formatting",
+     "Data mining",
+     "An absolute reference"
+    ],
+    "why": "Aggregate functions summarize many rows into one value."
+   },
+   {
+    "q": "You need sales totals by month AND by store from 8,000 rows, without changing the original data. What tool fits?",
+    "options": [
+     "A pivot table",
+     "Sorting the original rows",
+     "Conditional formatting",
+     "A line chart"
+    ],
+    "why": "A pivot table builds a separate summary and leaves your data alone."
+   },
+   {
+    "q": "Your formula =B2*$E$1 multiplies each price by the tax rate in E1. Why the $ signs?",
+    "options": [
+     "E1 stays locked when the formula is copied down.",
+     "They format the answer as dollars and cents.",
+     "They tell Sheets that E1 holds a money value.",
+     "They make the whole formula recalculate a lot faster."
+    ],
+    "why": "$ makes an absolute reference that doesn't shift when copied."
+   },
+   {
+    "q": "To argue that a new homework app raised grades, what should Theo show?",
+    "options": [
+     "A chart of grades before and after, with the numbers",
+     "A list of every student's name and ID number",
+     "A screenshot of the homework app's home screen",
+     "A quote from one friend who says they really like the app"
+    ],
+    "why": "A clear claim uses specific evidence and the right visual."
+   },
+   {
+    "q": "Why turn a table of 500 daily temperatures into a chart before presenting it?",
+    "options": [
+     "Patterns and outliers become easier to see.",
+     "Charts take up less space in the file.",
+     "Tables can't be shown on a projector.",
+     "Charts make the numbers more accurate."
+    ],
+    "why": "Visualizations reveal what's hard to spot in raw numbers."
+   }
+  ]
+ },
+ "8": {
+  "name": "Computational Modeling",
+  "unit": 3,
+  "file": "computational_modeling",
+  "practice": [
+   {
+    "q": "A model of a school lunch line tracks only arrival times and serving speed, not what each student orders. Why?",
+    "options": [
+     "Modeling every detail is impossible, so it keeps what matters most.",
+     "Lunch orders are private, so a computer model isn't allowed to use them.",
+     "Computers can't store text like menu items inside a model.",
+     "Simpler models always give more accurate predictions."
+    ],
+    "why": "Abstraction: keep the important variables and leave the rest out."
+   },
+   {
+    "q": "Which job is the best fit for a computational model?",
+    "options": [
+     "Predicting how flu could spread through a school over 3 weeks",
+     "Listing the names of all of the students who are absent from school today",
+     "Adding up the cafeteria's total sales from last Friday",
+     "Spell-checking the school's flu-season newsletter"
+    ],
+    "why": "Models predict how a system will behave under changing conditions."
+   },
+   {
+    "q": "Why is a city's traffic a \"complex system\" to model?",
+    "options": [
+     "Many parts interact in ways that are hard to predict.",
+     "Every car is made of thousands of smaller parts.",
+     "Traffic data is stored in a lot of spreadsheets.",
+     "Every single road in the city has a different speed limit sign on it."
+    ],
+    "why": "Complex = many interacting parts, hard to predict without a computer."
+   },
+   {
+    "q": "A theme park model adds a random-number generator for when guests arrive. Why?",
+    "options": [
+     "To copy the natural unpredictability of real arrivals",
+     "To make the simulation run a lot faster on the school's computer",
+     "To hide the guests' real names for their privacy",
+     "To make every run give the exact same result"
+    ],
+    "why": "Randomness models real-world chance."
+   },
+   {
+    "q": "Why would a school model car-line traffic before moving the pickup lane?",
+    "options": [
+     "To test what-if changes before spending real money",
+     "To prove for sure that the new lane will work before anyone tries it",
+     "Because a model is required by state law",
+     "To make the change go faster once it starts"
+    ],
+    "why": "Models let you try scenarios safely and cheaply first."
+   },
+   {
+    "q": "A hurricane model is run on last year's starting conditions and compared with where the storm really went. What is being checked?",
+    "options": [
+     "The model's validity",
+     "The model's speed",
+     "The model's file size",
+     "The model's processing power"
+    ],
+    "why": "Validity = how closely the model matches reality."
+   },
+   {
+    "q": "A model predicted 300 students at the dance, but only 80 came. What's a likely reason?",
+    "options": [
+     "It left out a key variable, like a big game that night.",
+     "The computer ran the model much too fast for it to be accurate.",
+     "Models can only predict numbers smaller than 100.",
+     "Its random numbers weren't random enough to count."
+    ],
+    "why": "Wrong predictions usually mean a missing variable, bad data, or a wrong relationship."
+   },
+   {
+    "q": "A model predicts last season's game scores perfectly but misses badly on this season's games. What's wrong?",
+    "options": [
+     "Overfitting: it memorized the past, not the pattern",
+     "Underfitting: it learned far too much from the past seasons",
+     "Validity: it matched the real games too closely",
+     "Abstraction: it kept too few of the variables"
+    ],
+    "why": "An overfit model is too narrow to predict new events."
+   },
+   {
+    "q": "\"If the cafeteria opens a second line, the wait time will drop by half.\" What is this statement?",
+    "options": [
+     "A hypothesis",
+     "A proven fact",
+     "An algorithm",
+     "An outlier"
+    ],
+    "why": "A hypothesis is a testable prediction."
+   },
+   {
+    "q": "A simulation's results don't match what researchers expected, so they adjust their assumptions and run it again. What role did the simulation play?",
+    "options": [
+     "It exposed flaws so they could refine their hypothesis.",
+     "It proved their first hypothesis was correct all along.",
+     "It replaced the need for any real-world data at all.",
+     "It made the final decision for the researchers."
+    ],
+    "why": "Comparing results to expectations is how models refine hypotheses."
+   },
+   {
+    "q": "In a plant-growth model, how do you find out whether sunlight alone affects height?",
+    "options": [
+     "Change only the sunlight and watch the height.",
+     "Change sunlight, water, and soil all at once.",
+     "Delete sunlight from the model completely.",
+     "Run the model once and trust that result."
+    ],
+    "why": "Change one variable at a time to isolate its effect."
+   },
+   {
+    "q": "Lena's model of the school's water use is a set of formulas on paper. What would turn it into a simulation?",
+    "options": [
+     "Running it over time to see how use changes in new conditions",
+     "Replacing every one of the formulas with last year's real data",
+     "Printing all of the formulas on a bigger poster for the class",
+     "Adding more decimal places to every number in the model"
+    ],
+    "why": "A simulation puts the model in motion."
+   },
+   {
+    "q": "Why not model every grain of sand in a beach-erosion simulation?",
+    "options": [
+     "More detail needs far more processing power and time.",
+     "Grains of sand can't be represented with numbers.",
+     "More detailed models are always less accurate.",
+     "Simulations aren't allowed to include small objects."
+    ],
+    "why": "Detail vs. cost is the main tradeoff in modeling."
+   },
+   {
+    "q": "In a model of a fish pond, what are the \"variables\"?",
+    "options": [
+     "Things that can change, like fish count and water temperature",
+     "The fixed steps the computer always follows in order",
+     "The final answers the model prints at the very end",
+     "The programmer's notes that explain how the model is supposed to work"
+    ],
+    "why": "Variables are the elements that can change."
+   },
+   {
+    "q": "Meteorologists use code built from math and past weather to predict where a storm will go. What is this?",
+    "options": [
+     "A computational model",
+     "A data dictionary",
+     "A pivot table",
+     "An office suite"
+    ],
+    "why": "A computational model represents a real system in math or code."
+   }
+  ]
+ },
+ "9": {
+  "name": "Problem Solving & Algorithms",
+  "unit": 4,
+  "file": "problem_solving_algorithms",
+  "practice": [
+   {
+    "q": "Before building a school-store app, Ana splits it into a menu, a cart, and a checkout, and plans each one separately. What is she doing?",
+    "options": [
+     "Decomposition",
+     "Abstraction",
+     "Iteration",
+     "Encryption"
+    ],
+    "why": "Decomposition breaks a big problem into smaller, manageable parts."
+   },
+   {
+    "q": "Which of these is an algorithm?",
+    "options": [
+     "Turn-by-turn directions from school to the park, in order",
+     "A map of the whole city with no route marked on it anywhere",
+     "A sticky note that just says \"get to the park somehow\"",
+     "A photo of the park's front gate from the parking lot"
+    ],
+    "why": "An algorithm is a precise, ordered set of steps that solves a problem."
+   },
+   {
+    "q": "A grading algorithm is tested with 0, 100, a blank, and 87.5, and gives the right letter grade every time. What does this show?",
+    "options": [
+     "Correctness: the right output for every valid input",
+     "Efficiency: it uses very little memory to run",
+     "Readability: other coders can follow its steps easily",
+     "Scalability: it handles more users without failing"
+    ],
+    "why": "A correct algorithm gives the expected output for every valid input."
+   },
+   {
+    "q": "Two apps both find a word in a dictionary. One takes 2 seconds; the other takes 0.01 seconds and less memory. What is being compared?",
+    "options": [
+     "Efficiency",
+     "Correctness",
+     "Accessibility",
+     "Abstraction"
+    ],
+    "why": "Efficiency measures resource use: mainly speed and memory."
+   },
+   {
+    "q": "One search algorithm is faster but uses a lot of memory; another is slower but simple to read. What are you weighing?",
+    "options": [
+     "Tradeoffs between speed, memory, and readability",
+     "Whether the app uses buttons or types in a command line",
+     "Which programming language has the better name",
+     "How many people have downloaded the app so far"
+    ],
+    "why": "Algorithm tradeoffs balance speed, memory, and maintainability."
+   },
+   {
+    "q": "A spell-checker instantly suggests the likeliest fix instead of comparing your word to every word ever written. It's usually right, but not always. What approach is this?",
+    "options": [
+     "A heuristic",
+     "A brute-force search",
+     "An infinite loop",
+     "A data dictionary"
+    ],
+    "why": "A heuristic is fast and good enough, not guaranteed exact."
+   },
+   {
+    "q": "For the tech showcase, each student must bring a computational artifact. Which one qualifies?",
+    "options": [
+     "A podcast episode edited on a laptop",
+     "A broken keyboard in the storage closet",
+     "A handwritten note on notebook paper",
+     "The laptop's power cord and its charger"
+    ],
+    "why": "A computational artifact is anything a person creates using a computer."
+   },
+   {
+    "q": "The same \"sort by score\" code works for a game leaderboard and a class ranking. What has the programmer found?",
+    "options": [
+     "A generalizable pattern",
+     "An infinite loop",
+     "A one-time heuristic shortcut",
+     "An overfit model"
+    ],
+    "why": "One solution that adapts to many problems is a generalizable pattern."
+   },
+   {
+    "q": "A team releases a simple homework app, gathers feedback, improves it, and releases again every two weeks. What approach is this?",
+    "options": [
+     "Iterative development",
+     "Top-down decomposition",
+     "Data mining",
+     "A heuristic approach"
+    ],
+    "why": "Iterative development builds and improves in small repeating cycles."
+   },
+   {
+    "q": "Before spending months on a new app, a team builds a rough working version to show a few students. What is it called?",
+    "options": [
+     "A prototype",
+     "A final release",
+     "A data dictionary",
+     "A test bank"
+    ],
+    "why": "A prototype tests ideas and gets feedback early and cheaply."
+   },
+   {
+    "q": "Why add captions and screen-reader labels to a class video app?",
+    "options": [
+     "So people with different abilities can use it",
+     "So the app loads faster on older phones",
+     "So the app takes up less storage space",
+     "So the code is a lot easier for teammates to read"
+    ],
+    "why": "Accessibility lets everyone perceive, understand, and use the artifact."
+   },
+   {
+    "q": "A music app builds your \"Daily Mix\" from what you've played before. What is AI doing?",
+    "options": [
+     "Finding patterns in data to make predictions",
+     "Playing songs in the exact order they were added",
+     "Encrypting your playlists so no one else can see them",
+     "Storing each of the songs as a hex color code"
+    ],
+    "why": "AI recognizes complex patterns in data to predict or adapt."
+   },
+   {
+    "q": "Testers say the Save button is hard to find, so the team moves it in the next version. How did feedback help?",
+    "options": [
+     "It helped the app solve the users' real problem.",
+     "It proved the first version was already perfect.",
+     "It made the code run faster on every single device.",
+     "It replaced the need for any more testing at all."
+    ],
+    "why": "User feedback keeps the product aimed at the real problem."
+   },
+   {
+    "q": "Why does a team follow plan → design → build → test → deploy instead of just coding?",
+    "options": [
+     "It gives them a structured way to build and ship software.",
+     "It guarantees the app will never have a single bug in it.",
+     "It means the team will never need any user feedback.",
+     "It's the only way a computer is able to run the code."
+    ],
+    "why": "A development process (the SDLC) keeps a team organized from plan to release."
+   },
+   {
+    "q": "Four students split up a game project. Why should each take a set role and log every change they make?",
+    "options": [
+     "To coordinate the work so the product meets its goals",
+     "So that only one person ever has to write any code",
+     "So the project is allowed to skip testing at the end",
+     "So the files take up less space in the shared cloud"
+    ],
+    "why": "Roles and change tracking keep a team's work coordinated."
+   },
+   {
+    "q": "In decomposition, what is a \"procedure\"?",
+    "options": [
+     "A named block of reusable steps",
+     "A group of related modules in one file",
+     "A variable that holds a list",
+     "A loop that never stops"
+    ],
+    "why": "Procedure = reusable steps. Module = related procedures. Object = data plus actions."
+   }
+  ]
+ },
+ "10": {
+  "name": "Control Structures & Events",
+  "unit": 4,
+  "file": "control_structures_events",
+  "practice": [
+   {
+    "q": "Instead of making score1, score2, … score25, a programmer stores all 25 scores under one name. What makes that possible?",
+    "options": [
+     "A list (array)",
+     "A for loop",
+     "An event handler",
+     "A nested IF"
+    ],
+    "why": "A list holds many related items under one variable."
+   },
+   {
+    "q": "A team keeps a slightly slower but clear version of a function instead of a faster, confusing one. Why?",
+    "options": [
+     "Clear code is easier for the team to read and maintain.",
+     "Slower code always uses less memory on the school's server.",
+     "Confusing code can't be saved in a shared file.",
+     "Faster code isn't allowed in a school project."
+    ],
+    "why": "Readability often matters more than a small speed gain."
+   },
+   {
+    "q": "What does a control structure do?",
+    "options": [
+     "Controls which code runs and how many times",
+     "Stores many values under one variable name",
+     "Translates code into binary machine code",
+     "Draws the buttons and menus users can see"
+    ],
+    "why": "Control structures handle decisions (if/else) and repetition (loops)."
+   },
+   {
+    "q": "A game gives a bonus life only IF the score passes 1,000. What kind of logic is that?",
+    "options": [
+     "Selection",
+     "Iteration",
+     "Sequence",
+     "Recursion"
+    ],
+    "why": "Choosing whether code runs is selection."
+   },
+   {
+    "q": "A program draws 20 stars by repeating the same \"draw a star\" block. What control structure is that?",
+    "options": [
+     "Iteration (a loop)",
+     "Selection (an IF)",
+     "Sequence (in order)",
+     "An event handler"
+    ],
+    "why": "Repeating a block of code is iteration."
+   },
+   {
+    "q": "A function has an IF inside an IF inside another IF inside another IF. What's the main risk?",
+    "options": [
+     "The logic gets hard to follow, so bugs slip in.",
+     "The computer runs out of IF statements to use.",
+     "Nested IFs only work inside of spreadsheets.",
+     "The code will always end up in an infinite loop."
+    ],
+    "why": "Deep nesting hurts readability. A lookup table can replace it."
+   },
+   {
+    "q": "In a quiz game, which piece of code waits for something to happen before it runs?",
+    "options": [
+     "A function that runs when the user taps Play",
+     "A list holding the names of every game level",
+     "A variable that stores the player's score",
+     "A loop that counts from 1 to 10 at startup"
+    ],
+    "why": "An event handler waits for an event, then runs."
+   },
+   {
+    "q": "A drawing app sits idle until you drag the mouse, then draws a line. What programming model is this?",
+    "options": [
+     "Event-driven",
+     "Fixed-sequence",
+     "Lossless",
+     "Hierarchical"
+    ],
+    "why": "Event-driven programs react to user actions instead of running in a fixed order."
+   },
+   {
+    "q": "You press the spacebar and your character jumps. In programming terms, what is the key press?",
+    "options": [
+     "An event",
+     "A loop",
+     "An index",
+     "A test case"
+    ],
+    "why": "The action the program notices is the event; the code it triggers is the handler."
+   },
+   {
+    "q": "A while loop checks count < 10, but nothing in the loop ever changes count. What happens?",
+    "options": [
+     "An infinite loop that freezes the program",
+     "A syntax error before the code even starts",
+     "It runs exactly 10 times and then stops",
+     "The loop is skipped because count is too small"
+    ],
+    "why": "If the condition never becomes false, the loop never ends."
+   },
+   {
+    "q": "A for loop goes through a list of 30 email addresses and sends each one a reminder. How many times does the loop body run?",
+    "options": [
+     "30, once per item",
+     "1, for the whole list",
+     "29, skipping the first",
+     "31, with one extra check"
+    ],
+    "why": "A for loop over a list runs once for every item."
+   },
+   {
+    "q": "A list holds [\"red\", \"blue\", \"green\", \"gold\"]. With indexes starting at 0, what is at index 2?",
+    "options": [
+     "green",
+     "blue",
+     "gold",
+     "red"
+    ],
+    "why": "Index 0 = red, 1 = blue, 2 = green."
+   },
+   {
+    "q": "A developer tests a \"calculate average\" function with normal scores, an empty list, and the word \"ten.\" What approach is this?",
+    "options": [
+     "Systematic testing",
+     "Random guessing",
+     "Data mining",
+     "Overfitting"
+    ],
+    "why": "Systematic testing covers normal, edge-case, and invalid inputs."
+   },
+   {
+    "q": "Typing -5 into an \"age\" box on purpose to see whether the form rejects it is one what?",
+    "options": [
+     "Test case",
+     "Event handler",
+     "Lookup table",
+     "Control structure"
+    ],
+    "why": "Each specific input you try on purpose is a test case."
+   },
+   {
+    "q": "A loop meant to print pages 1 through 10 prints only pages 1 through 9. What is this bug called?",
+    "options": [
+     "An off-by-one error",
+     "An infinite loop",
+     "A syntax error",
+     "A lookup error"
+    ],
+    "why": "Running one time too many or too few is an off-by-one error."
+   },
+   {
+    "q": "A spreadsheet script should email the teacher every night at 9 PM. Which trigger fits?",
+    "options": [
+     "Time-driven",
+     "On edit",
+     "On form submit",
+     "On open"
+    ],
+    "why": "Time-driven triggers run on a schedule, with nobody present."
+   },
+   {
+    "q": "What are the three parts of a for loop?",
+    "options": [
+     "Initialize, condition, increment",
+     "Input, process, output",
+     "Fetch, decode, execute, then store",
+     "Sequence, selection, iteration"
+    ],
+    "why": "Start the counter, check the condition, change the counter."
+   }
+  ]
+ },
+ "11": {
+  "name": "Culture, Equity & Bias",
+  "unit": 5,
+  "file": "culture_equity_bias",
+  "practice": [
+   {
+    "q": "A face-unlock feature works for most users but often fails for people with darker skin. What is this?",
+    "options": [
+     "Algorithmic bias",
+     "A heuristic",
+     "An off-by-one error",
+     "Data compression"
+    ],
+    "why": "Repeatable errors that are unfair to one group are algorithmic bias."
+   },
+   {
+    "q": "Which situation should a fairness review flag as algorithmic bias?",
+    "options": [
+     "A scholarship screener trained on past winners favors one school",
+     "A calculator app gives a wrong answer because of a typo in its code",
+     "A video app recommends cooking videos to a user who loves cooking",
+     "The school's printer jams more often on Mondays than on Fridays"
+    ],
+    "why": "Training on a skewed past repeats its unfairness."
+   },
+   {
+    "q": "What's the best way to reduce bias in a speech-recognition app before release?",
+    "options": [
+     "Train and test it with voices from every kind of user",
+     "Train it only on the voices of the team that built it",
+     "Release it fast and fix complaints as they come in",
+     "Make the microphone icon bigger and brighter on screen"
+    ],
+    "why": "Diverse, representative data reduces bias before it reaches users."
+   },
+   {
+    "q": "Why might a company make sure its app team includes people of different ages, cultures, and abilities?",
+    "options": [
+     "They catch blind spots a team of similar people would miss.",
+     "Diverse teams always write their code faster than other teams do.",
+     "It's the only way to get an app accepted into app stores.",
+     "So the app can be translated into every language at once."
+    ],
+    "why": "Who was in the room shapes what the team notices."
+   },
+   {
+    "q": "Students in one town have slow internet and no CS classes, while a nearby city has both. What is this gap called?",
+    "options": [
+     "An equity deficit (the digital divide)",
+     "Algorithmic bias in the school system",
+     "An accountability gap",
+     "A data breach"
+    ],
+    "why": "Unequal access to technology and CS education is the equity deficit."
+   },
+   {
+    "q": "Why should a homework app still work on older phones with limited data plans?",
+    "options": [
+     "Some users only have older devices and slow connections.",
+     "Older phones run apps faster than newer ones do.",
+     "App stores only accept apps that still run on very old phones.",
+     "Limited data plans make every app load more quickly."
+    ],
+    "why": "Designing for access to resources reaches every user."
+   },
+   {
+    "q": "Why add text-to-speech and adjustable fonts to a reading app?",
+    "options": [
+     "So people of all abilities can use it",
+     "So it uses less battery on older phones",
+     "So the app downloads a lot faster",
+     "So the code is shorter to write"
+    ],
+    "why": "Accessibility features let everyone use the software."
+   },
+   {
+    "q": "Code built to spot cats in photos is adapted to spot tumors in X-rays. What does this show?",
+    "options": [
+     "An algorithm from one field solving a problem in another",
+     "Algorithmic bias spreading from the pet photos into medicine",
+     "A data breach exposing pet photos to the hospitals",
+     "A heuristic replacing hospital doctors completely"
+    ],
+    "why": "Algorithms transfer across disciplines."
+   },
+   {
+    "q": "Which change in everyday life came from a computing innovation?",
+    "options": [
+     "Group chats replacing phone calls for making weekend plans",
+     "A faster processor making a video game load in fewer seconds",
+     "A spreadsheet adding up a club's dues automatically",
+     "A laptop battery lasting two hours longer than before"
+    ],
+    "why": "Cultural impact = a change in how people live and connect."
+   },
+   {
+    "q": "Your grandparents' first jobs and the jobs open today look very different. What part did technology play?",
+    "options": [
+     "It automated some jobs and created new tech and gig jobs.",
+     "It removed jobs without creating any new kinds of work.",
+     "It made every job require a computer science degree.",
+     "It stopped the gig economy from growing at all."
+    ],
+    "why": "Technology both removes and creates work."
+   },
+   {
+    "q": "A student club in Texas builds a project with a club in Japan. What makes that teamwork possible?",
+    "options": [
+     "Translation, shared files, and messages across time zones",
+     "They make everyone on the team speak the very same language",
+     "They remove the need for any meetings or any deadlines",
+     "They keep each country's work completely separate"
+    ],
+    "why": "Collaboration tools connect people across cultures."
+   },
+   {
+    "q": "A team designing a new social app plans ahead for addictive scrolling and fake news. Why?",
+    "options": [
+     "To spot likely harms early and design ways to reduce them",
+     "Because apps with fake news load more slowly on phones",
+     "To make the app more addictive so people use it more often",
+     "Because the law bans every social app without a news feed"
+    ],
+    "why": "Responsible design predicts harms and builds in protections."
+   },
+   {
+    "q": "A test shows a hiring tool is 92% accurate overall. Why should the team still check results group by group?",
+    "options": [
+     "A good average can hide a group the tool fails.",
+     "Averages are always lower than the real accuracy.",
+     "Checking by group makes the tool run faster.",
+     "92% already means the tool is perfectly fair."
+    ],
+    "why": "Disaggregated results reveal the hidden average."
+   },
+   {
+    "q": "A loan tool uses zip code to guess who will repay, and denies more people from certain neighborhoods. Where did the bias enter?",
+    "options": [
+     "The chosen proxy: zip code stood in for something else.",
+     "The hardware: the server was too slow to be fair.",
+     "The interface: the buttons were too hard to find on a phone.",
+     "The encryption: the data was scrambled the wrong way."
+    ],
+    "why": "A proxy can carry unfairness the designers never intended."
+   },
+   {
+    "q": "Two regions had the same income in 1995, but only one built fast internet everywhere. What most likely happened?",
+    "options": [
+     "The connected one pulled ahead in jobs and education.",
+     "Both of them grew at exactly the same rate anyway.",
+     "The unconnected one pulled ahead by staying offline.",
+     "Internet access made no difference to either one."
+    ],
+    "why": "The digital divide widens economic and educational gaps."
+   },
+   {
+    "q": "To predict how smart glasses might change daily life in five years, what should you study?",
+    "options": [
+     "Where the technology is heading now and how people use it",
+     "Only the price of the very first pair of smart glasses ever sold",
+     "The number of buttons on this year's smart glasses",
+     "Whether the glasses come in more than one frame color"
+    ],
+    "why": "Forecasting impact means studying the current direction."
+   }
+  ]
+ },
+ "12": {
+  "name": "Ethics & Societal Impact",
+  "unit": 5,
+  "file": "ethics_societal_impact",
+  "practice": [
+   {
+    "q": "A free AI photo app asks for your camera roll, contacts, and location. Why is that a privacy concern?",
+    "options": [
+     "They need huge amounts of data, often personal details.",
+     "They can only run while the phone is in airplane mode.",
+     "They delete all of your data as soon as you close them.",
+     "They're much too slow to collect any information at all."
+    ],
+    "why": "AI runs on data, often more than users realize they're sharing."
+   },
+   {
+    "q": "A warehouse adds robots that sort packages. What's the most likely effect on jobs?",
+    "options": [
+     "Some sorting jobs disappear while new tech jobs appear.",
+     "Every warehouse job disappears and none are created.",
+     "Nothing changes, because robots can't sort packages.",
+     "Workers all earn more money without learning any new skills."
+    ],
+    "why": "Automation shifts work and the skills it needs."
+   },
+   {
+    "q": "An AI that recommends students for advanced classes was trained mostly on one school's data and now overlooks students from other schools. What is this?",
+    "options": [
+     "Algorithmic bias from unrepresentative training data",
+     "A neural network working exactly the way it should",
+     "A deepfake that was accidentally created by the training process",
+     "A Turing Test that the AI has managed to pass"
+    ],
+    "why": "Skewed training data produces skewed results."
+   },
+   {
+    "q": "In a tic-tac-toe AI, what is the exact arrangement of X's and O's at one moment called?",
+    "options": [
+     "The state",
+     "The heuristic",
+     "The training data",
+     "The Turing Test"
+    ],
+    "why": "State = the current snapshot of the problem."
+   },
+   {
+    "q": "How does a video app decide what to suggest to you next?",
+    "options": [
+     "It compares your history with millions of other users'.",
+     "It plays the videos in the order they were uploaded.",
+     "It picks random videos so that everyone sees the same ones.",
+     "It shows only videos your friends uploaded today."
+    ],
+    "why": "Recommendation engines match your patterns to others'."
+   },
+   {
+    "q": "You ask a smart speaker, \"Will it rain tomorrow?\" and it answers in a full sentence. What makes that possible?",
+    "options": [
+     "Natural Language Processing (NLP)",
+     "Computer vision and image analysis",
+     "A minimax decision search",
+     "Lossless audio compression"
+    ],
+    "why": "NLP understands and generates human language."
+   },
+   {
+    "q": "How does a delivery robot avoid a dog that runs in front of it?",
+    "options": [
+     "Computer vision analyzes its camera input to spot the dog.",
+     "NLP listens for the dog barking and then tells the robot to stop.",
+     "A decision tree maps where every dog in the city lives.",
+     "Training data tells it exactly where dogs always walk."
+    ],
+    "why": "Computer vision identifies objects from camera and sensor input."
+   },
+   {
+    "q": "What is a neural network?",
+    "options": [
+     "Layers of connected nodes, inspired by the brain, that find patterns",
+     "A group of computers that are wired together inside one school building",
+     "A list of rules that a programmer writes out one at a time",
+     "A social network that was built only for AI researchers to use"
+    ],
+    "why": "Neural networks learn patterns through layers of connected nodes."
+   },
+   {
+    "q": "A chess AI maps out each possible move and each reply the opponent could make. What structure is that?",
+    "options": [
+     "A decision tree",
+     "A neural network",
+     "A pivot table",
+     "A linked list"
+    ],
+    "why": "A decision tree branches out moves and counter-moves."
+   },
+   {
+    "q": "Why doesn't a chess AI check every possible future game before it moves?",
+    "options": [
+     "There are far too many possibilities to check in time.",
+     "Chess rules don't allow computers to look ahead.",
+     "It already knows every possible move from its training data.",
+     "Checking every move would break the game's rules."
+    ],
+    "why": "So it uses heuristics: good-enough shortcuts."
+   },
+   {
+    "q": "A game AI assumes you'll always make your best move, then picks the move that leaves it safest. What algorithm is this?",
+    "options": [
+     "Minimax",
+     "Heuristic search",
+     "Natural language processing",
+     "Data mining"
+    ],
+    "why": "Minimax limits the worst-case loss against a perfect opponent."
+   },
+   {
+    "q": "Why are deepfake videos an ethical problem?",
+    "options": [
+     "Realistic fakes can spread lies, scams, and defamation.",
+     "They take up too much storage space on video sites.",
+     "They can only be made by big Hollywood studios with huge budgets.",
+     "They make the real videos load more slowly online."
+    ],
+    "why": "Convincing fakes can be used for misinformation and fraud."
+   },
+   {
+    "q": "A judge texts with two hidden partners and can't tell which one is a computer. What test is this?",
+    "options": [
+     "The Turing Test",
+     "A test case",
+     "A CAPTCHA puzzle",
+     "A minimax test"
+    ],
+    "why": "The Turing Test checks whether a machine's conversation passes as human."
+   },
+   {
+    "q": "A spam filter that learns from thousands of labeled emails, instead of following rules a programmer typed, is an example of what?",
+    "options": [
+     "Machine learning",
+     "Traditional programming",
+     "Lossless compression",
+     "A time-driven trigger"
+    ],
+    "why": "Machine learning learns the rules from data."
+   },
+   {
+    "q": "Before an AI can tell ripe strawberries from unripe ones, what does it need?",
+    "options": [
+     "Training data: lots of labeled strawberry photos",
+     "A faster processor so it can guess more quickly",
+     "A neural network with no data to learn from",
+     "A minimax search through every strawberry field"
+    ],
+    "why": "Training data is what a model learns its patterns from."
+   }
+  ]
+ },
+ "13": {
+  "name": "AI & Cross-Disciplinary Tech",
+  "unit": 5,
+  "file": "ai_cross_disciplinary",
+  "practice": [
+   {
+    "q": "A delivery drone drops a package through a skylight, and the maker, the store, and the pilot each blame the others. What is this?",
+    "options": [
+     "An accountability gap",
+     "An AI hallucination",
+     "Algorithmic bias",
+     "Transferability"
+    ],
+    "why": "An accountability gap = something went wrong and no one is clearly responsible."
+   },
+   {
+    "q": "What's the best way to prevent that kind of blame game?",
+    "options": [
+     "Agree on who answers for problems before the drones fly.",
+     "Let the drone decide who was responsible afterward.",
+     "Stop using drones for every kind of delivery forever.",
+     "Wait to see which company hires the best lawyer."
+    ],
+    "why": "Assign responsibility up front, before deployment."
+   },
+   {
+    "q": "A chatbot gives you a history date in a very confident tone. Should you trust it?",
+    "options": [
+     "Not without checking; AI can make things up.",
+     "Yes, confident answers come from verified sources.",
+     "Yes, chatbots can't give answers they don't know.",
+     "No, chatbots are always wrong about history facts."
+    ],
+    "why": "Confidence isn't proof. Check important answers."
+   },
+   {
+    "q": "An AI writes a workout plan that sounds perfect. What's the honest limit?",
+    "options": [
+     "It copied patterns but has never trained or tested it.",
+     "It can't write any plan longer than one page of text.",
+     "It only knows workouts that were invented after 2020.",
+     "It needs a coach's password before it's able to write."
+    ],
+    "why": "AI repeats patterns; it hasn't experienced or tested anything."
+   },
+   {
+    "q": "A coder moves from a music app to a hospital to a farm. Which three algorithm patterns will she keep running into?",
+    "options": [
+     "Classification, sorting, and matching",
+     "Fetching, decoding, and executing",
+     "Encrypting, compressing, and storing",
+     "Inputting, printing, and deleting"
+    ],
+    "why": "These three patterns transfer across fields."
+   },
+   {
+    "q": "A photo app sorts your pictures into \"pets,\" \"food,\" and \"people.\" What kind of algorithm is that?",
+    "options": [
+     "Classification",
+     "Matching",
+     "Sorting by date",
+     "Minimax"
+    ],
+    "why": "Classification puts items into categories by their features."
+   },
+   {
+    "q": "A medical scan tool flags X-rays that might show a broken bone. What should happen next?",
+    "options": [
+     "A doctor reviews the flagged scans and decides.",
+     "The tool sends the patient straight to surgery.",
+     "The flagged scans are deleted to save space.",
+     "The patient reads the flag and treats it at home."
+    ],
+    "why": "In high-stakes fields, the algorithm flags and a human decides."
+   },
+   {
+    "q": "A student's report cites a news article that a chatbot invented. What is that called?",
+    "options": [
+     "An AI hallucination",
+     "A deepfake",
+     "An equity deficit",
+     "A data breach"
+    ],
+    "why": "A hallucination is a confident answer the AI made up."
+   },
+   {
+    "q": "Which statement about AI and jobs is the most honest?",
+    "options": [
+     "Some jobs are lost, many change, and some new ones appear.",
+     "AI will soon replace every single job that people do today.",
+     "AI has no effect on jobs at all, only on school homework.",
+     "AI creates more jobs than it changes, with no job losses."
+    ],
+    "why": "The honest picture is mixed: lost, changed, and new jobs."
+   },
+   {
+    "q": "A tutoring program pairs students with tutors whose subjects and schedules fit. What type of algorithm is this?",
+    "options": [
+     "Matching",
+     "Sorting",
+     "Classification",
+     "Iteration"
+    ],
+    "why": "Matching asks which pairs fit best."
+   },
+   {
+    "q": "A music app always sorts new releases by \"most streamed.\" What's a side effect?",
+    "options": [
+     "New artists rarely get seen, since big hits stay on top.",
+     "Songs actually play faster when they're sorted that way.",
+     "Every song gets exactly the same number of plays.",
+     "The app can't show any songs from before 2020."
+    ],
+    "why": "Whatever you sort by wins."
+   },
+   {
+    "q": "The same sorting code runs a snack-shop menu and an ER patient list. What changes the most?",
+    "options": [
+     "The stakes: how much it matters when it's wrong",
+     "The code: the ER needs a different coding language",
+     "The speed: the snack shop's list sorts much slower",
+     "The data type: an ER list can't use any numbers"
+    ],
+    "why": "Same steps, much higher stakes."
+   },
+   {
+    "q": "Why can the same matching algorithm pair kidney donors with patients and tutors with students?",
+    "options": [
+     "The steps don't care what the data means.",
+     "Kidneys and tutors share the same database.",
+     "Matching algorithms only ever work in medicine.",
+     "The algorithm is rewritten from scratch each time."
+    ],
+    "why": "Transferability: one solution, many fields."
+   },
+   {
+    "q": "Marco's history essay includes a made-up quote that a chatbot gave him. Who has to answer for it?",
+    "options": [
+     "Marco, because he turned it in.",
+     "The chatbot company, since it wrote it.",
+     "His teacher, for allowing AI tools.",
+     "No one, because the AI wrote that part."
+    ],
+    "why": "You're responsible for whatever you turn in."
+   },
+   {
+    "q": "The best AI tutoring app costs $20 a month and needs fast internet. Which impact is this?",
+    "options": [
+     "Unequal access, widening the digital divide",
+     "An accountability gap between the companies",
+     "A hallucination built into the app's answers",
+     "Concentration of power in the hands of students"
+    ],
+    "why": "Cost and internet needs leave some users out."
+   },
+   {
+    "q": "Why does it matter that only a few huge companies can afford to build the biggest AI systems?",
+    "options": [
+     "Those few groups get to set the rules for everyone.",
+     "It makes AI answers more accurate for every user.",
+     "It means AI will soon be free for everyone to use.",
+     "It guarantees the AI will never be biased at all."
+    ],
+    "why": "Concentration of power: whoever builds it decides how it works."
+   }
+  ]
+ },
+ "14": {
+  "name": "Advanced Data Structures",
+  "unit": 6,
+  "file": "advanced_data_structures",
+  "practice": [
+   {
+    "q": "A rule-based filter blocks emails containing \"FREE MONEY.\" An AI filter learned from millions of labeled emails. What's the key difference?",
+    "options": [
+     "The AI learned patterns from examples, not fixed rules.",
+     "The rule-based filter learned from more examples than the AI.",
+     "The AI filter can only block emails with the word FREE.",
+     "The rule-based filter rewrites its own rules every night."
+    ],
+    "why": "AI learns from data; traditional programs follow rules people wrote."
+   },
+   {
+    "q": "A function counts down from 10 by calling itself with 9, then 8, and so on. What technique is this?",
+    "options": [
+     "Recursion",
+     "Encapsulation",
+     "Binary search",
+     "A lookup table"
+    ],
+    "why": "Recursion = a function calling itself on a smaller version of the problem."
+   },
+   {
+    "q": "To find \"Martinez\" in a sorted class list, you check the middle name, toss out half, and repeat. What algorithm is this?",
+    "options": [
+     "Binary search",
+     "Linear search",
+     "Bubble sort",
+     "Hashing"
+    ],
+    "why": "Binary search halves a sorted list each step."
+   },
+   {
+    "q": "A weather widget on the school site pulls live forecasts from a weather service using that service's request rules. What is that connection?",
+    "options": [
+     "An API",
+     "A linked list",
+     "A data dictionary",
+     "A heuristic"
+    ],
+    "why": "An API defines how two programs talk and share data."
+   },
+   {
+    "q": "Instead of writing their own calendar code, a team imports a well-tested calendar library. What concept is this?",
+    "options": [
+     "Code reuse through a library",
+     "Decomposition into modules",
+     "Recursion on each date",
+     "Encryption of the dates"
+    ],
+    "why": "Libraries let you reuse tested code instead of rebuilding it."
+   },
+   {
+    "q": "What must a search algorithm do to be correct?",
+    "options": [
+     "Find the right result for every valid input",
+     "Run in under one second on any computer",
+     "Use less memory than every other algorithm",
+     "Be written in fewer than 20 lines of code"
+    ],
+    "why": "Correct = the expected output for every valid input."
+   },
+   {
+    "q": "A data structure bundles a pet's name and age with methods like feed() and play(). What is it?",
+    "options": [
+     "An object",
+     "An array",
+     "A linked list",
+     "A dictionary"
+    ],
+    "why": "Objects bundle properties with the methods that act on them."
+   },
+   {
+    "q": "A school app looks up a student by ID number instantly, without checking every student. Which structure makes that possible?",
+    "options": [
+     "A dictionary (key-value pairs)",
+     "A plain list checked in order",
+     "A linked list read node by node",
+     "A loop that compares each name"
+    ],
+    "why": "A dictionary jumps straight to an item by its key."
+   },
+   {
+    "q": "Before coding a video-streaming site, the team splits it into accounts, playback, and search modules. What is this step?",
+    "options": [
+     "Decomposition",
+     "Recursion",
+     "Encapsulation",
+     "Binary search"
+    ],
+    "why": "Decomposition breaks a large system into smaller modules."
+   },
+   {
+    "q": "Two programs both sort 10,000 names correctly. What does comparing their efficiency measure?",
+    "options": [
+     "Which one uses less time and memory",
+     "Which one has more comments in its code",
+     "Which one sorts the names more correctly",
+     "Which one uses a newer coding language"
+    ],
+    "why": "Efficiency = speed and memory use."
+   },
+   {
+    "q": "A function that finds the highest score also works for finding the tallest player and the oldest building. What does this show?",
+    "options": [
+     "A generalizable pattern",
+     "A security vulnerability",
+     "An overfit model",
+     "Algorithmic bias"
+    ],
+    "why": "One solution that fits many similar problems."
+   },
+   {
+    "q": "A game tracks 200 enemies. Why store them in one list instead of 200 separate variables?",
+    "options": [
+     "One loop can update every enemy in the list.",
+     "Lists always run faster than any variable could.",
+     "Games can only save data that's inside a list.",
+     "200 variables would use far less memory instead."
+    ],
+    "why": "A list lets one loop process every item."
+   },
+   {
+    "q": "A function works perfectly, but it's one 300-character line with names like x1, q, and zz. What is it missing?",
+    "options": [
+     "Readability",
+     "Correctness",
+     "Recursion",
+     "Efficiency"
+    ],
+    "why": "Correct code that no one can follow lacks readability."
+   },
+   {
+    "q": "A lookup structure finds items instantly but uses three times the memory of a slower one. What does this show?",
+    "options": [
+     "Speed gained at a cost in memory: a tradeoff",
+     "A bug that makes the whole program unsafe",
+     "A structure that is always the best choice",
+     "A mistake in how the memory was measured"
+    ],
+    "why": "Speed vs. memory is a classic data-structure tradeoff."
+   },
+   {
+    "q": "You need to insert items into the middle of a long list all the time. Why might a linked list fit better than an array?",
+    "options": [
+     "It inserts without shifting every item after it.",
+     "It finds item #500 instantly by its index number.",
+     "It always uses less memory than an array does.",
+     "It keeps every item sorted automatically for you."
+    ],
+    "why": "Linked lists insert easily; arrays access by index quickly."
+   }
+  ]
+ },
+ "15": {
+  "name": "Modularity & Procedures",
+  "unit": 6,
+  "file": "modularity_procedures",
+  "practice": [
+   {
+    "q": "A fitness app pulls your step count from your watch company's servers using a defined set of request rules. What is that connection?",
+    "options": [
+     "An API",
+     "A library",
+     "A parameter",
+     "A global variable"
+    ],
+    "why": "An API lets different applications communicate and share data."
+   },
+   {
+    "q": "After Leo changes how dates are stored in one module, the report screen starts crashing. What does this show?",
+    "options": [
+     "An unintended implication of changing connected code",
+     "A vulnerability that an attacker hid inside the code",
+     "A return value that was too large to display on screen",
+     "Version control deleting the report screen's code"
+    ],
+    "why": "One change can break another part that depended on the old behavior."
+   },
+   {
+    "q": "Before her new feature merges, a teammate reads Ana's code looking for bugs and style problems. What is this?",
+    "options": [
+     "A code review",
+     "A test case",
+     "A license check",
+     "A recursion step"
+    ],
+    "why": "Code review catches problems before code ships."
+   },
+   {
+    "q": "One student builds a quiz app's scoring module while another builds its screens, and they combine them later. What does modularity allow?",
+    "options": [
+     "Teammates can build separate parts at the same time.",
+     "Each teammate can skip testing their own part.",
+     "The app no longer needs any documentation at all.",
+     "Both students must edit the very same lines at once."
+    ],
+    "why": "Separate components let a team work in parallel."
+   },
+   {
+    "q": "A project has comments in the code and a README explaining why the team chose its database. What is this?",
+    "options": [
+     "Documentation",
+     "Encapsulation",
+     "Version control",
+     "A code review"
+    ],
+    "why": "Documentation explains how the code works and why."
+   },
+   {
+    "q": "A BankAccount object keeps its balance private and only lets other code change it through deposit() and withdraw(). What principle is this?",
+    "options": [
+     "Encapsulation",
+     "Recursion",
+     "A global variable",
+     "Iteration"
+    ],
+    "why": "Encapsulation hides inner data behind specific methods."
+   },
+   {
+    "q": "Maya's app needs to make PDFs, so she imports a popular, well-tested PDF package instead of coding it herself. Why?",
+    "options": [
+     "To reuse tested code instead of reinventing it",
+     "Because writing brand-new code is against the law",
+     "To make the app's file size as large as possible",
+     "So the code never has to be tested ever again"
+    ],
+    "why": "Libraries save time with code that's already tested."
+   },
+   {
+    "q": "Before putting a free code library into an app you'll sell, why check its license?",
+    "options": [
+     "It sets what you're legally allowed to do with it.",
+     "It tells you how fast the library's code will run.",
+     "It lists every bug the library has ever had in it.",
+     "It proves the code has no security problems at all."
+    ],
+    "why": "Licenses define how code can be changed, shared, or sold."
+   },
+   {
+    "q": "A school app has separate, swappable pieces for login, grades, and messages, each maintained on its own. What principle is this?",
+    "options": [
+     "Modularity",
+     "Recursion",
+     "Overfitting",
+     "A heuristic"
+    ],
+    "why": "Modularity = separate modules that each handle one job."
+   },
+   {
+    "q": "In the function area(width, height), what are width and height?",
+    "options": [
+     "Parameters",
+     "Return values",
+     "Global variables",
+     "Libraries"
+    ],
+    "why": "Parameters are the inputs a procedure needs."
+   },
+   {
+    "q": "A block named printReceipt() is written once and called from six places in a store app. What is it?",
+    "options": [
+     "A procedure (function)",
+     "A parameter list",
+     "A library license",
+     "A global variable"
+    ],
+    "why": "A procedure is a named, reusable block of code."
+   },
+   {
+    "q": "A function figures out a tip and hands the number back to the code that called it. What is that number?",
+    "options": [
+     "A return value",
+     "A parameter",
+     "An argument list",
+     "A global variable"
+    ],
+    "why": "The return value is what a function sends back."
+   },
+   {
+    "q": "A function totals the files in folders inside folders by calling itself on each smaller folder. What technique is this?",
+    "options": [
+     "Recursion",
+     "Encapsulation",
+     "A lookup table",
+     "A time-driven trigger"
+    ],
+    "why": "Recursion solves smaller versions of the same problem."
+   },
+   {
+    "q": "A bug in a login page lets someone get in without a password. What is this flaw called?",
+    "options": [
+     "A vulnerability",
+     "A return value",
+     "An API call",
+     "Documentation"
+    ],
+    "why": "A vulnerability is a weakness an attacker can exploit."
+   },
+   {
+    "q": "Five developers edit the same project and can see exactly who changed what, without overwriting each other. What makes this possible?",
+    "options": [
+     "Version control, like Git",
+     "A custom menu in Sheets",
+     "A shared clipboard app",
+     "A time-driven trigger"
+    ],
+    "why": "Version control tracks every change over time."
+   },
+   {
+    "q": "Why are global variables risky in a big program?",
+    "options": [
+     "Any part of the code can change them, causing surprise bugs.",
+     "They can only hold numbers, never any text or lists.",
+     "They're deleted every single time a function runs.",
+     "They make the whole program impossible to save."
+    ],
+    "why": "Keep variables in the smallest scope that works."
+   }
+  ]
+ },
+ "16": {
+  "name": "The Software Development Lifecycle",
+  "unit": 6,
+  "file": "software_development_lifecycle",
+  "practice": [
+   {
+    "q": "Why would a developer make every button in an app reachable with the Tab key?",
+    "options": [
+     "So people who can't use a mouse can still use the app",
+     "So the app runs faster on older keyboards and laptops",
+     "So the code takes up less memory on the user's device",
+     "So the app passes its copyright and license review"
+    ],
+    "why": "Keyboard navigation removes a motor barrier."
+   },
+   {
+    "q": "A parent holding a baby can only use one hand on their phone. Which barrier type is this?",
+    "options": [
+     "Situational",
+     "Cognitive",
+     "Auditory",
+     "Visual"
+    ],
+    "why": "A situational disability is a temporary or environmental limit."
+   },
+   {
+    "q": "How has AI changed the daily work of people in law offices?",
+    "options": [
+     "It automates routine work like reviewing documents.",
+     "It has already replaced every lawyer in the country.",
+     "It has made storing legal documents online illegal.",
+     "It has had no effect at all on how law offices work."
+    ],
+    "why": "AI takes over routine analysis, which changes daily tasks."
+   },
+   {
+    "q": "Before sharing student test data with researchers, a district removes names and ID numbers. What is this?",
+    "options": [
+     "De-identification (anonymization)",
+     "Data minimization (collecting less)",
+     "Data governance rules",
+     "End-to-end encryption"
+    ],
+    "why": "De-identification removes what could identify a person."
+   },
+   {
+    "q": "A flashlight app asks for your contacts and your location. Which principle is it breaking?",
+    "options": [
+     "Data minimization",
+     "De-identification",
+     "Cross-platform design",
+     "Version control"
+    ],
+    "why": "Only collect the personal data the app actually needs."
+   },
+   {
+    "q": "How do a task board and team chat help a dev team spread across three cities?",
+    "options": [
+     "They keep communication, tasks, and code in sync.",
+     "They let each person skip the code review step.",
+     "They make the code run faster on every computer.",
+     "They replace the need for version control entirely."
+    ],
+    "why": "Collaborative tools streamline communication, tracking, and integration."
+   },
+   {
+    "q": "A note-taking app runs on Windows, Mac, and Chromebooks from one codebase. What is this called?",
+    "options": [
+     "Cross-platform development",
+     "Data governance planning",
+     "Copyleft licensing",
+     "Situational accessibility design"
+    ],
+    "why": "Cross-platform = one program, several operating systems."
+   },
+   {
+    "q": "A school has rules about who can see student records, how long they're kept, and how errors get fixed. What is this?",
+    "options": [
+     "Data governance",
+     "Data minimization",
+     "A feedback loop",
+     "Digital piracy"
+    ],
+    "why": "Data governance keeps data available, accurate, secure, and legal."
+   },
+   {
+    "q": "Jay shares a link where friends can grab a $60 game without paying the studio. What is this?",
+    "options": [
+     "Digital piracy",
+     "Fair use",
+     "Open source",
+     "De-identification"
+    ],
+    "why": "Illegal copying or use of software and media is piracy."
+   },
+   {
+    "q": "Why is digital piracy an ethically complicated issue?",
+    "options": [
+     "It hurts creators, but some regions can't afford the tools.",
+     "It's legal as long as you don't sell any of the copies you make.",
+     "It only affects big companies, never individual creators.",
+     "It always helps creators by spreading their work faster."
+    ],
+    "why": "It harms creators' income yet can be the only access some people have."
+   },
+   {
+    "q": "An app tracks how long each user watches each video. What's the developer's responsibility?",
+    "options": [
+     "Clearly disclose the tracking and keep the data secure.",
+     "Hide the tracking so users don't change their habits.",
+     "Sell the data so the app can stay free for its users.",
+     "Remove the Terms of Service so nothing is promised."
+    ],
+    "why": "Disclose what's tracked and protect it."
+   },
+   {
+    "q": "A team ships a beta, collects complaints, fixes them, and ships again. What is this cycle called?",
+    "options": [
+     "A feedback loop",
+     "A code review",
+     "A license check",
+     "Data governance"
+    ],
+    "why": "User input on each version guides the next one."
+   },
+   {
+    "q": "One app gives you a code editor, a debugger, and a terminal together. What is it?",
+    "options": [
+     "An IDE",
+     "An API",
+     "A library",
+     "A CSV file"
+    ],
+    "why": "An Integrated Development Environment bundles the tools of the trade."
+   },
+   {
+    "q": "Why do people argue about how to regulate new tech like delivery drones?",
+    "options": [
+     "Fast growth solves problems, but without rules it can cause harm.",
+     "Regulation always makes new technology cheaper to build and sell.",
+     "New technology can never cause any harm to anyone at all.",
+     "Laws can't apply to anything that flies or drives on its own."
+    ],
+    "why": "Innovation vs. regulation: speed and benefits vs. safeguards."
+   },
+   {
+    "q": "A songwriter's lyrics, a coder's app, and an artist's logo are all protected by law. What category covers all three?",
+    "options": [
+     "Intellectual property",
+     "Data governance policy",
+     "Open source code",
+     "Fair use protection"
+    ],
+    "why": "IP protects creations of the mind."
+   },
+   {
+    "q": "Why do some developers publish their code as open source instead of keeping it private?",
+    "options": [
+     "So anyone can legally use, change, and share it",
+     "So that no one else is allowed to change or share it",
+     "So the code is guaranteed to be free of any bugs",
+     "So only big companies are allowed to use the code"
+    ],
+    "why": "Open source encourages collaboration by sharing code openly."
+   },
+   {
+    "q": "A huge company patents a basic app feature and sues every small app that uses it. What criticism of strict IP laws does this show?",
+    "options": [
+     "They can create monopolies and block new ideas.",
+     "They make it far too easy for anyone to copy code.",
+     "They force every company to share all of its code.",
+     "They stop creators from earning any money at all."
+    ],
+    "why": "Strict IP can keep others from building on existing ideas."
+   },
+   {
+    "q": "How does a privacy law like GDPR change how apps are built?",
+    "options": [
+     "Apps must build in consent and security, which takes time.",
+     "Apps no longer need to have any privacy policy at all.",
+     "Apps can collect any data as long as it's encrypted.",
+     "Apps must be released as open source in every single country."
+    ],
+    "why": "Privacy rules add required features, which can slow development."
+   },
+   {
+    "q": "A team interviews teachers about what a grading app must do, before anyone writes code. Which SDLC phase is this?",
+    "options": [
+     "Requirements gathering (planning)",
+     "Testing and debugging",
+     "Deployment and release",
+     "Maintenance and bug-fix updates"
+    ],
+    "why": "Requirements come first, before design and code."
+   },
+   {
+    "q": "After a team adds dark mode, the app's print button stops working. What does this show?",
+    "options": [
+     "An unintended implication of changing code",
+     "A successful feedback loop doing its job",
+     "A license problem caused by dark mode",
+     "A situational accessibility barrier"
+    ],
+    "why": "New code can break older features that used to work."
+   },
+   {
+    "q": "Why does a QA tester type a 500-character name into a sign-up form before release?",
+    "options": [
+     "It's a test case to catch bugs before users do.",
+     "It makes the form load faster for real users.",
+     "It's required to get the app's license approved.",
+     "It fills the database with realistic sample users."
+    ],
+    "why": "Test cases check behavior and catch bugs early."
+   },
+   {
+    "q": "A data leak posts a student's address, school, and daily schedule online. What's the real-world risk?",
+    "options": [
+     "They can be targeted with manipulative ads or doxed.",
+     "Their devices run faster because data was cleared.",
+     "Their accounts get stronger passwords automatically.",
+     "Nothing, because exposed data can't be used by anyone."
+    ],
+    "why": "Exposed data can be used to manipulate or harm people."
+   },
+   {
+    "q": "What's the goal of a usability test?",
+    "options": [
+     "Make the app easy, efficient, and frustration-free",
+     "Make the code shorter and faster to compile",
+     "Make the app's license easier to understand",
+     "Make sure the app works the same on every operating system"
+    ],
+    "why": "Usability is about the user's experience."
+   },
+   {
+    "q": "A tester finds a search box that can be tricked into showing other users' private data. What is this?",
+    "options": [
+     "A security vulnerability",
+     "A feedback loop",
+     "A usability and design issue",
+     "A copyleft license"
+    ],
+    "why": "A vulnerability is a flaw attackers can exploit."
+   },
+   {
+    "q": "A library's license says you can use it any way you like, even inside a paid app. Which license family is this?",
+    "options": [
+     "Permissive",
+     "Copyleft",
+     "Proprietary",
+     "Trademark"
+    ],
+    "why": "Permissive licenses allow almost any use."
+   },
+   {
+    "q": "A license says anyone may change the code but must share their changes under the same license. Which family is it?",
+    "options": [
+     "Copyleft",
+     "Permissive",
+     "Proprietary",
+     "Trademark"
+    ],
+    "why": "Copyleft keeps changes open under the same terms."
+   }
+  ]
+ },
+ "17": {
+  "name": "How the Internet Works",
+  "unit": 7,
+  "file": "how_the_internet_works",
+  "practice": [
+   {
+    "q": "Out of billions of devices online, how does a video reach your laptop and not your neighbor's?",
+    "options": [
+     "Your laptop's unique IP address routes the data to it.",
+     "Your laptop's screen size is sent ahead to the server.",
+     "Your Wi-Fi password is attached to every video packet.",
+     "The video plays on every device, and yours picks it up."
+    ],
+    "why": "Every device has a unique IP address for routing."
+   },
+   {
+    "q": "You take your laptop from home Wi-Fi to school Wi-Fi. What changes?",
+    "options": [
+     "Its IP address changes; its MAC address stays the same.",
+     "Its MAC address changes; its IP address stays the same.",
+     "Both its IP and its MAC address change to brand-new ones.",
+     "Neither address changes, since it's still the same laptop."
+    ],
+    "why": "The network assigns the IP. The MAC is built into the hardware."
+   },
+   {
+    "q": "A family upgrades their internet so four people can stream at once without buffering. What increased?",
+    "options": [
+     "Bandwidth",
+     "Latency",
+     "Topology",
+     "Redundancy"
+    ],
+    "why": "Bandwidth = how much data the connection moves per second."
+   },
+   {
+    "q": "You text a 5 MB photo to a friend across the country. What happens to it on the way?",
+    "options": [
+     "In small packets that can take different routes, then reassemble",
+     "As one big file that travels down a single wire the whole way",
+     "As a phone call that stays connected until the photo arrives",
+     "As a copy that every router on the internet keeps for itself"
+    ],
+    "why": "Packet switching splits data up and puts it back together."
+   },
+   {
+    "q": "You type youtube.com into the browser. What turns that name into an address computers can use?",
+    "options": [
+     "DNS",
+     "A switch",
+     "A MAC address",
+     "A firewall"
+    ],
+    "why": "DNS translates domain names into IP addresses."
+   },
+   {
+    "q": "One of a game's five servers crashes, but players don't notice anything. What property is that?",
+    "options": [
+     "Fault tolerance",
+     "Latency",
+     "Bandwidth",
+     "Topology"
+    ],
+    "why": "Fault tolerance = keeps running when a part fails."
+   },
+   {
+    "q": "What does a router do?",
+    "options": [
+     "Connects networks and forwards packets toward their destination",
+     "Connects devices inside one network, like printers to laptops",
+     "Stores the website files that other computers ask it for",
+     "Translates web addresses into IP numbers for the browser"
+    ],
+    "why": "Routers connect separate networks. Switches connect devices inside one."
+   },
+   {
+    "q": "A school lab connects 30 computers and a printer in one room. Which device links them inside that local network?",
+    "options": [
+     "A switch",
+     "A router",
+     "A modem",
+     "A DNS server"
+    ],
+    "why": "A switch connects devices within one LAN."
+   },
+   {
+    "q": "In an online game, your shots register half a second late. What's the problem?",
+    "options": [
+     "High latency",
+     "Too much redundancy",
+     "A star topology",
+     "A fixed MAC address"
+    ],
+    "why": "Latency is the delay for data to travel."
+   },
+   {
+    "q": "Adding a 21st device to a 20-device mesh network takes 20 new connections. What does that say about mesh networks?",
+    "options": [
+     "They're very redundant but hard to scale up.",
+     "They're cheap to grow but break if one cable fails.",
+     "They're fast, because each device needs only one link.",
+     "They need no routers, so they can't reach the internet."
+    ],
+    "why": "Lots of redundant links = reliable, but each new device adds many links."
+   },
+   {
+    "q": "On ticket-sale day, a concert site gets 50 times its normal traffic. What can happen?",
+    "options": [
+     "It slows down or drops packets once it passes capacity.",
+     "It speeds up, because more users means more servers.",
+     "Nothing, because websites don't have any traffic limit.",
+     "The site's DNS name changes to handle all of the crowd."
+    ],
+    "why": "Heavy load past capacity slows speeds or drops packets."
+   },
+   {
+    "q": "Why does a hospital pay for a second internet line from a different company?",
+    "options": [
+     "If one line fails, the other keeps it running.",
+     "To double its latency during an emergency.",
+     "To get a second MAC address for every device.",
+     "Because one line can't reach more than one server."
+    ],
+    "why": "Redundancy keeps the network up when one part fails."
+   },
+   {
+    "q": "A diagram shows which devices connect to which in the school's network. What is that layout called?",
+    "options": [
+     "Topology",
+     "Bandwidth",
+     "Latency",
+     "Traceroute"
+    ],
+    "why": "Topology = the physical or logical layout of a network."
+   },
+   {
+    "q": "A homework site handles 10 times more students during finals with no slowdown and no redesign. What quality is that?",
+    "options": [
+     "Scalability",
+     "Latency",
+     "Topology",
+     "Fault tolerance"
+    ],
+    "why": "Scalable systems grow without slowing down or a redesign."
+   },
+   {
+    "q": "A machine at the district office stores everyone's files and sends them when a laptop asks. What is it?",
+    "options": [
+     "A server",
+     "A switch",
+     "A router",
+     "A client"
+    ],
+    "why": "A server provides files and services to client devices."
+   },
+   {
+    "q": "Every computer in the school goes offline when one router in a closet fails. What is that router?",
+    "options": [
+     "A single point of failure",
+     "A redundant backup path",
+     "A mesh topology",
+     "A fault-tolerant node"
+    ],
+    "why": "One part whose failure takes everything down."
+   }
+  ]
+ },
+ "18": {
+  "name": "Cybersecurity Threats",
+  "unit": 7,
+  "file": "cybersecurity_threats",
+  "practice": [
+   {
+    "q": "A program tries aaaa, aaab, aaac, and so on until it gets into an account. What attack is this?",
+    "options": [
+     "Brute force",
+     "Phishing",
+     "Spear phishing",
+     "Man-in-the-middle"
+    ],
+    "why": "Brute force tries every possible combination."
+   },
+   {
+    "q": "On a big release night, a game's login page stops answering because 80,000 infected home routers keep sending it requests. What attack is this?",
+    "options": [
+     "A DDoS attack",
+     "A Trojan horse",
+     "Spear phishing",
+     "A zero-day exploit"
+    ],
+    "why": "DDoS floods a server so legitimate users can't connect."
+   },
+   {
+    "q": "What does a firewall do?",
+    "options": [
+     "Inspects traffic and blocks what breaks its rules",
+     "Encrypts every file saved on the hard drive",
+     "Backs up all of the network's files and data every night",
+     "Guesses passwords to test how strong they are"
+    ],
+    "why": "A firewall monitors and controls traffic in and out of a network."
+   },
+   {
+    "q": "A substitute teacher's account can see attendance for their classes but not the gradebook settings. What principle is that?",
+    "options": [
+     "Least privilege",
+     "Fault tolerance",
+     "Data minimization",
+     "Security through obscurity"
+    ],
+    "why": "Each account gets only the access its job needs."
+   },
+   {
+    "q": "Malware spreads from laptop to laptop across a school network without anyone opening anything. What is it?",
+    "options": [
+     "A worm",
+     "A virus",
+     "A Trojan",
+     "Spyware"
+    ],
+    "why": "Worms spread by themselves. Viruses need a host file and a person."
+   },
+   {
+    "q": "A free keyboard app quietly records everything you type and sends it to a stranger. What is it?",
+    "options": [
+     "Spyware",
+     "Ransomware",
+     "A worm",
+     "A firewall"
+    ],
+    "why": "Spyware secretly collects what you do and sends it to others."
+   },
+   {
+    "q": "A city's files are locked, and a message demands Bitcoin for the unlock key. What attack is this?",
+    "options": [
+     "Ransomware",
+     "Spyware",
+     "A DDoS attack",
+     "Brute force"
+    ],
+    "why": "Ransomware encrypts files and demands payment for the key."
+   },
+   {
+    "q": "What does \"malware\" mean?",
+    "options": [
+     "Any software built to damage or exploit a system",
+     "Any software that has a bug somewhere in its code",
+     "Any app downloaded from outside an official store",
+     "Any program that uses a lot of memory to run"
+    ],
+    "why": "Malware is malicious by design."
+   },
+   {
+    "q": "On café Wi-Fi, an attacker secretly reads and changes messages between you and a website. What attack is this?",
+    "options": [
+     "Man-in-the-middle",
+     "Brute force",
+     "A DDoS attack",
+     "Credential stuffing"
+    ],
+    "why": "The attacker sits between two parties who think they're talking directly."
+   },
+   {
+    "q": "Why is password-free hotel Wi-Fi risky?",
+    "options": [
+     "Traffic often isn't encrypted, so others can intercept it.",
+     "It always installs a virus on any device that joins it.",
+     "It changes your device's MAC address permanently.",
+     "It blocks you from reaching any https websites at all."
+    ],
+    "why": "Unencrypted traffic can be captured by anyone on the network."
+   },
+   {
+    "q": "An email to the principal uses her name, her school, and a real upcoming event to ask for her login. What is this?",
+    "options": [
+     "Spear phishing",
+     "A DDoS attack",
+     "Brute force",
+     "A computer worm"
+    ],
+    "why": "Spear phishing is personalized to one target."
+   },
+   {
+    "q": "A text \"from your bank\" asks you to verify your card number through a link. What's the goal?",
+    "options": [
+     "To get your private info by posing as someone you trust",
+     "To test whether your phone can receive bank text messages",
+     "To update the bank's records after a recent system change",
+     "To slow your phone down with a flood of text messages"
+    ],
+    "why": "Phishing impersonates a trusted source to steal information."
+   },
+   {
+    "q": "Why is talking an employee into reading out their password called social engineering instead of hacking?",
+    "options": [
+     "It manipulates a person instead of breaking the technology.",
+     "It uses a social media app to break into the system.",
+     "It only works on the engineers who already know the system well.",
+     "It breaks the encryption on the company's network."
+    ],
+    "why": "Social engineering targets people, not machines."
+   },
+   {
+    "q": "A \"free photo filter\" app secretly installs malware when you run it. What kind of malware is this?",
+    "options": [
+     "A Trojan horse",
+     "A worm",
+     "A botnet",
+     "A zero-day bug"
+    ],
+    "why": "A Trojan is disguised as something useful so you install it."
+   },
+   {
+    "q": "A hacker controls 50,000 infected smart cameras and makes them attack a website together. What are those cameras?",
+    "options": [
+     "A botnet",
+     "A firewall",
+     "A mesh network",
+     "A server farm"
+    ],
+    "why": "A botnet is a network of hijacked devices controlled remotely."
+   },
+   {
+    "q": "A scammer makes a fake account that looks like your coach's and asks parents to send money. What is this?",
+    "options": [
+     "Fraud by spoofing (impersonation)",
+     "A brute-force attack on the coach's account",
+     "Ransomware",
+     "Least privilege"
+    ],
+    "why": "Faking an identity for gain is fraud/spoofing."
+   },
+   {
+    "q": "Hackers are already using a bug the app's maker doesn't know about. Why is that so dangerous?",
+    "options": [
+     "No patch exists yet, because the maker doesn't know.",
+     "The bug only affects apps that are zero days old.",
+     "Zero-day bugs can never be fixed by any update.",
+     "Firewalls are required to let that traffic through."
+    ],
+    "why": "A zero-day has no fix until the developer finds out."
+   },
+   {
+    "q": "A school web form shows other students' answers if you change one number in the address bar. What is that weakness called?",
+    "options": [
+     "A vulnerability",
+     "A firewall rule",
+     "A botnet",
+     "A backup"
+    ],
+    "why": "Vulnerabilities are the weak spots threats exploit."
+   },
+   {
+    "q": "Passwords leaked from a game site are used to log into the same people's email accounts. What attack is this?",
+    "options": [
+     "Credential stuffing",
+     "Spear phishing",
+     "A DDoS attack",
+     "A zero-day exploit"
+    ],
+    "why": "Reused passwords let one leak unlock other accounts."
+   }
+  ]
+ },
+ "19": {
+  "name": "Defending Systems",
+  "unit": 7,
+  "file": "defending_systems",
+  "practice": [
+   {
+    "q": "Why does needing your password AND a code from an app make an account safer?",
+    "options": [
+     "A thief needs two different proofs, not just one.",
+     "The code makes your password longer and harder to guess.",
+     "The app encrypts your password before you type it in.",
+     "The code blocks every other device from the network."
+    ],
+    "why": "MFA requires two or more different proofs of identity."
+   },
+   {
+    "q": "A school network blocks traffic to gaming sites and any connection that breaks its rules. What is doing that?",
+    "options": [
+     "A firewall",
+     "An encryption key",
+     "A backup server",
+     "A MAC address"
+    ],
+    "why": "A firewall monitors and controls traffic based on security rules."
+   },
+   {
+    "q": "How does encrypting a laptop's drive protect the files if the laptop is stolen?",
+    "options": [
+     "Without the key, the data is unreadable code.",
+     "It deletes every file the moment it's stolen.",
+     "It sends all of the files to the police right away.",
+     "It makes the laptop impossible to turn on at all."
+    ],
+    "why": "Encryption scrambles data so only the key holder can read it."
+   },
+   {
+    "q": "A company records every employee's keystrokes \"for security.\" What's the ethical tension?",
+    "options": [
+     "Protecting company data vs. employees' privacy",
+     "Saving money vs. buying faster computers for staff",
+     "Typing fast vs. typing accurately during the workday",
+     "Using Windows computers vs. using Mac computers"
+    ],
+    "why": "Security monitoring competes with respecting people's privacy."
+   },
+   {
+    "q": "A three-person bakery decides not to buy a $40,000 security system. Why can that be the right call?",
+    "options": [
+     "The cost outweighs the bakery's actual risk.",
+     "Small businesses can't ever be attacked online.",
+     "Security systems only work for big companies.",
+     "Bakeries don't have to follow any of the laws."
+    ],
+    "why": "Feasibility: the cost and lost productivity can outweigh the real risk."
+   },
+   {
+    "q": "Why do staff complain after the school adds MFA and 16-character passwords?",
+    "options": [
+     "Stronger security makes logging in less convenient.",
+     "MFA makes accounts easier for hackers to get into.",
+     "Long passwords use up more of the server's memory.",
+     "The new rules make the whole Wi-Fi network slower."
+    ],
+    "why": "More security usually means more friction for users."
+   },
+   {
+    "q": "Why are backups considered a security control?",
+    "options": [
+     "If ransomware locks the files, you restore instead of paying.",
+     "Backups stop any malware from ever reaching the network at all.",
+     "Backups make every user's password stronger automatically.",
+     "Backups encrypt all of the network's traffic in real time."
+    ],
+    "why": "A good backup takes the power away from ransomware."
+   },
+   {
+    "q": "A district forces everyone to pick a new password every 30 days. What often happens?",
+    "options": [
+     "People pick weaker, predictable ones like Fall2026!",
+     "Accounts become impossible for attackers to reach.",
+     "The network runs faster after each password change.",
+     "Users stop needing MFA on their accounts at all."
+    ],
+    "why": "Forced frequent changes push people toward weak patterns."
+   },
+   {
+    "q": "Why give a new hire access to only the files their job needs?",
+    "options": [
+     "If their account is hacked, less is exposed.",
+     "New hires can't open files above a certain size.",
+     "It makes the files load faster for everyone else.",
+     "The law bans new hires from opening shared files."
+    ],
+    "why": "Least-privilege access limits the damage from any one account."
+   },
+   {
+    "q": "When ranking which security fix to fund first, what should you weigh?",
+    "options": [
+     "Likelihood, impact, cost, and consequence",
+     "Color, size, brand name, and warranty length",
+     "Speed, memory, readability, and code length",
+     "Bandwidth, latency, topology, and network load"
+    ],
+    "why": "These four factors decide which controls are worth it."
+   },
+   {
+    "q": "\"A former employee uses an old login to steal customer data\" is an example of what?",
+    "options": [
+     "A threat model (scenario)",
+     "A firewall rule",
+     "A nightly backup schedule plan",
+     "A data dictionary"
+    ],
+    "why": "A threat model describes who might attack what, and how."
+   },
+   {
+    "q": "Every extra step a security measure adds for users is called what?",
+    "options": [
+     "Friction",
+     "Latency",
+     "Bandwidth",
+     "Redundancy"
+    ],
+    "why": "Friction is the inconvenience security adds."
+   }
+  ]
+ }
+}

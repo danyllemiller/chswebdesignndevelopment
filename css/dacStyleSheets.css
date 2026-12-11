@@ -27,6 +27,8 @@
 
   /* Background & Light Colors */
   --secondary-color: #c7c9db;         /* Pale Gray-White Highlight */
+  --bg-light-box: #eef0f7;            /* .bg-light boxes: lighter, so text and code read clearly (teacher 2026-12-09) */
+  --code-text-color: #06752b;         /* inline <code> text only: vivid green, 5:1+ on white and #eef0f7 (teacher 2026-12-09) */
   --secondary-light: #adb2cc;         /* Cool Neutral Gray */
   --secondary-muted: #9499b8;        /* Pale Blue-Gray */
 
@@ -148,8 +150,8 @@ width: 47px; height: 47px; background-color: var(--accent-lavender);
   border-color: var(--primary-color) !important; 
   color: var(--secondary-color) !important; 
 }
-.btn-primary:hover { background-color: var(--primary-dark) !important; border-color: var(--primary-dark) !important; }
-.btn-primary:active, .btn-primary.active { background-color: var(--primary-darkest) !important; border-color: var(--primary-darkest) !important; }
+.btn-primary:hover { background-color: var(--primary-dark) !important; border-color: var(--primary-dark) !important; color: var(--secondary-color) !important; }
+.btn-primary:active, .btn-primary.active { background-color: var(--primary-darkest) !important; border-color: var(--primary-darkest) !important; color: var(--secondary-color) !important; }
 .btn-outline-primary { color: var(--primary-color) !important; border-color: var(--primary-color) !important; }
 .btn-outline-primary:hover { background-color: var(--primary-color) !important; color: var(--secondary-color) !important; }
 
@@ -159,7 +161,7 @@ width: 47px; height: 47px; background-color: var(--accent-lavender);
   border-color: var(--tertiary-color) !important; 
   color: var(--secondary-color) !important; 
 }
-.btn-secondary:hover { background-color: var(--accent-teal) !important; border-color: var(--accent-teal) !important; }
+.btn-secondary:hover { background-color: var(--accent-teal) !important; border-color: var(--accent-teal) !important; color: var(--secondary-color) !important; }
 .btn-outline-secondary { color: var(--tertiary-color) !important; border-color: var(--tertiary-color) !important; }
 .btn-outline-secondary:hover { background-color: var(--tertiary-color) !important; color: var(--secondary-color) !important; }
 
@@ -179,7 +181,7 @@ width: 47px; height: 47px; background-color: var(--accent-lavender);
   border-color: var(--primary-darkest) !important; 
   color: var(--secondary-color) !important; 
 }
-.btn-danger:hover { background-color: var(--primary-color) !important; border-color: var(--primary-color) !important; }
+.btn-danger:hover { background-color: var(--primary-color) !important; border-color: var(--primary-color) !important; color: var(--secondary-color) !important; }
 .btn-outline-danger { color: var(--primary-darkest) !important; border-color: var(--primary-darkest) !important; }
 .btn-outline-danger:hover { background-color: var(--primary-darkest) !important; color: var(--secondary-color) !important; }
 
@@ -199,7 +201,7 @@ width: 47px; height: 47px; background-color: var(--accent-lavender);
   border-color: var(--accent-teal) !important; 
   color: var(--primary-darkest) !important; 
 }
-.btn-info:hover { background-color: var(--secondary-light) !important; border-color: var(--secondary-light) !important; }
+.btn-info:hover { background-color: var(--secondary-light) !important; border-color: var(--secondary-light) !important; color: var(--primary-dark) !important; }
 .btn-outline-info { color: var(--accent-teal) !important; border-color: var(--accent-teal) !important; }
 .btn-outline-info:hover { background-color: var(--accent-teal) !important; color: var(--primary-darkest) !important; }
 
@@ -209,7 +211,7 @@ width: 47px; height: 47px; background-color: var(--accent-lavender);
   border-color: var(--primary-color) !important; 
   color: var(--primary-darkest) !important; 
 }
-.btn-light:hover { background-color: var(--accent-teal) !important; }
+.btn-light:hover { background-color: var(--accent-teal) !important; color: var(--primary-dark) !important; }
 .btn-outline-light { color: var(--secondary-color) !important; border-color: var(--secondary-color) !important; }
 .btn-outline-light:hover { background-color: var(--secondary-color) !important; color: var(--primary-darkest) !important; }
 
@@ -219,7 +221,7 @@ width: 47px; height: 47px; background-color: var(--accent-lavender);
   border-color: var(--primary-darkest) !important; 
   color: var(--secondary-color) !important; 
 }
-.btn-dark:hover { background-color: var(--primary-color) !important; }
+.btn-dark:hover { background-color: var(--primary-color) !important; color: var(--secondary-color) !important; }
 .btn-outline-dark { color: var(--primary-darkest) !important; border-color: var(--primary-darkest) !important; }
 .btn-outline-dark:hover { background-color: var(--primary-darkest) !important; color: var(--secondary-color) !important; }
 
@@ -243,7 +245,7 @@ width: 47px; height: 47px; background-color: var(--accent-lavender);
 .bg-danger { background-color: var(--primary-darkest) !important; color: var(--secondary-color) !important; }
 .bg-warning { background-color: var(--accent-warm) !important; color: var(--calendar-text-dark) !important; }
 .bg-info { background-color: var(--accent-turquoise) !important; color: var(--calendar-text-dark) !important; }
-.bg-light { background-color: var(--secondary-color) !important; color: var(--calendar-text-dark) !important; }
+.bg-light { background-color: var(--bg-light-box) !important; color: var(--calendar-text-dark) !important; }
 .bg-white { background-color: #ffffff !important; color: var(--calendar-text-dark) !important; }
 .bg-dark { background-color: var(--calendar-text-dark) !important; color: var(--secondary-color) !important; }
 
@@ -644,6 +646,9 @@ tbody td { color: var(--calendar-text-dark) !important; border-color: var(--cale
 .badge:not([class*="bg-"]) { background-color: var(--tertiary-color) !important; }
 
 /* LINK COLORS - FATAL BUG FIX */
+/* Every filled button's :hover rule above sets its own text color, because a link
+   styled as a button (<a class="btn btn-primary">) would otherwise take the
+   a:hover dark blue below and turn its text dark-on-dark. */
 a { color: var(--primary-color) !important; text-decoration: none; }
 a:hover { color: var(--primary-dark) !important; text-decoration: underline; }
 a.text-decoration-none { text-decoration: none !important; }
@@ -666,6 +671,10 @@ code, .code, .font-monospace {
   color: var(--tertiary-color) !important; 
   font-family: var(--font-family-monospace) !important;
 }
+/* Inline code text only (teacher 2026-12-09): the sage accent was too faint on
+   the lavender boxes. The sage accent stays everywhere else; code inside <pre>
+   blocks keeps the terminal look below. */
+code { color: var(--code-text-color) !important; }
 /* Code students TYPE from (no copy/paste): the Git Bash look of the practice
    Git Terminal (year2/git-terminal.html), near-black with light text. Teacher
    2026-12-02: the old pale sage-on-lavender was hard to read. Colored spans

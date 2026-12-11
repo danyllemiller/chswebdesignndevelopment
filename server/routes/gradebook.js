@@ -658,7 +658,9 @@ router.get('/student/grades', requireSelfOrStaff(), async (req, res) => {
     const { student_id } = req.query;
     try {
         const rows = await withConnection((connection) => connection.execute(
-            `SELECT r.exam_id, r.score, r.timestamp, TRIM(e.title) AS title, e.total_points
+            `SELECT r.exam_id, r.score, r.timestamp, TRIM(e.title) AS title, e.total_points,
+                    (SELECT COUNT(*) FROM exam_attempts ea
+                      WHERE ea.student_id = r.student_id AND ea.exam_id = r.exam_id) AS attempts
              FROM responses r
              LEFT JOIN exams e ON r.exam_id = e.exam_id
              WHERE r.student_id = ?`,

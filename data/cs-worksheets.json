@@ -337,31 +337,31 @@
       },
       {
         "term": "Manual Bold",
-        "definition": "Controls sharing and a shared document's final structure"
-      },
-      {
-        "term": "Slide Detail",
-        "definition": "Makes direct changes to a shared document immediately"
-      },
-      {
-        "term": "Owner",
-        "definition": "Proposes a change and waits for someone to accept or reject it"
-      },
-      {
-        "term": "Editor",
-        "definition": "The mode a proposed change uses instead of editing directly"
-      },
-      {
-        "term": "Reviewer / Suggestion Mode",
-        "definition": "Records who changed what and when, so you can restore an earlier version"
-      },
-      {
-        "term": "Suggesting",
         "definition": "Looks like a heading but is really just a regular paragraph"
       },
       {
-        "term": "Version History",
+        "term": "Slide Detail",
         "definition": "Belongs in your speaker notes, not crammed onto the slide"
+      },
+      {
+        "term": "Owner",
+        "definition": "Controls sharing and a shared document's final structure"
+      },
+      {
+        "term": "Editor",
+        "definition": "Makes direct changes to a shared document immediately"
+      },
+      {
+        "term": "Reviewer / Suggestion Mode",
+        "definition": "Proposes a change and waits for someone to accept or reject it"
+      },
+      {
+        "term": "Suggesting",
+        "definition": "The mode a proposed change uses instead of editing directly"
+      },
+      {
+        "term": "Version History",
+        "definition": "Records who changed what and when, so you can restore an earlier version"
       }
     ],
     "mc": [
@@ -872,27 +872,27 @@
       },
       {
         "term": "For Loop",
-        "definition": "Fires the moment a cell changes"
-      },
-      {
-        "term": "While Loop",
-        "definition": "Fires when someone submits a linked form"
-      },
-      {
-        "term": "Lookup Table",
-        "definition": "Fires on a schedule you set, with nobody present"
-      },
-      {
-        "term": "On Edit Trigger",
-        "definition": "Replacing four nested if statements with one mapping of ranges to results"
-      },
-      {
-        "term": "On Form Submit Trigger",
         "definition": "Initialize, condition, and increment -- its three required parts"
       },
       {
-        "term": "Time-Driven Trigger",
+        "term": "While Loop",
         "definition": "Runs as long as its condition stays true, with no built-in counter"
+      },
+      {
+        "term": "Lookup Table",
+        "definition": "Replacing four nested if statements with one mapping of ranges to results"
+      },
+      {
+        "term": "On Edit Trigger",
+        "definition": "Fires the moment a cell changes"
+      },
+      {
+        "term": "On Form Submit Trigger",
+        "definition": "Fires when someone submits a linked form"
+      },
+      {
+        "term": "Time-Driven Trigger",
+        "definition": "Fires on a schedule you set, with nobody present"
       },
       {
         "term": "Sequence",

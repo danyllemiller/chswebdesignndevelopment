@@ -103,6 +103,19 @@ function hasSatUnitTest(n, grades) {
     );
 }
 
+// A unit test's best saved score ("Unit{n}-Exam" row), or null if not taken.
+// pct is null when the score is excused (EX).
+function unitExamRow(n, grades) {
+    const r = grades[`Unit${n}-Exam`] ||
+        Object.entries(grades).find(([k]) => k.match(new RegExp(`^Unit\\s*-?\\s*${n}\\b`, 'i')) && k.match(/Summative/i))?.[1];
+    if (!r) return null;
+    // null = the server didn't send a count; a saved score means at least 1 try
+    const attempts = r.attempts === null || r.attempts === undefined ? null : Math.max(1, Number(r.attempts) || 0);
+    if (String(r.score).toUpperCase() === 'EX') return { pct: null, score: 'EX', max: r.max, attempts };
+    const sc = parseFloat(r.score), mx = parseFloat(r.max);
+    return { pct: mx > 0 ? Math.round(sc / mx * 100) : 0, score: sc, max: mx, attempts };
+}
+
 function waitForAuth(timeout = 12000) {
     return new Promise((resolve) => {
         if (window.dacAuthData) { 
@@ -470,7 +483,7 @@ function getProg() {
             const match = k.match(/(Ch|Chapter)\s*0*(\d+)/i);
             if (match) prog[`u${activeUnit?.unitNum || 1}_ch${match[2]}_grade`] = 1;
         }
-        if (k.match(/Summative/i)) {
+        if (k.match(/Summative/i) || k.match(/^Unit\s*\d+-Exam$/i)) {
             const match = k.match(/Unit\s*-?\s*(\d+)/i);
             if (match) prog[`u${match[1]}_exam`] = 1;
         }
@@ -1024,7 +1037,7 @@ function initCSInteractive(student) {
         const params = new URLSearchParams();
         if (unitNum !== '') params.set('unit', unitNum);
         if (chapterNum !== null && chapterNum !== undefined) params.set('chapter', chapterNum);
-        window.open(`/cs-flashcards.html?${params.toString()}`, '_blank');
+        window.location.href = `/cs-flashcards.html?${params.toString()}`;
     });
 
     // Hide ALL workspace views by default - user must select a mode
@@ -1156,7 +1169,7 @@ const checkProgressAndGate = async (isAutoAdvance = false) => {
                 if (gradesRes.ok) {
                     const gradesData = await gradesRes.json();
                     (gradesData.responses || []).forEach(r => {
-                        grades[r.exam_id] = { score: r.score, max: r.total_points };
+                        grades[r.exam_id] = { score: r.score, max: r.total_points, attempts: r.attempts === undefined ? null : Number(r.attempts) };
                     });
                     gradesLoaded = true;
                 }
@@ -1231,9 +1244,12 @@ const checkProgressAndGate = async (isAutoAdvance = false) => {
             const hasPreTest = gradesLoaded &&
                               (grades[`Unit${activeUnit.unitNum}-Pre`] !== undefined || grades[`Unit${activeUnit.unitNum}-Pre-Score`] !== undefined);
                               
-            const hasExam = gradesLoaded && 
-                           Object.keys(grades).length > 0 &&
-                           Object.keys(grades).some(k => k.match(new RegExp(`Unit\\s*-?\\s*${activeUnit.unitNum}`, 'i')) && k.match(/Summative/i));
+            // The unit test's gradebook row is "Unit{n}-Exam". (This used to look
+            // for "Summative" in the name, which no CS test row has, so a finished
+            // test always looked untaken and the tab kept offering it again.)
+            const examRow = gradesLoaded ? unitExamRow(activeUnit.unitNum, grades) : null;
+            const hasExam = !!examRow;
+            const examPassed = !!examRow && (examRow.pct === null || examRow.pct >= 80);
             
             // FIX: hasAllChapWork - require BOTH notesLoaded AND actual notes exist
             // If API failed or returned empty, default to false
@@ -1266,6 +1282,9 @@ const checkProgressAndGate = async (isAutoAdvance = false) => {
                 }
                 else if (hasAllChapWork && !hasExam) {
                     activeTab = { type: 'EXAM' };
+                }
+                else if (hasExam && !examPassed) {
+                    activeTab = { type: 'EXAM' };   // under 80%: show the score + retake
                 }
                 else if (hasExam) {
                     activeTab = { type: 'POST_SCALE' };
@@ -1314,10 +1333,10 @@ else if (activeTab.type === 'PRE_TEST') {
                         dom.examOverlay.classList.remove('d-none');
                     }
                 } else if (hasPreTest) {
-                    // Already completed — show completion notice instead of reopening the window.
-                    // Student can still retake by clicking the button (explicit action).
+                    // Already completed: pre-tests are ONE attempt (the pre-test page
+                    // blocks a second try), so show the score and no retake button.
                     if (dom.examOverlay) {
-                        dom.examOverlay.innerHTML = `<i class="fas fa-check-circle text-success fa-4x mb-3 border p-3 rounded-circle bg-white shadow-sm"></i><h3 class="fw-bold text-success">Pre-Assessment Complete</h3><p class="text-muted px-4 mb-4">You've already completed this pre-assessment and your score is saved in the gradebook.</p><button class="btn btn-outline-secondary btn-sm" onclick="window.open('${diagnosticUrl}', '_blank')">Retake Pre-Assessment</button>`;
+                        dom.examOverlay.innerHTML = `<i class="fas fa-check-circle text-success fa-4x mb-3 border p-3 rounded-circle bg-white shadow-sm"></i><h3 class="fw-bold text-success">Pre-Assessment: Done</h3><p class="text-muted px-4 mb-4">Pre-tests are <strong>one try only</strong>, so you don't take it again. It shows what you already know before the unit starts. It's okay if it's low!</p>`;
                         dom.examOverlay.classList.remove('d-none');
                     }
                 } else {
@@ -1375,8 +1394,41 @@ else if (activeTab.type === 'EXAM') {
                 const diagUnlocked    = bypassDiagnostic || hasPreTest;
                 const projectUnlocked = bypassProject    || PROJECT_EXEMPT_UNITS.includes(activeUnit.unitNum) || (projectStatus[activeUnit.unitNum] === 'complete' || projectStatus[activeUnit.unitNum] === 'excused') || projectAfterTest;
                 const examUnlocked    = worksUnlocked && scaleUnlocked && diagUnlocked && projectUnlocked;
+                const openUnitTest = () => window.open(`/exams/cs-unit-${activeUnit.unitNum}-exam.html`, '_blank');
 
-                if (!examUnlocked && dom.examOverlay) {
+                if (examRow && dom.examOverlay) {
+                    const scoreLine = examRow.pct === null
+                        ? 'Your score is <strong>excused</strong>.'
+                        : `Your best score: <strong>${examRow.pct}%</strong> (${examRow.score} out of ${examRow.max}).`;
+                    const attemptsLine = examRow.attempts ? `<p class="mb-2">Attempts so far: <strong>${examRow.attempts}</strong></p>` : '';
+                    if (examPassed) {
+                        dom.examOverlay.innerHTML = `
+                            <i class="fas fa-circle-check text-success fa-4x mb-3 border p-3 rounded-circle bg-white shadow-sm"></i>
+                            <h3 class="fw-bold">Unit ${activeUnit.unitNum} Test: Done</h3>
+                            <p class="fs-5 mb-2">${scoreLine}</p>
+                            ${attemptsLine}
+                            <p class="text-muted px-4 mb-4">You do <strong>not</strong> need to take it again.</p>
+                            <button id="btn-exam-next" class="btn btn-primary btn-lg fw-bold px-5 shadow-sm">Next: Post-Scale &raquo;</button>
+                            <div class="mt-3"><a href="#" id="btn-exam-reopen" class="small text-muted">Ms. Miller said to retake it? Open the test</a></div>`;
+                    } else {
+                        dom.examOverlay.innerHTML = `
+                            <i class="fas fa-rotate-right text-warning fa-4x mb-3 border p-3 rounded-circle bg-white shadow-sm"></i>
+                            <h3 class="fw-bold">Unit ${activeUnit.unitNum} Test: Retake Needed</h3>
+                            <p class="fs-5 mb-2">${scoreLine}</p>
+                            ${attemptsLine}
+                            <p class="text-muted px-4 mb-4">You need <strong>80%</strong> to pass this unit. Study the unit's chapters (the flashcards help), then retake the test. Your best score is the one that counts.</p>
+                            <button id="btn-exam-retake" class="btn btn-warning btn-lg fw-bold px-5 shadow-sm"><i class="fas fa-external-link-alt me-2"></i> Retake the Unit ${activeUnit.unitNum} Test</button>`;
+                    }
+                    setTimeout(() => {
+                        const next = document.getElementById('btn-exam-next');
+                        if (next) next.onclick = async () => { activeTab = { type: 'POST_SCALE' }; await checkProgressAndGate(false); };
+                        const reopen = document.getElementById('btn-exam-reopen');
+                        if (reopen) reopen.onclick = (e) => { e.preventDefault(); openUnitTest(); };
+                        const retake = document.getElementById('btn-exam-retake');
+                        if (retake) retake.onclick = openUnitTest;
+                    }, 50);
+                }
+                else if (!examUnlocked && dom.examOverlay) {
                     const missing = [];
                     if (!scaleUnlocked) missing.push('the <strong>Pre-Scale</strong>');
                     if (!diagUnlocked) missing.push('the <strong>Diagnostic Pre-Assessment</strong>');
@@ -1427,6 +1479,26 @@ if (!hasExam) {
             else if (activeTab.type === 'FINAL_EXAM') {
                 if (dom.paneTitle) dom.paneTitle.innerText = 'CS Course Final Exam';
                 if (dom.examOverlay) dom.examOverlay.classList.remove('d-none');
+
+                // Already took the Final: show the score instead of offering it again.
+                const finalRow = gradesLoaded ? grades['Final-Exam'] : null;
+                if (finalRow && dom.examOverlay) {
+                    const ex = String(finalRow.score).toUpperCase() === 'EX';
+                    const pct = !ex && parseFloat(finalRow.max) > 0 ? Math.round(parseFloat(finalRow.score) / parseFloat(finalRow.max) * 100) : null;
+                    dom.examOverlay.innerHTML = `
+                        <i class="fas fa-circle-check text-success fa-4x mb-3 border p-3 rounded-circle bg-white shadow-sm"></i>
+                        <h3 class="fw-bold">CS Final: Done</h3>
+                        <p class="fs-5 mb-2">${ex ? 'Your score is <strong>excused</strong>.' : `Your score: <strong>${pct}%</strong> (${finalRow.score} out of ${finalRow.max}).`}</p>
+                        ${finalRow.attempts === null || finalRow.attempts === undefined ? '' : `<p class="mb-2">Attempts so far: <strong>${Math.max(1, Number(finalRow.attempts) || 0)}</strong></p>`}
+                        <p class="text-muted px-4 mb-2">You do <strong>not</strong> need to take it again.</p>
+                        <div class="mt-2"><a href="#" id="btn-final-reopen" class="small text-muted">Ms. Miller said to retake it? Open the Final</a></div>`;
+                    setTimeout(() => {
+                        const reopen = document.getElementById('btn-final-reopen');
+                        if (reopen) reopen.onclick = (e) => { e.preventDefault(); window.open('/exams/cs-final-exam.html', '_blank'); };
+                    }, 50);
+                    await fetchNotes();
+                    return;
+                }
 
                 // The server decides (/api/exam/check-prerequisite, exam_id
                 // Final-Exam, the same lock the Final itself checks): open on
@@ -2443,45 +2515,9 @@ if (chapBtn) {
                     activeTab = { type: 'PRE_TEST' };
                 }
                 else if (target === 'EXAM') {
-                    // Direct open — same behavior as before (bypass config controls locking)
-                    const bypassWorksheets = !GLOBAL_BYPASS_CONFIG.requireWorksheets || GLOBAL_BYPASS_CONFIG.bypassAll;
-                    const bypassDiagnostic = !GLOBAL_BYPASS_CONFIG.requireDiagnostic || GLOBAL_BYPASS_CONFIG.bypassAll;
-                    const bypassPreScale   = !GLOBAL_BYPASS_CONFIG.requirePreScale   || GLOBAL_BYPASS_CONFIG.bypassAll;
-                    const bypassProject    = !GLOBAL_BYPASS_CONFIG.requireProject    || GLOBAL_BYPASS_CONFIG.bypassAll;
-
-                    // Same Pre-Scale/Pre-Test rule as the tab view above and the server gate.
-                    const _hasPreScale = (selfAssessmentsLoaded && selfAssessments[`unit${activeUnit.unitNum}`] !== undefined && selfAssessments[`unit${activeUnit.unitNum}`] > 0) ||
-                                         grades[`Unit${activeUnit.unitNum} Pre-Scale`] !== undefined;
-                    const _hasPreTest = grades[`Unit${activeUnit.unitNum}-Pre`] !== undefined || grades[`Unit${activeUnit.unitNum}-Pre-Score`] !== undefined;
-                    const allChaptersDone = activeUnit.chapters.every(c => {
-                        const hasNote  = Object.keys(notes).some(key => key.includes(`Ch ${c.ch}`) || key.includes(`Ch${c.ch}`));
-                        const hasGrade = Object.keys(grades).some(k => k.match(new RegExp(`(Ch|Chapter)\\s*0*${c.ch}[-\\s:]`, 'i')));
-                        return hasNote || hasGrade;
-                    });
-
-                    const scaleUnlocked   = bypassPreScale   || _hasPreScale;
-                    const diagUnlocked    = bypassDiagnostic || _hasPreTest;
-                    const worksUnlocked   = bypassWorksheets || allChaptersDone;
-                    const projectUnlocked = bypassProject    || PROJECT_EXEMPT_UNITS.includes(activeUnit.unitNum) || (projectStatus[activeUnit.unitNum] === 'complete' || projectStatus[activeUnit.unitNum] === 'excused') || projectAfterTest;
-
-                    if (scaleUnlocked && diagUnlocked && worksUnlocked && projectUnlocked) {
-                        window.open(`/exams/cs-unit-${activeUnit.unitNum}-exam.html`, '_blank');
-                        return;
-                    } else {
-                        const missing = [];
-                        if (!scaleUnlocked)   missing.push('Pre-Scale');
-                        if (!diagUnlocked)    missing.push('Diagnostic Pre-Assessment');
-                        if (!worksUnlocked)   missing.push('All Chapter Notes');
-                        if (!projectUnlocked) missing.push('Unit Project (self AND peer review both submitted)');
-                        // Same reasoning as the EXAM-tab overlay's "Open the
-                        // exam page" link -- this workspace check is only a
-                        // heads-up, and the real gate (with the daily-code
-                        // Override) lives on the exam page itself, so a
-                        // cleared student still needs a way to reach it.
-                        const openAnyway = confirm(`Exam Locked! You must complete the following before you can take the Unit Test:\n• ${missing.join('\n• ')}\n\nAlready cleared by your teacher? Click OK to open the exam page anyway.`);
-                        if (openAnyway) window.open(`/exams/cs-unit-${activeUnit.unitNum}-exam.html`, '_blank');
-                        return;
-                    }
+                    // Show the tab: its Launch button, the lock, or (once taken) the score.
+                    // It used to open the test window right away, even for a finished test.
+                    activeTab = { type: 'EXAM' };
                 }
                 else if (target === 'POST_SCALE') {
                     activeTab = { type: 'POST_SCALE' };
@@ -2502,6 +2538,14 @@ if (chapBtn) {
 
         window.addEventListener('refreshUserProgress', async () => {
             await checkProgressAndGate(true);
+        });
+
+        // When a student comes back to this tab from a test tab, reload their
+        // grades so the Unit Test / Final tab shows the new score right away.
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible' && activeTab && (activeTab.type === 'EXAM' || activeTab.type === 'FINAL_EXAM')) {
+                await checkProgressAndGate(false);
+            }
         });
 
 window.addEventListener('message', async (event) => {

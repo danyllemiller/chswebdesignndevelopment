@@ -10,7 +10,7 @@
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
     <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400;500;600;700" rel="stylesheet"/>
 
-    <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet"/>
+    <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
     <link rel="stylesheet" href="/css/student-pages.css">
     <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
     <link rel="stylesheet" href="/css/fontawesome.min.css">
@@ -18,7 +18,7 @@
     <script type="module" src="/js/auth-guard.js?v=2"></script>
     <script src="/js/bootstrap.bundle.js"></script>
     <script src="/js/jquery.js"></script>
-    <script src="/js/loader.js?v=33"></script>
+    <script src="/js/loader.js?v=34"></script>
 </head>
 <body style="background-color: var(--site-secondary);">
 
@@ -59,7 +59,7 @@
             <div class="card-body p-4">
                 <p>Build a real, 4-tab Google Sheets workbook that tells <strong>one continuous story</strong> about Byte Size Games' player data: decode it, store it well, show it clearly, and predict from it.</p>
                 <p class="mb-0"><strong>Deliverable:</strong> A Google Sheets workbook with 4 tabs (see below), built around one player dataset that carries through all four. Turn in a PDF export or a text file with your share link below.</p>
-                <p class="mb-0 mt-2 small text-muted"><i class="fas fa-circle-info me-1"></i>New to spreadsheets entirely &mdash; rows, columns, cells? <a href="/compsci/mastering_spreadsheets.html#section-7-0a" target="_blank" rel="noopener">Start here: Spreadsheet Basics, From Zero &raquo;</a></p>
+                <p class="mb-0 mt-2 small text-muted"><i class="fas fa-circle-info me-1"></i>New to spreadsheets entirely &mdash; rows, columns, cells? <a href="/compsci/mastering_spreadsheets.html#section-7-0a">Start here: Spreadsheet Basics, From Zero &raquo;</a></p>
             </div>
         </div>
 
@@ -76,16 +76,16 @@
                             <li class="mb-1">Add a fourth column: the real <strong>ASCII/Unicode character</strong> each code decodes to.</li>
                             <li class="mb-0">Label which single letter each Item Rarity code stands for (Common/Rare/Epic/Legendary) and which each Player Status code stands for (Active/Inactive/New/VIP) — this decoder key is what makes the Player Roster in Stage 2 readable.</li>
                         </ul>
-                        <div class="mt-1"><a href="/compsci/language_of_computers.html#section-5-5" target="_blank" rel="noopener">How to: Ch 5.5, Doing This in Google Sheets &raquo;</a></div>
+                        <div class="mt-1"><a href="/compsci/language_of_computers.html#section-5-5">How to: Ch 5.5, Doing This in Google Sheets &raquo;</a></div>
                     </li>
                     <li class="mb-4">
                         <strong>Stage 2 — Tab &ldquo;Organize the Player Data&rdquo;:</strong> Now that you can read the engine's codes, the studio hands you their real <strong>Player Roster</strong> (20 players — copy it from the <strong>Raw Data</strong> section below into this tab). Organize that <em>same</em> dataset two different ways and compare them:
                         <ul class="mt-2 mb-0">
                             <li class="mb-1"><strong>Version A — One Flat Table:</strong> Keep the full Player Roster exactly as given, all columns together in one table.</li>
-                            <li class="mb-1"><strong>Version B — Split Into Related Tables:</strong> Pull out whichever column(s) you notice repeating the exact same text over and over (more than one real candidate exists in this roster), and move each into its own small lookup table, linked back to the Player Roster by its code. Not sure what this looks like? <a href="/compsci/storing_data.html#section-6-1-2" target="_blank" rel="noopener">See the worked example in 6.1.2</a> first — it walks through the exact same move on a different dataset.</li>
+                            <li class="mb-1"><strong>Version B — Split Into Related Tables:</strong> Pull out whichever column(s) you notice repeating the exact same text over and over (more than one real candidate exists in this roster), and move each into its own small lookup table, linked back to the Player Roster by its code. Not sure what this looks like? <a href="/compsci/storing_data.html#section-6-1-2">See the worked example in 6.1.2</a> first — it walks through the exact same move on a different dataset.</li>
                             <li class="mb-0"><strong>Explain your choice:</strong> Which version would you actually recommend to the lead engineer — the flat table, or the split tables? Write 2-3 real sentences comparing <strong>speed</strong>, <strong>size</strong>, and <strong>ease of updating</strong>, specific to this dataset, not generic pros/cons.</li>
                         </ul>
-                        <div class="mt-1"><a href="/compsci/storing_data.html#section-6-1" target="_blank" rel="noopener">How to: Ch 6.1, Organizing Data &raquo;</a></div>
+                        <div class="mt-1"><a href="/compsci/storing_data.html#section-6-1">How to: Ch 6.1, Organizing Data &raquo;</a></div>
                     </li>
                     <li class="mb-4">
                         <strong>Stage 3 — Tab &ldquo;Studio Dashboard&rdquo;:</strong> Using that <em>same</em> Player Roster from Stage 2, build a dashboard the studio's producer could actually check every week. Every number below must come from a live formula referencing the Player Roster — never typed in by hand — so it stays correct if the roster changes.
@@ -94,7 +94,7 @@
                             <li class="mb-1"><strong>Chart 1 — Players by Status:</strong> four <code>=COUNTIF(...)</code> formulas on the <strong>Status Name</strong> column, one each counting "Active", "Inactive", "New", and "VIP" — then chart those 4 counts as a bar or pie chart.</li>
                             <li class="mb-0"><strong>Chart 2 — Players by Region:</strong> the same move on the <strong>Region Name</strong> column instead — one <code>=COUNTIF(...)</code> for each region that actually appears in your roster — then chart those counts as a bar or pie chart.</li>
                         </ul>
-                        <div class="mt-1"><a href="/compsci/mastering_spreadsheets.html#section-7-1" target="_blank" rel="noopener">How to: Ch 7.1–7.2, Formulas &amp; Data Visualisation &raquo;</a></div>
+                        <div class="mt-1"><a href="/compsci/mastering_spreadsheets.html#section-7-1">How to: Ch 7.1–7.2, Formulas &amp; Data Visualisation &raquo;</a></div>
                     </li>
                     <li class="mb-0">
                         <strong>Stage 4 — Tab &ldquo;Predict What's Next&rdquo;:</strong> Copy the <strong>Daily Active Players</strong> table from the <strong>Raw Data</strong> section below into this tab — it's the studio's real login activity for the last 14 days. Build a prediction using this exact method:
@@ -104,7 +104,7 @@
                             <li class="mb-1"><strong>Predict Day 15:</strong> Day 14's value <em>plus</em> your average daily change. <strong>Predict Day 16:</strong> your Day 15 prediction <em>plus</em> that same average daily change again. Both as live formulas referencing your average — not typed-in numbers.</li>
                             <li class="mb-0">Write one sentence checking your prediction: if the real Day 15 count came in 20+ players away from what you predicted, would that mean your model was wrong, or that something genuinely changed? Explain which, and why.</li>
                         </ol>
-                        <div class="mt-1"><a href="/compsci/computational_modeling.html#section-8-1" target="_blank" rel="noopener">How to: Ch 8.1, Building a Model &raquo;</a></div>
+                        <div class="mt-1"><a href="/compsci/computational_modeling.html#section-8-1">How to: Ch 8.1, Building a Model &raquo;</a></div>
                     </li>
                 </ol>
             </div>

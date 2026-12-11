@@ -12,7 +12,7 @@
   <link href="/css/bootstrap.min.css" rel="stylesheet"/>
   <link rel="stylesheet" href="/css/fontawesome.min.css">
 
-  <link href="/css/dacStyleSheets.css?v=2.0" rel="stylesheet" />
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet" />
   <link href="/css/student-pages.css" rel="stylesheet" />
 </head>
 <body class="bg-white">
@@ -37,7 +37,7 @@
 
   <script src="/js/bootstrap.bundle.js"></script>
   <script type="module" src="/js/auth-guard.js?v=2"></script>
-  <script src="/js/loader.js?v=33"></script>
+  <script src="/js/loader.js?v=34"></script>
   <script type="module">
     import { getLoggedInUser } from '/js/modules/user-session.js';
 
@@ -71,9 +71,9 @@
                         <p class="mb-1 fw-bold">Ch ${c.chapter}: ${escapeHtml(c.title)}</p>
                         <p class="mb-1 small text-muted">Missed ${escapeHtml(c.missed)} on your last attempt (${c.accuracyPct}%)</p>
                         <div class="d-flex flex-wrap gap-2 mt-2">
-                            <a href="${escapeHtml(c.file)}" target="_blank" class="btn btn-sm btn-outline-primary">Reread Chapter ${c.chapter}</a>
+                            <a href="${escapeHtml(c.file)}" class="btn btn-sm btn-outline-primary">Reread Chapter ${c.chapter}</a>
                             ${c.worksheetTitle ? `<span class="badge bg-light text-dark border align-self-center">Redo: ${escapeHtml(c.worksheetTitle)}</span>` : ''}
-                            <a href="${escapeHtml(c.flashcardsUrl)}" target="_blank" class="btn btn-sm btn-outline-secondary">Unit ${c.unitNum} Flashcards</a>
+                            <a href="${escapeHtml(c.flashcardsUrl)}" class="btn btn-sm btn-outline-secondary">Unit ${c.unitNum} Flashcards</a>
                         </div>
                     </div>
                 </div>`).join('');

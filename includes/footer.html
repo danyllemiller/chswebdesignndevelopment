@@ -82,24 +82,27 @@
             { id: 'techtalk',     label: "Tech Talk A-Z",       folder: "techTalkA-ZGuide" },
             { id: 'tldr',         label: "TL;DR Version",       folder: "toLongDidntRead" },
             { id: 'infographic',  label: "Infographic",         folder: "infographics" },
-            { id: 'quiz',         label: "Review Quiz",         folder: "quizes" },
+            { id: 'quiz',         label: "Review Quiz",         folder: "quizzes" },
             { id: 'studyGuides',   label: "Study Guide",         folder: "studyGuides" },
             { id: 'reviewGames',  label: "Review Games",        folder: "reviewGames" }
         ];
 
+        // The study page the student is on is the filled (active) button; the rest are outlines.
+        var folderToId = { 'techTalkA-ZGuide': 'techtalk', toLongDidntRead: 'tldr', infographics: 'infographic',
+                           quizzes: 'quiz', studyGuides: 'studyGuides', reviewGames: 'reviewGames' };
+        var activeId = folderToId[currentFolder] || null;
+
         var buttonsToShow = allDestinations.filter(function(dest) {
+            // On the chapter page itself, "Back to Lesson" isn't needed.
             if ((currentFolder === 'year1' || currentFolder === 'year2') && dest.id === 'chapter') return false;
-            if (currentFolder === 'infographics' && dest.id === 'infographic') return false;
-            if (currentFolder === 'quizes' && dest.id === 'quiz') return false;
-            if (currentFolder === 'techTalkA-ZGuide' && dest.id === 'techtalk') return false;
-            if (currentFolder === 'toLongDidntRead' && dest.id === 'tldr') return false;
             return true;
         });
 
         var html = '<article class="row row-cols-1 row-cols-md-4 g-3 text-center">';
         buttonsToShow.forEach(function(btn) {
+            var isActive = btn.id === activeId;
             html += '<section class="col">';
-            html += '  <a class="btn btn-outline-primary w-100" href="/' + btn.folder + '/' + currentFilename + '">' + btn.label + '</a>';
+            html += '  <a class="btn ' + (isActive ? 'btn-primary' : 'btn-outline-primary') + ' w-100" href="/' + btn.folder + '/' + currentFilename + '"' + (isActive ? ' aria-current="page"' : '') + '>' + btn.label + '</a>';
             html += '</section>';
         });
         html += '</article>';
