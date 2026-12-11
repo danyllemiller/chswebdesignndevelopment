@@ -25,6 +25,10 @@
  *                                                         // button, and the clock stopped for a break
  *                   noTranslate,                          // true: translating the page counts as leaving
  *                   untimed,                              // true: no clock and no time-up submit (the Baseline CFA)
+ *                   onStop(answers, reason) -> Promise,   // optional: a "Stop for today" button that ends this sitting
+ *                                                         // without submitting (NOCTI practice: up to 3 sittings);
+ *                   leaveStops,                           // with onStop: leaving the test a 2nd time ends the sitting
+ *                                                         // (reason 'left-test') instead of submitting
  *                   onEvent(name, data) });               // optional: what the student does on screen (a pilot-test recording)
  *   WrsTestUI.reviewHtml(result)                // results + every answered question
  *   WrsTestUI.scoreHtml(result)                 // just the score (answers held until the teacher ends the test)
@@ -156,7 +160,7 @@
         const flagKey = opts.flagKey || 'wt_flags';
         let flags = new Set();
         try { flags = new Set(JSON.parse(sessionStorage.getItem(flagKey) || '[]')); } catch (e) {}
-        let cur = 0, showNav = false, submitting = false, dirty = false, onReview = false;
+        let cur = 0, showNav = false, submitting = false, dirty = false, onReview = false, onStopScreen = false;
         let violations = 0, away = false;
         // Going into full screen takes a moment, and on some computers the window loses focus for longer than the
         // blur check waits while it switches (11-06 pilot: a big Windows monitor, where the switch at Start and again
@@ -256,13 +260,14 @@
                   <button class="btn btn-sm wt-tool ${calcPanel.hidden ? '' : 'on'}" data-wt-tool="calc"><i class="fas fa-calculator me-1"></i>Calculator</button>
                   <button class="btn btn-sm wt-tool ${scratchPanel.hidden ? '' : 'on'}" data-wt-tool="scratch"><i class="fas fa-pen-to-square me-1"></i>Scratch Paper</button>
                   <span class="btn-group btn-group-sm" role="group" aria-label="Text size"><button class="btn wt-tool" data-wt-tool="smaller" title="Smaller text" aria-label="Smaller text">A−</button><button class="btn wt-tool" data-wt-tool="bigger" title="Bigger text" aria-label="Bigger text">A+</button></span>
+                  ${opts.onStop && !onStopScreen ? '<button class="btn btn-sm btn-light fw-bold" data-wt="stop"><i class="fas fa-pause me-1"></i>Stop for today</button>' : ''}
                   ${onReview ? '' : `<button class="btn btn-sm btn-warning fw-bold" data-wt="review"><i class="fas fa-list-check me-1"></i>Review &amp; Submit${flags.size ? ` <span class="badge text-bg-dark ms-1"><i class="fas fa-flag me-1"></i>${flags.size} flagged</span>` : ''}</button>`}
                 </div>
               </div>`;
         }
 
         function renderQuestion() {
-            onReview = false;
+            onReview = false; onStopScreen = false;
             const q = questions[cur];
             const kind = (q.kind === 'tf' ? 'True or False' : 'Multiple Choice') + (q.topic === 'safety' ? ' · Workplace Safety' : '');
             const flagged = flags.has(cur);
@@ -291,7 +296,7 @@
         }
 
         function renderReview() {
-            onReview = true;
+            onReview = true; onStopScreen = false;
             const unanswered = questions.map((_, i) => i).filter(i => answers[i] === undefined);
             const flagged = [...flags].sort((a, b) => a - b);
             const cell = i => `<button class="${answers[i] !== undefined ? 'ans' : ''} ${flags.has(i) ? 'flag' : ''}" data-go="${i}">${i + 1}</button>`;
@@ -310,6 +315,37 @@
                 <button class="btn btn-success fw-bold" data-wt="submit">Submit test${unanswered.length ? ` (${unanswered.length} unanswered)` : ''}</button>
               </div>`;
             tickNow();
+        }
+
+        // "Stop for today" (opts.onStop): a confirm screen, then the sitting ends without submitting.
+        function renderStop() {
+            stopReading();
+            onReview = true; onStopScreen = true;
+            const t = timerText();
+            mount.innerHTML = `${bar('Stop for today')}
+              <h2 class="h5 fw-bold">Stop for today?</h2>
+              <p class="mb-2">Your answers are saved and <strong>your clock stops</strong> until you open the test again. Next time, you pick up right where you left off.</p>
+              <div class="d-flex gap-4 flex-wrap mb-3">
+                <div><span class="wt-num">${answered()}</span> of ${questions.length} answered</div>
+                <div><span class="wt-num">${esc(t.text)}</span> left</div>
+              </div>
+              <div class="d-flex justify-content-between gap-2 flex-wrap">
+                <button class="btn btn-outline-secondary fw-bold" data-wt="back"><i class="fas fa-arrow-left me-1"></i>Keep going</button>
+                <button class="btn btn-dark fw-bold" data-wt="stopyes"><i class="fas fa-pause me-1"></i>Yes, stop for today</button>
+              </div>`;
+            tickNow();
+        }
+        async function stopNow(reason) {
+            if (submitting) return;
+            emit('stop', { reason: reason || 'student', answered: answered(), secs: Math.round((Date.now() - viewedAt) / 1000) });
+            submitting = true;
+            teardown();
+            mount.innerHTML = `<p class="text-center fw-bold my-4">${reason === 'left-test' ? 'You left the test a second time, so this sitting ended. ' : ''}Saving your answers…</p>`;
+            for (let attempt = 0; attempt < 3; attempt++) {
+                try { await opts.onStop(answers, reason || 'student'); return; }
+                catch (e) { await new Promise(r => setTimeout(r, 1500)); }
+            }
+            mount.innerHTML = '<div class="alert alert-danger">Your test could not be stopped. Tell your teacher. Your answers were saved as you went.</div>';
         }
 
         const go = (i, via) => {
@@ -411,6 +447,8 @@
             else if (a === 'review') { stopReading(); emit('review', { answered: answered(), flagged: flags.size }); renderReview(); }
             else if (a === 'back') { emit('back'); viewedAt = Date.now(); renderQuestion(); }
             else if (a === 'submit') finish('student');
+            else if (a === 'stop' && opts.onStop) renderStop();
+            else if (a === 'stopyes' && opts.onStop) stopNow('student');
         }
         function onKey(e) {
             if (submitting || paused || !lock.hidden || onReview || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
@@ -474,7 +512,8 @@
             resume: ['Welcome back', 'Your teacher restarted your test, so your clock is running again.', 'Click Return to the test to go back to full screen.']
         };
         function showLock(kind) {
-            const [title, why, warn] = LOCK[kind];
+            const [title, why, w] = LOCK[kind];
+            const warn = kind === 'leave' && opts.onStop && opts.leaveStops ? 'This is your only warning. If you leave again, this sitting ends and your clock stops.' : w;
             document.getElementById('wtLockTitle').textContent = title;
             document.getElementById('wtLockWhy').textContent = why;
             document.getElementById('wtLockWarn').textContent = warn;
@@ -487,7 +526,7 @@
             violations++;
             emit('left', { kind: kind || (document.visibilityState === 'hidden' ? 'tab' : 'focus'), count: violations });
             Promise.resolve(opts.onViolation && opts.onViolation(violations)).catch(() => {});
-            if (violations >= 2) { finish('left-test'); return; }
+            if (violations >= 2) { if (opts.onStop && opts.leaveStops) stopNow('left-test'); else finish('left-test'); return; }
             showLock(kind === 'translate' ? 'translate' : 'leave');
         }
         function showFs() { if (fsHidden || away || submitting || paused) return; fsHidden = true; emit('fsHidden'); showLock('fullscreen'); }

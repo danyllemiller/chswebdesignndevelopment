@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOCTI Written Practice Test | CHS Web Design</title>
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/fontawesome.min.css">
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet" />
+  <link href="/css/student-pages.css" rel="stylesheet" />
+  <script src="/js/loader.js?v=34"></script>
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
+  <script src="/js/wrs-test-ui.js?v=14"></script>
+  <style>
+    .np-wrap { max-width: 900px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+    .np-card { background: #fff; border-radius: 1rem; box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12); padding: 1.5rem; }
+    .np-big { font-size: 2.2rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+    .np-area-bar { height: .7rem; background: #e9ecef; border-radius: .35rem; overflow: hidden; min-width: 80px; }
+    .np-area-bar span { display: block; height: 100%; background: #198754; }
+    .np-area-bar span.low { background: #dc3545; }
+    .np-area-bar span.mid { background: #fd7e14; }
+    td.num { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+
+<div class="np-wrap">
+  <div id="screen" class="np-card"><p class="text-center text-muted my-4">Loading…</p></div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="/js/bootstrap.bundle.js"></script>
+
+<script>
+// NOCTI Written Practice: a full-length practice of the NOCTI Web Design (4750)
+// written test. The test screen is the shared engine in /js/wrs-test-ui.js
+// (with its "Stop for today" button: NOCTI allows up to 3 sittings); the
+// server (server/routes/noctiPractice.js) draws the questions, keeps the clock,
+// and scores by area. No answers are shown afterward, only the scores and time.
+(function () {
+  const screen = document.getElementById('screen');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const NOCTI_PACE = Math.round(3 * 3600 / 143);   // ~76 seconds a question fills the 3 hours
+  let notice = '';
+
+  async function api(path, body) {
+    const res = await fetch('/api' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(data.error || 'Something went wrong.'); e.data = data; throw e; }
+    return data;
+  }
+
+  function dur(secs) {
+    secs = Math.max(0, Math.round(secs || 0));
+    const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
+    if (!h) return `${m} min`;
+    return `${h} h ${String(m).padStart(2, '0')} min`;
+  }
+
+  function rulesHtml(st) {
+    const hours = st.testSeconds && st.testSeconds !== 10800 ? dur(st.testSeconds) + ' (your extra time is included)' : '3 hours';
+    return `<ul class="mb-3">
+      <li><strong>${st.total || 143} multiple-choice questions</strong>, like the NOCTI Web Design written test. Each test is a new random mix, weighted like the real test's 8 areas (Markup, Styling, Planning &amp; Design, Scripting, and more).</li>
+      <li>You have <strong>${hours}</strong>. Like the real test, you can split it into <strong>up to 3 sittings</strong>: click <strong>Stop for today</strong> and your clock stops until you come back.</li>
+      <li>Same tools as the WRS Sprint: <strong>Flag</strong> questions to come back to, <strong>Scratch Paper</strong>, a <strong>Calculator</strong>, and a <strong>Review</strong> screen before you submit.</li>
+      <li><strong>The test runs full screen. Do not leave it.</strong> Leaving locks the test with a warning. The second time, that sitting ends.</li>
+      <li>When you finish, you see your score in each of the 8 areas and how long the whole test took you. The answers are not shown.</li>
+      <li>This isn't in the gradebook. It shows you and Ms. Miller how long the real test will take you and which areas to study first.</li>
+    </ul>`;
+  }
+
+  function areaTable(areas) {
+    const rows = areas.map(a => {
+      const pct = a.total ? Math.round(a.correct / a.total * 100) : 0;
+      return `<tr><td class="fw-bold">${esc(a.name)}</td><td class="num">${a.correct} / ${a.total}</td><td class="num fw-bold">${pct}%</td>
+        <td style="width:30%"><div class="np-area-bar"><span class="${pct < 60 ? 'low' : pct < 75 ? 'mid' : ''}" style="width:${pct}%"></span></div></td>
+        <td class="num text-muted">${a.seconds ? dur(a.seconds) : ''}</td></tr>`;
+    }).join('');
+    return `<div class="table-responsive"><table class="table table-sm align-middle mb-2">
+      <thead class="table-light"><tr><th>Area</th><th class="num">Correct</th><th class="num">Score</th><th></th><th class="num">Time</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+
+  function resultHtml(r) {
+    const pct = Math.round((r.correct || 0) / r.total * 100);
+    const pace = r.answered ? Math.round(r.usedSeconds / r.answered) : null;
+    const weakest = (r.areas || []).filter(a => a.total).map(a => ({ ...a, pct: a.correct / a.total })).sort((a, b) => a.pct - b.pct).slice(0, 2);
+    const ended = r.endReason === 'time' ? '<div class="alert alert-warning py-2 fw-bold">Time ran out, so your saved answers were scored.</div>' : '';
+    return `${ended}
+      <div class="d-flex flex-wrap gap-4 align-items-end mb-3">
+        <div><div class="np-big text-success">${pct}%</div><div class="fw-bold text-muted">${r.correct} of ${r.total} correct</div></div>
+        <div><div class="np-big">${dur(r.usedSeconds)}</div><div class="fw-bold text-muted">time used of ${dur(r.limitSeconds)}</div></div>
+        <div><div class="np-big">${r.sessions}</div><div class="fw-bold text-muted">sitting${r.sessions === 1 ? '' : 's'}</div></div>
+        ${pace ? `<div><div class="np-big">${pace}s</div><div class="fw-bold text-muted">a question (the real test allows about ${NOCTI_PACE}s)</div></div>` : ''}
+      </div>
+      ${r.answered < r.total ? `<div class="alert alert-info py-2"><strong>${r.total - r.answered} questions were left blank</strong> and count as wrong, like on the real test.${r.projectedSeconds ? ` At your pace, all ${r.total} would take about <strong>${dur(r.projectedSeconds)}</strong>.` : ''}</div>` : ''}
+      <h2 class="h6 fw-bold mt-3">Your score by area</h2>
+      ${areaTable(r.areas || [])}
+      ${weakest.length ? `<p class="mb-0"><strong>Study first:</strong> ${weakest.map(a => esc(a.name)).join(' and ')}.</p>` : ''}`;
+  }
+
+  function showHome(st) {
+    if (st.state === 'not-enrolled') {
+      screen.innerHTML = `<h1 class="h3 fw-bold mb-3"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Written Practice Test</h1>
+        <div class="alert alert-secondary mb-0">This practice test is for Web Design 2 and AS-B2.</div>`;
+      return;
+    }
+    let body = '';
+    if (st.state === 'open') {
+      body = rulesHtml(st) + `<button id="startBtn" class="btn btn-primary btn-lg fw-bold w-100"><i class="fas fa-play me-2"></i>Start the practice test (full screen)</button>
+        ${st.preview ? '<p class="small text-muted mt-2 mb-0">Teacher preview: your tests are not in the class results.</p>' : ''}`;
+    } else if (st.state === 'in-progress') {
+      const p = st.progress;
+      body = `<div class="alert alert-primary">
+          <div class="fw-bold mb-1">Your practice test is in progress.</div>
+          <div>${p.answered} of ${p.total} answered · ${dur(p.usedSeconds)} used · <strong>${dur(p.limitSeconds - p.usedSeconds)} left</strong> · ${p.sessions} sitting${p.sessions === 1 ? '' : 's'} so far (the real test allows 3)</div>
+        </div>
+        ${rulesHtml(st)}
+        <button id="startBtn" class="btn btn-warning btn-lg fw-bold w-100"><i class="fas fa-play me-2"></i>Pick up where you left off (full screen)</button>`;
+    } else if (st.state === 'done') {
+      body = resultHtml(st.result) + `<hr><button id="freshBtn" class="btn btn-outline-primary fw-bold"><i class="fas fa-rotate me-1"></i>Take a new practice test (a new random mix of ${st.total})</button>`;
+    }
+    screen.innerHTML = `
+      <h1 class="h3 fw-bold mb-1"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Written Practice Test</h1>
+      <p class="text-muted">Web Design (NOCTI 4750) · written part · 143 questions · 3 hours</p>
+      ${notice}${body}`;
+    notice = '';
+    const b = document.getElementById('startBtn');
+    if (b) b.addEventListener('click', () => start(false));
+    const f = document.getElementById('freshBtn');
+    if (f) f.addEventListener('click', () => { if (confirm('Start a brand-new 3-hour practice test? Your last result stays with Ms. Miller.')) start(true); });
+  }
+
+  async function start(fresh) {
+    WrsTestUI.enterFullscreen(); // must happen inside the click itself
+    screen.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    try {
+      const data = await api('/nocti-practice/start', { fresh: !!fresh });
+      const id = data.attemptId;
+      const qtimes = Array.isArray(data.qtimes) ? data.qtimes.slice() : [];
+      // Flags last between sittings (the test screen clears its own copy when a sitting ends)
+      const keepKey = `nocti_flags_keep_${id}`, flagKey = `nocti_flags_${id}`;
+      let kept = [];
+      try { kept = JSON.parse(localStorage.getItem(keepKey) || '[]'); sessionStorage.setItem(flagKey, JSON.stringify(kept)); } catch (e) {}
+      const flags = new Set(kept);
+      const body = answers => ({ attemptId: id, answers, qtimes });
+      WrsTestUI.run({
+        mount: screen,
+        questions: data.questions,
+        answers: data.answers || {},
+        secondsLeft: data.secondsLeft,
+        readAloud: !!data.readAloud,
+        noTranslate: true,
+        flagKey,
+        leaveStops: true,
+        // Seconds on each question, from the screen's move events (never which answer was chosen)
+        onEvent: (name, d) => {
+          if ((name === 'nav' || name === 'finish' || name === 'stop') && d && d.secs > 0 && d.q >= 1) qtimes[d.q - 1] = (qtimes[d.q - 1] || 0) + d.secs;
+          if (name === 'flag' && d) { d.on ? flags.add(d.q - 1) : flags.delete(d.q - 1); try { localStorage.setItem(keepKey, JSON.stringify([...flags])); } catch (e) {} }
+        },
+        save: answers => api('/nocti-practice/save', body(answers)),
+        saveBeacon: answers => navigator.sendBeacon && navigator.sendBeacon('/api/nocti-practice/save', new Blob([JSON.stringify(body(answers))], { type: 'application/json' })),
+        clock: () => api('/nocti-practice/clock?attemptId=' + id),
+        onViolation: () => api('/nocti-practice/violation', {}),
+        onStop: async (answers, reason) => {
+          await api('/nocti-practice/stop', { ...body(answers), reason });
+          notice = reason === 'left-test'
+            ? '<div class="alert alert-danger fw-bold">You left the test a second time, so this sitting ended. Your answers are saved and your clock is stopped.</div>'
+            : '<div class="alert alert-success fw-bold">Stopped for today. Your answers are saved and your clock is stopped.</div>';
+          load();
+        },
+        submit: async (answers, reason) => {
+          const out = await api('/nocti-practice/submit', { ...body(answers), reason });
+          try { localStorage.removeItem(keepKey); } catch (e) {}
+          screen.innerHTML = `<h1 class="h3 fw-bold mb-3"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Written Practice Test</h1>${resultHtml(out.result)}
+            <hr><a href="/student/nocti-practice.html" class="btn btn-outline-secondary fw-bold">Done</a>`;
+        }
+      });
+    } catch (e) {
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) {}
+      screen.innerHTML = `<div class="alert alert-warning mb-0">${esc(e.message)}</div>`;
+      if (e.data && e.data.expired) setTimeout(load, 1800);
+    }
+  }
+
+  async function load() {
+    try { showHome(await api('/nocti-practice/status')); }
+    catch (e) { screen.innerHTML = `<div class="alert alert-warning mb-0">${esc(e.message)}</div>`; }
+  }
+  load();
+})();
+</script>
+</body>
+</html>

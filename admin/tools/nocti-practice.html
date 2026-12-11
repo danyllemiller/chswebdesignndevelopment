@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOCTI Practice Results | Teacher Tools</title>
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/fontawesome.min.css">
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet">
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=34"></script>
+  <script type="module" src="/js/auth-guard.js?v=3"></script>
+  <style>
+    td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td.area { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+    td.area.low { background: #f8d7da; } td.area.mid { background: #ffe5d0; } td.area.ok { background: #d1e7dd; }
+    tr.detail td { background: #f8f9fa; font-size: .85rem; }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div class="container-fluid my-4" style="max-width: 1400px;">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <h3 class="fw-bold mb-0"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Written Practice Results</h3>
+    <a href="/student/nocti-practice.html" class="btn btn-sm btn-outline-primary fw-bold"><i class="fas fa-eye me-1"></i>Preview the test</a>
+  </div>
+  <p class="text-muted small mb-1">143 questions in 3 hours, weighted like the NOCTI 4750 written test. Most come from your Web Design question bank; 19 cover NOCTI topics the bank barely has (ports, search ads, social media marketing, e-commerce, server logs, backups, older browsers, forms). Each test is a new random mix. Not in the gradebook; your previews aren't listed.</p>
+  <p class="text-muted small"><b>Time used</b> counts only time in a sitting (Stop for today stops the clock). <b>Pace</b> is seconds a question; filling 3 hours exactly is about 76 s. <b>Projected</b> is how long all 143 would take at that pace. Area scores: <span class="px-2 rounded fw-bold" style="background:#d1e7dd">75%+</span> <span class="px-2 rounded fw-bold" style="background:#ffe5d0">60–74%</span> <span class="px-2 rounded fw-bold" style="background:#f8d7da">under 60%</span>. A projected time in red runs past 3 hours. Student link: <code>/student/nocti-practice.html</code></p>
+  <div class="card shadow-sm"><div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light" id="head"></thead>
+      <tbody id="body"><tr><td class="text-center text-muted py-4">Loading…</td></tr></tbody>
+    </table>
+  </div></div>
+</div>
+<div id="footer-placeholder"></div>
+<script type="module">
+import { apiFetch } from '/js/modules/api-client.js';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dur = secs => { secs = Math.max(0, Math.round(secs || 0)); const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60); return h ? `${h}:${String(m).padStart(2, '0')}` : `0:${String(m).padStart(2, '0')}`; };
+const day = d => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+const SHORT = { ib: 'Internet', pd: 'Plan & Design', mk: 'Markup', st: 'Styling', sc: 'Scripting', mm: 'Media', wm: 'Marketing & Biz', am: 'Admin & Maint.' };
+
+async function load() {
+  const body = document.getElementById('body');
+  try {
+    const { areas, attempts } = await apiFetch('/api/admin/nocti-practice');
+    document.getElementById('head').innerHTML = `<tr><th class="ps-3">Student</th><th>Status</th><th class="n">Score</th><th class="n">Answered</th><th class="n">Time used</th><th class="n">Sittings</th><th class="n">Pace</th><th class="n">Projected</th>
+      ${areas.map(a => `<th class="n" title="${esc(a.name)} (${a.count} questions)">${esc(SHORT[a.key] || a.name)}<br><small class="text-muted">${a.count} Qs</small></th>`).join('')}<th class="n">Left test</th><th></th></tr>`;
+    if (!attempts.length) {
+      body.innerHTML = `<tr><td colspan="${12 + areas.length}" class="text-center text-muted py-4">No practice tests yet.</td></tr>`;
+      return;
+    }
+    body.innerHTML = attempts.map(a => {
+      const pct = a.done ? Math.round(a.correct / a.total * 100) : null;
+      const pace = a.answered ? Math.round(a.usedSeconds / a.answered) : null;
+      const status = a.done ? `<span class="badge text-bg-success">Done ${esc(day(a.submittedAt))}</span>${a.endReason === 'time' ? ' <small class="text-warning fw-bold">time ran out</small>' : ''}`
+        : `<span class="badge text-bg-primary">In progress</span>${a.inSitting ? ' <small class="text-success fw-bold">testing now</small>' : ''}`;
+      const areaCells = areas.map(ar => {
+        const x = (a.areas || []).find(z => z.key === ar.key);
+        if (!x || !x.total) return '<td class="area text-muted">—</td>';
+        const p = Math.round(x.correct / x.total * 100);
+        return `<td class="area ${p < 60 ? 'low' : p < 75 ? 'mid' : 'ok'}" title="${x.correct} of ${x.total} · ${dur(x.seconds)} spent">${p}%</td>`;
+      }).join('');
+      const sittings = (a.sittings || []).map((s, i) => `Sitting ${i + 1}: ${day(s.start)} ${s.start ? new Date(s.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''} · ${dur(s.secs)}${s.end ? '' : ' (open)'}`).join(' &nbsp;|&nbsp; ');
+      return `<tr>
+        <td class="ps-3 fw-bold">${esc(a.name)} <small class="text-muted">${esc(a.section)}</small></td>
+        <td>${status}</td>
+        <td class="n fw-bold">${pct === null ? '—' : `${pct}%<br><small class="text-muted fw-normal">${a.correct}/${a.total}</small>`}</td>
+        <td class="n">${a.answered} / ${a.total}</td>
+        <td class="n">${dur(a.usedSeconds)}</td>
+        <td class="n">${a.sessions}</td>
+        <td class="n">${pace ? pace + ' s' : '—'}</td>
+        <td class="n ${a.projectedSeconds > a.limitSeconds ? 'fw-bold' : ''}" ${a.projectedSeconds > a.limitSeconds ? 'style="color:#dc3545"' : ''}>${a.projectedSeconds ? dur(a.projectedSeconds) : '—'}</td>
+        ${areaCells}
+        <td class="n ${a.violations ? 'text-danger fw-bold' : 'text-muted'}">${a.violations ? a.violations + '×' : '—'}</td>
+        <td><button class="btn btn-sm btn-outline-danger" data-del="${a.id}" title="Delete this attempt"><i class="fas fa-trash"></i></button></td>
+      </tr>${sittings ? `<tr class="detail"><td></td><td colspan="${11 + areas.length}">${sittings}</td></tr>` : ''}`;
+    }).join('');
+  } catch (e) {
+    body.innerHTML = `<tr><td class="text-center text-danger py-4">Couldn't load results.</td></tr>`;
+  }
+}
+document.getElementById('body').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]');
+  if (!b || !confirm('Delete this practice attempt? This cannot be undone.')) return;
+  try { await apiFetch('/api/admin/nocti-practice/delete', { method: 'POST', body: JSON.stringify({ id: Number(b.dataset.del) }) }); load(); }
+  catch (err) { alert('Could not delete it.'); }
+});
+load();
+</script>
+</body>
+</html>
