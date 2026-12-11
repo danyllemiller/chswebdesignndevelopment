@@ -67,4 +67,17 @@ async function syncCsProjectGrade(connection, studentId, examId) {
     return { posted: true, reason: null };
 }
 
-module.exports = { isCsUnitProject, isWdProject, isGatedProject, projectUnitLabel, WD_PROJECT_SQL, GATED_PROJECT_SQL, hasProjectUpload, syncCsProjectGrade };
+// Every Computer Science class period (plus the AS aide sections that sit
+// with one), uppercased. CS unit-project peer reviews work across periods,
+// so a student at lunch or in tutoring can review a CS student from any
+// period (teacher 2026-12-11). DEMO- sections are left out: demo visitors
+// only ever review each other.
+async function csPeerSections(connection) {
+    const [rows] = await connection.execute(
+        "SELECT UPPER(section_id) AS s, course_id FROM class_sections");
+    const cs = rows.filter(r => r.course_id === '10003GS' && !r.s.startsWith('DEMO-')).map(r => r.s);
+    const all = new Set(rows.map(r => r.s));
+    return [...new Set([...cs, ...cs.map(s => `AS-${s}`).filter(s => all.has(s))])];
+}
+
+module.exports = { isCsUnitProject, isWdProject, isGatedProject, projectUnitLabel, WD_PROJECT_SQL, GATED_PROJECT_SQL, hasProjectUpload, syncCsProjectGrade, csPeerSections };

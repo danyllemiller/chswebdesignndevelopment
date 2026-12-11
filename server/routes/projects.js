@@ -7,7 +7,7 @@ const { withConnection } = require('../db');
 const bcrypt = require('bcrypt');
 const { resolveCourseId, clampScore, requireSelfOrStaff, requireLogin } = require('../helpers');
 const { isValidDailyCode } = require('../lib/dailyCode');
-const { isGatedProject, projectUnitLabel, hasProjectUpload, syncCsProjectGrade } = require('../lib/csProjectGate');
+const { isGatedProject, isCsUnitProject, projectUnitLabel, hasProjectUpload, syncCsProjectGrade, csPeerSections } = require('../lib/csProjectGate');
 
 // Same students.section_id -> uploads/<student_id>/ layout roster.js already
 // creates on account setup (server/routes/uploads.js writes there).
@@ -55,6 +55,12 @@ router.get('/student/section-classmates', requireLogin, async (req, res) => {
                 if (!mySections.includes(requested)) return null;
                 // A CS unit project's reviewers come from every class the caller shares with them.
                 if (uploadedOnly) sections = mySections;
+            }
+            // CS unit projects: any CS student from any period can review (and be reviewed),
+            // so reviews can happen at lunch or in tutoring (teacher 2026-12-11).
+            if (isCsUnitProject(uploaded_for)) {
+                const csAll = await csPeerSections(connection);
+                if (isStaff || sections.some(s => csAll.includes(s))) sections = csAll;
             }
             const placeholders = sections.map(() => '?').join(', ');
             // Students enrolled through an additional section count too.
@@ -456,6 +462,11 @@ router.post('/student/project-evaluation', async (req, res) => {
                     const sec = String(r.section_id || '').toUpperCase();
                     return sec.startsWith('AS-') ? [sec, sec.slice(3)] : [sec, `AS-${sec}`];
                 }).filter((x) => x && x !== 'AS-'))];
+                // CS unit projects: a reviewer from any CS period counts (teacher 2026-12-11).
+                if (isCsUnitProject(exam_id)) {
+                    const csAll = await csPeerSections(connection);
+                    if (validSections.some(s => csAll.includes(s))) validSections.splice(0, validSections.length, ...csAll);
+                }
                 const marks = validSections.map(() => '?').join(',') || "''";
                 const [peerRows] = await connection.execute(
                     `SELECT s.student_id FROM students s
@@ -465,7 +476,7 @@ router.post('/student/project-evaluation', async (req, res) => {
                     [evaluator_student_id, ...validSections, ...validSections]
                 );
                 if (peerRows.length === 0) {
-                    return { status: 403, body: { error: 'evaluator_student_id must be an active classmate in the same section.' } };
+                    return { status: 403, body: { error: isCsUnitProject(exam_id) ? 'The reviewer must be an active Computer Science student.' : 'evaluator_student_id must be an active classmate in the same section.' } };
                 }
                 // CS unit projects and WD chapter projects: only someone who
                 // has completed the unit/chapter (uploaded their own project)
