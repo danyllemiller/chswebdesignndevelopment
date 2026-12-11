@@ -365,7 +365,7 @@ function calculateGradeStats(keys, myGrades, registryData, courseKey) {
         letterEl.className = `mb-0 ms-3 fw-bold ${gradeColor}`;
     }
     if (countEl) countEl.innerText = `${completed} / ${keys.length}`;
-    if (pointsEl) pointsEl.innerText = `${totalEarned} pts`;
+    if (pointsEl) pointsEl.innerText = `${Number(totalEarned).toFixed(2)} pts`;
 
     if (overallBadge) {
         overallBadge.classList.remove('d-none');
