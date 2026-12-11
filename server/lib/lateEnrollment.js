@@ -1,9 +1,10 @@
 // server/lib/lateEnrollment.js
 // Late enrollees (teacher 2026-11-06, for every semester from now on): a student who joins a class more than two
 // weeks after its semester started is excused from every assignment, clock-in and project that came due before they
-// joined. Their Pre-Scales, Pre-Assessments (pre-tests) and unit/chapter exams are not excused: they still take
-// them. And nothing from before they joined is ever marked missing, those owed tests included, so their grade
-// counts only what they've done and what came due after they joined.
+// joined. In Computer Science their Pre-Scales, Pre-Tests and unit exams are not excused: they still take them.
+// In Web Design (WD1, WD2, Advanced Studies) those are excused too: the earlier chapters' Pre-Scales,
+// Pre-Assessments and chapter tests (teacher 2026-12-11). Nothing from before they joined is ever marked
+// missing, CS's owed tests included, so their grade counts only what they've done and what came due after.
 //
 // The day a student joined each course is kept in course_enrollments (student, the course's course_id, day): the
 // day a roster upload or the roster page first put them in that course, or the day a roster upload brought back a
@@ -18,7 +19,8 @@ const fs = require('fs');
 const path = require('path');
 
 const LATE_AFTER_DAYS = 14;
-// Not excused: the student still takes these (their due date just doesn't make them missing)
+const CS_COURSE = '10003GS';
+// Not excused in Computer Science: the student still takes these (their due date just doesn't make them missing)
 const STILL_OWED = /pre-?scale|pre-?assessment|pre-?test|diagnostic|-Pre$|-Pre-Score$|(^|[^a-z])(exam|final)([^a-z]|$)/i;
 
 async function ensureTable(c) {
@@ -125,7 +127,8 @@ async function excuseBeforeJoining(c, studentId) {
                  WHERE e.course_id = ? AND NOT EXISTS (SELECT 1 FROM responses r WHERE r.student_id = ? AND r.exam_id = e.exam_id)`,
                 [course, sid]);
             for (const r of rows) {
-                if (STILL_OWED.test(r.exam_id)) continue;
+                if (course === CS_COURSE && STILL_OWED.test(r.exam_id)) continue;
+                if (/-Score$/.test(r.exam_id)) continue;   // a pre-test's raw score row (reporting only), never graded
                 let due = fmt(r.due_date);
                 try {
                     const pd = r.period_due_dates ? (typeof r.period_due_dates === 'string' ? JSON.parse(r.period_due_dates) : r.period_due_dates) : {};
