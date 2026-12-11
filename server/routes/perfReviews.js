@@ -34,6 +34,7 @@ const { currentPay, setPay, ensureRateColumn } = require('../lib/payRate');
 const { computeStudentGrade } = require('../gradeCalc');
 const accommodations = require('../lib/accommodations');
 const lateEnrollment = require('../lib/lateEnrollment');
+const semester = require('../lib/semester');
 
 const REVIEW_DAYS = [
     { date: '2027-01-05', section: 'A1', fill: true },
@@ -78,7 +79,8 @@ const CRITERIA = [
 const SCALE = { 0: 'Not shown', 1: 'Not yet', 2: 'Getting there', 3: 'Meets expectations', 4: 'Exceeds expectations' };
 const RAISE_PCT = 15;
 const PAY_RULE = 'Overall 3 or 4: a 15% raise. Overall 2: your pay stays the same. Overall 0 or 1: back to Intern.';
-const SEMESTER_START = '2026-08-18';
+// This semester's first day (server/lib/semester.js), read each time so it moves on its own in January
+const semesterStart = () => semester.current().start || '2026-08-18';
 
 // Written self-review questions. {title}/{rate} are filled with the student's job.
 const SELF_QUESTIONS = [
@@ -230,7 +232,7 @@ async function employeeRecord(c, studentId) {
         `SELECT SUM(status = 'present') AS present, SUM(status = 'tardy') AS tardy,
                 SUM(status = 'absent'${excCol.length ? ' AND excused_at IS NULL' : ''}) AS absent,
                 ${excCol.length ? "SUM(status = 'absent' AND excused_at IS NOT NULL)" : '0'} AS called_in
-         FROM attendance WHERE student_id = ? AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= '2026-08-18'`, [id]);
+         FROM attendance WHERE student_id = ? AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= ?`, [id, semesterStart()]);
     // On-time is saved with each clock-in grade (responses.on_time, server/routes/timeclock.js);
     // timesheets.in_answer holds the answer to the clock-in question.
     const [[tc]] = await c.execute(
@@ -308,7 +310,7 @@ async function workRecord(c, id, sectionId, today) {
         const base = pdd[sectionId] || pdd[String(sectionId).replace(/^AS-/, '')] || ymd(e.due_date);
         if (!base) continue;
         const due = lateEnrollment.dueAfterJoin(accommodations.dueFor(base, e.exam_id, extraDays), joined);
-        if (!due || due < SEMESTER_START || due >= today) continue;
+        if (!due || due < semesterStart() || due >= today) continue;
         if (r && String(r.score).toUpperCase() === 'EX') { out.excused++; continue; }
         out.due++;
         const first = firstBy.get(e.exam_id);
@@ -331,7 +333,7 @@ async function talkingPoints(c, studentId, sectionId) {
     const one = async (sql, params) => (await c.execute(sql, params))[0][0] || {};
 
     // Attendance and the time clock
-    const days = (await classDays(c, [id], SEMESTER_START, today)).get(id) || [];
+    const days = (await classDays(c, [id], semesterStart(), today)).get(id) || [];
     const ncns = days.filter(isNcns);
     const calledIn = days.filter(r => r.status === 'absent' && r.excused);
     const tardy = days.filter(r => r.status === 'tardy');
@@ -339,7 +341,7 @@ async function talkingPoints(c, studentId, sectionId) {
     let run = 0, longest = 0;
     for (const r of days) { if (isNcns(r)) longest = Math.max(longest, ++run); else run = 0; }
     const passes = await one(
-        `SELECT COUNT(*) AS n FROM tardy_passes WHERE student_id = ? AND created_at >= ? AND REPLACE(period, 'AS-', '') IN ('A1', 'B2')`, [id, SEMESTER_START]);
+        `SELECT COUNT(*) AS n FROM tardy_passes WHERE student_id = ? AND created_at >= ? AND REPLACE(period, 'AS-', '') IN ('A1', 'B2')`, [id, semesterStart()]);
     const [tc] = await c.execute(
         `SELECT RIGHT(exam_id, 10) AS d, score, on_time FROM responses
          WHERE student_id = ? AND (exam_id LIKE 'TC-WD1-%' OR exam_id LIKE 'TC-WD2-%' OR exam_id LIKE 'TC-AS-%')`, [id]);
@@ -353,7 +355,7 @@ async function talkingPoints(c, studentId, sectionId) {
     const missedClockIns = inClass.filter(r => !clockDates.has(r.d)).map(r => r.d);
     const [autoOut] = await c.execute(
         `SELECT DATE_FORMAT(date, '%Y-%m-%d') AS d FROM timesheets WHERE student_id = ? AND auto_clocked_out = 1
-           AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= ? ORDER BY date`, [id, SEMESTER_START]);
+           AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= ? ORDER BY date`, [id, semesterStart()]);
 
     // Work
     const work = await workRecord(c, id, sectionId, today);
@@ -368,11 +370,11 @@ async function talkingPoints(c, studentId, sectionId) {
     const selfGot = await one(
         `SELECT COUNT(*) AS n, AVG(score / max_score) AS avg FROM project_evaluations
          WHERE student_id = ? AND evaluator_student_id = ? AND evaluator_type = 'self' AND max_score > 0`, [id, id]);
-    const help = await one('SELECT COUNT(*) AS n FROM help_requests WHERE student_id = ? AND created_at >= ?', [id, SEMESTER_START]);
+    const help = await one('SELECT COUNT(*) AS n FROM help_requests WHERE student_id = ? AND created_at >= ?', [id, semesterStart()]);
     const reports = await one(
-        `SELECT SUM(kind = 'bug') AS bugs, SUM(kind <> 'bug') AS requests FROM site_reports WHERE student_id = ? AND created_at >= ?`, [id, SEMESTER_START]);
-    const msgs = await one(`SELECT COUNT(*) AS n FROM messages WHERE student_id = ? AND sender = 'student' AND created_at >= ?`, [id, SEMESTER_START]);
-    const journal = await one(`SELECT COUNT(*) AS n FROM wd_journal WHERE student_id = ? AND content IS NOT NULL AND content <> '' AND entry_date >= ?`, [id, SEMESTER_START]);
+        `SELECT SUM(kind = 'bug') AS bugs, SUM(kind <> 'bug') AS requests FROM site_reports WHERE student_id = ? AND created_at >= ?`, [id, semesterStart()]);
+    const msgs = await one(`SELECT COUNT(*) AS n FROM messages WHERE student_id = ? AND sender = 'student' AND created_at >= ?`, [id, semesterStart()]);
+    const journal = await one(`SELECT COUNT(*) AS n FROM wd_journal WHERE student_id = ? AND content IS NOT NULL AND content <> '' AND entry_date >= ?`, [id, semesterStart()]);
     const sprints = await one(
         `SELECT COUNT(*) AS n, AVG(correct / total) AS avg FROM wrs_sprint_attempts WHERE student_id = ? AND is_preview = 0 AND total > 0`, [id]);
     const selfRate = await one('SELECT COUNT(*) AS n, AVG(level) AS avg FROM self_assessments WHERE student_id = ?', [id]);

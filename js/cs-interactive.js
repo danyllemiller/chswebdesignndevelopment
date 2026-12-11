@@ -85,9 +85,9 @@ const GLOBAL_BYPASS_CONFIG = {
     requireProject: true,         // true = Unit Project (self+peer review both complete) REQUIRED before the Unit Test unlocks
     bypassAll: false              // If true, bypasses all gating requirements
 };
-// Units 1 and 2 never lock the Unit Test over the Unit Project (server/routes/
-// gradebook.js's checkUnitPrerequisite uses the same list).
-const PROJECT_EXEMPT_UNITS = [1, 2];
+// Fall 2026 only: Units 1 and 2 didn't lock the Unit Test over the Unit Project. From spring 2027
+// (first day 1/5/2027) every unit's project does (server/routes/gradebook.js's projectExemptUnits()).
+const PROJECT_EXEMPT_UNITS = new Date() < new Date('2027-01-05T00:00:00') ? [1, 2] : [];
 
 // Per the official test-out policy: testing out of a unit (80%+ on that
 // unit's test) excuses a student from that unit's ASSIGNMENTS, not from the

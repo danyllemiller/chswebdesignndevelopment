@@ -9,6 +9,7 @@ const { syncAsChapterTest } = require('../lib/asChapterTests');
 const { clockinDate, loadClockinDays } = require('../lib/clockinDays');
 const accommodations = require('../lib/accommodations');
 const lateEnrollment = require('../lib/lateEnrollment');
+const semester = require('../lib/semester');
 
 // mysql2 returns DATE columns as JS Date objects (local-timezone fields set to
 // match the stored date exactly), not strings. Reading those fields directly
@@ -87,6 +88,11 @@ router.get('/student/course-gradebook', requireSelfOrStaff(), async (req, res) =
                 [WD_PROJECT_SQL, GATED_PROJECT_SQL, student_id, student_id, student_id, courseCode]
             );
             rows.forEach(r => { r.due_date = formatDbDate(r.due_date); });
+            // Only this semester's work (server/lib/semester.js), judged on the real due dates, before an
+            // accommodation or a late join moves them
+            const sem = semester.live();
+            const stale = await semester.lastSemestersUndated(connection, rows.filter(r => !semester.dueFor(r, sectionId)).map(r => r.exam_id), sem);
+            const inSemester = new Set(rows.filter(r => !stale.has(r.exam_id) && semester.counts(sem, semester.dueFor(r, sectionId), r.score, r.timestamp)).map(r => r.exam_id));
             // Extra school days on assignments from the student's accommodation plan: their own due dates,
             // so their grades page counts an assignment missing only after their real deadline
             const { extraDays } = await accommodations.settingsFor(connection, student_id);
@@ -118,6 +124,7 @@ router.get('/student/course-gradebook', requireSelfOrStaff(), async (req, res) =
             // to miss (server/lib/clockinDays.js); one they clocked in on anyway still counts.
             const days = await loadClockinDays(connection);
             const assignments = rows.filter(r => {
+                if (!inSemester.has(r.exam_id)) return false;
                 const day = clockinDate(r.exam_id);
                 return !day || (r.score !== null && r.score !== '') || days.meets(sectionId, day);
             });
@@ -158,7 +165,9 @@ async function ensureUnitPrereqOverridesTable(connection) {
 // i.e. both a self review AND a peer review submitted. See
 // js/cs-interactive.js's matching client-side gate on the Unit Project tab
 // for the same self+peer requirement, kept in sync with this one.
-const PROJECT_EXEMPT_UNITS = new Set([1, 2]);
+// Fall 2026 only (most Unit 1-2 project files were on the server that died). From spring 2027 on, every
+// unit's project locks its test, Unit 1 included (teacher 2026-12-11). js/cs-interactive.js matches.
+const projectExemptUnits = () => (semester.current().id === '2026-fall' ? new Set([1, 2]) : new Set());
 const { isProjectExempt, isProjectAfterTest } = require('../lib/projectExemptions');
 
 // WD chapter exams ("Ch3-Exam") get the same pre-work lock (teacher
@@ -197,10 +206,10 @@ async function checkWdChapterPrework(connection, studentId, examId, chNum) {
 
 // The CS Final ("Final-Exam", exams/cs-final-exam.html, the shared CFA) is locked until either
 // (teacher 2026-11-20):
-//   1. the student's own final day (CS_FINAL_DAYS, by section) has come -- from then on it is open
+//   1. the student's own final day (CS_FINAL_DAYS_BY_SEMESTER, by section) has come -- from then on it is open
 //      to everyone in that section, nothing else required, so absent students can make it up; or
 //   2. an early unlock: 80% or better on EVERY Unit 1-7 test (the gradebook's best score) AND the
-//      Unit 3-7 Projects finished. Units 1-2 projects stay out, the same as PROJECT_EXEMPT_UNITS for
+//      Unit 3-7 Projects finished (fall 2026; every unit's from spring 2027). Units 1-2 stayed out in fall, the same as projectExemptUnits() for
 //      the unit tests, since most of those files were on the server that died. "Finished" counts
 //      the way the unit-test lock above does -- a self review AND a peer review in -- or a project
 //      grade that has posted (for a project under the upload + peer review gate in
@@ -208,7 +217,12 @@ async function checkWdChapterPrework(connection, studentId, examId, chNum) {
 //      that half.
 // The same override row (daily code / admin tool) still opens it any day.
 const CS_UNITS = [1, 2, 3, 4, 5, 6, 7];
-const CS_FINAL_DAYS = { A3: '2026-12-14', B6: '2026-12-15', A5: '2026-12-16', B4: '2026-12-17', B8: '2026-12-17' };
+// Each semester's final days, by section. A semester not listed yet has none: its Final stays locked except for
+// the early unlock (or an override) until its days are added here.
+const CS_FINAL_DAYS_BY_SEMESTER = {
+    '2026-fall': { A3: '2026-12-14', B6: '2026-12-15', A5: '2026-12-16', B4: '2026-12-17', B8: '2026-12-17' }
+};
+const csFinalDays = () => CS_FINAL_DAYS_BY_SEMESTER[semester.current().id] || {};
 const CS_FINAL_EARLY_PCT = 80;
 const localIsoDate = (d = new Date()) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -221,7 +235,7 @@ async function checkCsFinalPrereq(connection, studentId) {
     if (overrideRows.length > 0) return open;
     const [[student]] = await connection.execute('SELECT section_id FROM students WHERE student_id = ? LIMIT 1', [studentId]);
     // A demo section (DEMO-A3, teacher 12/3) follows its real period's day.
-    const finalDay = (student && CS_FINAL_DAYS[String(student.section_id || '').replace(/^DEMO-/, '')]) || null;
+    const finalDay = (student && csFinalDays()[String(student.section_id || '').replace(/^DEMO-/, '')]) || null;
     if (finalDay && localIsoDate() >= finalDay) return { ...open, finalDay, finalDayOpen: true };
 
     const marks = CS_UNITS.map(() => '?').join(',');
@@ -249,7 +263,7 @@ async function checkCsFinalPrereq(connection, studentId) {
             [studentId, studentId, ...CS_UNITS.map(n => `UNIT${n}`)]);
         const finished = p => p.status === 'complete' || p.score === 'EX' || (isCsUnitProject(p.exam_id) && Number(p.score) > 0);
         // A unit whose project was never seeded can't be required (same as the unit-test lock)
-        missingProjects = CS_UNITS.filter(n => !PROJECT_EXEMPT_UNITS.has(n)).filter(n => {
+        missingProjects = CS_UNITS.filter(n => !projectExemptUnits().has(n)).filter(n => {
             const rows = projectRows.filter(p => p.chapter_id === `UNIT${n}`);
             return rows.length > 0 && !rows.some(finished);
         });
@@ -338,7 +352,7 @@ async function checkUnitPrerequisite(connection, studentId, examId) {
     // A project the student is excused from (EX, e.g. a late enrollee's from before they joined) isn't required either.
     const [[excused]] = await connection.execute(
         "SELECT COUNT(*) AS n FROM responses WHERE student_id = ? AND exam_id = ? AND score = 'EX'", [studentId, `Unit${unitNum}-Project`]);
-    const projectRequired = projectRows.length > 0 && !PROJECT_EXEMPT_UNITS.has(unitNum) && !isProjectExempt(studentId) && !isProjectAfterTest(studentId) && !excused.n;
+    const projectRequired = projectRows.length > 0 && !projectExemptUnits().has(unitNum) && !isProjectExempt(studentId) && !isProjectAfterTest(studentId) && !excused.n;
     const projectOk = !projectRequired || projectRows[0].status === 'complete';
 
     return { ok: preScaleOk && preTestOk && scoreOk && projectOk, prevExamId, pct, scoreOk, projectOk, projectRequired, preScaleOk, preTestOk };
@@ -844,7 +858,19 @@ router.get('/admin/master-gradebook-data', async (req, res) => {
         // (server/lib/clockinDays.js).
         const days = await loadClockinDays(connection);
         const sectionIds = [...new Set(students.flatMap(s => [s.section_id, ...(s.additional_sections || []).map(a => a.section_id)]).filter(Boolean))];
+        // Only this semester's work (server/lib/semester.js): an exam with any due date in it, or none at all.
+        // ?semester=all shows every semester.
+        const sem = String(req.query.semester || '') === 'all' ? null : semester.live();
+        const undated = new Set(), otherSemester = new Set();
+        const staleUndated = !sem ? new Set() : await semester.lastSemestersUndated(connection,
+            exams.filter(e => !clockinDate(e.exam_id) && !semester.allDues(e).length).map(e => e.exam_id), sem);
         exams.forEach(e => {
+            if (sem) {
+                const dues = clockinDate(e.exam_id) ? [clockinDate(e.exam_id)] : semester.allDues(e);
+                if (staleUndated.has(e.exam_id)) { otherSemester.add(e.exam_id); return; }
+                if (!dues.length) undated.add(e.exam_id);
+                else if (!dues.some(d => semester.counts(sem, d))) { otherSemester.add(e.exam_id); return; }
+            }
             let periodDueDates = {};
             if (e.period_due_dates) {
                 try {
@@ -902,7 +928,11 @@ router.get('/admin/master-gradebook-data', async (req, res) => {
             (byExam[r.exam_id] || (byExam[r.exam_id] = [])).push([
                 r.score === null ? null : Number(r.score), r.total_points === null ? null : Number(r.total_points), r.taken]);
         });
-        return { students: scopedStudents, assignments: registry, grades, pending, extensions, joined, testAttempts,
+        // This semester's scores only: an exam left out above takes its scores with it, and an undated one
+        // keeps only what was turned in this semester
+        const semGrades = !sem ? grades : grades.filter(g => !otherSemester.has(g.exam_id)
+            && (!undated.has(g.exam_id) || semester.counts(sem, '', g.score, g.timestamp)));
+        return { students: scopedStudents, assignments: registry, grades: semGrades, pending, extensions, joined, testAttempts,
             offDays: Object.keys(extensions).length ? [...accommodations.offDays()] : [] };
         });
         res.json(result);

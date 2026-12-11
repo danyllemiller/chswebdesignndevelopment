@@ -8,6 +8,7 @@ const { resolveCourseId } = require('./helpers');
 const { clockinDate, loadClockinDays } = require('./lib/clockinDays');
 const accommodations = require('./lib/accommodations');
 const lateEnrollment = require('./lib/lateEnrollment');
+const semester = require('./lib/semester');
 const { isWdProject, WD_PROJECT_SQL } = require('./lib/csProjectGate');
 
 const COURSE_WEIGHTS = {
@@ -150,14 +151,20 @@ function periodToCourseKey(period) {
 // exactly the way js/student/dashboard.js computes it for their own
 // dashboard -- same weighting, same CS mastery exemption, same due-date
 // gating (global due_date only, not per-period overrides).
-async function computeStudentGrade(connection, studentId, sectionId) {
+// Only the current semester's work counts (server/lib/semester.js). opts, for rebuilding a past semester
+// (server/lib/semesterArchive.js): sem { start, end }, today (Date: what "past due" is judged against),
+// examsTable (a frozen copy of exams), detail (also return every item and how it counted).
+async function computeStudentGrade(connection, studentId, sectionId, opts = {}) {
+    const sem = opts.sem || semester.live();
+    const examsTable = opts.examsTable || 'exams';
+    if (!/^exams(_[a-z0-9_]+)?$/.test(examsTable)) throw new Error('bad exams table');
     const courseKey = periodToCourseKey(sectionId);
     const courseCode = await resolveCourseId(connection, sectionId);
     if (!courseKey || !courseCode) return { percent: null, letterGrade: null, courseLabel: null };
 
     const [rows] = await connection.execute(
-        `SELECT e.exam_id, TRIM(e.title) AS title, e.total_points, e.due_date, e.category, r.score
-         FROM exams e
+        `SELECT e.exam_id, TRIM(e.title) AS title, e.total_points, e.due_date, e.period_due_dates, e.category, r.score, r.timestamp
+         FROM ${examsTable} e
          LEFT JOIN responses r ON e.exam_id = r.exam_id AND r.student_id = ?
          WHERE e.course_id = ?`,
         [studentId, courseCode]
@@ -190,7 +197,9 @@ async function computeStudentGrade(connection, studentId, sectionId) {
     );
     const pendingWdProjects = new Set(startedWdRows.map(r => r.exam_id));
 
-    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const today = opts.today ? new Date(opts.today) : new Date(); today.setHours(0, 0, 0, 0);
+    const items = [];
+    const note = (r, how) => { if (opts.detail) items.push({ exam_id: r.exam_id, title: r.title, category: r.category, due: semester.dueFor(r, sectionId), score: r.score, max: r.total_points, how }); };
     let totalEarned = 0, totalPossible = 0;
     const catEarned = { assignment: 0, project_quiz: 0, final: 0, career: 0 };
     const catPossible = { assignment: 0, project_quiz: 0, final: 0, career: 0 };
@@ -214,6 +223,8 @@ async function computeStudentGrade(connection, studentId, sectionId) {
         if (/-Score$/.test(key)) return;
         const registryEntry = { title: r.title, targetCourse: courseCode };
         if (!isAssignmentVisible(key, courseKey, registryEntry)) return;
+        // Another semester's work doesn't count (server/lib/semester.js)
+        if (!semester.counts(sem, semester.dueFor(r, sectionId), r.score, r.timestamp)) return;
 
         // Pre-Test, Pre-Scale, and timeclock entries are NEVER exempt --
         // only chapter classwork (cs_chN_*) is, once that chapter's unit
@@ -234,6 +245,7 @@ async function computeStudentGrade(connection, studentId, sectionId) {
                 const examEntry = byKey[`Unit${unit}-Exam`];
                 if (examEntry && examEntry.score !== null && examEntry.score !== undefined && examEntry.score !== '' && examEntry.total_points
                     && (Number(examEntry.score) / examEntry.total_points) >= 0.80) {
+                    note(r, 'excused (unit test 80%+)');
                     return;
                 }
             }
@@ -241,12 +253,12 @@ async function computeStudentGrade(connection, studentId, sectionId) {
 
         const max = r.total_points || parsePts(key);
         const score = r.score;
-        if (score === 'Submitted') return;
+        if (score === 'Submitted') { note(r, 'not graded yet'); return; }
         // Excused work is fully excluded, regardless of due date. Previously
         // "EX" wasn't caught here at all, so it fell through to hasScore=true
         // and Number("EX") produced NaN, silently corrupting the running total
         // (and, downstream, the grade-based paystub calc in paystubs.js).
-        if (score === 'EX') return;
+        if (score === 'EX') { note(r, 'excused'); return; }
 
         const hasScore = score !== undefined && score !== null && score !== '';
         if (!hasScore) {
@@ -255,15 +267,15 @@ async function computeStudentGrade(connection, studentId, sectionId) {
             // either the student actually turns it in, or the unit exam
             // check above proves mastery some other way. Only real evidence
             // moves it out of "missing," in either direction.
-            if (isCsActivity) return;
+            if (isCsActivity) { note(r, 'not turned in (not counted)'); return; }
             // Same treatment for a self/peer/auto project milestone: no
             // evaluation has actually happened yet, so there's nothing real
             // to score -- stays excluded until saveEvaluationAndAggregate
             // actually writes one.
-            if (projectExamIds.has(key) || pendingWdProjects.has(key)) return;
+            if (projectExamIds.has(key) || pendingWdProjects.has(key)) { note(r, pendingWdProjects.has(key) ? 'pending' : 'not turned in (not counted)'); return; }
             const dueDate = lateEnrollment.dueAfterJoin(accommodations.dueFor(formatDbDate(r.due_date), key, extraDays), joined);
             const isPastDue = !!dueDate && new Date(dueDate + 'T00:00:00') < today;
-            if (!isPastDue) return;
+            if (!isPastDue) { note(r, 'not due yet'); return; }
         }
 
         const num = hasScore ? Number(score) : 0;
@@ -273,6 +285,7 @@ async function computeStudentGrade(connection, studentId, sectionId) {
         const cat = getAssignmentCategory(key, courseKey, r.category);
         catEarned[cat] += num;
         catPossible[cat] += max;
+        if (opts.detail) items.push({ exam_id: key, title: r.title, category: cat, due: semester.dueFor(r, sectionId), score: hasScore ? num : null, max, how: hasScore ? 'counted' : 'missing (0)' });
     });
 
     const weights = COURSE_WEIGHTS[courseKey] || COURSE_WEIGHTS.WD1;
@@ -291,7 +304,14 @@ async function computeStudentGrade(connection, studentId, sectionId) {
     else if (percent >= 70) letterGrade = 'C';
     else if (percent >= 60) letterGrade = 'D';
 
-    return { percent, letterGrade, courseLabel: COURSE_LABELS[courseKey] || courseKey };
+    const out = { percent, letterGrade, courseLabel: COURSE_LABELS[courseKey] || courseKey };
+    if (opts.detail) {
+        out.courseKey = courseKey;
+        out.categories = Object.fromEntries(Object.keys(catPossible).filter(c => catPossible[c] > 0)
+            .map(c => [c, { earned: catEarned[c], possible: catPossible[c], weight: weights[c] || 0 }]));
+        out.items = items;
+    }
+    return out;
 }
 
 module.exports = { computeStudentGrade, periodToCourseKey, COURSE_LABELS, CS_UNIT_CHAPTERS, unitForCsChapter };

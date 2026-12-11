@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semester Archive | Teacher Tools</title>
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/fontawesome.min.css">
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet">
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=34"></script>
+  <script type="module" src="/js/auth-guard.js?v=3"></script>
+  <style>
+    td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr.detail > td { background: #f8f9fa; }
+    .how-missing { color: #b02a37; font-weight: 700; }
+    .how-other { color: #6c757d; }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div class="container-fluid my-4" style="max-width: 1300px;">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <h3 class="fw-bold mb-0"><i class="fas fa-box-archive text-primary me-2"></i>Semester Archive</h3>
+    <div class="d-flex gap-2 align-items-center flex-wrap">
+      <select id="sem" class="form-select form-select-sm" style="width:auto"></select>
+      <select id="period" class="form-select form-select-sm" style="width:auto"><option value="">All periods</option></select>
+      <a id="csv" class="btn btn-sm btn-outline-success fw-bold" href="#"><i class="fas fa-file-csv me-1"></i>Download CSV</a>
+      <button id="rebuild" class="btn btn-sm btn-outline-secondary fw-bold" type="button"><i class="fas fa-rotate me-1"></i>Rebuild</button>
+    </div>
+  </div>
+  <p class="text-muted small mb-1">Each semester's final grades, saved when it ended. The gradebook and My Grades start fresh every semester, so an old semester's grades live here. Click a student to see every assignment and how it counted.</p>
+  <p class="text-muted small" id="meta"></p>
+  <div class="card shadow-sm"><div class="table-responsive">
+    <table class="table table-sm table-hover align-middle mb-0">
+      <thead class="table-light"><tr><th class="ps-3">Student</th><th>Period</th><th>Class</th><th class="n">Grade</th><th class="n">Classwork</th><th class="n">Projects &amp; Tests</th><th class="n">Final</th><th class="n">Career</th></tr></thead>
+      <tbody id="body"><tr><td colspan="8" class="text-center text-muted py-4">Loading…</td></tr></tbody>
+    </table>
+  </div></div>
+</div>
+<div id="footer-placeholder"></div>
+<script type="module">
+import { apiFetch } from '/js/modules/api-client.js';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CATS = ['assignment', 'project_quiz', 'final', 'career'];
+const pct = c => (c && c.possible ? `${Math.round(c.earned / c.possible * 1000) / 10}%` : '');
+const when = d => d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+let data = null;
+
+async function load(semester) {
+  data = await apiFetch('/api/admin/semester-archive' + (semester ? `?semester=${encodeURIComponent(semester)}` : ''));
+  const sel = document.getElementById('sem');
+  sel.innerHTML = data.semesters.length
+    ? data.semesters.map(s => `<option value="${esc(s.semester_id)}"${s.semester_id === data.semester ? ' selected' : ''}>${esc(s.semester_label)}</option>`).join('')
+    : '<option value="">No semesters archived yet</option>';
+  const info = data.semesters.find(s => s.semester_id === data.semester);
+  document.getElementById('meta').textContent = info ? `${info.students} grades · saved ${when(info.built_at)}` : '';
+  document.getElementById('csv').href = `/api/admin/semester-archive/csv?semester=${encodeURIComponent(data.semester || '')}`;
+  const periods = [...new Set(data.rows.map(r => r.section_id))].sort();
+  const per = document.getElementById('period'), keep = per.value;
+  per.innerHTML = '<option value="">All periods</option>' + periods.map(p => `<option${p === keep ? ' selected' : ''}>${esc(p)}</option>`).join('');
+  render();
+}
+
+function render() {
+  const body = document.getElementById('body');
+  const p = document.getElementById('period').value;
+  const rows = (data.rows || []).filter(r => !p || r.section_id === p);
+  if (!rows.length) { body.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Nothing archived yet. The fall 2026 semester is saved automatically after school on 12/17.</td></tr>'; return; }
+  body.innerHTML = rows.map((r, i) => `<tr class="pick" data-i="${data.rows.indexOf(r)}" style="cursor:pointer">
+      <td class="ps-3 fw-bold">${esc(r.last_name)}, ${esc(r.first_name)}</td><td>${esc(r.section_id)}</td><td>${esc(r.course_label)}</td>
+      <td class="n fw-bold">${r.percent ?? ''}% ${esc(r.letter || '')}</td>
+      ${CATS.map(k => `<td class="n">${pct(r.categories && r.categories[k])}</td>`).join('')}</tr>`).join('');
+}
+
+document.getElementById('body').addEventListener('click', async e => {
+  const tr = e.target.closest('tr.pick'); if (!tr) return;
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains('detail')) { next.remove(); return; }
+  const r = data.rows[Number(tr.dataset.i)];
+  const d = await apiFetch(`/api/admin/semester-archive/student?semester=${encodeURIComponent(data.semester)}&student_id=${encodeURIComponent(r.student_id)}&section_id=${encodeURIComponent(r.section_id)}`);
+  const items = (d.items || []).slice().sort((a, b) => String(a.due || '9').localeCompare(String(b.due || '9')) || String(a.title).localeCompare(String(b.title)));
+  const row = document.createElement('tr'); row.className = 'detail';
+  row.innerHTML = `<td colspan="8" class="p-3"><table class="table table-sm mb-0 bg-white"><thead><tr><th>Assignment</th><th>Due</th><th class="n">Score</th><th>How it counted</th></tr></thead><tbody>
+    ${items.map(it => `<tr><td>${esc(it.title || it.exam_id)}</td><td>${esc(it.due || '')}</td>
+      <td class="n">${it.score === null || it.score === undefined || it.score === '' ? '' : esc(it.score)}${it.max ? ` / ${esc(it.max)}` : ''}</td>
+      <td class="${it.how === 'missing (0)' ? 'how-missing' : it.how === 'counted' ? '' : 'how-other'}">${esc(it.how)}</td></tr>`).join('')}
+  </tbody></table></td>`;
+  tr.after(row);
+});
+document.getElementById('sem').addEventListener('change', e => load(e.target.value));
+document.getElementById('period').addEventListener('change', render);
+document.getElementById('rebuild').addEventListener('click', async () => {
+  if (!data || !data.semester) return;
+  if (!confirm('Rebuild this semester from the current scores? Use this after fixing an old grade.')) return;
+  const btn = document.getElementById('rebuild'); btn.disabled = true;
+  try { await apiFetch('/api/admin/semester-archive/rebuild', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ semester: data.semester }) }); await load(data.semester); }
+  catch (err) { alert('Rebuild failed: ' + (err.message || err)); }
+  finally { btn.disabled = false; }
+});
+load().catch(err => { document.getElementById('body').innerHTML = `<tr><td colspan="8" class="text-danger p-3">${esc(err.message || err)}</td></tr>`; });
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ const { resolveCourseId, getCurrentSchoolYear, requireSelfOrStaff, timeToMinutes
 const { computeStudentGrade } = require('../gradeCalc');
 const accommodations = require('../lib/accommodations');
 const lateEnrollment = require('../lib/lateEnrollment');
+const semester = require('../lib/semester');
 
 const ON_TIME_BONUS = 5.00;
 // Backfill baseline for students.role_history -- safely before any shift
@@ -656,6 +657,7 @@ router.get('/admin/payroll/missing-assignments', async (req, res) => {
             const today = new Date(); today.setHours(0, 0, 0, 0);
             const ext = await accommodations.settingsMap(connection);   // extra school days from accommodation plans
             const late = await lateEnrollment.lateMap(connection);     // late enrollees: nothing before they joined is missing
+            const sem = semester.live();                               // only this semester's work (server/lib/semester.js)
             const missing = {};
             for (const s of resolved) {
                 missing[s.student_id] = [];
@@ -668,6 +670,7 @@ router.get('/admin/payroll/missing-assignments', async (req, res) => {
                     try { periodDueDates = e.period_due_dates ? JSON.parse(e.period_due_dates) : {}; } catch { /* malformed override, fall back to base due_date */ }
                     const dueDateRaw = periodDueDates[s.section_id] || e.due_date;
                     if (!dueDateRaw) continue;
+                    if (!semester.counts(sem, formatDbDate(dueDateRaw))) continue;
                     const dueDate = lateEnrollment.dueAfterJoin(accommodations.dueFor(formatDbDate(dueDateRaw), e.exam_id, (ext.get(String(s.student_id)) || {}).extraDays),
                         (late.get(String(s.student_id)) || {})[e.course_id]);
                     if (!dueDate || new Date(dueDate + 'T00:00:00') >= today) continue;
