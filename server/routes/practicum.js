@@ -163,6 +163,23 @@ const TASKS = {
             const src = page && (page.match(/<img [^>]*src="\/(images\/the-final-boss-going-live\/figure-02\.png)"/i) || [])[1];
             return !!src && siteFileExists(src);
         }
+    },
+    'heading-font': {
+        examId: 'AS-Task-heading-font',
+        title: 'Make every heading use the handwriting font',
+        points: 10,
+        verify() {
+            // Teacher 2026-12-11: every h1-h6 in the site font, with the
+            // stylesheet version bumped so browsers drop their cached copy.
+            const css = readSite('css/dacStyleSheets.css') || '';
+            const rule = (css.match(/h1, h2, h3, h4, h5, h6 \{([^}]*)\}/) || [])[1] || '';
+            const font = /font-family:\s*var\(--font-family-base\)/.test(rule) && !/monospace/.test(rule);
+            const loader = readSite('js/loader.js') || '';
+            const bumped = /dacStyleSheets\.css\?v=2\.(?:[4-9]|\d{2,})/.test(loader);
+            const pagesBumped = ['index.html', 'student/agenda.html', 'studyGuides/how_computers_work.html']
+                .every(f => !/dacStyleSheets\.css\?v=2\.[23]\b/.test(readSite(f) || ''));
+            return font && bumped && pagesBumped;
+        }
     }
 };
 

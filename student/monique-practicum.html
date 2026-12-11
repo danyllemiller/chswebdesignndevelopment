@@ -282,6 +282,56 @@
             </div>
           </div>
         </div>
+
+        <!-- Added 12/11/2026 (Ms. Miller). -->
+        <div class="task" data-task-id="heading-font">
+          <div class="task-head">
+            <div class="task-check" data-graded="1"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="task-body">
+              <span class="tag sort">Whole site</span><span class="tag pts">10 pts</span>
+              <p class="task-title">Make every heading use the site's handwriting font</p>
+              <p class="task-desc">Right now every heading (<code class="note-code">h1</code> to <code class="note-code">h6</code>) is <strong>Courier New</strong> unless it also has the class <code class="note-code">gochi</code>. That's why titles are handwriting on the chapter pages but typewriter on the home page, the Class Agenda and the study guides. One line of CSS fixes every page.</p>
+              <p class="task-desc"><strong>🎯 To do:</strong> (A) copy 1 line and paste it over another in <span class="path">css/dacStyleSheets.css</span> &nbsp;·&nbsp; (B) change the stylesheet version number &nbsp;·&nbsp; (C) commit and push &nbsp;·&nbsp; (D) check the box once Ms. Miller puts it live.</p>
+
+              <p class="task-desc" style="margin-top:.8rem;"><strong>A. The font line</strong> &nbsp;·&nbsp; 📁 <span class="path">chswebdesignndevelopment</span> → <span class="path">css/dacStyleSheets.css</span></p>
+              <ol class="urgent-steps">
+                <li>Open the <span class="path">chswebdesignndevelopment</span> folder in VS Code. Click <strong>Terminal → New Terminal</strong> and type <code class="note-code">git pull</code> so you start with the newest files.</li>
+                <li>Open <span class="path">css/dacStyleSheets.css</span>. Press <strong>Ctrl+G</strong>, type <strong>96</strong>, press Enter. You're inside the <code class="note-code">body {</code> rule. Line 96 says:<br><code class="note-code">font-family: var(--font-family-base);</code></li>
+                <li><strong>Copy line 96:</strong> click anywhere on it and press <strong>Ctrl+C</strong> with nothing highlighted. VS Code copies the whole line.</li>
+                <li>Press <strong>Ctrl+G</strong>, type <strong>104</strong>, press Enter. You're inside the <code class="note-code">h1, h2, h3, h4, h5, h6 {</code> rule. Line 104 says:<br><code class="note-code">font-family: var(--font-family-monospace);</code></li>
+                <li><strong>Paste over line 104:</strong> triple-click line 104 so the whole line is highlighted, then press <strong>Ctrl+V</strong>.</li>
+                <li>Check that the rule now looks exactly like this. It still has 3 lines inside the braces; only the first one changed:
+                  <span class="note-callout" style="font-family:Consolas,'Courier New',monospace;white-space:pre;">h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-base);
+  color: var(--primary-darkest);
+  font-weight: bold;
+}</span>
+                </li>
+                <li><strong>Line 104 is the only line you change in this file.</strong> Leave line 86 (<code class="note-code">--font-family-monospace</code>) and the <code class="note-code">.gochi</code> rule (around line 763) alone. Code boxes still need Courier New.</li>
+              </ol>
+              <p class="task-desc">Line numbers moved? Press <strong>Ctrl+F</strong> and search for <code class="note-code">h1, h2, h3, h4, h5, h6 {</code>. The line under it is the one to replace.</p>
+
+              <p class="task-desc" style="margin-top:.8rem;"><strong>B. The version number</strong> &nbsp;·&nbsp; 📁 the whole <span class="path">chswebdesignndevelopment</span> folder</p>
+              <p class="task-desc">Browsers keep a saved copy of the stylesheet for up to 4 hours. Changing the <code class="note-code">?v=</code> number on the end of its link makes every browser download your new version right away.</p>
+              <ol class="urgent-steps">
+                <li>Press <strong>Ctrl+Shift+H</strong> (Replace in Files).<br>Find: <code class="note-code">dacStyleSheets.css?v=2.3</code><br>Replace: <code class="note-code">dacStyleSheets.css?v=2.4</code><br>VS Code should say about <strong>417 results in 417 files</strong>. Click <strong>Replace All</strong> (the button to the right of the Replace box) and confirm.</li>
+                <li>Do it once more.<br>Find: <code class="note-code">dacStyleSheets.css?v=2.2</code><br>Replace: <code class="note-code">dacStyleSheets.css?v=2.4</code><br>About <strong>96 results in 96 files</strong>. Click <strong>Replace All</strong> and confirm.</li>
+                <li>Check: open <span class="path">js/loader.js</span>, press <strong>Ctrl+G</strong>, type <strong>233</strong>. It should now say:<br><code class="note-code">css.href = '/css/dacStyleSheets.css?v=2.4';</code></li>
+              </ol>
+
+              <p class="task-desc" style="margin-top:.8rem;"><strong>C. Commit and push</strong> &nbsp;·&nbsp; in the VS Code terminal, still in <span class="path">chswebdesignndevelopment</span></p>
+              <ol class="urgent-steps">
+                <li><code class="note-code">git status</code> should list <span class="path">css/dacStyleSheets.css</span>, <span class="path">js/loader.js</span>, <span class="path">scripts/cs-study/build.py</span> and a lot of <span class="path">.html</span> files as modified. That's expected.</li>
+                <li><code class="note-code">git commit -am "Headings use the handwriting font; stylesheet v2.4"</code><br>The <code class="note-code">-a</code> commits only files Git already tracks, so nothing extra sneaks in.</li>
+                <li><code class="note-code">git pull</code> then <code class="note-code">git push</code></li>
+              </ol>
+
+              <p class="task-desc" style="margin-top:.8rem;"><strong>D. Check it live</strong> &nbsp;·&nbsp; after Ms. Miller reviews your push and puts it live</p>
+              <p class="task-desc">These titles should be handwriting now: the home page ("Cohort Hatchery Studios"), the Class Agenda, and any Study Guide. The black code windows and gray code boxes should still be Courier New. Then check the box here.</p>
+              <p class="task-note" data-status-note></p>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="reports">
