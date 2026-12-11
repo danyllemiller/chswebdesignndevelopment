@@ -411,8 +411,50 @@ async function ensureConfirmedByColumn(connection) {
     confirmedByColumnReady = true;
 }
 
+// A signature typed on the peer review screen: the person's own password,
+// or the teacher's daily code. null = signed; otherwise the refusal to send.
+async function checkPeerSignature(connection, signerId, password, code, sessionId, who) {
+    code = String(code || '').trim();
+    if (code) {
+        if (tooManyConfirmFailures(`${sessionId}:code`)) return { status: 429, body: { error: 'Too many wrong codes. Wait 15 minutes and try again.' } };
+        if (isValidDailyCode(code)) return null;
+        noteConfirmFailure(`${sessionId}:code`);
+        return { status: 403, body: { error: 'That daily code is not right.' } };
+    }
+    if (!password) return { status: 403, body: { error: `${who} must type their own password (or your teacher enters today's code).` } };
+    if (tooManyConfirmFailures(`${sessionId}:pw`)) return { status: 429, body: { error: "Too many wrong passwords. Have your teacher enter today's code instead, or wait 15 minutes." } };
+    const [[row]] = await connection.execute('SELECT password, password_hash FROM students WHERE student_id = ? LIMIT 1', [signerId]);
+    const hash = row && (row.password || row.password_hash);
+    const typed = String(password);
+    if (hash && (await bcrypt.compare(typed, hash) || (typed.trim() !== typed && await bcrypt.compare(typed.trim(), hash)))) return null;
+    noteConfirmFailure(`${sessionId}:pw`);
+    return { status: 403, body: { error: "That username and password don't match. Check the spelling and Caps Lock, and make sure the box was empty before typing." } };
+}
+
 router.post('/student/project-evaluation', async (req, res) => {
-    const { chapter_project_id, exam_id, student_id, evaluator_student_id, evaluator_type, score, max_score, rubric_json, feedback, confirm_password, confirm_code } = req.body;
+    const { chapter_project_id, exam_id, evaluator_type, score, max_score, rubric_json, feedback, confirm_password, confirm_code } = req.body;
+    let { student_id, evaluator_student_id } = req.body;
+    // Since 2026-12-11 the peer review screen has no name list: the person who
+    // isn't signed in types their own username (and password). Turn it into
+    // their student ID here; an unknown username counts as a wrong password.
+    const typedEvaluator = String(req.body.evaluator_username || '').trim();
+    const typedReviewee = String(req.body.student_username || '').trim();
+    if (evaluator_type === 'peer' && (typedEvaluator || typedReviewee)) {
+        const sid = String(req.session?.user?.student_id || '');
+        if (tooManyConfirmFailures(`${sid}:pw`)) return res.status(429).json({ error: "Too many wrong tries. Have your teacher enter today's code instead, or wait 15 minutes." });
+        try {
+            const found = await withConnection(async (c) => {
+                const [rows] = await c.execute(
+                    'SELECT student_id FROM students WHERE username = ? AND (archived IS NULL OR archived = 0) LIMIT 1', [typedEvaluator || typedReviewee]);
+                return rows[0] || null;
+            });
+            if (!found) {
+                noteConfirmFailure(`${sid}:pw`);
+                return res.status(403).json({ error: "That username and password don't match. Check the spelling and Caps Lock." });
+            }
+            if (typedEvaluator) evaluator_student_id = found.student_id; else student_id = found.student_id;
+        } catch (err) { console.error(err); return res.status(500).json({ error: 'Failed to save evaluation/aggregate' }); }
+    }
     if (!chapter_project_id || !exam_id || !student_id || !evaluator_type)
         return res.status(400).json({ error: 'chapter_project_id, exam_id, student_id, evaluator_type are required' });
     if (!['self', 'peer', 'auto'].includes(evaluator_type))
@@ -491,6 +533,14 @@ router.post('/student/project-evaluation', async (req, res) => {
                         return { status: 403, body: { error: `The reviewer hasn't turned in their own ${unit} project yet. Only students who have completed ${unit} can review it.` } };
                     }
                 }
+            }
+
+            // Reviewing a classmate's project from the reviewer's own login: the
+            // classmate typed their username, so they sign with their password
+            // (or the daily code) too -- both people are there (2026-12-11).
+            if (evaluator_type === 'peer' && !isStaff && typedReviewee) {
+                const refused = await checkPeerSignature(connection, student_id, confirm_password, confirm_code, sessionId, 'Your classmate');
+                if (refused) return refused;
             }
 
             // A peer review typed on the reviewee's own screen has to be

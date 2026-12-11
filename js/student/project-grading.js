@@ -292,42 +292,35 @@ async function initProjectGradingInner(container) {
         const themNotice = !isCsUnitProject ? '' : !selfUploaded
             ? `You can review classmates' ${escapeHtml(projectLabel)}s after you've uploaded your own. Only students who have completed this ${unitWord} can review it.`
             : noOneYet ? `No classmate has turned in their ${escapeHtml(projectLabel)} yet, so there is nothing to review.` : '';
-        const classmateOptions = reviewers.map(c => `<option value="${escapeHtml(c.student_id)}">${escapeHtml(c.first_name)} ${escapeHtml(c.last_name)}</option>`).join('');
         peerPane.innerHTML = `
             <div class="btn-group btn-group-sm mb-3 flex-wrap" role="group" aria-label="Who is being reviewed">
                 <button type="button" class="btn btn-outline-primary active" data-peer-mode="me">A classmate is reviewing MY project</button>
                 <button type="button" class="btn btn-outline-primary" data-peer-mode="them">I'm reviewing a CLASSMATE's project</button>
             </div>
-            <p class="text-muted mb-3" data-peer-text="me">Stay logged in on your own computer. Have your reviewer sit with you, look at your work, and give you feedback out loud -- then they select their own name below and fill this out together with you. <strong>Your reviewer signs it at the bottom with their own password</strong> (or your teacher enters the daily code). You can't submit a peer review by yourself.</p>
-            <p class="text-muted mb-3 d-none" data-peer-text="them">Use this on <strong>your own computer, signed in as yourself</strong>: your login confirms the review, so no password is needed. Pick whose project you're reviewing, look at their work with them, and fill this out.</p>
+            <p class="text-muted mb-3" data-peer-text="me">Stay logged in on your own computer. Have your reviewer sit with you, look at your work, and give you feedback out loud -- then they type <strong>their own username</strong> below and fill this out together with you. <strong>Your reviewer signs it at the bottom with their own password</strong> (or your teacher enters the daily code). You can't submit a peer review by yourself.</p>
+            <p class="text-muted mb-3 d-none" data-peer-text="them">Use this on <strong>your own computer, signed in as yourself</strong>. Sit with the classmate whose project you're reviewing: <strong>they type their own username</strong> below and <strong>sign at the bottom with their own password</strong> (or your teacher enters the daily code).</p>
             <div class="alert alert-primary py-2 small d-none" data-peer-only="them"><i class="fas fa-folder-open me-1"></i>You are reviewing a classmate's <strong>${escapeHtml(projectLabel)}</strong> (the project on this page). Reviewing a different ${unitWord}? Open that ${unitWord}'s project page first.</div>
             ${meNotice ? `<div class="alert alert-warning py-2 small peer-gate-notice" data-peer-only="me">${meNotice}</div>` : ''}
             ${themNotice ? `<div class="alert alert-warning py-2 small d-none peer-gate-notice" data-peer-only="them">${themNotice}</div>` : ''}
             <div class="mb-3" data-peer-only="me">
-                <label class="form-label small fw-bold" for="peer-select">Who is reviewing this project?${isCsUnitProject ? ' <span class="fw-normal text-muted">(only classmates who have turned in this project are listed)</span>' : ''}</label>
-                <select class="form-select form-select-sm" id="peer-select">
-                    <option value="">Select the reviewer's name…</option>
-                    ${classmateOptions}
-                </select>
+                <label class="form-label small fw-bold" for="peer-select">Reviewer: type YOUR username${isCsUnitProject ? ' <span class="fw-normal text-muted">(you must have turned in this project yourself)</span>' : ''}</label>
+                <input type="text" class="form-control form-control-sm" id="peer-select" name="peer-user-${Date.now()}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="The reviewer's own login username">
             </div>
             <div class="mb-3 d-none" data-peer-only="them">
-                <label class="form-label small fw-bold" for="peer-reviewee">Whose project are you reviewing?${isCsUnitProject ? ' <span class="fw-normal text-muted">(only classmates who have turned in this project are listed)</span>' : ''}</label>
-                <select class="form-select form-select-sm" id="peer-reviewee">
-                    <option value="">Select your classmate's name…</option>
-                    ${classmateOptions}
-                </select>
+                <label class="form-label small fw-bold" for="peer-reviewee">Classmate: type YOUR username${isCsUnitProject ? ' <span class="fw-normal text-muted">(the project must be turned in)</span>' : ''}</label>
+                <input type="text" class="form-control form-control-sm" id="peer-reviewee" name="peer-user2-${Date.now()}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Your classmate's own login username">
             </div>
             ${isWdProject ? scaleKey() : ''}
             ${rubric.map(c => criterionRow('peer', c)).join('')}
             ${critiqueSandwichFields('peer')}
-            <div class="border rounded p-3 bg-light mb-3" data-peer-only="me">
+            <div class="border rounded p-3 bg-light mb-3">
                 <label class="form-label small fw-bold mb-1" for="peer-confirm-pass" id="peer-pass-label"><i class="fas fa-signature me-1"></i>Reviewer: sign this review with YOUR password</label>
                 <div class="input-group input-group-sm">
                     <input type="text" class="form-control" id="peer-confirm-pass" name="peer-sign-${Date.now()}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore style="-webkit-text-security: disc;" placeholder="The reviewer types their own login password">
                     <button type="button" class="btn btn-outline-secondary" id="peer-show-pass">Show</button>
                 </div>
                 <div class="small text-muted mt-1">Make sure the box is empty before the reviewer types: the browser may try to fill in a saved password.</div>
-                <div class="small text-muted mt-2">Reviewer can't sign in? <a href="#" id="peer-use-code">Have your teacher enter today's code instead</a>.</div>
+                <div class="small text-muted mt-2">Can't remember the password? <a href="#" id="peer-use-code">Have your teacher enter today's code instead</a>.</div>
                 <input type="text" inputmode="numeric" class="form-control form-control-sm mt-2 d-none" id="peer-confirm-code" autocomplete="off" placeholder="Teacher's daily code">
             </div>
             <button type="button" class="btn btn-primary fw-bold" id="btn-submit-peer">Submit Peer Review</button>
@@ -341,15 +334,15 @@ async function initProjectGradingInner(container) {
             peerPane.querySelectorAll('[data-peer-text]').forEach(el => el.classList.toggle('d-none', el.dataset.peerText !== peerMode));
             peerPane.querySelectorAll('[data-peer-only]').forEach(el => el.classList.toggle('d-none', el.dataset.peerOnly !== peerMode));
             peerPane.querySelector('#peer-status').innerHTML = '';
+            passEl.value = ''; codeEl.value = '';
+            updatePassLabel();
             updateSubmitLabel();
         }));
         const submitBtn = peerPane.querySelector('#btn-submit-peer');
         const revieweeSel = peerPane.querySelector('#peer-reviewee');
         function updateSubmitLabel() {
-            const name = revieweeSel.selectedIndex > 0 ? revieweeSel.options[revieweeSel.selectedIndex].text.split(' ')[0] : 'your classmate';
-            submitBtn.textContent = peerMode === 'them' ? `Submit review of ${name}'s ${projectLabel}` : 'Submit Peer Review';
+            submitBtn.textContent = peerMode === 'them' ? `Submit my review of my classmate's ${projectLabel}` : 'Submit Peer Review';
         }
-        revieweeSel.addEventListener('change', updateSubmitLabel);
         updateSubmitLabel();
         const passEl = peerPane.querySelector('#peer-confirm-pass');
         const codeEl = peerPane.querySelector('#peer-confirm-code');
@@ -363,15 +356,18 @@ async function initProjectGradingInner(container) {
         // password goes there: the reviewer's, never the logged-in student's.
         const reviewerSel = peerPane.querySelector('#peer-select');
         const passLabel = peerPane.querySelector('#peer-pass-label');
-        reviewerSel.addEventListener('change', () => {
-            passEl.value = '';
-            const who = reviewerSel.selectedIndex > 0 ? reviewerSel.options[reviewerSel.selectedIndex].text.split(' ')[0] : '';
+        // The signature always belongs to the person who typed their username:
+        // the reviewer (MY project) or the classmate (a CLASSMATE's project).
+        function updatePassLabel() {
+            const who = peerMode === 'them' ? 'Classmate' : 'Reviewer';
+            const typedName = (peerMode === 'them' ? revieweeSel : reviewerSel).value.trim();
             const me = user.first_name ? ` (not ${user.first_name}'s)` : '';
-            passLabel.innerHTML = who
-                ? `<i class="fas fa-signature me-1"></i>${escapeHtml(who)}: type YOUR OWN password here${escapeHtml(me)}`
-                : '<i class="fas fa-signature me-1"></i>Reviewer: sign this review with YOUR password';
-            passEl.placeholder = who ? `${who}'s password` : 'The reviewer types their own login password';
-        });
+            passLabel.innerHTML = `<i class="fas fa-signature me-1"></i>${who}${typedName ? ` (${escapeHtml(typedName)})` : ''}: type YOUR OWN password here${escapeHtml(me)}`;
+            passEl.placeholder = peerMode === 'them' ? "Your classmate's own login password" : "The reviewer's own login password";
+        }
+        reviewerSel.addEventListener('input', () => { passEl.value = ''; updatePassLabel(); });
+        revieweeSel.addEventListener('input', () => { passEl.value = ''; updatePassLabel(); });
+        updatePassLabel();
 
         // The page can be opened BEFORE the project is uploaded (or before a
         // classmate uploads theirs), so a "not yet" decided at load time can be
@@ -387,12 +383,6 @@ async function initProjectGradingInner(container) {
             } catch (e) { return; }
             noOneYet = reviewers.length === 0;
             blockedMe = blockedThem = !selfUploaded || noOneYet;
-            for (const sel of [reviewerSel, revieweeSel]) {
-                const keep = sel.value;
-                sel.innerHTML = `<option value="">${sel === reviewerSel ? "Select the reviewer's name…" : "Select your classmate's name…"}</option>`
-                    + reviewers.map(c => `<option value="${escapeHtml(c.student_id)}">${escapeHtml(c.first_name)} ${escapeHtml(c.last_name)}</option>`).join('');
-                if (reviewers.some(c => String(c.student_id) === keep)) sel.value = keep;
-            }
             if (!blockedMe) peerPane.querySelectorAll('.peer-gate-notice').forEach(el => el.remove());
         }
         peerPane.querySelector('#peer-show-pass').addEventListener('click', (ev) => {
@@ -419,37 +409,38 @@ async function initProjectGradingInner(container) {
                 }
                 statusEl.innerHTML = '';
             }
-            const reviewerId = reviewingOther ? user.student_id : peerPane.querySelector('#peer-select').value;
-            const revieweeId = reviewingOther ? peerPane.querySelector('#peer-reviewee').value : user.student_id;
-            if (!reviewingOther && !reviewerId) { statusEl.innerHTML = `<span class="text-danger">Select the reviewer's name first.</span>`; return; }
-            if (reviewingOther && !revieweeId) { statusEl.innerHTML = `<span class="text-danger">Select whose project you're reviewing first.</span>`; return; }
+            const typedUser = (reviewingOther ? revieweeSel : reviewerSel).value.trim();
+            if (!typedUser) { statusEl.innerHTML = `<span class="text-danger">${reviewingOther ? 'Your classmate has to type their own username first.' : 'The reviewer has to type their own username first.'}</span>`; return; }
             const values = readRubricValues(peerPane, 'peer');
             const score = averageToScore100(values, rubric);
             const feedback = readCritiqueSandwich(peerPane, 'peer');
             if (score === null) { statusEl.innerHTML = `<span class="text-danger">Rate every criterion before submitting.</span>`; return; }
             if (!feedback) { statusEl.innerHTML = `<span class="text-danger">Fill in all three parts of the Critique Sandwich before submitting.</span>`; return; }
-            const confirm_password = reviewingOther ? '' : passEl.value;
-            const confirm_code = reviewingOther ? '' : codeEl.value.trim();
-            if (!reviewingOther && !confirm_password && !confirm_code) { statusEl.innerHTML = `<span class="text-danger">Your reviewer has to sign this with their own password (or your teacher enters today's code).</span>`; return; }
+            const confirm_password = passEl.value;
+            const confirm_code = codeEl.value.trim();
+            if (!confirm_password && !confirm_code) { statusEl.innerHTML = `<span class="text-danger">${reviewingOther ? 'Your classmate' : 'Your reviewer'} has to sign this with their own password (or your teacher enters today's code).</span>`; return; }
             try {
                 const res2 = await fetch('/api/student/project-evaluation', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chapter_project_id: chapterProjectId, exam_id: examId, student_id: revieweeId, evaluator_student_id: reviewerId, evaluator_type: 'peer', score, max_score: 100, rubric_json: values, feedback, confirm_password, confirm_code })
+                    body: JSON.stringify(reviewingOther
+                        ? { chapter_project_id: chapterProjectId, exam_id: examId, student_username: typedUser, evaluator_student_id: user.student_id, evaluator_type: 'peer', score, max_score: 100, rubric_json: values, feedback, confirm_password, confirm_code }
+                        : { chapter_project_id: chapterProjectId, exam_id: examId, student_id: user.student_id, evaluator_username: typedUser, evaluator_type: 'peer', score, max_score: 100, rubric_json: values, feedback, confirm_password, confirm_code })
                 });
                 const out = await res2.json().catch(() => ({}));
                 passEl.value = ''; codeEl.value = '';
                 if (!res2.ok) {
                     // A refused signature: say whose password it has to be, and the way that needs none.
-                    const who = reviewerSel.selectedIndex > 0 ? reviewerSel.options[reviewerSel.selectedIndex].text.split(' ')[0] : 'The reviewer';
-                    const otherWay = !reviewingOther && res2.status === 403 && /password/i.test(out.error || '')
-                        ? `<div class="small mt-1">Check Caps Lock and try again, typing <strong>${escapeHtml(who)}'s</strong> own password. Or ${escapeHtml(who)} can submit this review from their own computer: open this page there, choose <strong>"I'm reviewing a CLASSMATE's project"</strong>, and no password is needed.</div>` : '';
+                    const otherWay = res2.status === 403 && /password/i.test(out.error || '')
+                        ? `<div class="small mt-1">Check the username spelling and Caps Lock, then type the password again: it's <strong>${reviewingOther ? "your classmate's" : "the reviewer's"}</strong> own password, not ${escapeHtml(user.first_name || 'the signed-in student')}'s. Can't remember it? Your teacher can enter today's code instead.</div>` : '';
                     statusEl.innerHTML = `<span class="text-danger">${escapeHtml(out.error || "Couldn't save the peer review. Try again.")}</span>${otherWay}`;
                     return;
                 }
                 if (reviewingOther) {
-                    statusEl.innerHTML = `<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i>Your review of your classmate's ${escapeHtml(projectLabel)} is submitted and confirmed by your login.</span>`;
+                    revieweeSel.value = ''; updatePassLabel();
+                    statusEl.innerHTML = `<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i>Your review of ${escapeHtml(typedUser)}'s ${escapeHtml(projectLabel)} is submitted and confirmed.</span>`;
                     return;
                 }
+                reviewerSel.value = ''; updatePassLabel();
                 const pending = out.aggregate && out.aggregate.grade_posted === false ? ` <span class="text-warning-emphasis">${escapeHtml(out.aggregate.pending_reason || '')}</span>` : '';
                 statusEl.innerHTML = `<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i>Peer review submitted and confirmed.</span>${pending}`;
             } catch (e) { statusEl.innerHTML = `<span class="text-danger">Couldn't save the peer review. Try again.</span>`; }
