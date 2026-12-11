@@ -19,7 +19,8 @@ const { requireLogin, requireStaff, isStaffSession } = require('../helpers');
 const accommodations = require('../lib/accommodations');
 const { AREAS, areaFor } = require('../lib/noctiAreas');
 
-const SECTIONS = ['B2', 'AS-B2', 'DEMO-B2'];
+// 12/11/2026: Advanced Studies only for now; add 'B2' (Web Design 2) after the 12/18 finals.
+const SECTIONS = ['AS-B2', 'DEMO-B2'];
 const TEST_SECONDS = 3 * 60 * 60;
 const TOTAL = AREAS.reduce((n, a) => n + a.count, 0); // 143
 const STALE_SECONDS = 90;      // no check-in for this long = the sitting ended at the last check-in
@@ -263,7 +264,7 @@ router.post('/nocti-practice/start', requireLogin, async (req, res) => {
     try {
         const out = await withConnection(async (connection) => {
             await ensureTable(connection);
-            if (!staff && !(await inSection(connection, studentId))) return { status: 403, body: { error: 'The NOCTI practice test is for Web Design 2 and AS-B2.' } };
+            if (!staff && !(await inSection(connection, studentId))) return { status: 403, body: { error: 'The NOCTI practice test is open to Advanced Studies (AS-B2) right now.' } };
             let row = await current(connection, studentId);
             if (!row || row.submitted_at) {
                 if (row && !(req.body && req.body.fresh)) return { status: 409, body: { error: 'You already finished this practice test.' } };
