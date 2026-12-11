@@ -9,7 +9,7 @@
 import { getLoggedInUser } from '../modules/user-session.js';
 import { apiFetch } from '../modules/api-client.js';
 import { COURSE_WEIGHTS, periodToCourseKey } from '../modules/grade-weights.js?v=5';
-import { computeGradeStats, computeBadges } from '../modules/achievements.js';
+import { computeGradeStats, computeBadges } from '../modules/achievements.js?v=20261211';
 
 const COURSE_LABELS = { WD1: 'Web Design 1', WD2: 'Web Design 2', CS: 'Computer Science', AS: 'Advanced Studies', INTV: 'Intervention' };
 

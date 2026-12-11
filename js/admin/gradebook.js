@@ -1926,8 +1926,15 @@ function renderGradebook(students, grades, currentPeriod, categoryFilterVal) {
             // previously exempted Unit#-Pre/Pre-Scale instead, the opposite
             // of what's wanted, and disagreed with the student's own
             // dashboard percentage as a result.
+            // 12/11: only classwork with NO score is excused by the exam;
+            // scored classwork always counts (a better test score can
+            // never lower the grade). Same in server/gradeCalc.js.
             const isCsActivity = courseKey === 'CS' && /^cs_ch\d+_/.test(key);
-            if (isCsActivity) {
+            const csOwnKey = isCsActivity ? Object.keys(sGrades).find(k => cleanKey(k) === cleanKey(key)) : null;
+            const csOwn = csOwnKey ? sGrades[csOwnKey] : null;
+            const csOwnScore = csOwn ? (typeof csOwn === 'object' ? csOwn.score : csOwn) : '';
+            const csNoScore = csOwnScore === null || csOwnScore === undefined || csOwnScore === '';
+            if (isCsActivity && csNoScore) {
                 const chMatch = key.match(/^cs_ch(\d+)_/);
                 const unit = chMatch ? unitForCsChapter(Number(chMatch[1])) : null;
                 if (unit) {

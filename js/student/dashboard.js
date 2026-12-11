@@ -3,7 +3,7 @@ import { getLoggedInUser } from '../modules/user-session.js';
 import { apiFetch } from '../modules/api-client.js';
 import { escapeHtml, parsePts } from '../modules/utils.js';
 import { COURSE_WEIGHTS, periodToCourseKey } from '../modules/grade-weights.js?v=5';
-import { computeGradeStats, computeBadges } from '../modules/achievements.js';
+import { computeGradeStats, computeBadges } from '../modules/achievements.js?v=20261211';
 
 // My Grades has no Turn In button (teacher 2026-12-02): work is turned in where
 // it's assigned and graded in the gradebook, and a clock-in can't be made up.

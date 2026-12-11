@@ -37,8 +37,12 @@ export function computeGradeStats(keys, myGrades, registryData, courseKey) {
 
     keys.forEach(key => {
         if (myGrades[key] !== undefined && myGrades[key] !== null) {
+            // 12/11: the exam only excuses classwork with NO score; scored
+            // classwork always counts (same as the teacher gradebook).
             const isCsActivity = courseKey === 'CS' && /^cs_ch\d+_/.test(key);
-            if (isCsActivity) {
+            const ownScore = typeof myGrades[key] === 'object' ? myGrades[key].score : myGrades[key];
+            const csNoScore = ownScore === null || ownScore === undefined || ownScore === '';
+            if (isCsActivity && csNoScore) {
                 const chMatch = key.match(/^cs_ch(\d+)_/);
                 const unit = chMatch ? unitForCsChapter(Number(chMatch[1])) : null;
                 if (unit) {

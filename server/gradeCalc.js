@@ -218,8 +218,12 @@ async function computeStudentGrade(connection, studentId, sectionId) {
         // wanted: those diagnostic/reflection items should always count,
         // and it's the classwork that becomes redundant once the exam
         // itself proves mastery.
+        // 12/11: the exam only excuses classwork that has NO score (missing).
+        // Scored classwork always counts, so a better test score can never
+        // lower a grade by wiping out classwork points already earned.
         const isCsActivity = courseKey === 'CS' && /^cs_ch\d+_/.test(key);
-        if (isCsActivity) {
+        const csNoScore = r.score === null || r.score === undefined || r.score === '';
+        if (isCsActivity && csNoScore) {
             const chMatch = key.match(/^cs_ch(\d+)_/);
             const unit = chMatch ? unitForCsChapter(Number(chMatch[1])) : null;
             if (unit) {
