@@ -214,6 +214,29 @@ let chapterTitle = "";
 let examIsActive = false;
 let examProgressId = "";
 let currentUnit = 1;
+
+// Logged-out safeguard (js/exam-session-guard.js, 12/11): if the server stops
+// knowing who the student is mid-test, stop and have them log back in
+// instead of letting every save -- including the final score -- be refused.
+const sessionGuardReady = (function loadSessionGuard() {
+    if (window.ExamSessionGuard) return Promise.resolve(window.ExamSessionGuard);
+    return new Promise(resolve => {
+        const s = document.createElement('script');
+        s.src = '/js/exam-session-guard.js?v=1';
+        s.onload = () => resolve(window.ExamSessionGuard || null);
+        s.onerror = () => resolve(null);
+        document.head.appendChild(s);
+    });
+})();
+function studentDisplayName() { return `${fName || ''} ${lName || ''}`.trim(); }
+async function guardEnsureLoggedIn(context) {
+    const g = await sessionGuardReady;
+    if (g && studentId) await g.ensure(studentId, studentDisplayName(), context);
+}
+async function guardWaitForLogin(context) {
+    const g = await sessionGuardReady;
+    if (g && studentId) await g.waitForLogin(studentId, studentDisplayName(), context);
+}
 let pretestMode = false;   // config.pretest: this page is a unit's pre-assessment
 let pretestId = "";        // its gradebook id, e.g. "Unit3-Pre"
 
@@ -1100,6 +1123,7 @@ window.lockdownIframe = function(iframe) {
 };
 
 function startExam() {
+    guardEnsureLoggedIn('start:' + examProgressId);   // covers the test with "log back in" if the login already ended
     examIsActive = true;
     window.examIsActive = true; // read by js/student/timeclock.js's checkAutoPopup, so the clock-out reminder defers instead of covering an active test
 
@@ -1168,7 +1192,7 @@ const examContainer = document.getElementById('exam-container');
 async function syncProgress() {
     if (!examIsActive || !studentId) return;
     try {
-        await fetch('/api/student/exam-progress', {
+        const res = await fetch('/api/student/exam-progress', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -1181,6 +1205,10 @@ async function syncProgress() {
                 timestamp: Date.now()
             })
         });
+        if (res.status === 401 || res.status === 403) {
+            await guardWaitForLogin('progress:' + examProgressId);
+            return syncProgress();   // save the answers they kept on the page
+        }
     } catch (err) {
         console.error("Failed to sync progress:", err);
     }
@@ -1429,6 +1457,7 @@ async function downloadPDFReport(event) {
 }
 
 async function processSubmission() {
+    await guardEnsureLoggedIn('submit:' + examProgressId);
     examIsActive = false;
     window.examIsActive = false;
 
@@ -1539,12 +1568,8 @@ async function processSubmission() {
         finalPercentage = 0;
     }
 
-// Delete saved progress from MariaDB
-    try {
-        await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(examProgressId)}`, {
-            method: 'DELETE'
-        });
-    } catch(e) { console.warn("Could not clear saved progress:", e); }
+// Saved progress is now cleared only AFTER the score saves (below), so a
+// failed save can still be resumed and submitted again.
 
     // Save attempt data for tracking (increment count and set submission time)
     attemptCount++;
@@ -1616,6 +1641,10 @@ if (shouldSave) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(saveBodies[savedCount])
             });
+            if (saveRes.status === 401) {
+                await guardWaitForLogin('save:' + saveBodies[savedCount].exam_id);
+                attempt--; continue;   // logged back in: try again, doesn't use up a try
+            }
             if (!saveRes.ok) {
                 const errText = await saveRes.text();
                 lastErr = new Error(`Server returned ${saveRes.status}: ${errText}`);
@@ -1647,6 +1676,13 @@ if (shouldSave) {
     }
 } else {
     console.log("[examLogicCS] Grade not saved (existing score higher):", finalAssignmentKey);
+}
+if (gradeSaveSucceeded) {
+    try {
+        await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(examProgressId)}`, {
+            method: 'DELETE'
+        });
+    } catch(e) { console.warn("Could not clear saved progress:", e); }
 }
 
     let badgeHtml = '';

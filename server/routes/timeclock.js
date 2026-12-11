@@ -21,9 +21,14 @@ const { pickWprQuestion, pickWprMcQuestion, WPR_MC_QUESTIONS } = require('../wpr
 // (message, stack, and where in the flow it happened) straight into the
 // server logs, so the actual failure can be read directly instead of
 // guessed at again.
-router.post('/client-error-log', requireLogin, async (req, res) => {
+// No login required (12/11): the reports that matter most are the ones sent
+// AFTER a student's login ended mid-test -- requiring a login silently threw
+// those away. Fields are clipped so this can't flood the log.
+router.post('/client-error-log', async (req, res) => {
+    const clip = (v, n) => (v == null ? v : String(v).slice(0, n));
     const { message, stack, url, student_id, context, userAgent, timestamp } = req.body || {};
-    console.error('[CLIENT ERROR]', JSON.stringify({ message, stack, url, student_id, context, userAgent, timestamp }));
+    const loggedInAs = req.session?.user?.student_id || (req.session?.user ? 'staff' : null);
+    console.error('[CLIENT ERROR]', JSON.stringify({ message: clip(message, 500), stack: clip(stack, 2000), url: clip(url, 300), student_id: clip(student_id, 20), context: clip(context, 200), userAgent: clip(userAgent, 200), timestamp: clip(timestamp, 40), loggedInAs }));
     res.json({ ok: true });
 });
 
