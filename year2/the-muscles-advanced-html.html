@@ -1,0 +1,790 @@
+<!-- the-muscles-advanced-html.html -->
+<!-- Web 2, spring 2027: NOCTI Web Design (4750) prep chapter. Taught between Ch 13 and Ch 16.
+     Stored as chapter 20 (Guided Notebook ch20.json, Fix the Code labs ch20-*), like Boot Camp = 17. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Advanced HTML: The Muscles | CHS Web Design</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon/web-app-manifest-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon/web-app-manifest-512x512.png">
+
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400;500;600;700&family=Source+Code+Pro:wght@400;600&family=Gochi+Hand&display=swap" rel="stylesheet"/>
+
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
+  <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
+
+  <!-- Security Guard: Kicks out anyone not logged in -->
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
+
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=34"></script>
+  <style>
+    .todo-box { background:#fff8e1; border:2px solid #f0ad4e; border-radius:8px; padding:.75rem 1rem; }
+    .todo-box ol { margin-bottom:0; padding-left:1.25rem; }
+    .demo-box { background:#fff; border:1px solid #ced4da; border-radius:8px; padding:1rem; }
+    .demo-box label { display:block; font-weight:600; margin-top:.5rem; }
+    .demo-box fieldset label { display:inline; font-weight:400; margin-right:.75rem; }
+    .demo-box fieldset { border:1px solid #ced4da; border-radius:6px; padding:.5rem .75rem; margin-top:.75rem; }
+    .demo-box legend { float:none; width:auto; font-size:1rem; font-weight:600; padding:0 .3rem; margin:0; }
+    .demo-box input:invalid:not(:placeholder-shown) { border-color:#dc3545; }
+    .sched caption { caption-side:top; color:#212529; font-weight:700; }
+    .sched th { background:#1B3A5C; color:#fff; }
+    .site-map-box { border:2px dashed #6c757d; border-radius:8px; padding:.5rem .75rem; background:#fff; font-size:.85rem; }
+  </style>
+</head>
+<body class="bg-white">
+
+  <!--Navigation-->
+  <div class="container-fluid sticky-top px-0 no-print">
+    <div id="nav-placeholder"></div>
+  </div>
+
+  <section class="container-ultrawide my-5">
+
+    <nav class="mb-4 d-flex justify-content-between small fw-bold">
+        <a href="/year2/the-network-intro-to-apis.html" class="text-decoration-none text-primary">&laquo; Previous: 13: The "Network" (APIs)</a>
+        <a href="/year2/nocti-practice-run.html" class="text-decoration-none text-primary">Next: NOCTI Practice Run &raquo;</a>
+    </nav>
+
+    <!-- CLEAN MODERN HEADER -->
+    <h1 class="text-center text-primary fw-bold mt-5 mb-2">Advanced HTML: The "Muscles"</h1>
+    <p class="text-center text-secondary fst-italic fs-5 mb-5">Forms, Tables, Templates &amp; One Stylesheet for a Whole Site</p>
+
+    <!-- SECTION 1: OVERVIEW & PERSONA -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Agency Integration: Pages That Do Work</h2>
+        <p>In Chapter 5 you built the <strong>bones</strong> of a page: headings, paragraphs, lists, links and images. Bones hold a page up, but they don't <em>do</em> anything. This chapter adds the <strong>muscles</strong>: the HTML that lets a page collect information, organize data, and share one look across a whole site.</p>
+        <ul>
+          <li><strong>Forms</strong> collect information: newsletter sign-ups, free-trial requests, contact messages.</li>
+          <li><strong>Tables</strong> organize data into rows and columns: class schedules, price lists, results.</li>
+          <li><strong>Templates</strong> keep a 5-page site consistent: one header, one nav and one footer, copied to every page and styled by <strong>one stylesheet</strong>.</li>
+        </ul>
+
+        <div class="alert alert-warning border my-4">
+            <strong>Why now? The NOCTI test in March.</strong> The hands-on half of the NOCTI Web Design test gives you 3 hours to build a small business website from a storyboard. You make a <strong>template page with navigation</strong>, <strong>one CSS file</strong>, a <strong>home page</strong>, <strong>4 content pages</strong>, and a <strong>newsletter sign-up form that checks what people type</strong>. Every one of those is in this chapter. After this chapter you do a full practice run, on the clock.
+        </div>
+
+        <h2 class="section-title mt-5">Meet the Client: "Coach Cruz"</h2>
+
+        <div class="card shadow-sm border-0 bg-light mt-4 mb-5 text-start">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center border-bottom pb-3 mb-3">
+              <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-3 shadow-sm border border-3 border-white" style="width: 70px; height: 70px;">C</div>
+              <div class="ms-3">
+                <h5 class="fw-bold text-dark mb-0">Coach Marisol Cruz</h5>
+                <span class="badge bg-primary text-uppercase tracking-wide mt-1" style="font-size: 0.65rem;">Persona: Small Gym Owner</span>
+              </div>
+            </div>
+            <div class="small">
+              <div class="mb-2">
+                <span class="text-uppercase fw-bold text-muted d-block" style="font-size: 0.7rem;">Who</span>
+                <span class="text-dark">Coach Cruz owns <strong>Summit Strength Gym</strong>, a small strength-training gym in Carson City with three coaches and a teen program. Her current website is one long page her nephew built.</span>
+              </div>
+              <div class="mb-2">
+                <span class="text-uppercase fw-bold text-muted d-block" style="font-size: 0.7rem;">Goal</span>
+                <span class="text-dark">More members. She wants people to sign up for her weekly newsletter and a free trial class online, without calling the front desk.</span>
+              </div>
+              <div>
+                <span class="text-uppercase fw-bold text-muted d-block" style="font-size: 0.7rem;">Needs</span>
+                <span class="text-dark">A newsletter form that refuses a bad email before it sends, a class schedule a screen reader can read, and five pages (Home, Classes, Trainers, Membership, Contact) that share one header, nav and footer, all styled by one stylesheet.</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer bg-white border-top text-center py-2">
+            <span class="small text-muted" style="font-size: 0.75rem;"><strong>Figure A.1:</strong> Client Persona: Coach Cruz</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <!-- Materials Hub -->
+        <div class="card shadow-sm mb-4 bg-white border-primary text-start">
+          <div class="card-header bg-site-secondary fw-bold text-primary border-bottom">Materials Hub</div>
+          <div class="card-body p-0">
+            <div class="list-group list-group-flush small">
+              <a href="/student/notes.html?chapter=20" class="list-group-item list-group-item-action text-primary fw-bold">📝 1. Guided Notebook (My Notebook &rarr; Advanced HTML)</a>
+              <a href="/studentFiles/summitStrength.zip" class="list-group-item list-group-item-action text-dark">📁 2. Chapter Files (.zip): Coach Cruz's pictures and page text</a>
+              <a href="/year2/fix-the-code.html?lab=ch20-newsletter-form" class="list-group-item list-group-item-action text-dark">🛠️ 3. Fix the Code: Newsletter Form</a>
+              <a href="/year2/fix-the-code.html?lab=ch20-class-schedule" class="list-group-item list-group-item-action text-dark">🛠️ 4. Fix the Code: Class Schedule</a>
+              <a href="/year2/fix-the-code.html?lab=ch20-stylesheet" class="list-group-item list-group-item-action text-dark">🛠️ 5. Fix the Code: The Stylesheet</a>
+              <a href="/year2/nocti-practice-run.html" class="list-group-item list-group-item-action text-dark">⏱️ 6. NOCTI Practice Run</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card roadmap-card mb-4 border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">Unlocking New Abilities</div>
+          <div class="card-body small">
+            <ul class="mb-0 ps-3">
+              <li class="mb-2"><strong>Build</strong> forms that send data somewhere, with <code>action</code>, <code>method</code>, <code>name</code> and matching labels.</li>
+              <li class="mb-2"><strong>Check</strong> what people type before it sends, with <code>required</code>, <code>type="email"</code> and <code>pattern</code>.</li>
+              <li class="mb-2"><strong>Organize</strong> data in accessible tables with a caption, header cells and <code>scope</code>.</li>
+              <li class="mb-2"><strong>Mark up</strong> content with <code>article</code>, <code>section</code>, <code>aside</code>, <code>figure</code> and <code>blockquote</code>.</li>
+              <li class="mb-0"><strong>Run</strong> a whole site from one template and one stylesheet, including link states.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card roadmap-card mb-4 border-warning shadow-sm text-start">
+          <div class="card-header bg-warning text-dark fw-bold">This chapter at a glance</div>
+          <div class="card-body small">
+            <ol class="mb-0 ps-3">
+              <li><a href="#forms">Forms: where the data goes</a> (Day 1)</li>
+              <li><a href="#form-checks">Choices and checks</a> + Fix the Code (Day 2)</li>
+              <li><a href="#tables">Tables for data</a> + Fix the Code (Day 3)</li>
+              <li><a href="#content-blocks">Content blocks and the head</a> (Day 4)</li>
+              <li><a href="#template">One template, one stylesheet</a> + Fix the Code (Day 5)</li>
+              <li><a href="#practice-run">NOCTI Practice Run</a> (Days 6&ndash;8)</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: FORMS -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="forms">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Forms: Where the Data Goes</h2>
+        <p>A form is a set of boxes and buttons wrapped in one <code>&lt;form&gt;</code> tag. When someone clicks the submit button, the browser gathers what they typed and <strong>sends it to a server</strong>. Three things decide whether that works:</p>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">Attribute</th><th scope="col">Goes on</th><th scope="col">What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>action</code></td><td><code>&lt;form&gt;</code></td><td>The address the data is sent to, usually a script on a server (or an email service's sign-up address).</td></tr>
+              <tr><td><code>method</code></td><td><code>&lt;form&gt;</code></td><td><code>get</code> puts the data in the address bar (<code>?q=yoga</code>): fine for a search. <code>post</code> sends it inside the request: use it for sign-ups, logins and anything private.</td></tr>
+              <tr><td><code>name</code></td><td>every box</td><td>The label the server sees, like <code>email=jordan@example.com</code>. <strong>A box without a name isn't sent at all.</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="h5 fw-bold mt-4">Labels belong to boxes</h3>
+        <p>Every box needs a <code>&lt;label&gt;</code>. The label's <code>for</code> matches the box's <code>id</code>. Then clicking the words puts the cursor in the box, and a screen reader reads the label out loud when the box is selected.</p>
+
+        <pre class="p-3 rounded no-copy mb-2" data-file="newsletter.html"><code>&lt;form action="https://summitstrength.example/subscribe" method="post"&gt;
+  &lt;label for="first-name"&gt;First name&lt;/label&gt;
+  &lt;input type="text" id="first-name" name="firstName" required&gt;
+
+  &lt;label for="email"&gt;Email&lt;/label&gt;
+  &lt;input type="email" id="email" name="email" required&gt;
+
+  &lt;button type="submit"&gt;Sign Me Up&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+        <p class="small text-muted">Read it like this: the label <em>for</em> "email" belongs to the box whose <em>id</em> is "email". The <em>name</em> "email" is what the server receives.</p>
+
+        <div class="card border-warning mb-3" id="label-hunt">
+          <div class="card-body">
+            <h4 class="h6 fw-bold mb-2">🔎 Label Hunt: Coach Cruz's old form</h4>
+            <p class="mb-2">Her nephew's form looks fine on the screen, but most of it never reaches her. With your partner, find every problem. Write each one in your Guided Notebook (Day 1), then answer: <strong>how many of the 4 boxes actually send data?</strong></p>
+            <pre class="p-3 rounded no-copy mb-0" data-file="old-signup.html"><code>&lt;form method="post"&gt;
+  &lt;label for="fname"&gt;First name&lt;/label&gt;
+  &lt;input type="text" id="first-name" name="firstName"&gt;
+
+  &lt;label for="email"&gt;Email&lt;/label&gt;
+  &lt;input type="text" id="e-mail"&gt;
+
+  &lt;label for="phone"&gt;Phone&lt;/label&gt;
+  &lt;input type="tel" id="phone"&gt;
+
+  &lt;label for="zip"&gt;ZIP code&lt;/label&gt;
+  &lt;input type="text" id="zip" name="zip"&gt;
+
+  &lt;button type="submit"&gt;Sign Me Up&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+          </div>
+        </div>
+
+        <h3 class="h5 fw-bold mt-4">Pick the right box: input types</h3>
+        <p>The <code>type</code> tells the browser what kind of answer to expect. On a phone it also picks the keyboard: <code>type="email"</code> shows the @ key, and <code>type="tel"</code> shows a number pad.</p>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">type=</th><th scope="col">Use it for</th><th scope="col">What the browser does for you</th></tr></thead>
+            <tbody>
+              <tr><td><code>text</code></td><td>Names, short answers</td><td>Accepts anything</td></tr>
+              <tr><td><code>email</code></td><td>Email addresses</td><td>Refuses anything that isn't name@place</td></tr>
+              <tr><td><code>tel</code></td><td>Phone numbers</td><td>Number keypad on phones (it does not check the format)</td></tr>
+              <tr><td><code>number</code></td><td>Counts, ages</td><td>Up/down arrows; works with <code>min</code> and <code>max</code></td></tr>
+              <tr><td><code>date</code></td><td>Days</td><td>A calendar picker</td></tr>
+              <tr><td><code>password</code></td><td>Passwords</td><td>Dots instead of letters</td></tr>
+              <tr><td><code>checkbox</code></td><td>Pick any</td><td>Each box on or off</td></tr>
+              <tr><td><code>radio</code></td><td>Pick exactly one</td><td>Buttons with the same <code>name</code> work as one group</td></tr>
+              <tr><td><code>submit</code></td><td>Sending</td><td>Sends the form (so does <code>&lt;button type="submit"&gt;</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card border-success shadow-sm mt-4 mb-4">
+            <div class="card-header bg-success text-white fw-bold">Quick Check: Where the Data Goes (practice)</div>
+            <div class="card-body small">
+                <div data-quick-check data-exam-id="ch20_qc_forms">
+                    <p class="text-muted small mb-0"><i class="fas fa-spinner fa-spin me-1"></i>Loading…</p>
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-warning shadow-sm text-start mb-4">
+            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
+            <div class="card-body small">
+                <p class="mb-0"><strong>A placeholder is not a label.</strong> The gray hint text inside a box disappears as soon as you type, so people forget what the box was for, and many screen readers skip it. Use a real <code>&lt;label&gt;</code>; add a placeholder only as an extra example, like <code>placeholder="jordan@example.com"</code>.</p>
+            </div>
+        </div>
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-0">Know the pair: <strong>GET</strong> = data in the URL, for searches and bookmarks. <strong>POST</strong> = data in the request body, for sign-ups and passwords. And no <code>name</code> means no data.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: CHOICES & CHECKS -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="form-checks">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Choices and Checks: Better Forms</h2>
+        <p>Coach Cruz also wants a <strong>free trial class</strong> form. It needs choices (which class? morning or evening?), a message box, and checks so the gym doesn't get junk.</p>
+
+        <h3 class="h5 fw-bold mt-3">Choices: select, radio, checkbox, textarea</h3>
+        <pre class="p-3 rounded no-copy mb-2" data-file="trial.html"><code>&lt;form action="https://summitstrength.example/trial" method="post"&gt;
+  &lt;label for="class-pick"&gt;Which class?&lt;/label&gt;
+  &lt;select id="class-pick" name="class" required&gt;
+    &lt;option value=""&gt;Choose one&lt;/option&gt;
+    &lt;option value="barbell"&gt;Barbell Basics&lt;/option&gt;
+    &lt;option value="kettlebell"&gt;Kettlebell Circuit&lt;/option&gt;
+    &lt;option value="teen"&gt;Teen Strength (ages 14-17)&lt;/option&gt;
+  &lt;/select&gt;
+
+  &lt;fieldset&gt;
+    &lt;legend&gt;When can you come?&lt;/legend&gt;
+    &lt;input type="radio" id="am" name="time" value="morning" required&gt;
+    &lt;label for="am"&gt;Morning&lt;/label&gt;
+    &lt;input type="radio" id="pm" name="time" value="evening"&gt;
+    &lt;label for="pm"&gt;Evening&lt;/label&gt;
+  &lt;/fieldset&gt;
+
+  &lt;label for="goals"&gt;What are your goals?&lt;/label&gt;
+  &lt;textarea id="goals" name="goals" rows="4" maxlength="300"&gt;&lt;/textarea&gt;
+
+  &lt;input type="checkbox" id="waiver" name="waiver" required&gt;
+  &lt;label for="waiver"&gt;I read the safety waiver&lt;/label&gt;
+
+  &lt;button type="submit"&gt;Book My Free Class&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+        <ul class="small">
+          <li><strong><code>&lt;select&gt;</code></strong> is a drop-down list; each choice is an <code>&lt;option&gt;</code>. The <code>value</code> is what gets sent.</li>
+          <li><strong>Radio buttons</strong> with the same <code>name</code> are one group, so only one can be on.</li>
+          <li><strong><code>&lt;fieldset&gt;</code></strong> groups related boxes, and its <strong><code>&lt;legend&gt;</code></strong> is the group's question. A screen reader says "When can you come? Morning, radio button."</li>
+          <li><strong><code>&lt;textarea&gt;</code></strong> is a box for several lines. It has an opening and a closing tag.</li>
+        </ul>
+
+        <h3 class="h5 fw-bold mt-4">Checks: the browser says "no" before it sends</h3>
+        <p>These attributes make the browser check each box when someone clicks submit. If a check fails, the form doesn't send, and the browser points at the box that needs fixing.</p>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">Attribute</th><th scope="col">Example</th><th scope="col">Refuses</th></tr></thead>
+            <tbody>
+              <tr><td><code>required</code></td><td><code>&lt;input name="email" required&gt;</code></td><td>An empty box</td></tr>
+              <tr><td><code>type="email"</code></td><td><code>&lt;input type="email"&gt;</code></td><td><code>jordan at gmail</code></td></tr>
+              <tr><td><code>minlength</code> / <code>maxlength</code></td><td><code>minlength="2" maxlength="40"</code></td><td>Too short or too long</td></tr>
+              <tr><td><code>min</code> / <code>max</code></td><td><code>type="number" min="14" max="99"</code></td><td>A number out of range</td></tr>
+              <tr><td><code>pattern</code></td><td><code>pattern="[0-9]{5}" title="5 numbers"</code></td><td>Anything that isn't exactly 5 digits</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small"><code>pattern</code> uses a short code called a regular expression: <code>[0-9]</code> means "any digit" and <code>{5}</code> means "exactly 5 of them." Always add a <code>title</code> that says the rule in plain words; the browser shows it when the check fails.</p>
+
+        <p class="fw-bold mb-1">Try it: click Check without filling anything in, then type a bad email or a 3-digit ZIP.</p>
+        <div class="demo-box mb-3">
+          <form id="demo-form" novalidate>
+            <label for="demo-email">Email</label>
+            <input class="form-control form-control-sm" type="email" id="demo-email" name="email" required placeholder="jordan@example.com">
+            <label for="demo-zip">ZIP code</label>
+            <input class="form-control form-control-sm" type="text" id="demo-zip" name="zip" pattern="[0-9]{5}" title="5 numbers" required placeholder="89701">
+            <button type="submit" class="btn btn-sm btn-primary fw-bold mt-3">Check</button>
+            <div class="small mt-2 fw-bold" id="demo-result" role="status"></div>
+          </form>
+        </div>
+        <script>
+          (function () {
+            var f = document.getElementById('demo-form'), out = document.getElementById('demo-result');
+            f.addEventListener('submit', function (e) {
+              e.preventDefault();
+              var bad = [].slice.call(f.elements).filter(function (el) { return el.willValidate && !el.checkValidity(); });
+              out.className = 'small mt-2 fw-bold ' + (bad.length ? 'text-danger' : 'text-success');
+              out.textContent = bad.length ? 'The browser would NOT send this. ' + bad.map(function (el) { return f.querySelector('label[for="' + el.id + '"]').textContent + ': ' + el.validationMessage; }).join(' ') : 'Both pass. The browser would send this form.';
+            });
+          })();
+        </script>
+
+        <div class="alert alert-danger small border">
+          <strong>The browser's checks are for people, not for security.</strong> Anyone can turn them off or send data without the form. A real server checks everything again before it saves it. You'll see why in Chapter 14, when bad data reaches a database.
+        </div>
+
+        <!-- LAB 1 CARD -->
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc20-form-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Coach Cruz's Newsletter Form [25 pts]</div>
+            <div class="card-body small p-4">
+                <div class="todo-box mb-3">
+                  <p class="fw-bold mb-1">🎯 To do:</p>
+                  <ol>
+                    <li>Click <strong>Open Fix the Code</strong> below. The broken form opens in an editor, with a live preview.</li>
+                    <li>Fix the form until all <strong>8 checks</strong> are ✅. It saves as you go and works on a Chromebook.</li>
+                    <li>Take <strong>one screenshot</strong> that shows your code and all 8 checks ✅.</li>
+                    <li>Upload it in <strong>Guided Notebook Day 2</strong> (button below).</li>
+                  </ol>
+                </div>
+                <p class="mb-3">Coach Cruz's newsletter form sends nothing: it has no <code>action</code>, a box with no <code>name</code>, a label that points at the wrong box, no checks on the email or ZIP code, loose checkboxes, and a button that doesn't submit.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch20-newsletter-form">Open Fix the Code: Coach Cruz's Newsletter Form</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 8 checks ✅, in the Notebook Day 2 dropbox.</p>
+                <a href="/student/notes.html?chapter=20&amp;day=2&amp;turnin=Fix%20the%20Code%3A%20Coach%20Cruz%27s%20Newsletter%20Form%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 2</a>
+            </div>
+        </div>
+
+        <div class="card border-success shadow-sm mt-4 mb-2">
+            <div class="card-header bg-success text-white fw-bold">Quick Check: Choices and Checks (practice)</div>
+            <div class="card-body small">
+                <div data-quick-check data-exam-id="ch20_qc_checks">
+                    <p class="text-muted small mb-0"><i class="fas fa-spinner fa-spin me-1"></i>Loading…</p>
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-warning shadow-sm text-start mb-4">
+            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
+            <div class="card-body small">
+                <p class="mb-0"><strong>Radio or checkbox?</strong> Ask "can they pick more than one?" Yes: checkboxes (which emails do you want?). No: radio buttons with the same <code>name</code> (morning <em>or</em> evening).</p>
+            </div>
+        </div>
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-0">The test's last job is a <strong>newsletter sign-up form</strong>. It is scored on: a form with an <code>action</code>, a label for every box, the right input types, and checks that stop a blank or badly typed email. Practice it until you can write one from memory.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: TABLES -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="tables">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Tables: For Data, Not for Layout</h2>
+        <p>Use a table when your information has <strong>rows and columns</strong>, like a class schedule or a price list: every row is one thing, and every column is one fact about it. Never use a table to lay out a page. Websites in the 1990s did, and screen readers still read those pages cell by cell, as if they were data. Layout is CSS's job (flexbox and grid, Chapter 7).</p>
+
+        <pre class="p-3 rounded no-copy mb-2" data-file="classes.html"><code>&lt;table&gt;
+  &lt;caption&gt;Weekly class schedule&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;
+      &lt;th scope="col"&gt;Day&lt;/th&gt;
+      &lt;th scope="col"&gt;Time&lt;/th&gt;
+      &lt;th scope="col"&gt;Class&lt;/th&gt;
+      &lt;th scope="col"&gt;Coach&lt;/th&gt;
+    &lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Monday&lt;/td&gt;&lt;td&gt;6:00 AM&lt;/td&gt;&lt;td&gt;Barbell Basics&lt;/td&gt;&lt;td&gt;Coach Cruz&lt;/td&gt;
+    &lt;/tr&gt;
+    &lt;tr&gt;
+      &lt;td&gt;Sunday&lt;/td&gt;&lt;td colspan="3"&gt;Closed&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+
+        <p class="fw-bold mb-1 mt-3">What that code looks like:</p>
+        <table class="table table-sm table-bordered sched small" style="max-width:520px">
+          <caption>Weekly class schedule</caption>
+          <thead><tr><th scope="col">Day</th><th scope="col">Time</th><th scope="col">Class</th><th scope="col">Coach</th></tr></thead>
+          <tbody>
+            <tr><td>Monday</td><td>6:00 AM</td><td>Barbell Basics</td><td>Coach Cruz</td></tr>
+            <tr><td>Sunday</td><td colspan="3">Closed</td></tr>
+          </tbody>
+        </table>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">Tag</th><th scope="col">Job</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;table&gt;</code></td><td>Wraps the whole table</td></tr>
+              <tr><td><code>&lt;caption&gt;</code></td><td>The table's title; first thing inside <code>&lt;table&gt;</code></td></tr>
+              <tr><td><code>&lt;thead&gt;</code> / <code>&lt;tbody&gt;</code> / <code>&lt;tfoot&gt;</code></td><td>The header rows / the data rows / a totals row</td></tr>
+              <tr><td><code>&lt;tr&gt;</code></td><td>One table row</td></tr>
+              <tr><td><code>&lt;th scope="col"&gt;</code></td><td>A header cell for a column (<code>scope="row"</code> for a row)</td></tr>
+              <tr><td><code>&lt;td&gt;</code></td><td>One data cell</td></tr>
+              <tr><td><code>colspan</code> / <code>rowspan</code></td><td>Stretch one cell across several columns / rows</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small"><strong>Count your columns.</strong> Every row needs the same number of cells (a <code>colspan="3"</code> cell counts as 3). One extra <code>&lt;td&gt;</code> makes that row stick out past the edge of the table.</p>
+
+        <!-- LAB 2 CARD -->
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc20-table-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Coach Cruz's Class Schedule [25 pts]</div>
+            <div class="card-body small p-4">
+                <div class="todo-box mb-3">
+                  <p class="fw-bold mb-1">🎯 To do:</p>
+                  <ol>
+                    <li>Click <strong>Open Fix the Code</strong> below.</li>
+                    <li>Fix the page until all <strong>8 checks</strong> are ✅.</li>
+                    <li>Take <strong>one screenshot</strong> that shows your code and all 8 checks ✅.</li>
+                    <li>Upload it in <strong>Guided Notebook Day 3</strong> (button below).</li>
+                  </ol>
+                </div>
+                <p class="mb-3">The header is built with a table, the schedule has no caption or real header cells, one row is never closed, Friday has an extra cell, and Sunday's "Closed" doesn't stretch across.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch20-class-schedule">Open Fix the Code: Coach Cruz's Class Schedule</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 8 checks ✅, in the Notebook Day 3 dropbox.</p>
+                <a href="/student/notes.html?chapter=20&amp;day=3&amp;turnin=Fix%20the%20Code%3A%20Coach%20Cruz%27s%20Class%20Schedule%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 3</a>
+            </div>
+        </div>
+
+        <div class="card border-success shadow-sm mt-4 mb-2">
+            <div class="card-header bg-success text-white fw-bold">Quick Check: Tables (practice)</div>
+            <div class="card-body small">
+                <div data-quick-check data-exam-id="ch20_qc_tables">
+                    <p class="text-muted small mb-0"><i class="fas fa-spinner fa-spin me-1"></i>Loading…</p>
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-warning shadow-sm text-start mb-4">
+            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
+            <div class="card-body small">
+                <p class="mb-0"><strong>Bold is not a header.</strong> <code>&lt;td&gt;&lt;b&gt;Day&lt;/b&gt;&lt;/td&gt;</code> only <em>looks</em> like a heading. <code>&lt;th scope="col"&gt;</code> tells a screen reader to say "Day" before every cell in that column, so "6:00 AM" becomes "Time, 6:00 AM."</p>
+            </div>
+        </div>
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-0">If a question asks how to make a page's <em>layout</em>, the answer is CSS, never a table. If it asks how to show <em>data</em> in rows and columns, the answer is a table with <code>&lt;th&gt;</code> header cells.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: CONTENT BLOCKS & THE HEAD -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="content-blocks">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Content Blocks That Mean Something</h2>
+        <p>In Chapter 5 you used landmarks: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code> and <code>&lt;footer&gt;</code>. Inside <code>&lt;main&gt;</code>, these tags tell browsers, search engines and screen readers what each block of content <em>is</em>:</p>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">Tag</th><th scope="col">Use it for</th><th scope="col">On Coach Cruz's site</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;article&gt;</code></td><td>Something that makes sense on its own, even copied to another site</td><td>Each trainer's profile; a blog post</td></tr>
+              <tr><td><code>&lt;section&gt;</code></td><td>A themed part of a page, with its own heading</td><td>"Our Classes", "Membership Prices"</td></tr>
+              <tr><td><code>&lt;aside&gt;</code></td><td>Side content, related but not the main point</td><td>"Bring water and a towel" box</td></tr>
+              <tr><td><code>&lt;figure&gt;</code> + <code>&lt;figcaption&gt;</code></td><td>A picture (or chart, or code) with its caption</td><td>A coach's photo with her name under it</td></tr>
+              <tr><td><code>&lt;blockquote&gt;</code> + <code>&lt;cite&gt;</code></td><td>A quote from someone else; <code>&lt;cite&gt;</code> names the source</td><td>A member's testimonial</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <pre class="p-3 rounded no-copy mb-2" data-file="trainers.html"><code>&lt;section&gt;
+  &lt;h2&gt;Meet Our Trainers&lt;/h2&gt;
+
+  &lt;article&gt;
+    &lt;h3&gt;Coach Marisol Cruz&lt;/h3&gt;
+    &lt;figure&gt;
+      &lt;img src="images/coach-cruz.png" alt="Coach Cruz spotting a member on the bench press"&gt;
+      &lt;figcaption&gt;Coach Cruz, owner and head coach&lt;/figcaption&gt;
+    &lt;/figure&gt;
+    &lt;p&gt;Certified strength coach. Teaches Barbell Basics and Teen Strength.&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/section&gt;
+
+&lt;blockquote&gt;
+  &lt;p&gt;"I couldn't do one push-up in September. Now I do twenty."&lt;/p&gt;
+  &lt;cite&gt;Jordan R., member since 2026&lt;/cite&gt;
+&lt;/blockquote&gt;</code></pre>
+        <p class="small text-muted">Quick test: <em>Could this block be copied to another website and still make sense?</em> Yes: <code>&lt;article&gt;</code>. Is it just a part of this page with a heading? <code>&lt;section&gt;</code>. Only for looks, with no meaning at all? <code>&lt;div&gt;</code>.</p>
+
+        <h3 class="h5 fw-bold mt-4">The head: what the browser and Google read first</h3>
+        <p>Everything in <code>&lt;head&gt;</code> is invisible on the page but changes how the page works:</p>
+        <pre class="p-3 rounded no-copy mb-2" data-file="index.html"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;meta name="description" content="Summit Strength Gym in Carson City: strength classes for adults and teens. Your first class is free."&gt;
+  &lt;title&gt;Summit Strength Gym | Carson City Strength Classes&lt;/title&gt;
+  &lt;link rel="stylesheet" href="css/style.css"&gt;
+&lt;/head&gt;</code></pre>
+        <ul class="small">
+          <li><strong><code>&lt;!DOCTYPE html&gt;</code></strong>: "this is modern HTML," so the browser doesn't switch to its old, quirky way of drawing pages.</li>
+          <li><strong><code>lang="en"</code></strong>: screen readers pick the right voice and pronunciation.</li>
+          <li><strong><code>charset="UTF-8"</code></strong>: letters like ñ and é show up right instead of as garbage.</li>
+          <li><strong><code>viewport</code></strong>: the page fits a phone's screen instead of showing a tiny desktop page.</li>
+          <li><strong><code>description</code></strong>: the 1&ndash;2 sentences Google may show under your link in search results.</li>
+          <li><strong><code>&lt;title&gt;</code></strong>: the browser tab, bookmarks, and the blue link in search results.</li>
+        </ul>
+
+        <div class="card border-success shadow-sm mt-4 mb-2">
+            <div class="card-header bg-success text-white fw-bold">Quick Check: Content Blocks and the Head (practice)</div>
+            <div class="card-body small">
+                <div data-quick-check data-exam-id="ch20_qc_blocks">
+                    <p class="text-muted small mb-0"><i class="fas fa-spinner fa-spin me-1"></i>Loading…</p>
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-warning shadow-sm text-start mb-4">
+            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
+            <div class="card-body small">
+                <p class="mb-0"><strong>A quote is not a <code>&lt;q&gt;</code> and not italics.</strong> A short quote inside a sentence uses <code>&lt;q&gt;</code>. A quote that stands on its own, like a testimonial, uses <code>&lt;blockquote&gt;</code>. Let CSS make it italic.</p>
+            </div>
+        </div>
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-0">The test's CSS job styles <code>blockquote</code> and <code>article</code> by name, so your pages need real <code>&lt;blockquote&gt;</code> and <code>&lt;article&gt;</code> tags for those styles to show up.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: TEMPLATE + ONE STYLESHEET -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="template">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">One Template, Five Pages, One Stylesheet</h2>
+        <p>A real site repeats the same header, nav and footer on every page. Typing them five times means five chances for a typo. Professionals build the shared parts <strong>once</strong>, in a <strong>template</strong>, then copy it for each page. One stylesheet, linked from every page, gives them all the same look.</p>
+
+        <p class="fw-bold mb-1">Coach Cruz's site folder:</p>
+        <div class="site-map-box mb-3">
+<pre class="mb-0 no-copy" data-window="none" style="white-space:pre;font-size:.85rem">📁 Desktop
+└── 📁 summit-strength
+    ├── template.html      ← build this first, never link to it
+    ├── index.html         ← Home (made from the template)
+    ├── classes.html
+    ├── trainers.html
+    ├── membership.html
+    ├── contact.html
+    ├── 📁 css
+    │   └── style.css      ← the ONE stylesheet
+    └── 📁 images
+        └── logo.png, coach-cruz.png, ...</pre>
+        </div>
+
+        <h3 class="h5 fw-bold mt-4">Step 1: Build template.html</h3>
+        <pre class="p-3 rounded no-copy mb-2" data-file="template.html"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;PAGE NAME | Summit Strength Gym&lt;/title&gt;
+  &lt;link rel="stylesheet" href="css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;img src="images/logo.png" alt="Summit Strength Gym logo" width="80"&gt;
+    &lt;h1&gt;Summit Strength Gym&lt;/h1&gt;
+  &lt;/header&gt;
+  &lt;nav&gt;
+    &lt;a href="index.html"&gt;Home&lt;/a&gt;
+    &lt;a href="classes.html"&gt;Classes&lt;/a&gt;
+    &lt;a href="trainers.html"&gt;Trainers&lt;/a&gt;
+    &lt;a href="membership.html"&gt;Membership&lt;/a&gt;
+    &lt;a href="contact.html"&gt;Contact&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;main&gt;
+    &lt;h2&gt;PAGE HEADING&lt;/h2&gt;
+    &lt;p&gt;Page content goes here.&lt;/p&gt;
+  &lt;/main&gt;
+  &lt;footer&gt;
+    &lt;p&gt;&amp;copy; 2027 Summit Strength Gym, Carson City, NV&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        <p class="small">Every link and picture uses a <strong>relative path</strong> (<code>classes.html</code>, <code>images/logo.png</code>, <code>css/style.css</code>), so the site still works when the whole folder is moved or uploaded.</p>
+
+        <h3 class="h5 fw-bold mt-4">Step 2: Make each page from the template</h3>
+        <ol class="small">
+          <li>Open <code>template.html</code> in your editor and check the nav: all five links, spelled exactly like the file names.</li>
+          <li><strong>File &rarr; Save As</strong> &rarr; name it <code>index.html</code>, in the same <code>summit-strength</code> folder.</li>
+          <li>In <code>index.html</code>, change only three things: the <code>&lt;title&gt;</code>, the <code>&lt;h2&gt;</code>, and the content inside <code>&lt;main&gt;</code>.</li>
+          <li>Open <code>template.html</code> again and repeat for <code>classes.html</code>, <code>trainers.html</code>, <code>membership.html</code> and <code>contact.html</code>.</li>
+        </ol>
+        <p class="small"><strong>Fix the template first.</strong> If you find a typo in the nav after you've made five pages, you have to fix it five times. Check the template before you copy it.</p>
+
+        <h3 class="h5 fw-bold mt-4">Step 3: One stylesheet for every page</h3>
+        <pre class="p-3 rounded no-copy mb-2" data-file="style.css"><code>body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #F4F6F8;
+  color: #222222;
+  margin: 0;
+}
+
+h1 { color: #FFFFFF; font-size: 2rem; }
+h2 { color: #1B3A5C; }
+
+/* Link states, always in this order: LoVe HAte */
+nav a:link    { color: #FFFFFF; }
+nav a:visited { color: #FFFFFF; }
+nav a:hover   { color: #E8702A; }
+nav a:active  { color: #C4561A; }
+nav a:focus   { outline: 3px solid #E8702A; }
+
+blockquote {
+  border-left: 6px solid #E8702A;
+  font-style: italic;
+  padding-left: 1rem;
+}
+
+article {
+  background-color: #FFFFFF;
+  border: 1px solid #9AA5B1;
+  border-radius: 8px;
+  padding: 1rem;
+}</code></pre>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">Link state</th><th scope="col">When it applies</th></tr></thead>
+            <tbody>
+              <tr><td><code>:link</code></td><td>A link the visitor hasn't clicked yet</td></tr>
+              <tr><td><code>:visited</code></td><td>A link to a page they've already been to</td></tr>
+              <tr><td><code>:hover</code></td><td>The mouse is pointing at it</td></tr>
+              <tr><td><code>:active</code></td><td>The moment it's being clicked</td></tr>
+              <tr><td><code>:focus</code></td><td>Selected with the Tab key, for people who don't use a mouse</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">Why the order matters: these rules tie in strength, and when CSS rules tie, the <strong>later one wins</strong>. If <code>:hover</code> came before <code>:link</code>, the <code>:link</code> color would always win and the hover color would never show. Remember it as <strong>L</strong>o<strong>V</strong>e <strong>HA</strong>te: link, visited, hover, active.</p>
+
+        <!-- LAB 3 CARD -->
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc20-css-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: The Summit Strength Stylesheet [25 pts]</div>
+            <div class="card-body small p-4">
+                <div class="todo-box mb-3">
+                  <p class="fw-bold mb-1">🎯 To do:</p>
+                  <ol>
+                    <li>Click <strong>Open Fix the Code</strong> below.</li>
+                    <li>Fix <code>style.css</code> until all <strong>7 checks</strong> are ✅.</li>
+                    <li>Take <strong>one screenshot</strong> that shows your code and all 7 checks ✅.</li>
+                    <li>Upload it in <strong>Guided Notebook Day 5</strong> (button below).</li>
+                  </ol>
+                </div>
+                <p class="mb-3">The stylesheet for all five pages has a missing semicolon, a selector with a stray dot, link states in the wrong order (and no <code>:active</code>), a color with no <code>#</code>, and a rule that never closes.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch20-stylesheet">Open Fix the Code: The Summit Strength Stylesheet</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 7 checks ✅, in the Notebook Day 5 dropbox.</p>
+                <a href="/student/notes.html?chapter=20&amp;day=5&amp;turnin=Fix%20the%20Code%3A%20The%20Summit%20Strength%20Stylesheet%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 5</a>
+            </div>
+        </div>
+
+        <h3 class="h5 fw-bold mt-5" id="validate">Step 4: Check your work like a pro</h3>
+        <p>A page can look fine and still be broken underneath. The <strong>W3C Validator</strong> reads your HTML the way a strict browser would and lists every mistake with its line number.</p>
+        <ol class="small">
+          <li>Go to <strong>validator.w3.org</strong> and click the <strong>Validate by Direct Input</strong> tab.</li>
+          <li>Copy all of one page's code from your editor (<strong>Ctrl + A</strong>, then <strong>Ctrl + C</strong>) and paste it in the box. Click <strong>Check</strong>.</li>
+          <li>Fix the <strong>first</strong> error, then check again. One missing <code>&lt;/div&gt;</code> can cause ten errors below it.</li>
+          <li>For CSS, use <strong>jigsaw.w3.org/css-validator</strong> the same way.</li>
+        </ol>
+        <p class="small"><strong>Most common errors:</strong> a tag that never closes, two elements with the same <code>id</code>, an <code>&lt;img&gt;</code> with no <code>alt</code>, a <code>&lt;li&gt;</code> outside a list, and a stray closing tag. The NOCTI test may not give you internet, so learn to spot these by eye too.</p>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-warning shadow-sm text-start mb-4">
+            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
+            <div class="card-body small">
+                <p class="mb-0"><strong>Never link to template.html.</strong> It's your blank master copy, not a page of the site. If a visitor can click to it, they'll see "PAGE HEADING" and "Page content goes here."</p>
+            </div>
+        </div>
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-2">The hands-on test is scored in 5 jobs. The biggest share is on the <strong>4 content pages</strong> and the <strong>one CSS file</strong>:</p>
+              <ul class="mb-0 ps-3">
+                <li>Template + navigation: 23%</li>
+                <li>One CSS file: 25%</li>
+                <li>Home page: 11%</li>
+                <li>4 content pages: 29%</li>
+                <li>Newsletter form: 12%</li>
+              </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: PRACTICE RUN -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="practice-run">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Put It All Together: The NOCTI Practice Run</h2>
+        <p>Now you build a whole site, the way the NOCTI test asks: a new client, a storyboard, their text and pictures, and 3 hours on the clock, split over three class periods. You score yourself with the same 5 jobs and the same weights as the real test, so you know exactly what to practice before March.</p>
+        <a href="/year2/nocti-practice-run.html" class="btn btn-primary fw-bold shadow-sm">⏱️ Open the NOCTI Practice Run</a>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">Before you start</div>
+          <div class="card-body small">
+              <p class="mb-0">Can you write a form with an <code>action</code>, labels and <code>required</code> from memory? A table with a caption and <code>&lt;th&gt;</code>? A nav with five links? If not, redo that Fix the Code first.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINAL RECAP -->
+    <div class="row mt-5">
+      <div class="col-lg-8 pe-lg-5">
+        <section id="final-recap">
+            <h2 class="section-title mt-0 text-primary fw-bold">The Final Download: Chapter Recap</h2>
+            <p>In this chapter you gave Coach Cruz's pages muscles. You built <strong>forms</strong> that send data to the right place, with <code>action</code>, <code>method</code>, a <code>name</code> on every box and a label that matches every <code>id</code>, and you made the browser refuse blank or badly typed answers with <code>required</code>, <code>type="email"</code> and <code>pattern</code>. You organized the class schedule in a <strong>table</strong> a screen reader can follow, and kept tables out of page layout. You marked up content with <code>&lt;article&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;figure&gt;</code> and <code>&lt;blockquote&gt;</code>, set up the <code>&lt;head&gt;</code>, and ran a five-page site from <strong>one template and one stylesheet</strong>, with link states in LoVe HAte order. That's the whole hands-on half of the NOCTI test.</p>
+        </section>
+        <p class="text-muted small mt-5">Copyright &copy; 2026 Danylle Miller Designs. Built for Cohort Hatchery Studios.</p>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 d-flex flex-column justify-content-end pb-3 text-center">
+        <div class="card roadmap-card border-info mb-4 bg-white shadow-sm text-start">
+          <div class="card-body">
+            <div class="d-flex align-items-center mb-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-info"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <h6 class="card-title fw-bold small text-info mb-0 ms-2 text-uppercase">Guild Checkpoint</h6>
+            </div>
+            <p class="small mb-2" style="color: #495057;"><strong>Q1:</strong> A sign-up form "sends" but the server gets nothing from the email box. Name two things in the HTML that could cause that.</p>
+            <p class="small mb-2" style="color: #495057;"><strong>Q2:</strong> Why should a class schedule use <code>&lt;th scope="col"&gt;</code> instead of bold <code>&lt;td&gt;</code> cells?</p>
+            <p class="small mb-0" style="color: #495057;"><strong>Q3:</strong> Your nav's hover color never shows. What's the first thing you check in the stylesheet, and why?</p>
+          </div>
+        </div>
+        <nav class="d-flex justify-content-between align-items-center mt-3 gap-2">
+    <a href="/year2/the-network-intro-to-apis.html" class="btn btn-outline-secondary fw-bold shadow-sm">&laquo; Ch 13 — The Network</a>
+    <a href="/year2/nocti-practice-run.html" class="btn-primary btn fw-bold shadow-sm">Next: NOCTI Practice Run &raquo;</a>
+</nav>
+      </div>
+    </div>
+
+    <!-- TURN-INS: each upload lives on its day in My Notebook's Guided Notebook (chapter 20). -->
+    <div class="card shadow border-success mx-auto mb-5 mt-5" style="max-width: 800px;" id="submission-zone">
+        <div class="card-header bg-success text-white py-3">
+            <h4 class="mb-0 gochi"><i class="fas fa-inbox me-2"></i>Where to Turn In Your Work</h4>
+        </div>
+        <div class="card-body p-4 text-start">
+            <p class="mb-3">Turn-ins for this chapter are in your <strong>Guided Notebook</strong> (My Notebook &rarr; <strong>Advanced HTML</strong>), on the day you do each one. The instructions stay right here on this page.</p>
+            <ul class="list-group mb-0">
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Coach Cruz's Newsletter Form (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=20&amp;day=2">Notebook Day 2 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: Coach Cruz's Class Schedule (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=20&amp;day=3">Notebook Day 3 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>Fix the Code: The Summit Strength Stylesheet (25 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=20&amp;day=5">Notebook Day 5 &raquo;</a></li>
+                <li class="list-group-item d-flex justify-content-between align-items-center gap-2"><span>NOCTI Practice Run: your site folder + self-score (100 pts)</span><a class="btn btn-sm btn-success fw-bold text-nowrap" href="/student/notes.html?chapter=20&amp;day=8">Notebook Day 8 &raquo;</a></li>
+            </ul>
+        </div>
+    </div>
+
+  </section>
+
+  <div id="footer-nav"></div>
+  <div id="footer-placeholder"></div>
+
+  <script type="module" src="/js/student/quick-check.js?v=4"></script>
+
+<a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+  <!-- Code students type: VS Code / Git Bash windows (js/code-window.js) -->
+  <link href="/css/code-window.css?v=2" rel="stylesheet"/>
+  <script src="/js/code-window.js?v=2" defer></script>
+</body>
+</html>

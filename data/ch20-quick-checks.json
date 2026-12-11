@@ -1,0 +1,182 @@
+{
+  "ch20_qc_forms": {
+    "title": "Quick Check: Where the Data Goes",
+    "questions": [
+      {
+        "q": "A sign-up form has no name attribute on its email box. What happens when someone clicks submit?",
+        "options": [
+          "The browser sends the email under the label's text instead",
+          "The email box is left out of the data that gets sent",
+          "The browser refuses to send the form at all",
+          "The server asks the visitor to type the email again"
+        ],
+        "correct": 1
+      },
+      {
+        "q": "Which form attribute holds the address the data is sent to?",
+        "options": [
+          "method",
+          "name",
+          "action",
+          "for"
+        ],
+        "correct": 2
+      },
+      {
+        "q": "Why should a newsletter sign-up use method=\"post\" instead of method=\"get\"?",
+        "options": [
+          "Post loads the thank-you page faster on phones",
+          "Get only works on forms that have a single text box in them",
+          "Post keeps the data out of the address bar and history",
+          "Get can't send letters, only numbers"
+        ],
+        "correct": 2
+      },
+      {
+        "q": "A label says <label for=\"phone\">. Which box does it belong to?",
+        "options": [
+          "The box with name=\"phone\"",
+          "The box with id=\"phone\"",
+          "The box right after the label, whatever its id",
+          "The box with type=\"phone\""
+        ],
+        "correct": 1
+      }
+    ]
+  },
+  "ch20_qc_checks": {
+    "title": "Quick Check: Choices and Checks",
+    "questions": [
+      {
+        "q": "Members can choose morning OR evening, not both. Which form control fits?",
+        "options": [
+          "Two checkboxes with different names",
+          "Two radio buttons with the same name",
+          "Two radio buttons with different names",
+          "A textarea with two lines"
+        ],
+        "correct": 1
+      },
+      {
+        "q": "What does pattern=\"[0-9]{5}\" make the browser accept?",
+        "options": [
+          "Any number up to 5",
+          "Exactly 5 digits",
+          "At least 5 characters",
+          "5 words or fewer"
+        ],
+        "correct": 1
+      },
+      {
+        "q": "What is a <legend> for?",
+        "options": [
+          "It names the question for a group of boxes",
+          "It adds a key that explains the form's colors",
+          "It shows the error message when a check fails",
+          "It labels the submit button for screen readers"
+        ],
+        "correct": 0
+      },
+      {
+        "q": "The browser refuses a bad email before sending. Why should the server still check it?",
+        "options": [
+          "Browser checks only work on desktop computers",
+          "The server needs to fix the spelling first",
+          "Anyone can skip the browser's checks",
+          "The browser only checks the first box"
+        ],
+        "correct": 2
+      }
+    ]
+  },
+  "ch20_qc_tables": {
+    "title": "Quick Check: Tables",
+    "questions": [
+      {
+        "q": "Which of these should be built with a table?",
+        "options": [
+          "A page with a sidebar sitting next to the main content area",
+          "A gym's price list: plan, monthly cost, what's included",
+          "A logo next to a row of nav links",
+          "Three photos lined up side by side"
+        ],
+        "correct": 1
+      },
+      {
+        "q": "What does scope=\"col\" on a <th> tell a screen reader?",
+        "options": [
+          "The cell is the heading for its column",
+          "The column should be wider than the others",
+          "The cell can be sorted by clicking",
+          "The cell spans two columns"
+        ],
+        "correct": 0
+      },
+      {
+        "q": "A table has 4 columns. One row needs a single cell that fills the last 3. What do you write?",
+        "options": [
+          "<td rowspan=\"3\">",
+          "<td colspan=\"3\">",
+          "<td width=\"3\">",
+          "<th scope=\"3\">"
+        ],
+        "correct": 1
+      },
+      {
+        "q": "Where does <caption> go?",
+        "options": [
+          "After </table>",
+          "Inside the first <th>",
+          "Right after <table>",
+          "Inside <tbody>"
+        ],
+        "correct": 2
+      }
+    ]
+  },
+  "ch20_qc_blocks": {
+    "title": "Quick Check: Content Blocks and the Head",
+    "questions": [
+      {
+        "q": "A trainer's profile would still make sense copied onto another website. Which tag fits it best?",
+        "options": [
+          "<aside>",
+          "<article>",
+          "<section>",
+          "<figure>"
+        ],
+        "correct": 1
+      },
+      {
+        "q": "Which tag pair marks a member's testimonial and who said it?",
+        "options": [
+          "<q> and <b>",
+          "<blockquote> and <cite>",
+          "<figure> and <figcaption>",
+          "<em> and <small>"
+        ],
+        "correct": 1
+      },
+      {
+        "q": "What does <meta name=\"description\"> change?",
+        "options": [
+          "The text that shows in the browser tab and in your bookmarks",
+          "The words that may show under your link in search results",
+          "The size of the page on phones",
+          "The language screen readers use"
+        ],
+        "correct": 1
+      },
+      {
+        "q": "Which <meta> attribute makes a page fit a phone's screen?",
+        "options": [
+          "name=\"description\"",
+          "name=\"viewport\"",
+          "charset=\"UTF-8\"",
+          "name=\"keywords\""
+        ],
+        "correct": 1
+      }
+    ]
+  }
+}

@@ -114,8 +114,8 @@ function getUnitLabels() {
         "5: The \"Bones\"", "6: The \"Clothes\"", "7: Advanced Layout", "8: Sights & Sounds",
         "9: The \"Brains\"", "10: Advanced JavaScript", "11: The Cloud", "12: The \"Manager\"",
         "13: The \"Network\"", "14: The \"Brain\"", "15: The Future", "16: The \"Launch\"",
-        // WD2's non-chapter units -- stored as chapter_id 17-19, shown without the number
-        "17: Boot Camp", "18: EOP Review & Exam", "19: Agency Studio"
+        // WD2's non-chapter units -- stored as chapter_id 17-20, shown without the number (20 = Advanced HTML, spring 2027)
+        "17: Boot Camp", "18: EOP Review & Exam", "19: Agency Studio", "20: Advanced HTML"
     ];
 }
 
@@ -245,13 +245,13 @@ function initNotebookUI() {
     applyCourseTabs();
 }
 
-function tabText(label) { return String(label).replace(/^1[7-9]: /, ''); }
+function tabText(label) { return String(label).replace(/^(1[7-9]|20): /, ''); }
 
 // Only the student's own course's tabs: Web Design 1 = Chapters 1-8; Web
 // Design 2 = Boot Camp, 9-16, EOP, Agency Studio. Any tab that already
 // holds the student's notes or guided-notebook work stays visible, so
 // nothing a student wrote is ever hidden. Staff see everything.
-const COURSE_TABS = { wd1: [1, 2, 3, 4, 5, 6, 7, 8], wd2: [17, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19] };
+const COURSE_TABS = { wd1: [1, 2, 3, 4, 5, 6, 7, 8], wd2: [17, 9, 10, 11, 12, 13, 20, 14, 15, 16, 18, 19] };
 async function applyCourseTabs() {
     const userId = getActiveUserId();
     const tabsContainer = document.getElementById('chapterTabsContainer');

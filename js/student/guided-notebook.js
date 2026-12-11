@@ -294,7 +294,8 @@
         7: '/year1/the-style-advanced-css-layout.html', 8: '/year1/sights-sounds-making-it-pop-html-media.html',
         9: '/year2/the-brains-intro-to-javascript.html', 10: '/year2/the-game-dev-advanced-js-game-logic.html',
         11: '/year2/the-cloud-collaboration-hosting.html', 12: '/year2/the-manager-cms-platforms.html', 13: '/year2/the-network-intro-to-apis.html',
-        14: '/year2/the-brain-databases.html', 15: '/year2/the-game-never-ends.html', 16: '/year2/the-final-boss-going-live.html'
+        14: '/year2/the-brain-databases.html', 15: '/year2/the-game-never-ends.html', 16: '/year2/the-final-boss-going-live.html',
+        20: '/year2/the-muscles-advanced-html.html'
     };
     let gradeSeq = 0;
     async function mountProjectGrading() {

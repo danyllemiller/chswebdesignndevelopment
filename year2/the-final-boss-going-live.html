@@ -816,6 +816,73 @@ git push</code></pre>
       </div>
     </div>
 
+    <!-- NOCTI gap-fill (Dec 2026): ports, server logs, backups, benchmarks, older browsers -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="server-admin">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Running the Server: Ports, Logs, Backups &amp; Older Browsers</h2>
+        <p>Hannah's site is live. Keeping it healthy is the <strong>administration and maintenance</strong> side of web work, and it has its own vocabulary.</p>
+
+        <h3 class="h5 fw-bold mt-3">Ports: which door the traffic uses</h3>
+        <p>One server runs many services at once. Each one listens on its own numbered <strong>port</strong>, like apartment numbers in one building.</p>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">Port</th><th scope="col">Protocol</th><th scope="col">Used for</th></tr></thead>
+            <tbody>
+              <tr><td>80</td><td>HTTP</td><td>Web pages, not encrypted</td></tr>
+              <tr><td>443</td><td>HTTPS</td><td>Web pages, encrypted (the padlock)</td></tr>
+              <tr><td>21</td><td>FTP</td><td>Uploading files, not encrypted (avoid)</td></tr>
+              <tr><td>22</td><td>SSH / SFTP</td><td>Logging in to the server and uploading files, encrypted</td></tr>
+              <tr><td>25 / 587</td><td>SMTP</td><td>Sending email (a contact form's messages)</td></tr>
+              <tr><td>53</td><td>DNS</td><td>Turning domain names into IP addresses</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">A <strong>firewall</strong> closes every port the site doesn't need. A web server usually only needs 80, 443 and 22.</p>
+
+        <h3 class="h5 fw-bold mt-4">Server logs: the site's diary</h3>
+        <p>The web server writes one line for every request in its <strong>access log</strong>, and every problem in its <strong>error log</strong>.</p>
+        <pre class="p-3 rounded no-copy mb-2" data-window="none" style="white-space:pre-wrap;font-size:.8rem;background:#f8f9fa;border:1px solid #dee2e6">203.0.113.42 - - [17/Feb/2027:10:14:07 -0800] "GET /projects.html HTTP/1.1" 200 5120 "https://www.google.com/" "Mozilla/5.0 (Windows NT 10.0)"
+203.0.113.42 - - [17/Feb/2027:10:14:08 -0800] "GET /images/Logo.png HTTP/1.1" 404 196 "https://hannahlee.example/projects.html" "Mozilla/5.0 (Windows NT 10.0)"</pre>
+        <p class="small">Read left to right: the visitor's IP address, the date and time, the request (<code>GET /projects.html</code>), the <strong>status code</strong> (200 OK, 404 Not Found), the size, the page they came from, and their browser. That second line is a broken image link: the file is <code>logo.png</code>, but the page asks for <code>Logo.png</code>. Admins scan logs for 404s (broken links), 500s (code errors), a flood of requests from one address (an attack), and which pages are most popular.</p>
+
+        <h3 class="h5 fw-bold mt-4">Backups and benchmarks</h3>
+        <ul class="small">
+          <li><strong>Full backup:</strong> a copy of everything. <strong>Incremental backup:</strong> only what changed since the last backup (faster, smaller).</li>
+          <li><strong>The 3-2-1 rule:</strong> 3 copies of your data, on 2 different kinds of storage, with 1 copy somewhere else (off-site or in the cloud).</li>
+          <li>A backup you've never <strong>restored</strong> is only a hope. Test the restore.</li>
+          <li><strong>Benchmark:</strong> a measurement you take before a change, so you can prove the change helped (Lighthouse score, page load time, how many visitors at once before it slows down). <strong>Load testing</strong> sends lots of pretend visitors to find that limit.</li>
+        </ul>
+
+        <h3 class="h5 fw-bold mt-4">Older browsers: graceful degradation and progressive enhancement</h3>
+        <p>Some visitors use old phones, school computers or older browsers that don't support the newest HTML, CSS or JavaScript. Two ways to plan for them:</p>
+        <ul class="small">
+          <li><strong>Progressive enhancement:</strong> start with plain HTML that works everywhere, then add CSS and JavaScript on top for browsers that support them. (Your forms still send even if the JavaScript fails.)</li>
+          <li><strong>Graceful degradation:</strong> build the full modern version, then make sure it still works, just plainer, in older browsers.</li>
+          <li><strong>Feature detection:</strong> check whether the browser supports something before using it, like CSS <code>@supports (display: grid) { ... }</code>.</li>
+          <li><strong>Polyfill:</strong> a bit of JavaScript that adds a missing feature to an old browser.</li>
+          <li><strong>Vendor prefixes:</strong> old experimental versions of CSS properties, like <code>-webkit-</code> (Safari/Chrome) and <code>-moz-</code> (Firefox).</li>
+          <li>Check support on <strong>caniuse.com</strong> before you use something new.</li>
+        </ul>
+
+        <div class="card border-success shadow-sm mt-4 mb-2">
+            <div class="card-header bg-success text-white fw-bold">Quick Check: Running the Server (practice)</div>
+            <div class="card-body small">
+                <div data-quick-check data-exam-id="ch16_lab_admin">
+                    <p class="text-muted small mb-0"><i class="fas fa-spinner fa-spin me-1"></i>Loading…</p>
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-0">Memorize the big four: <strong>80 = HTTP, 443 = HTTPS, 21 = FTP, 22 = SSH/SFTP</strong>. And a 404 in the log means a broken link; a 500 means the server's code crashed.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- SECTION 5c: POST-LAUNCH MAINTENANCE -->
     <div class="row mb-5 pb-4 border-bottom align-items-start">
       <div class="col-lg-8 pe-lg-5">

@@ -22,5 +22,14 @@
       { "q": "A QA test reveals that body text is light gray on a white background. Which Google Lighthouse score will drop as a result?", "options": ["SEO", "Accessibility, due to low color contrast", "Best Practices", "Performance"], "correct": 1 },
       { "q": "Why does the chapter single out Safari as the most critical browser to test before launch?", "options": ["Safari is the most popular browser worldwide", "Safari on iOS/macOS uses its own rendering engine (WebKit) and notoriously lags behind on new CSS features", "Safari cannot display images", "Safari requires a paid license to test with"], "correct": 1 }
     ]
+  },
+  "ch16_lab_admin": {
+    "title": "Quick Check: Running the Server",
+    "questions": [
+      { "q": "Which port does HTTPS use?", "options": ["21", "80", "443", "8080"], "correct": 2 },
+      { "q": "The access log shows many 404s for /images/Logo.png. What does that tell you?", "options": ["The server's code crashed", "A page links to an image file that doesn't exist at that name", "Someone is trying over and over to break in through the login page", "The image is too large to load quickly"], "correct": 1 },
+      { "q": "Hannah builds plain HTML that works everywhere, then adds CSS and JavaScript for newer browsers. What is that approach called?", "options": ["Graceful degradation", "Progressive enhancement", "Feature detection with polyfills", "Vendor prefixing"], "correct": 1 },
+      { "q": "What does the 3-2-1 backup rule ask for?", "options": ["3 backups a day, kept for 2 weeks, checked once a month", "3 copies, on 2 kinds of storage, with 1 copy off-site", "3 servers, 2 firewalls, and 1 password manager", "3 full backups for every 2 incremental backups, 1 a week"], "correct": 1 }
+    ]
   }
 }

@@ -22,5 +22,14 @@
       { "q": "What is the main risk of installing too many WordPress plugins, known as 'Plugin Bloat'?", "options": ["The dashboard changes color", "It can slow down the site, cause conflicts between plugins, and create security vulnerabilities", "WordPress automatically deletes old posts", "It has no real downside, more plugins is always better"], "correct": 1 },
       { "q": "Before updating the WordPress core or installing a major plugin, what is the single most important action a professional developer must take first?", "options": ["Change the site's color scheme", "Perform a complete database and file backup", "Delete all existing plugins", "Log out of the dashboard"], "correct": 1 }
     ]
+  },
+  "ch12_lab_marketing": {
+    "title": "Quick Check: Web Marketing",
+    "questions": [
+      { "q": "Mike pays each time someone clicks his ad at the top of the search results. What is that called?", "options": ["Organic search", "Pay-per-click (SEM)", "Behavioral targeting", "A/B testing"], "correct": 1 },
+      { "q": "The site had 4,000 visitors and 80 online orders. What is the conversion rate?", "options": ["0.5%", "2%", "5%", "20%"], "correct": 1 },
+      { "q": "Which is true about SEO compared with paid search ads?", "options": ["SEO results show up the same day you start", "SEO costs Mike money every time someone clicks", "SEO is slower, but it keeps working after the work is done", "SEO only works for sites that sell their products and services online"], "correct": 2 },
+      { "q": "Why write \"Dec 11, 2027\" instead of \"12/11/2027\" on a site with visitors from other countries?", "options": ["Many countries read 12/11 as November 12", "Search engines can't read numbers in dates", "Screen readers skip dates written with slashes", "Slashes break the page's HTML"], "correct": 0 }
+    ]
   }
 }

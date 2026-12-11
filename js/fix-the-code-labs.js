@@ -631,5 +631,278 @@ SELECT game_title, COUNT(*) FROM HighScores;
               hint: 'Add <link rel="icon" href="favicon.svg"> inside <head>.',
               test: ({ doc }) => !!doc.querySelector('link[rel~="icon"][href]') }
         ]
+    },
+    // ---- Advanced HTML: The Muscles (Coach Cruz, Summit Strength Gym). WD2 2026-27 NOCTI prep
+    // chapter, stored as chapter 20 (like Boot Camp = 17). Guided Notebook ch20.json days 2, 3, 5. ----
+    'ch20-newsletter-form': {
+        chapter: 20, chapterTitle: 'Advanced HTML: The Muscles', chapterUrl: '/year2/the-muscles-advanced-html.html',
+        title: "Coach Cruz's Newsletter Form", points: 25, replaces: 'Forms', dropbox: 'Guided Notebook Day 2',
+        filename: 'newsletter.html', type: 'html',
+        intro: `<p><b>Text from Coach Cruz:</b> "People keep saying they signed up for the Summit Weekly, but my email service gets nothing. Some sign-ups come in as 'jordan at gmail' and ZIP codes like 897. And the Sign Me Up button doesn't do anything when I click it. Can you fix the form? My email service's sign-up address is <code>https://summitstrength.example/subscribe</code>."</p>
+            <p class="mb-1"><b>What you need to know:</b></p>
+            <ul class="mb-0">
+              <li><code>action</code> is the address the form sends to. <code>method="post"</code> sends the data inside the request, which is what sign-ups use.</li>
+              <li>Only fields with a <code>name</code> get sent. The name is the label the server sees, like <code>email=jordan@example.com</code>.</li>
+              <li>A <code>&lt;label for="x"&gt;</code> belongs to the field with <code>id="x"</code>. A placeholder is a hint, not a label: it disappears when you type.</li>
+              <li>The browser checks the form before it sends: <code>required</code>, <code>type="email"</code>, and <code>pattern</code>.</li>
+              <li>A group of checkboxes or radio buttons goes in a <code>&lt;fieldset&gt;</code>, with the question as its <code>&lt;legend&gt;</code>.</li>
+            </ul>`,
+        code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Newsletter - Summit Strength Gym</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #F4F6F8; color: #222222; margin: 0; }
+    header { background: #1B3A5C; color: #FFFFFF; padding: 1rem 1.5rem; }
+    main { padding: 1.5rem; max-width: 560px; }
+    label { display: block; font-weight: bold; margin-top: 0.8rem; }
+    input[type="text"], input[type="email"] { width: 100%; padding: 6px; box-sizing: border-box; }
+    fieldset { margin-top: 1rem; border: 1px solid #9AA5B1; }
+    fieldset label { display: inline; font-weight: normal; margin-right: 1rem; }
+    button, input[type="button"] { margin-top: 1rem; background: #E8702A; color: #FFFFFF; border: 0; padding: 10px 18px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Summit Strength Gym</h1>
+  </header>
+  <main>
+    <h2>Get the Summit Weekly</h2>
+    <p>Class changes, workout tips, and member specials every Monday.</p>
+
+    <form>
+      <input type="text" id="first-name" placeholder="First name">
+
+      <label for="mail">Email</label>
+      <input type="text" id="email" name="email">
+
+      <label for="zip">ZIP code</label>
+      <input type="text" id="zip" name="zip">
+
+      <p>Which emails do you want?</p>
+      <input type="checkbox" id="tips" name="topics" value="tips">
+      <label for="tips">Workout tips</label>
+      <input type="checkbox" id="schedule" name="topics" value="schedule">
+      <label for="schedule">Class schedule changes</label>
+
+      <input type="button" value="Sign Me Up">
+    </form>
+  </main>
+</body>
+</html>
+`,
+        checks: [
+            { label: 'The form sends to Coach Cruz\'s email service: action="https://summitstrength.example/subscribe" and method="post"',
+              hint: 'The <form> tag needs two attributes: where to send (action) and how (method). Sign-ups use post.',
+              test: ({ doc }) => { const f = doc.querySelector('form'); return !!f && /summitstrength\.example\/subscribe/i.test(f.getAttribute('action') || '') && (f.getAttribute('method') || '').toLowerCase() === 'post'; } },
+            { label: 'Every box has a label that matches it (for = id)',
+              hint: 'The first name box only has a placeholder: give it a <label for="first-name">. And the Email label says for="mail", but the box\'s id is "email".',
+              test: ({ doc }) => { const fields = [...doc.querySelectorAll('form input, form select, form textarea')].filter(el => !/^(submit|button|reset|hidden)$/i.test(el.type)); return fields.length >= 5 && fields.every(el => el.closest('label') || (el.id && doc.querySelector(`label[for="${el.id}"]`))); } },
+            { label: 'Every box has a name, so its data gets sent',
+              hint: 'Without name="…", the browser skips that box when it sends. Look at the first name box: name="firstName".',
+              test: ({ doc }) => { const fields = [...doc.querySelectorAll('form input, form select, form textarea')].filter(el => !/^(submit|button|reset|hidden)$/i.test(el.type)); return fields.length >= 5 && fields.every(el => (el.getAttribute('name') || '').trim()); } },
+            { label: 'The email box only takes an email address (type="email")',
+              hint: 'type="text" takes anything, even "jordan at gmail". Change the email box to type="email".',
+              test: ({ doc }) => { const e = doc.querySelector('#email'); return !!e && e.type === 'email'; } },
+            { label: 'First name and email can\'t be left blank (required)',
+              hint: 'Add the word required inside both <input> tags.',
+              test: ({ doc }) => { const e = doc.querySelector('#email'), n = doc.querySelector('#first-name'); return !!e && !!n && e.required && n.required; } },
+            { label: 'The ZIP code takes exactly 5 numbers',
+              hint: 'Add pattern="[0-9]{5}" to the ZIP box, plus title="5 numbers" so people know why it was refused.',
+              test: ({ doc }) => { const z = doc.querySelector('#zip'); if (!z) return false; const ok = v => { z.value = v; return z.checkValidity(); }; const r = !ok('897') && !ok('abcde') && !ok('897011') && ok('89701'); z.value = ''; return r; } },
+            { label: 'The two email choices are grouped in a fieldset with a legend',
+              hint: 'Wrap the question and both checkboxes in <fieldset>. Change <p>Which emails do you want?</p> to <legend>Which emails do you want?</legend>, right after <fieldset>.',
+              test: ({ doc }) => { const boxes = [...doc.querySelectorAll('input[type="checkbox"]')]; return boxes.length >= 2 && boxes.every(b => { const fs = b.closest('fieldset'); const lg = fs && fs.querySelector('legend'); return lg && lg.textContent.trim().length >= 5; }); } },
+            { label: 'The Sign Me Up button submits the form',
+              hint: 'type="button" doesn\'t do anything by itself. Use <button type="submit">Sign Me Up</button>.',
+              test: ({ doc }) => { const b = doc.querySelector('form button:not([type]), form button[type="submit"], form input[type="submit"]'); return !!b && /sign me up/i.test(b.textContent || b.value || ''); } }
+        ]
+    },
+
+    'ch20-class-schedule': {
+        chapter: 20, chapterTitle: 'Advanced HTML: The Muscles', chapterUrl: '/year2/the-muscles-advanced-html.html',
+        title: "Coach Cruz's Class Schedule", points: 25, replaces: 'Tables', dropbox: 'Guided Notebook Day 3',
+        filename: 'classes.html', type: 'html',
+        intro: `<p><b>Email from Coach Cruz:</b> "A member who uses a screen reader says our class schedule is just a pile of words: it never says which time goes with which class. The Friday row sticks out past the edge, Sunday looks broken, and someone said we shouldn't build our header with a table. Can you clean it up?"</p>
+            <p class="mb-1"><b>What you need to know:</b></p>
+            <ul class="mb-0">
+              <li>Tables are for <b>data</b> in rows and columns, never for laying out a page. Layout is CSS's job.</li>
+              <li><code>&lt;caption&gt;</code> is the table's title. It goes right after <code>&lt;table&gt;</code>.</li>
+              <li>Header cells are <code>&lt;th&gt;</code>, not <code>&lt;td&gt;</code> with bold. <code>scope="col"</code> tells a screen reader the cell heads a column.</li>
+              <li>The header row goes in <code>&lt;thead&gt;</code>; the data rows go in <code>&lt;tbody&gt;</code>.</li>
+              <li>Every row needs the same number of columns. <code>colspan="3"</code> makes one cell as wide as 3.</li>
+            </ul>`,
+        code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Classes - Summit Strength Gym</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #F4F6F8; color: #222222; margin: 0; }
+    header { background: #1B3A5C; color: #FFFFFF; padding: 0.8rem 1.5rem; display: flex; align-items: center; gap: 2rem; }
+    header a { color: #FFFFFF; margin-right: 1rem; }
+    main { padding: 1.5rem; }
+    main table { border-collapse: collapse; background: #FFFFFF; min-width: 520px; }
+    caption { text-align: left; font-weight: bold; padding: 0.5rem 0; }
+    main th, main td { border: 1px solid #9AA5B1; padding: 6px 10px; text-align: left; }
+    main th { background: #1B3A5C; color: #FFFFFF; }
+  </style>
+</head>
+<body>
+  <header>
+    <table>
+      <tr>
+        <td><strong>SUMMIT STRENGTH</strong></td>
+        <td><nav><a href="index.html">Home</a> <a href="classes.html">Classes</a> <a href="contact.html">Contact</a></nav></td>
+      </tr>
+    </table>
+  </header>
+  <main>
+    <h2>Weekly Class Schedule</h2>
+    <table>
+      <tr>
+        <td><b>Day</b></td>
+        <td><b>Time</b></td>
+        <td><b>Class</b></td>
+        <td><b>Coach</b></td>
+      </tr>
+      <tr>
+        <td>Monday</td><td>6:00 AM</td><td>Barbell Basics</td><td>Coach Cruz</td>
+      </tr>
+      <tr>
+        <td>Monday</td><td>5:30 PM</td><td>Kettlebell Circuit</td><td>Coach Lee</td>
+      </tr>
+      <tr>
+        <td>Wednesday</td><td>5:30 PM</td><td>Mobility &amp; Stretch</td><td>Coach Patel</td>
+      </tr>
+      <tr>
+        <td>Friday</td><td>6:00 AM</td><td>Teen Strength (ages 14-17)</td><td>Coach Lee</td><td>Room B</td>
+      </tr>
+      <tr>
+        <td>Saturday</td><td>9:00 AM</td><td>Open Gym</td><td>All coaches</td>
+      <tr>
+        <td>Sunday</td><td>Closed</td>
+      </tr>
+    </table>
+  </main>
+</body>
+</html>
+`,
+        checks: [
+            { label: 'The page header is laid out without a table',
+              hint: 'Delete the <table>, <tr> and <td> tags around SUMMIT STRENGTH and the nav (keep what\'s inside them). The header\'s CSS already lines them up with flexbox.',
+              test: ({ doc }) => !doc.querySelector('header table') && doc.querySelectorAll('table').length === 1 && !!doc.querySelector('header nav') },
+            { label: 'The schedule has a caption',
+              hint: 'Right after <table>, add <caption>Weekly class schedule</caption>.',
+              test: ({ doc }) => { const c = doc.querySelector('main table caption'); return !!c && c.textContent.trim().length >= 5; } },
+            { label: 'The header row uses <th>, not <td> with <b>',
+              hint: 'Change each <td><b>Day</b></td> to <th>Day</th>. Bold is just a look; <th> tells the browser it\'s a heading.',
+              test: ({ doc }) => { const t = doc.querySelector('main table'); const r = t && t.querySelector('tr'); return !!r && r.cells.length === 4 && [...r.cells].every(c => c.tagName === 'TH') && !r.querySelector('b'); } },
+            { label: 'The header row is in <thead> and the classes are in <tbody>',
+              hint: 'Put <thead> … </thead> around the header row and <tbody> … </tbody> around all the class rows.',
+              test: ({ doc, code }) => { const t = doc.querySelector('main table'); return !!t && !!t.tHead && t.tHead.rows.length === 1 && /<tbody\b/i.test(code) && t.tBodies.length === 1 && t.tBodies[0].rows.length >= 6; } },
+            { label: 'Each header cell says it heads a column (scope="col")',
+              hint: 'Add scope="col" to all four <th> tags: <th scope="col">Day</th>.',
+              test: ({ doc }) => { const ths = [...doc.querySelectorAll('main thead th')]; return ths.length === 4 && ths.every(th => (th.getAttribute('scope') || '').toLowerCase() === 'col'); } },
+            { label: 'Every <tr> is closed with </tr>',
+              hint: 'Count the <tr> and </tr> tags. Look at the end of the Saturday row.',
+              test: ({ code }) => count(code, /<tr\b/gi) === count(code, /<\/tr>/gi) },
+            { label: 'Every class row has exactly 4 columns: Day, Time, Class, Coach',
+              hint: 'The Friday row has a 5th cell. Room B isn\'t a column: put it with the class name, like Teen Strength (ages 14-17), Room B.',
+              test: ({ doc }) => { const t = doc.querySelector('main table'); if (!t || !t.tBodies.length) return false; const rows = [...t.tBodies[0].rows]; return rows.length >= 6 && rows.every(r => [...r.cells].reduce((n, c) => n + (c.colSpan || 1), 0) === 4) && /room b/i.test(t.textContent); } },
+            { label: 'Sunday\'s "Closed" stretches across the last 3 columns (colspan="3")',
+              hint: 'One cell can be as wide as 3: <td colspan="3">Closed</td>.',
+              test: ({ doc }) => { const r = [...doc.querySelectorAll('main tbody tr')].find(x => /sunday/i.test(x.textContent)); return !!r && [...r.cells].some(c => c.colSpan === 3 && /closed/i.test(c.textContent)); } }
+        ]
+    },
+
+    'ch20-stylesheet': {
+        chapter: 20, chapterTitle: 'Advanced HTML: The Muscles', chapterUrl: '/year2/the-muscles-advanced-html.html',
+        title: 'The Summit Strength Stylesheet', points: 25, replaces: 'One Stylesheet', dropbox: 'Guided Notebook Day 5',
+        filename: 'style.css', type: 'css',
+        intro: `<p><b>Message from Coach Cruz:</b> "All five of our pages use this one <code>style.css</code>, so when it breaks, everything breaks. The gym name in the header is black on navy, the section titles aren't navy, the nav links don't turn orange when I point at them, and the quote is missing its orange stripe."</p>
+            <p class="mb-1"><b>What you need to know:</b></p>
+            <ul class="mb-0">
+              <li>One linked stylesheet styles every page. Fix it once and all five pages are fixed.</li>
+              <li>An element selector has no dot: <code>h2</code> styles every h2. A dot means a class: <code>.h2</code> only styles <code>class="h2"</code>.</li>
+              <li>Link states go in this order: <code>:link</code>, <code>:visited</code>, <code>:hover</code>, <code>:active</code> ("<b>L</b>o<b>V</b>e <b>HA</b>te"). A later rule wins a tie, so hover has to come after link and visited.</li>
+              <li>Every line ends with <code>;</code>, every hex color starts with <code>#</code>, and every <code>{</code> needs a <code>}</code>.</li>
+              <li>The preview is one page of the gym's site, using your stylesheet.</li>
+            </ul>`,
+        template: `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><style>{{CSS}}</style></head><body>
+<header><h1>Summit Strength Gym</h1><nav><a href="#home">Home</a> &nbsp; <a href="#classes">Classes</a> &nbsp; <a href="#trainers">Trainers</a> &nbsp; <a href="#membership">Membership</a> &nbsp; <a href="#contact">Contact</a></nav></header>
+<main style="padding:1.5rem"><h2>Meet Our Trainers</h2>
+<article><h3>Coach Marisol Cruz</h3><p>Certified strength coach. Teaches Barbell Basics and Teen Strength.</p></article>
+<h2>What Members Say</h2>
+<blockquote><p>"I couldn't do one push-up in September. Now I do twenty."</p><cite>Jordan R., member since 2026</cite></blockquote>
+</main>
+<footer style="padding:1rem 1.5rem">&copy; 2027 Summit Strength Gym, Carson City, NV</footer>
+</body></html>`,
+        code: `/* Summit Strength Gym: one stylesheet for every page */
+/* Colors: navy #1B3A5C, orange #E8702A, dark orange #C4561A, light gray #F4F6F8, text #222222 */
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #F4F6F8;
+  color: #222222;
+  margin: 0;
+}
+
+header {
+  background-color: #1B3A5C;
+  padding: 1rem 1.5rem;
+}
+
+h1 {
+  color: #FFFFFF
+  font-size: 2rem;
+}
+
+.h2 {
+  color: #1B3A5C;
+}
+
+/* Nav links: white, orange when you point at them, dark orange while clicking */
+nav a:hover { color: #E8702A; }
+nav a:link { color: #FFFFFF; }
+nav a:visited { color: #FFFFFF; }
+
+blockquote {
+  border-left: 6px solid E8702A;
+  font-style: italic;
+  margin: 1rem 0;
+  padding-left: 1rem;
+}
+
+article {
+  background-color: #FFFFFF;
+  border: 1px solid #9AA5B1;
+  border-radius: 8px;
+  padding: 1rem;
+`,
+        checks: [
+            { label: 'The gym name (h1) is white and 2rem',
+              hint: 'One line in the h1 rule is missing its semicolon, so the browser throws away that line and the next one.',
+              test: ({ css }) => css('h1', 'color') === 'rgb(255, 255, 255)' && css('h1', 'fontSize') === '32px' },
+            { label: 'Every h2 is navy (#1B3A5C)',
+              hint: 'The rule says .h2 (a class). The page\'s headings are plain <h2> tags, so the selector is h2 with no dot.',
+              test: ({ css }) => css('h2', 'color') === 'rgb(27, 58, 92)' },
+            { label: 'The nav links are white',
+              hint: 'Check that nav a:link and nav a:visited are both still there and spelled right.',
+              test: ({ css }) => css('nav a', 'color') === 'rgb(255, 255, 255)' },
+            { label: 'Link states are in LoVe HAte order: :link, :visited, :hover, :active',
+              hint: 'Move nav a:hover below nav a:visited, then add nav a:active { color: #C4561A; } at the end of the link rules.',
+              test: ({ code }) => { const at = re => { const m = re.exec(code); return m ? m.index : -1; }; const l = at(/nav\s+a:link\b/), v = at(/nav\s+a:visited\b/), h = at(/nav\s+a:hover\b/), a = at(/nav\s+a:active\b/); return l >= 0 && l < v && v < h && h < a; } },
+            { label: 'The testimonial quote has a solid orange stripe on the left',
+              hint: 'Every hex color starts with #. Look at the border-left line in blockquote.',
+              test: ({ css }) => css('blockquote', 'borderLeftColor') === 'rgb(232, 112, 42)' && css('blockquote', 'borderLeftStyle') === 'solid' },
+            { label: 'The trainer article is a white card with a gray border',
+              hint: 'Check the article rule: white background, a 1px solid border, rounded corners.',
+              test: ({ css }) => css('article', 'backgroundColor') === 'rgb(255, 255, 255)' && css('article', 'borderTopStyle') === 'solid' },
+            { label: 'Every { has a matching }',
+              hint: 'Count the { and } signs. The last rule never closes.',
+              test: ({ code }) => count(code, /\{/g) === count(code, /\}/g) }
+        ]
     }
 };

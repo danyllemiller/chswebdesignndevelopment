@@ -897,6 +897,80 @@
       </div>
     </div>
 
+    <!-- NOCTI gap-fill (Dec 2026): web marketing, e-commerce metrics, global audience -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="web-marketing">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Getting Found and Getting Paid: Web Marketing</h2>
+        <p>A beautiful site that nobody visits doesn't sell coffee. Mike asks: "How do people find us, and how do I know the website is working?" Here's the vocabulary every web professional uses to answer him.</p>
+
+        <h3 class="h5 fw-bold mt-4">SEO vs. SEM: free clicks and paid clicks</h3>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col"></th><th scope="col">SEO (Search Engine Optimization)</th><th scope="col">SEM (Search Engine Marketing) / PPC</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">What it is</th><td>Making your pages rank higher in the <strong>regular (organic)</strong> results</td><td>Buying <strong>ads</strong> at the top of search results, marked "Sponsored"</td></tr>
+              <tr><th scope="row">Cost</th><td>No cost per click; it costs time and good content</td><td><strong>Pay-per-click (PPC)</strong>: Mike pays each time someone clicks the ad</td></tr>
+              <tr><th scope="row">Speed</th><td>Slow: weeks or months to climb</td><td>Instant: the ad shows today</td></tr>
+              <tr><th scope="row">When it stops</th><td>Keeps working after the work is done</td><td>Stops the minute Mike stops paying</td></tr>
+              <tr><th scope="row">Tools</th><td>Keywords in titles and headings, meta descriptions, alt text, fast pages, other sites linking in</td><td>Bidding on keywords ("coffee Carson City"), a daily budget, ad text, a landing page</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="h5 fw-bold mt-4">Social media marketing</h3>
+        <p>Social media marketing means reaching customers on Instagram, Facebook, TikTok and similar platforms: regular posts, paid ads aimed at certain ages, places and interests, and share buttons on the website. Pick the platform where the <em>audience</em> already is. When someone shares a link, the preview card comes from <strong>Open Graph</strong> tags in the page's <code>&lt;head&gt;</code>:</p>
+        <pre class="p-3 rounded no-copy mb-2" data-file="index.html"><code>&lt;meta property="og:title" content="Local Legends Coffee"&gt;
+&lt;meta property="og:description" content="Roasted fresh every morning in Carson City."&gt;
+&lt;meta property="og:image" content="https://locallegends.example/images/storefront.jpg"&gt;</code></pre>
+
+        <h3 class="h5 fw-bold mt-4">E-commerce and web metrics: is the site working?</h3>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">Term</th><th scope="col">Meaning</th><th scope="col">Mike's example</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Conversion</strong></td><td>A visitor does the thing you want: buys, signs up, books</td><td>Someone orders ahead online</td></tr>
+              <tr><td><strong>Conversion rate</strong></td><td>Conversions &divide; visitors, as a percent</td><td>50 orders from 2,000 visitors = 2.5%</td></tr>
+              <tr><td><strong>Conversion marketing</strong></td><td>Changing pages and offers to raise the conversion rate</td><td>A bigger Order Ahead button, a shorter order form</td></tr>
+              <tr><td><strong>Page views vs. unique visitors</strong></td><td>Every page loaded vs. different people</td><td>1 person reading 4 pages = 4 page views, 1 unique visitor</td></tr>
+              <tr><td><strong>Bounce rate</strong></td><td>Percent of visitors who leave after one page</td><td>High bounce on the menu page: maybe it's slow or confusing</td></tr>
+              <tr><td><strong>Click-through rate (CTR)</strong></td><td>Clicks &divide; times an ad or link was shown</td><td>Ad shown 1,000 times, 30 clicks = 3% CTR</td></tr>
+              <tr><td><strong>Behavioral targeting</strong></td><td>Choosing which ads to show from a person's browsing (tracked with cookies)</td><td>Someone who looked at the pumpkin latte sees a latte ad later. Privacy laws (Ch 2) apply.</td></tr>
+              <tr><td><strong>Cart abandonment</strong></td><td>People who add items but never check out</td><td>Fix: fewer steps, show the total early</td></tr>
+              <tr><td><strong>A/B testing</strong></td><td>Showing two versions to different visitors and keeping the winner</td><td>Brown button vs. orange button: which gets more orders?</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">These numbers come from an <strong>analytics</strong> tool (for example Google Analytics, or the Site Kit plugin in WordPress).</p>
+
+        <h3 class="h5 fw-bold mt-4">Designing for a global audience</h3>
+        <ul class="small">
+          <li><strong>Language:</strong> set <code>&lt;html lang="..."&gt;</code>, offer translations, and never put words inside pictures (they can't be translated or read aloud).</li>
+          <li><strong>Characters:</strong> <code>&lt;meta charset="UTF-8"&gt;</code> so every alphabet shows correctly.</li>
+          <li><strong>Formats:</strong> 12/11/2027 is December 11 in the U.S. and November 12 in most other countries. Write "Dec 11, 2027", and show prices in the shopper's currency.</li>
+          <li><strong>Time zones:</strong> "Live at 3 PM" needs a time zone.</li>
+          <li><strong>Culture:</strong> colors, gestures and symbols mean different things in different countries. Test with real users from that market.</li>
+          <li><strong>Rules:</strong> shipping, taxes and privacy laws (like GDPR in Europe) change by country.</li>
+        </ul>
+
+        <div class="card border-success shadow-sm mt-4 mb-2">
+            <div class="card-header bg-success text-white fw-bold">Quick Check: Web Marketing (practice)</div>
+            <div class="card-body small">
+                <div data-quick-check data-exam-id="ch12_lab_marketing">
+                    <p class="text-muted small mb-0"><i class="fas fa-spinner fa-spin me-1"></i>Loading…</p>
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-0"><strong>SEO = organic = free clicks, slow.</strong> <strong>SEM/PPC = paid ads = pay per click, instant.</strong> And conversion rate is always conversions divided by visitors.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Notebook gap-fill (Oct 2026): Guided Notebook Ch12 Day 7 -->
     <div class="row mb-5 pb-4 border-bottom align-items-start">
       <div class="col-lg-8 pe-lg-5">
@@ -1081,6 +1155,9 @@
   <!-- ASSIGNMENT UPLOADER LOGIC -->
   <script type="module" src="/js/assignment-uploader.js"></script>
   <script type="module" src="/js/student/quick-check.js?v=4"></script>
+  <!-- Code students type: VS Code / Git Bash windows (js/code-window.js) -->
+  <link href="/css/code-window.css?v=2" rel="stylesheet"/>
+  <script src="/js/code-window.js?v=2" defer></script>
 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
     <script type="module" src="/js/student/project-grading.js?v=13"></script>

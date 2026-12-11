@@ -1,0 +1,438 @@
+<!-- nocti-practice-run.html -->
+<!-- Web 2, spring 2027: a timed practice of the NOCTI Web Design (4750) hands-on test.
+     Original practice client (Sierra Sprouts); same 5 jobs and weights as the NOCTI blueprint.
+     Guided Notebook ch20.json days 6-8. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>NOCTI Practice Run | CHS Web Design</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400;500;600;700&family=Source+Code+Pro:wght@400;600&family=Gochi+Hand&display=swap" rel="stylesheet"/>
+
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
+  <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
+
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=34"></script>
+  <style>
+    .todo-box { background:#fff8e1; border:2px solid #f0ad4e; border-radius:8px; padding:.75rem 1rem; }
+    .todo-box ol { margin-bottom:0; padding-left:1.25rem; }
+    .sb { border:2px solid #343a40; border-radius:6px; background:#fff; font-size:.8rem; max-width:640px; }
+    .sb > div { border-bottom:2px dashed #6c757d; padding:.5rem .75rem; }
+    .sb > div:last-child { border-bottom:0; }
+    .sb .lbl { font-weight:700; text-transform:uppercase; font-size:.7rem; color:#6c757d; letter-spacing:.04em; }
+    .swatch { display:inline-block; width:1.1rem; height:1.1rem; border:1px solid #333; border-radius:3px; vertical-align:middle; margin-right:.3rem; }
+    .copy { background:#f8f9fa; border:1px solid #dee2e6; border-radius:6px; padding:.75rem 1rem; font-size:.875rem; }
+    .copy h4 { font-size:1rem; font-weight:700; margin-top:.25rem; }
+    .copy .file { font-family:Consolas, Menlo, monospace; font-size:.8rem; background:#e9ecef; padding:.1rem .35rem; border-radius:4px; }
+    #timer { font-family:Consolas, Menlo, monospace; font-size:2.2rem; font-weight:700; }
+    .score-job { border:1px solid #dee2e6; border-radius:8px; margin-bottom:1rem; }
+    .score-job > .hd { background:#e9f2ec; padding:.5rem .75rem; font-weight:700; display:flex; justify-content:space-between; border-radius:8px 8px 0 0; }
+    .score-job label { display:flex; gap:.5rem; padding:.3rem .75rem; font-size:.875rem; border-top:1px solid #f1f3f5; }
+    .score-job label span.pts { margin-left:auto; white-space:nowrap; color:#495057; }
+    @media print { .no-print { display:none !important; } }
+  </style>
+</head>
+<body class="bg-white">
+
+  <div class="container-fluid sticky-top px-0 no-print">
+    <div id="nav-placeholder"></div>
+  </div>
+
+  <section class="container-ultrawide my-5">
+
+    <nav class="mb-4 d-flex justify-content-between small fw-bold no-print">
+        <a href="/year2/the-muscles-advanced-html.html" class="text-decoration-none text-primary">&laquo; Previous: Advanced HTML (The Muscles)</a>
+        <a href="/year2/the-final-boss-going-live.html" class="text-decoration-none text-primary">Next: 16: The Final Boss &raquo;</a>
+    </nav>
+
+    <h1 class="text-center text-primary fw-bold mt-5 mb-2">NOCTI Practice Run</h1>
+    <p class="text-center text-secondary fst-italic fs-5 mb-5">One client, one storyboard, 5 jobs, 3 hours</p>
+
+    <div class="row mb-5 pb-4 border-bottom align-items-start">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">How This Works</h2>
+        <p>This is a rehearsal for the hands-on half of the NOCTI Web Design test. You get what the real test gives you: a client, a <strong>storyboard</strong> (a drawing of how the site should look), the client's text and pictures, and a list of <strong>5 jobs</strong>. You build the whole site, on the clock, then score yourself with the same weights the real test uses.</p>
+
+        <div class="todo-box mb-4">
+          <p class="fw-bold mb-1">🎯 To do, in this order:</p>
+          <ol>
+            <li>Download <strong><a href="/studentFiles/sierraSprouts.zip">sierraSprouts.zip</a></strong>. Open your <strong>Downloads</strong> folder, right-click the zip &rarr; <strong>Extract All</strong> &rarr; Browse &rarr; <strong>Desktop</strong> &rarr; Extract. You now have <mark>Desktop &rarr; sierra-sprouts</mark>.</li>
+            <li>Open the <mark>sierra-sprouts</mark> folder in your code editor (VS Code: <strong>File &rarr; Open Folder</strong>).</li>
+            <li>Read the <a href="#storyboard">storyboard</a> and the <a href="#jobs">5 jobs</a> before you type anything (10 minutes).</li>
+            <li>Start the <a href="#timer-box">timer</a>. Do the jobs in order: 1, 2, 3, 4, 5.</li>
+            <li>When time is up, fill in the <a href="#self-score">self-score</a>, take a screenshot of it, and turn in your whole <mark>sierra-sprouts</mark> folder plus the screenshot in <strong>Guided Notebook Day 8</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="alert alert-warning border small">
+          <strong>Work like it's test day.</strong> Use only this page, the files in the zip, your code editor and a browser. Don't open old projects, chapter pages, or AI tools. The point is to find out what you can do <em>from memory</em>, so the self-score tells you exactly what to practice before March.
+        </div>
+
+        <h3 class="h5 fw-bold mt-4">Your 3 hours, over three classes</h3>
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <thead class="table-light"><tr><th scope="col">Class</th><th scope="col">Time</th><th scope="col">Jobs</th></tr></thead>
+            <tbody>
+              <tr><td>Practice Run Day 1</td><td>85 min</td><td>Read the storyboard (10 min) &middot; Job 1: Template and navigation &middot; start Job 2: CSS</td></tr>
+              <tr><td>Practice Run Day 2</td><td>46 min</td><td>Finish Job 2 &middot; Job 3: Home page</td></tr>
+              <tr><td>Practice Run Day 3</td><td>85 min</td><td>Job 4: Four content pages &middot; Job 5: Newsletter form &middot; last 15 min: self-score and turn in</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card shadow-sm mb-4 bg-white border-primary text-start no-print" id="timer-box">
+          <div class="card-header bg-site-secondary fw-bold text-primary border-bottom">Timer</div>
+          <div class="card-body text-center">
+            <div id="timer" aria-live="off">3:00:00</div>
+            <p class="small text-muted mb-2">Time left out of 3 hours. It remembers where you stopped, so pause it at the end of class.</p>
+            <div class="d-flex gap-2 justify-content-center">
+              <button type="button" class="btn btn-sm btn-success fw-bold" id="timer-go">Start</button>
+              <button type="button" class="btn btn-sm btn-outline-danger" id="timer-reset">Reset</button>
+            </div>
+          </div>
+        </div>
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">How the real test scores it</div>
+          <div class="card-body small">
+            <ul class="mb-0 ps-3">
+              <li>Job 1: Template + navigation, 23%</li>
+              <li>Job 2: One CSS file, 25%</li>
+              <li>Job 3: Home page, 11%</li>
+              <li>Job 4: 4 content pages, 29%</li>
+              <li>Job 5: Newsletter form, 12%</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENT + STORYBOARD -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="storyboard">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">The Client: Sierra Sprouts Community Garden</h2>
+        <p>Sierra Sprouts is a community garden in Carson City. Neighbors rent a plot for the season, share tools and water, and give extra food to the local food bank. They want a 6-page website: Home, About, Plots, Events, Volunteer, and a Newsletter sign-up page.</p>
+
+        <h3 class="h5 fw-bold mt-4">Storyboard: every page uses this template</h3>
+        <div class="sb mb-3">
+          <div style="background:#2F5D3A;color:#FBF7EE"><span class="lbl" style="color:#cfe3d4">header</span><br>[logo.png, 100 px wide] &nbsp; <strong style="font-family:Georgia,serif;font-size:1.1rem">Sierra Sprouts Community Garden</strong> (h1)<br><em>Grow food. Grow friends. Grow Carson City.</em> (tagline, a paragraph)</div>
+          <div style="background:#7BB661"><span class="lbl" style="color:#1e3b25">nav</span><br><strong style="color:#fff">Home &nbsp;|&nbsp; About &nbsp;|&nbsp; Plots &nbsp;|&nbsp; Events &nbsp;|&nbsp; Volunteer &nbsp;|&nbsp; Newsletter</strong> &nbsp;(white links, red on hover)</div>
+          <div style="background:#FBF7EE;min-height:110px"><span class="lbl">main</span><br><strong style="font-family:Georgia,serif;color:#2F5D3A">Page heading</strong> (h2, dark green)<br>Page content, in Verdana, dark gray text on cream</div>
+          <div style="background:#2F5D3A;color:#FBF7EE;text-align:center"><span class="lbl" style="color:#cfe3d4">footer</span><br><small>&copy; 2027 Sierra Sprouts Community Garden, Carson City, NV</small></div>
+        </div>
+
+        <h3 class="h5 fw-bold mt-4">Colors and fonts</h3>
+        <ul class="small">
+          <li><span class="swatch" style="background:#2F5D3A"></span><strong>Dark green #2F5D3A</strong>: header, footer, h2 text, table header row</li>
+          <li><span class="swatch" style="background:#7BB661"></span><strong>Leaf green #7BB661</strong>: nav bar, article borders</li>
+          <li><span class="swatch" style="background:#D64933"></span><strong>Tomato red #D64933</strong>: link hover, blockquote border</li>
+          <li><span class="swatch" style="background:#FBF7EE"></span><strong>Cream #FBF7EE</strong>: page background, text on dark green</li>
+          <li><span class="swatch" style="background:#2B2B2B"></span><strong>Dark gray #2B2B2B</strong>: body text</li>
+          <li><strong>Headings (h1, h2, h3):</strong> Georgia, serif &nbsp;&middot;&nbsp; <strong>Everything else:</strong> Verdana, sans-serif</li>
+        </ul>
+
+        <h3 class="h5 fw-bold mt-4">The files</h3>
+        <p class="small mb-1">The zip gives you this folder. You add the HTML pages and the stylesheet:</p>
+<pre class="small bg-light border rounded p-2 no-copy" data-window="none">📁 Desktop
+└── 📁 sierra-sprouts
+    ├── content.txt          ← all the client's text (same as below)
+    ├── 📁 css               ← put style.css here
+    └── 📁 images
+        ├── logo.png
+        ├── garden.png       (1200 x 500)
+        ├── tomatoes.png     (600 x 400)
+        └── volunteers.png   (600 x 400)</pre>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-warning shadow-sm text-start">
+            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
+            <div class="card-body small">
+                <p class="mb-0"><strong>Copy, don't retype.</strong> Copy the client's text from <code>content.txt</code> and paste it into your pages. Typos in the client's words lose points, and retyping wastes time you need for the jobs.</p>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- THE 5 JOBS -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="jobs">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">The 5 Jobs</h2>
+
+        <div class="card border-primary shadow-sm mb-4 text-start">
+          <div class="card-header bg-primary text-white fw-bold">Job 1: Template and Navigation (23 pts)</div>
+          <div class="card-body small">
+            <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts</mark>. Make <code>template.html</code> there.</p>
+            <ol class="mb-0">
+              <li>Start with <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="en"&gt;</code>, a <code>&lt;head&gt;</code> with <code>charset</code>, <code>viewport</code> and a <code>&lt;title&gt;</code>.</li>
+              <li>Link the stylesheet you'll make in Job 2: <code>&lt;link rel="stylesheet" href="css/style.css"&gt;</code>.</li>
+              <li>Build the <strong>header</strong> from the storyboard: <code>images/logo.png</code> with alt text and <code>width="100"</code>, the site name in an <code>&lt;h1&gt;</code>, and the tagline.</li>
+              <li>Build the <strong>nav</strong> with 6 links: <code>index.html</code>, <code>about.html</code>, <code>plots.html</code>, <code>events.html</code>, <code>volunteer.html</code>, <code>newsletter.html</code>.</li>
+              <li>Add an empty <code>&lt;main&gt;</code> with a placeholder <code>&lt;h2&gt;</code>, and the <strong>footer</strong> with the &copy; line.</li>
+              <li>Check it: the page opens in a browser, the logo shows, and the W3C validator finds 0 errors.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card border-primary shadow-sm mb-4 text-start">
+          <div class="card-header bg-primary text-white fw-bold">Job 2: One CSS File (25 pts)</div>
+          <div class="card-body small">
+            <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts &rarr; css</mark>. Make <code>style.css</code> there. <strong>No <code>style=""</code> attributes and no <code>&lt;style&gt;</code> tags in any page:</strong> every rule goes in this one file.</p>
+            <ol class="mb-0">
+              <li><code>body</code>: Verdana, cream background, dark gray text, <code>margin: 0</code>.</li>
+              <li><code>h1</code>, <code>h2</code>, <code>h3</code>: Georgia. <code>h1</code> is cream on the dark green header; <code>h2</code> is dark green.</li>
+              <li><code>header</code> and <code>footer</code>: dark green background, cream text. <code>nav</code>: leaf green background.</li>
+              <li>Nav links in LoVe HAte order: <code>nav a:link</code> and <code>nav a:visited</code> white, <code>nav a:hover</code> tomato red, <code>nav a:active</code> cream. Add <code>nav a:focus</code> with an outline.</li>
+              <li><code>blockquote</code>: 5px solid tomato red left border, italic.</li>
+              <li><code>article</code>: white background, 2px solid leaf green border, padding.</li>
+              <li><code>table</code>: <code>border-collapse: collapse</code>, a border on every cell, dark green header row with cream text.</li>
+              <li>Check it with the W3C CSS validator.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card border-primary shadow-sm mb-4 text-start">
+          <div class="card-header bg-primary text-white fw-bold">Job 3: Home Page (11 pts)</div>
+          <div class="card-body small">
+            <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts</mark>. Open <code>template.html</code> &rarr; <strong>File &rarr; Save As</strong> &rarr; <code>index.html</code>.</p>
+            <ol class="mb-0">
+              <li>Change the <code>&lt;title&gt;</code> to <mark>Home | Sierra Sprouts Community Garden</mark>.</li>
+              <li>Add the Home text from the content below: the <code>&lt;h2&gt;</code> and both paragraphs.</li>
+              <li>Add <code>images/garden.png</code> with a description in the alt text, plus <code>width="1200" height="500"</code> (CSS can shrink it with <code>max-width: 100%; height: auto;</code>).</li>
+              <li>Make "Sign up for our monthly newsletter" a link to <code>newsletter.html</code>.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card border-primary shadow-sm mb-4 text-start">
+          <div class="card-header bg-primary text-white fw-bold">Job 4: Four Content Pages (29 pts)</div>
+          <div class="card-body small">
+            <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts</mark>. Make each page from <code>template.html</code> with <strong>Save As</strong>, and give each its own <code>&lt;title&gt;</code>.</p>
+            <ol class="mb-0">
+              <li><code>about.html</code>: two <code>&lt;section&gt;</code>s (Our Story, Our Mission) with <code>&lt;h3&gt;</code> headings, and the testimonial in a <code>&lt;blockquote&gt;</code> with a <code>&lt;cite&gt;</code>.</li>
+              <li><code>plots.html</code>: the plot table with a <code>&lt;caption&gt;</code>, <code>&lt;thead&gt;</code> and <code>&lt;tbody&gt;</code>, and <code>&lt;th scope="col"&gt;</code> header cells. Then the discount sentence.</li>
+              <li><code>events.html</code>: each of the 3 events in its own <code>&lt;article&gt;</code>, with an <code>&lt;h3&gt;</code>, the date and the description. Add <code>tomatoes.png</code> in a <code>&lt;figure&gt;</code> with a <code>&lt;figcaption&gt;</code>.</li>
+              <li><code>volunteer.html</code>: the 4 volunteer jobs as a bulleted list, <code>volunteers.png</code> in a <code>&lt;figure&gt;</code> with a <code>&lt;figcaption&gt;</code>, and the email as a <code>mailto:</code> link.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card border-primary shadow-sm mb-4 text-start">
+          <div class="card-header bg-primary text-white fw-bold">Job 5: Newsletter Form (12 pts)</div>
+          <div class="card-body small">
+            <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts</mark>. Make <code>newsletter.html</code> from the template.</p>
+            <ol class="mb-0">
+              <li>A <code>&lt;form&gt;</code> with <code>action="https://sierrasprouts.example/subscribe"</code> and <code>method="post"</code>.</li>
+              <li>Boxes for first name, last name, email and ZIP code. Every box has a <code>&lt;label&gt;</code> whose <code>for</code> matches its <code>id</code>, and a <code>name</code>.</li>
+              <li>First name and email are <code>required</code>. Email is <code>type="email"</code>. ZIP code takes exactly 5 numbers (<code>pattern="[0-9]{5}"</code> with a <code>title</code>).</li>
+              <li>Three interest checkboxes (Planting tips, Events, Recipes) in a <code>&lt;fieldset&gt;</code> with the <code>&lt;legend&gt;</code> "What do you want to hear about?"</li>
+              <li>A submit button that says <mark>Subscribe</mark>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">Stuck? Keep moving.</div>
+          <div class="card-body small">
+            <p class="mb-0">If one job is fighting you for more than 10 minutes, write a <code>&lt;!-- TODO --&gt;</code> comment and go to the next job. Points come from finished pieces, so a whole site with one rough spot beats a perfect template and nothing else.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENT CONTENT -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="content">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">The Client's Text</h2>
+        <p class="small">This is the same text as <code>content.txt</code> in the zip. Copy it from whichever is easier.</p>
+
+        <div class="copy mb-3">
+          <h4>Home <span class="file">index.html</span></h4>
+          <p class="mb-1"><strong>Heading:</strong> Welcome to Sierra Sprouts</p>
+          <p class="mb-1">Sierra Sprouts is a community garden in Carson City. Neighbors rent a garden plot, share tools and water, and learn to grow food in the high desert.</p>
+          <p class="mb-1">New gardeners are always welcome. You don't need experience, just a little time each week. Sign up for our monthly newsletter</p>
+          <p class="mb-0"><strong>Picture:</strong> garden.png, raised garden beds full of vegetables</p>
+        </div>
+
+        <div class="copy mb-3">
+          <h4>About <span class="file">about.html</span></h4>
+          <p class="mb-1"><strong>Heading:</strong> About the Garden</p>
+          <p class="mb-1"><strong>Our Story:</strong> Sierra Sprouts started in 2019 when twelve neighbors turned an empty lot into six raised beds. Today the garden has 40 plots, a tool shed, a compost station, and a shaded picnic area.</p>
+          <p class="mb-1"><strong>Our Mission:</strong> We help Carson City families grow fresh, affordable food, learn from each other, and give extra produce to the local food bank.</p>
+          <p class="mb-0"><strong>Testimonial:</strong> "I had never grown anything but a cactus. Last summer my family ate tomatoes from our own plot every week." (Rosa M., gardener since 2024)</p>
+        </div>
+
+        <div class="copy mb-3">
+          <h4>Plots <span class="file">plots.html</span></h4>
+          <p class="mb-1"><strong>Heading:</strong> Garden Plots</p>
+          <p class="mb-1">Plots are rented for one growing season, April through October. Water and tools are included.</p>
+          <p class="mb-1"><strong>Table caption:</strong> Plot sizes and prices, 2027 season</p>
+          <table class="table table-sm table-bordered bg-white mb-1">
+            <thead><tr><th scope="col">Plot Size</th><th scope="col">Dimensions</th><th scope="col">Season Price</th><th scope="col">Best For</th></tr></thead>
+            <tbody>
+              <tr><td>Small</td><td>4 ft x 8 ft</td><td>$35</td><td>Herbs and salad greens</td></tr>
+              <tr><td>Medium</td><td>8 ft x 8 ft</td><td>$55</td><td>A family's summer vegetables</td></tr>
+              <tr><td>Large</td><td>10 ft x 12 ft</td><td>$80</td><td>Squash, corn and pumpkins</td></tr>
+              <tr><td>Accessible raised bed</td><td>4 ft x 6 ft, 30 in. tall</td><td>$35</td><td>Gardening from a chair or without bending</td></tr>
+            </tbody>
+          </table>
+          <p class="mb-0">Students and seniors get $10 off any plot.</p>
+        </div>
+
+        <div class="copy mb-3">
+          <h4>Events <span class="file">events.html</span></h4>
+          <p class="mb-1"><strong>Heading:</strong> Upcoming Events</p>
+          <p class="mb-1"><strong>Spring Planting Day</strong> &middot; Saturday, April 10, 9:00 AM to noon &middot; Help us plant the shared herb beds and get your own plot ready. Seeds and snacks provided.</p>
+          <p class="mb-1"><strong>Composting 101</strong> &middot; Thursday, May 6, 6:00 PM &middot; Learn how to turn kitchen scraps into rich soil. Bring a jar to take home finished compost.</p>
+          <p class="mb-1"><strong>Harvest Potluck</strong> &middot; Saturday, September 18, 5:00 PM &middot; Bring a dish made with something you grew. Prizes for the biggest zucchini.</p>
+          <p class="mb-0"><strong>Picture:</strong> tomatoes.png, caption "Last year's tomato harvest"</p>
+        </div>
+
+        <div class="copy mb-3">
+          <h4>Volunteer <span class="file">volunteer.html</span></h4>
+          <p class="mb-1"><strong>Heading:</strong> Volunteer With Us</p>
+          <p class="mb-1">No plot? You can still help. Volunteers work two hours a month and take home a share of the produce.</p>
+          <p class="mb-1"><strong>Volunteer jobs:</strong> Water the shared herb beds &middot; Turn the compost pile &middot; Teach a kids' gardening class &middot; Deliver extra produce to the food bank</p>
+          <p class="mb-1"><strong>Picture:</strong> volunteers.png, caption "Saturday morning volunteers"</p>
+          <p class="mb-0">To volunteer, email volunteer@sierrasprouts.example</p>
+        </div>
+
+        <div class="copy mb-3">
+          <h4>Newsletter <span class="file">newsletter.html</span></h4>
+          <p class="mb-1"><strong>Heading:</strong> Join Our Newsletter</p>
+          <p class="mb-0">Get planting reminders, event dates and harvest recipes once a month.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SELF-SCORE -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="self-score">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Self-Score (100 pts)</h2>
+        <p class="small">Check a box only if it's <strong>all</strong> true: open your pages in a browser and click every link while you score. Ms. Miller grades your folder with this same list. Your checks are saved in this browser.</p>
+        <div id="score-list"></div>
+        <div class="alert alert-success d-flex justify-content-between align-items-center fw-bold">
+          <span>Your total</span><span id="score-total">0 / 100</span>
+        </div>
+        <div class="todo-box mb-3">
+          <p class="fw-bold mb-1">🎯 Turn in (Guided Notebook Day 8):</p>
+          <ol>
+            <li>Take a screenshot of this self-score with your total showing.</li>
+            <li>In the Day 8 dropbox, choose <strong>Whole folder</strong> and pick <mark>Desktop &rarr; sierra-sprouts</mark>. Then upload the screenshot too.</li>
+            <li>In your notebook, write the <strong>2 jobs</strong> where you lost the most points. Those are what you practice before March.</li>
+          </ol>
+        </div>
+        <a href="/student/notes.html?chapter=20&amp;day=8&amp;turnin=NOCTI%20Practice%20Run%20%28100%20pts%29" class="btn btn-success fw-bold shadow-sm no-print">⬇️ Jump to Dropbox: Notebook Day 8</a>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">After the run</div>
+          <div class="card-body small">
+            <p class="mb-0">Below 80 on any one job? Redo that job alone before the real test. For forms, tables or the stylesheet, the Fix the Code labs in <a href="/year2/the-muscles-advanced-html.html">Advanced HTML</a> are the fastest practice.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="d-flex justify-content-between align-items-center mt-3 gap-2 no-print">
+      <a href="/year2/the-muscles-advanced-html.html" class="btn btn-outline-secondary fw-bold shadow-sm">&laquo; Advanced HTML</a>
+      <a href="/year2/the-final-boss-going-live.html" class="btn-primary btn fw-bold shadow-sm">Next: Ch 16 — The Final Boss &raquo;</a>
+    </nav>
+    <p class="text-muted small mt-5">Copyright &copy; 2026 Danylle Miller Designs. Built for Cohort Hatchery Studios. A practice task written for this class; it is not a NOCTI test item.</p>
+  </section>
+
+  <div id="footer-nav"></div>
+  <div id="footer-placeholder"></div>
+
+  <script>
+  (function () {
+    // ---------- 3-hour timer (saved in this browser, so it carries over between class periods) ----------
+    var KEY = 'nocti-practice-timer', total = 3 * 60 * 60;
+    var t = JSON.parse(localStorage.getItem(KEY) || 'null') || { left: total, running: false, at: 0 };
+    var el = document.getElementById('timer'), go = document.getElementById('timer-go');
+    function now() { return Math.floor(Date.now() / 1000); }
+    function left() { return Math.max(0, t.running ? t.left - (now() - t.at) : t.left); }
+    function fmt(s) { var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0'); }
+    function save() { localStorage.setItem(KEY, JSON.stringify(t)); }
+    function draw() { var s = left(); el.textContent = fmt(s); el.className = s <= 900 ? 'text-danger' : ''; go.textContent = t.running ? 'Pause' : (t.left < total ? 'Resume' : 'Start'); if (t.running && s === 0) { t.left = 0; t.running = false; save(); } }
+    go.addEventListener('click', function () { if (t.running) { t.left = left(); t.running = false; } else { t.at = now(); t.running = true; } save(); draw(); });
+    document.getElementById('timer-reset').addEventListener('click', function () { if (confirm('Reset the timer to 3 hours?')) { t = { left: total, running: false, at: 0 }; save(); draw(); } });
+    draw(); setInterval(draw, 1000);
+
+    // ---------- self-score (same 5 jobs and weights as the NOCTI blueprint) ----------
+    var JOBS = [
+      { name: 'Job 1: Template and Navigation', items: [
+        ['Folder set up: sierra-sprouts with css and images folders; every file name lowercase, no spaces', 3],
+        ['template.html has the doctype, html lang="en", charset, viewport and a title', 4],
+        ['template.html links css/style.css with a relative path', 3],
+        ['Header: logo with alt text, site name in an h1, and the tagline', 4],
+        ['Nav: all 6 links with relative paths, and each one opens the right page', 5],
+        ['main area, plus a footer with the copyright line', 2],
+        ['template.html has 0 errors in the W3C validator', 2] ] },
+      { name: 'Job 2: One CSS File', items: [
+        ['Every page links the one css/style.css; no style="" attributes or <style> tags anywhere', 4],
+        ['body: Verdana, cream background, dark gray text, margin 0', 3],
+        ['h1, h2 and h3 in Georgia; h1 cream, h2 dark green', 3],
+        ['Header and footer dark green with cream text; nav leaf green', 3],
+        ['Link states in order (:link, :visited, :hover, :active), hover is tomato red, plus a :focus style', 5],
+        ['blockquote: tomato red left border, italic', 2],
+        ['article: white card with a leaf green border and padding', 2],
+        ['table: collapsed borders, dark green header row with cream text', 2],
+        ['style.css passes the W3C CSS validator', 1] ] },
+      { name: 'Job 3: Home Page', items: [
+        ['index.html made from the template, title "Home | Sierra Sprouts Community Garden"', 2],
+        ['Heading and both paragraphs, copied exactly from the client', 3],
+        ['garden.png with descriptive alt text, width and height', 3],
+        ['The newsletter link opens newsletter.html', 2],
+        ['index.html has 0 errors in the W3C validator', 1] ] },
+      { name: 'Job 4: Four Content Pages', items: [
+        ['about.html: Our Story and Our Mission sections with h3s, testimonial in a blockquote with cite', 6],
+        ['plots.html: table with caption, thead, tbody, th scope="col", all 4 rows, then the discount line', 8],
+        ['events.html: 3 articles (h3, date, description) and tomatoes.png in a figure with figcaption', 7],
+        ['volunteer.html: bulleted list of 4 jobs, volunteers.png in a figure with figcaption, mailto link', 6],
+        ['All 4 pages have their own title and the same header, nav and footer', 2] ] },
+      { name: 'Job 5: Newsletter Form', items: [
+        ['form action="https://sierrasprouts.example/subscribe" method="post"', 2],
+        ['Every box has a matching label (for = id) and a name', 3],
+        ['First name and email required; email is type="email"', 3],
+        ['ZIP code takes exactly 5 numbers (pattern + title)', 2],
+        ['Interest checkboxes in a fieldset with a legend, and a Subscribe submit button', 2] ] }
+    ];
+    var SKEY = 'nocti-practice-score', saved = JSON.parse(localStorage.getItem(SKEY) || '{}');
+    var list = document.getElementById('score-list'), html = '';
+    JOBS.forEach(function (j, ji) {
+      var max = j.items.reduce(function (s, it) { return s + it[1]; }, 0);
+      html += '<div class="score-job"><div class="hd"><span>' + j.name + '</span><span data-job="' + ji + '">0 / ' + max + '</span></div>';
+      j.items.forEach(function (it, ii) {
+        var id = 'sc-' + ji + '-' + ii, txt = it[0].replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        html += '<label for="' + id + '"><input type="checkbox" id="' + id + '" data-j="' + ji + '" data-p="' + it[1] + '"' + (saved[id] ? ' checked' : '') + '> <span>' + txt + '</span><span class="pts">' + it[1] + ' pts</span></label>';
+      });
+      html += '</div>';
+    });
+    list.innerHTML = html;
+    function tally() {
+      var all = 0, by = {};
+      list.querySelectorAll('input').forEach(function (b) { saved[b.id] = b.checked; if (b.checked) { all += +b.dataset.p; by[b.dataset.j] = (by[b.dataset.j] || 0) + +b.dataset.p; } });
+      JOBS.forEach(function (j, ji) { var max = j.items.reduce(function (s, it) { return s + it[1]; }, 0); list.querySelector('[data-job="' + ji + '"]').textContent = (by[ji] || 0) + ' / ' + max; });
+      document.getElementById('score-total').textContent = all + ' / 100';
+      localStorage.setItem(SKEY, JSON.stringify(saved));
+    }
+    list.addEventListener('change', tally); tally();
+  })();
+  </script>
+
+<a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+</body>
+</html>
