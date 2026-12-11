@@ -208,6 +208,10 @@ async function computeStudentGrade(connection, studentId, sectionId) {
         // miss (server/lib/clockinDays.js).
         const day = clockinDate(key);
         if (day && (r.score === null || r.score === '') && !days.meets(sectionId, day)) return;
+        // "-Score" rows hold the raw pre-test accuracy, kept for reporting
+        // only. The grade counts the pre-test as done / not done (the
+        // matching "-Pre" row), same as the teacher gradebook and My Grades.
+        if (/-Score$/.test(key)) return;
         const registryEntry = { title: r.title, targetCourse: courseCode };
         if (!isAssignmentVisible(key, courseKey, registryEntry)) return;
 
