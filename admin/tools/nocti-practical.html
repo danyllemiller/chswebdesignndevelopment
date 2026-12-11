@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOCTI Practice Run Results | Teacher Tools</title>
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/fontawesome.min.css">
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet">
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=34"></script>
+  <script type="module" src="/js/auth-guard.js?v=3"></script>
+  <style>
+    td.n, th.n { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    td.job { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+    td.job.low { background: #f8d7da; } td.job.mid { background: #ffe5d0; } td.job.ok { background: #d1e7dd; }
+    tr.sel td { outline: 2px solid #0d6efd; outline-offset: -2px; }
+    .item { border-top: 1px solid #e9ecef; padding: .6rem 0; }
+    .item:first-of-type { border-top: 0; }
+    .item.review { background: #fff8e1; margin: 0 -1rem; padding: .6rem 1rem; }
+    .parts { list-style: none; padding-left: 0; margin: .25rem 0 0; font-size: .85rem; }
+    .parts li::before { content: attr(data-mark); display: inline-block; width: 1.3rem; font-weight: 700; }
+    .parts li.ok::before { color: #198754; } .parts li.no::before { color: #dc3545; }
+    .notes { font-size: .8rem; color: #555; margin: .25rem 0 0 1.3rem; padding-left: 0; list-style: none; }
+    .pts { width: 5.5rem; }
+    .changed { border-color: #fd7e14 !important; background: #fff4e6; }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+<div class="container-fluid my-4" style="max-width: 1400px;">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+    <h3 class="fw-bold mb-0"><i class="fas fa-laptop-code text-success me-2"></i>NOCTI Practice Run Results</h3>
+    <div class="d-flex gap-2">
+      <button id="run-all" class="btn btn-sm btn-outline-success fw-bold"><i class="fas fa-rotate me-1"></i>Check everyone again</button>
+      <a href="/year2/nocti-practice-run.html" class="btn btn-sm btn-outline-primary fw-bold"><i class="fas fa-eye me-1"></i>Practice run page</a>
+    </div>
+  </div>
+  <p class="text-muted small mb-1">The Sierra Sprouts practice run, scored on the same 31 items and points as the rubric (Job 1 = 23, Job 2 = 25, Job 3 = 11, Job 4 = 29, Job 5 = 12). When a student turns in their <b>sierra-sprouts</b> folder (Advanced HTML notebook, Day 8), the auto-check scores it and posts the total to the gradebook (<b>NOCTI Practice Run</b>, 100 pts). Students see only their points for each job.</p>
+  <p class="text-muted small"><span class="badge bg-warning text-dark">Look</span> marks items that need your eye: alt text that may not be descriptive, client text that's close but not exact, a missing template.html. The two "0 errors" items use a local check of the common W3C errors, not the full validator. Change any item's points and press <b>Save</b>; your points stick even if the student turns in again.</p>
+  <div class="card shadow-sm mb-3"><div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light" id="head"></thead>
+      <tbody id="body"><tr><td class="text-center text-muted py-4">Loading…</td></tr></tbody>
+    </table>
+  </div></div>
+  <div id="detail"></div>
+</div>
+<div id="footer-placeholder"></div>
+<script type="module">
+import { apiFetch } from '/js/modules/api-client.js';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const when = d => d ? new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+const band = (x, max) => { const p = x / max; return p < 0.6 ? 'low' : p < 0.8 ? 'mid' : 'ok'; };
+let list = [], jobsMeta = [], current = null;
+
+async function load() {
+  const body = document.getElementById('body');
+  try {
+    const data = await apiFetch('/api/admin/nocti-practical');
+    list = data.students; jobsMeta = data.jobs;
+    document.getElementById('head').innerHTML = `<tr><th class="ps-3">Student</th><th>Status</th>${jobsMeta.map((j, i) => `<th class="n" title="${esc(j.name)}">Job ${i + 1}<br><small class="text-muted">${j.max}</small></th>`).join('')}<th class="n">Total</th><th class="n">Look</th><th></th></tr>`;
+    if (!list.length) { body.innerHTML = '<tr><td colspan="10" class="text-center text-muted py-4">No Web Design 2 students found.</td></tr>'; return; }
+    body.innerHTML = list.map(s => {
+      const status = s.checked ? `<span class="badge text-bg-success">Checked ${esc(when(s.checked_at))}</span>${s.reviewed_at ? ` <small class="text-primary fw-bold">reviewed</small>` : ''}`
+        : s.uploaded ? '<span class="badge text-bg-secondary">Uploaded, not checked</span>' : '<span class="text-muted small">Not turned in</span>';
+      const jobCells = jobsMeta.map((j, i) => {
+        const x = s.jobs && s.jobs[i];
+        return x ? `<td class="job ${band(x.earned, x.max)}">${x.earned}</td>` : '<td class="job text-muted">—</td>';
+      }).join('');
+      const total = s.final === null ? '—' : `${s.final}${s.changed ? `<br><small class="text-muted fw-normal">auto ${s.auto}</small>` : ''}`;
+      return `<tr data-sid="${esc(s.student_id)}" class="${current === String(s.student_id) ? 'sel' : ''}">
+        <td class="ps-3 fw-bold">${esc(s.name)} <small class="text-muted">${esc(s.section)}</small></td>
+        <td>${status}</td>${jobCells}
+        <td class="n fw-bold">${total}</td>
+        <td class="n">${s.review ? `<span class="badge bg-warning text-dark">${s.review}</span>` : ''}</td>
+        <td class="text-end pe-3">${s.checked ? `<button class="btn btn-sm btn-primary fw-bold" data-open="${esc(s.student_id)}">Review</button>` : s.uploaded ? `<button class="btn btn-sm btn-outline-success fw-bold" data-run="${esc(s.student_id)}">Check now</button>` : ''}</td>
+      </tr>`;
+    }).join('');
+  } catch (e) {
+    body.innerHTML = '<tr><td class="text-center text-danger py-4">Couldn\'t load results.</td></tr>';
+  }
+}
+
+async function openStudent(sid) {
+  current = String(sid);
+  document.querySelectorAll('#body tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.sid === current));
+  const box = document.getElementById('detail');
+  box.innerHTML = '<div class="text-muted">Loading…</div>';
+  let d;
+  try { d = await apiFetch('/api/admin/nocti-practical/student?student_id=' + encodeURIComponent(sid)); }
+  catch (e) { box.innerHTML = '<div class="text-danger">Couldn\'t load this student.</div>'; return; }
+  const siteUrl = d.folder ? `/uploads/${encodeURIComponent(sid)}/${d.folder.split('/').map(encodeURIComponent).join('/')}/index.html` : null;
+  const files = (d.files || []).filter(f => !f.dir).map(f => esc(f.rel)).join(' · ');
+  box.innerHTML = `
+    <div class="card shadow-sm border-primary">
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <span class="fw-bold">${esc(d.name)} <small class="fw-normal">${esc(d.section)}</small></span>
+        <span>Total: <b id="d-total">${d.total}</b> / 100 <small>(auto ${d.auto})</small></span>
+      </div>
+      <div class="card-body">
+        <p class="small mb-1"><b>Folder:</b> ${esc(d.folder || 'none found')} · checked ${esc(when(d.checked_at))}${d.reviewed_at ? ` · reviewed ${esc(when(d.reviewed_at))}` : ''}
+          ${siteUrl ? ` · <a href="${siteUrl}" target="_blank" rel="noopener" class="fw-bold">Open their site</a>` : ''}
+          · <button class="btn btn-link btn-sm p-0 align-baseline" data-run="${esc(sid)}">Check again</button></p>
+        ${files ? `<details class="small mb-3"><summary>Files (${(d.files || []).filter(f => !f.dir).length})</summary><div class="text-muted">${files}</div></details>` : ''}
+        ${d.jobs.map(j => `
+          <div class="card mb-3"><div class="card-header fw-bold d-flex justify-content-between"><span>${esc(j.name)}</span><span data-jobtotal>${j.final} / ${j.max}</span></div>
+          <div class="card-body py-1">
+            ${j.items.map(i => `
+              <div class="item ${i.review ? 'review' : ''}">
+                <div class="d-flex justify-content-between align-items-start gap-3">
+                  <div>
+                    <div class="fw-bold small">${i.review ? '<span class="badge bg-warning text-dark me-1">Look</span>' : ''}${esc(i.label)}</div>
+                    <ul class="parts">${i.parts.map(p => `<li class="${p.ok ? 'ok' : 'no'}" data-mark="${p.ok ? '✓' : '✗'}">${esc(p.label)}</li>`).join('')}</ul>
+                    ${i.notes.length ? `<ul class="notes">${i.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+                  </div>
+                  <div class="text-end text-nowrap">
+                    <input type="number" class="form-control form-control-sm pts d-inline-block ${i.overridden ? 'changed' : ''}" min="0" max="${i.pts}" step="0.5" value="${i.final}" data-key="${esc(i.key)}" data-auto="${i.earned}" data-max="${i.pts}" aria-label="Points for ${esc(i.label)}">
+                    <small class="text-muted"> / ${i.pts}</small>
+                    <div class="small text-muted">auto ${i.earned}</div>
+                  </div>
+                </div>
+              </div>`).join('')}
+          </div></div>`).join('')}
+        <label class="form-label small fw-bold" for="d-note">Note to yourself (not shown to the student)</label>
+        <textarea id="d-note" class="form-control form-control-sm mb-2" rows="2">${esc(d.note)}</textarea>
+        <button id="d-save" class="btn btn-success fw-bold"><i class="fas fa-floppy-disk me-1"></i>Save points to the gradebook</button>
+        <span id="d-msg" class="small fw-bold ms-2"></span>
+      </div>
+    </div>`;
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function liveTotal() {
+  let total = 0;
+  document.querySelectorAll('#detail .card .card').forEach(card => {
+    let jt = 0;
+    card.querySelectorAll('input.pts').forEach(inp => {
+      const v = Math.max(0, Math.min(Number(inp.dataset.max), Number(inp.value) || 0));
+      jt += v;
+      inp.classList.toggle('changed', v !== Number(inp.dataset.auto));
+    });
+    const max = [...card.querySelectorAll('input.pts')].reduce((n, x) => n + Number(x.dataset.max), 0);
+    card.querySelector('[data-jobtotal]').textContent = `${jt} / ${max}`;
+    total += jt;
+  });
+  const t = document.getElementById('d-total'); if (t) t.textContent = total;
+}
+
+document.getElementById('detail').addEventListener('input', e => { if (e.target.matches('input.pts')) liveTotal(); });
+document.getElementById('detail').addEventListener('click', async e => {
+  if (e.target.closest('#d-save')) {
+    const overrides = {};
+    document.querySelectorAll('#detail input.pts').forEach(inp => { if (Number(inp.value) !== Number(inp.dataset.auto)) overrides[inp.dataset.key] = Number(inp.value); });
+    const msg = document.getElementById('d-msg');
+    try {
+      const r = await apiFetch('/api/admin/nocti-practical/save', { method: 'POST', body: JSON.stringify({ student_id: current, overrides, note: document.getElementById('d-note').value }) });
+      msg.className = 'small fw-bold ms-2 text-success'; msg.textContent = `Saved: ${r.final} / 100 in the gradebook.`;
+      load();
+    } catch (err) { msg.className = 'small fw-bold ms-2 text-danger'; msg.textContent = 'Could not save.'; }
+  }
+});
+document.addEventListener('click', async e => {
+  const open = e.target.closest('[data-open]');
+  if (open) return openStudent(open.dataset.open);
+  const run = e.target.closest('[data-run]');
+  if (run) {
+    run.disabled = true;
+    try { await apiFetch('/api/admin/nocti-practical/run', { method: 'POST', body: JSON.stringify({ student_id: run.dataset.run }) }); await load(); await openStudent(run.dataset.run); }
+    catch (err) { alert('Could not run the check.'); run.disabled = false; }
+  }
+});
+document.getElementById('run-all').addEventListener('click', async e => {
+  const ids = list.filter(s => s.uploaded).map(s => s.student_id);
+  if (!ids.length) return alert('Nobody has turned in a folder yet.');
+  if (!confirm(`Check ${ids.length} student${ids.length === 1 ? '' : 's'} again? Points you changed stay as you set them.`)) return;
+  e.target.disabled = true;
+  try { await apiFetch('/api/admin/nocti-practical/run', { method: 'POST', body: JSON.stringify({ student_ids: ids }) }); await load(); if (current) openStudent(current); }
+  catch (err) { alert('Could not run the check.'); }
+  e.target.disabled = false;
+});
+load();
+</script>
+</body>
+</html>

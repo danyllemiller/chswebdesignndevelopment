@@ -90,6 +90,7 @@ router.use('/', require('./routes/wrsSprint'));
 router.use('/', require('./routes/wprFull'));
 router.use('/', require('./routes/noctiPractice'));
 router.use('/', require('./routes/semesterArchive'));
+router.use('/', require('./routes/noctiPractical'));
 router.use('/', require('./routes/activityTime'));
 router.use('/', require('./routes/wprPractice'));
 router.use('/', require('./routes/wprBanks'));

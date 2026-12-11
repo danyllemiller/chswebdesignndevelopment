@@ -243,14 +243,15 @@
                 ${done ? `<div class="alert alert-success py-2 small mb-2"><i class="fas fa-check-circle me-1"></i>Turned in ${esc(new Date(done.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))} (${done.files} file${done.files === 1 ? '' : 's'}). You can upload again to replace or add files.</div>` : ''}
                 ${inTest ? '<div class="small text-muted fst-italic"><i class="fas fa-lock me-1"></i>Turning in work is off during a test.</div>' : `
                 <div class="btn-group btn-group-sm mb-2" role="group">
-                    <input type="radio" class="btn-check" name="tk-${b.id}" id="tk-${b.id}-file" value="file" checked><label class="btn btn-outline-success fw-bold" for="tk-${b.id}-file"><i class="fas fa-file me-1"></i>File(s)</label>
-                    <input type="radio" class="btn-check" name="tk-${b.id}" id="tk-${b.id}-folder" value="folder"><label class="btn btn-outline-success fw-bold" for="tk-${b.id}-folder"><i class="fas fa-folder me-1"></i>Whole folder</label>
+                    <input type="radio" class="btn-check" name="tk-${b.id}" id="tk-${b.id}-file" value="file"${b.autoCheck ? '' : ' checked'}><label class="btn btn-outline-success fw-bold" for="tk-${b.id}-file"><i class="fas fa-file me-1"></i>File(s)</label>
+                    <input type="radio" class="btn-check" name="tk-${b.id}" id="tk-${b.id}-folder" value="folder"${b.autoCheck ? ' checked' : ''}><label class="btn btn-outline-success fw-bold" for="tk-${b.id}-folder"><i class="fas fa-folder me-1"></i>Whole folder</label>
                 </div>
                 ${day.blocks.some(x => x.type === 'fields') ? `<div class="mb-2"><button type="button" class="btn btn-primary btn-sm fw-bold" data-turnin-answers="${b.id}"><i class="fas fa-file-signature me-1"></i>Turn in my answers from this page</button>
                 <div class="form-text small">Did the worksheet here in the notebook? This turns in your typed answers; no Google Doc needed. Did it in a Google Doc instead? Download it as a PDF and upload it below.</div></div>` : ''}
-                <input type="file" class="form-control form-control-sm mb-1 gn-file" data-turnin="${b.id}" multiple>
-                <input type="file" class="form-control form-control-sm mb-1 gn-folder d-none" data-turnin="${b.id}" webkitdirectory directory multiple>
-                <div class="form-text small mb-2 gn-folder-note d-none">Uploads every file and sub-folder inside the folder you pick, so your website links keep working.</div>
+                <input type="file" class="form-control form-control-sm mb-1 gn-file${b.autoCheck ? ' d-none' : ''}" data-turnin="${b.id}" multiple>
+                <input type="file" class="form-control form-control-sm mb-1 gn-folder${b.autoCheck ? '' : ' d-none'}" data-turnin="${b.id}" webkitdirectory directory multiple>
+                ${b.autoCheck ? `<div class="alert alert-info py-2 small mb-2"><i class="fas fa-robot me-1"></i>Pick your whole <strong>${esc(b.autoCheck)}</strong> folder. When it uploads, the auto-check scores it right away and shows your points for each job.</div>` : ''}
+                <div class="form-text small mb-2 gn-folder-note${b.autoCheck ? '' : ' d-none'}">Uploads every file and sub-folder inside the folder you pick, so your website links keep working.</div>
                 <button type="button" class="btn btn-success btn-sm fw-bold" data-upload="${b.id}"><i class="fas fa-cloud-upload-alt me-1"></i>Upload to Teacher Server</button>
                 <div class="progress mt-2 d-none" style="height:18px"><div class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width:0%"></div></div>
                 <div class="gn-upload-status small fw-bold mt-2"></div>`}`);
@@ -499,7 +500,22 @@
             } catch (e) { lastErr = e.message; }
             bar.firstElementChild.style.width = Math.round((i + 1) / files.length * 100) + '%';
         }
-        if (ok) {
+        if (ok && b.autoCheck === 'sierra-sprouts') {
+            // NOCTI Practice Run (server/routes/noctiPractical.js): the server scores the
+            // uploaded folder and posts the grade; the student sees points per job.
+            say('Checking your site…');
+            try {
+                const r = await fetch('/api/student/nocti-practical/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_id: studentId }) });
+                const j = await r.json().catch(() => ({}));
+                if (!r.ok || !j.found) say(`⚠️ ${j.error || 'Your files uploaded, but the auto-check did not run. Tell Ms. Miller.'}`, 'text-warning');
+                else {
+                    blockData(blockId).turnedIn = { at: new Date().toISOString(), files: ok, score: j.total };
+                    changed();
+                    say(`✅ Turned in ${ok} file${ok === 1 ? '' : 's'}. Auto-check: ${j.total} / 100 · ${j.jobs.map(x => `${x.name.split(':')[0]} ${x.earned}/${x.max}`).join(' · ')}. Ms. Miller reviews it, so your grade can still change. In your notebook, write the 2 jobs where you lost the most points.`, 'text-success');
+                    window.dispatchEvent(new CustomEvent('assignment-uploaded', { detail: { examId: b.examId } }));
+                }
+            } catch (e) { say('⚠️ Your files uploaded, but the auto-check did not run. Tell Ms. Miller.', 'text-warning'); }
+        } else if (ok) {
             const pts = Number((b.label.match(/[\[(](\d+)\s*pts?[\])]/i) || [])[1]) || 25;
             const held = /project|capstone|exam/i.test(b.label);
             try {
