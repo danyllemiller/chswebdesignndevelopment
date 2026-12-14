@@ -322,7 +322,7 @@
         host.innerHTML = '<div class="small text-muted"><i class="fas fa-spinner fa-spin me-1"></i>Loading the project grading tool&hellip;</div>';
         anchor.after(host);
         try {
-            const mod = await import('/js/student/project-grading.js?v=12');
+            const mod = await import('/js/student/project-grading.js?v=13');
             if (seq !== gradeSeq || !host.isConnected) return;
             host.className = src.className + ' mb-3';
             [...src.attributes].filter(a => a.name.startsWith('data-')).forEach(a => host.setAttribute(a.name, a.value));

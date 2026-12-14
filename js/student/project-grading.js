@@ -321,7 +321,7 @@ async function initProjectGradingInner(container) {
                 </div>
                 <div class="small text-muted mt-1">Make sure the box is empty before the reviewer types: the browser may try to fill in a saved password.</div>
                 <div class="small text-muted mt-2">Can't remember the password? <a href="#" id="peer-use-code">Have your teacher enter today's code instead</a>.</div>
-                <input type="text" inputmode="numeric" class="form-control form-control-sm mt-2 d-none" id="peer-confirm-code" autocomplete="off" placeholder="Teacher's daily code">
+                <input type="password" inputmode="numeric" class="form-control form-control-sm mt-2 d-none" id="peer-confirm-code" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Teacher's daily code" aria-label="Teacher's daily code">
             </div>
             <button type="button" class="btn btn-primary fw-bold" id="btn-submit-peer">Submit Peer Review</button>
             <div class="mt-2" id="peer-status"></div>

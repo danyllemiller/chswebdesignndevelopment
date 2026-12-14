@@ -287,7 +287,7 @@ function showCooldownMessage(remainingMs) {
             <a href="#" id="override-toggle-link" class="small text-muted">Override</a>
             <div id="override-box" class="d-none mt-2">
                 <div class="input-group input-group-sm mx-auto" style="max-width: 220px;">
-                    <input type="text" id="override-code-input" class="form-control text-center" maxlength="6" inputmode="numeric">
+                    <input type="password" id="override-code-input" class="form-control text-center" maxlength="6" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="Teacher code">
                     <button class="btn btn-outline-secondary" id="override-submit-btn">Go</button>
                 </div>
             </div>
@@ -731,7 +731,7 @@ function renderFinalTakenBlock() {
                 <a href="#" id="override-toggle-link" class="small text-muted">Override</a>
                 <div id="override-box" class="d-none mt-2">
                     <div class="input-group input-group-sm mx-auto" style="max-width: 220px;">
-                        <input type="text" id="override-code-input" class="form-control text-center" maxlength="6" inputmode="numeric">
+                        <input type="password" id="override-code-input" class="form-control text-center" maxlength="6" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="Teacher code">
                         <button class="btn btn-outline-secondary" id="override-submit-btn">Go</button>
                     </div>
                 </div>
@@ -852,7 +852,7 @@ function renderPreworkBlock(prework) {
                 <a href="#" id="override-toggle-link" class="small text-muted">Override</a>
                 <div id="override-box" class="d-none mt-2">
                     <div class="input-group input-group-sm mx-auto" style="max-width: 220px;">
-                        <input type="text" id="override-code-input" class="form-control text-center" maxlength="6" inputmode="numeric">
+                        <input type="password" id="override-code-input" class="form-control text-center" maxlength="6" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="Teacher code">
                         <button class="btn btn-outline-secondary" id="override-submit-btn">Go</button>
                     </div>
                 </div>

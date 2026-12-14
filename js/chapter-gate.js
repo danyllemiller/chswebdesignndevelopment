@@ -94,7 +94,7 @@
                         <a href="#" class="small text-muted chgate-override-link">Override</a>
                         <div class="chgate-override-box d-none mt-2">
                             <div class="input-group input-group-sm ms-auto" style="max-width: 220px;">
-                                <input type="text" class="form-control text-center chgate-code" maxlength="6" inputmode="numeric" aria-label="Teacher code">
+                                <input type="password" class="form-control text-center chgate-code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="Teacher code">
                                 <button class="btn btn-outline-secondary chgate-code-go" type="button">Go</button>
                             </div>
                         </div>
