@@ -102,7 +102,7 @@ function getStudentCalendarBucket() {
 // rows, since the server-side import now only touches the dates in that file.
 async function loadCalendarData() {
     try {
-        const csvRes = await fetch('/special-dates.csv');
+        const csvRes = await fetch('/special-dates.csv', { cache: 'no-cache' });
         if (csvRes.ok) parseCSV(await csvRes.text());
     } catch {}
 

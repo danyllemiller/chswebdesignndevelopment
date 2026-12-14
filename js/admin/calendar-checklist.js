@@ -59,7 +59,7 @@
     async function fetchSpecialDates() {
         if (_sdCache) return _sdCache;
         try {
-            const text = await (await fetch('/special-dates.csv')).text();
+            const text = await (await fetch('/special-dates.csv', { cache: 'no-cache' })).text();
             _sdCache = text.split(/\r?\n/)
                 .filter(l => l.trim() && !/^date/i.test(l.split(',')[0].trim()))
                 .map(l => { const c = l.split(','); return { date: c[0]?.trim(), type: c[1]?.trim(), desc: c.slice(2).join(',').trim() }; })

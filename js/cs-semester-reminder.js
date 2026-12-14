@@ -40,7 +40,7 @@
             try { if (localStorage.getItem(HIDE_KEY) === today) return; } catch (e) { /* no storage: just show it */ }
             const days = await rotations(auth);
             if (!days) return;
-            const csv = await (await fetch('/special-dates.csv')).text();
+            const csv = await (await fetch('/special-dates.csv', { cache: 'no-cache' })).text();
             const rows = csv.trim().split('\n').slice(1).map(line => {
                 const [d, t, desc] = line.split(',');
                 return { d: (d || '').trim(), t: (t || '').trim().toUpperCase(), desc: (desc || '').trim() };

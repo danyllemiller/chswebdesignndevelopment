@@ -1519,7 +1519,7 @@
     async function loadSchoolCalendar() {
       try {
         // Load special dates from the same CSV calendar.html uses (no admin auth needed)
-        const csvRes = await fetch('/special-dates.csv');
+        const csvRes = await fetch('/special-dates.csv', { cache: 'no-cache' });
         if (csvRes.ok) parseSpecialDatesCsv(await csvRes.text());
       } catch (_) {}
       try {

@@ -269,7 +269,7 @@
     async function ensureSpecialDates() {
       if (specialDates !== null) return;
       try {
-        const res = await fetch('/special-dates.csv');
+        const res = await fetch('/special-dates.csv', { cache: 'no-cache' });
         if (res.ok) specialDates = parseCSV(await res.text());
         else specialDates = [];
       } catch (_) { specialDates = []; }

@@ -285,7 +285,7 @@
   async function loadScheduleData() {
     try {
       const [csvText, eventsData, bellData] = await Promise.all([
-        fetch('/special-dates.csv').then(r => r.ok ? r.text() : '').catch(() => ''),
+        fetch('/special-dates.csv', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').catch(() => ''),
         fetch('/api/events').then(r => r.ok ? r.json() : { events: [] }).catch(() => ({ events: [] })),
         fetch('/api/bell-schedule').then(r => r.ok ? r.json() : { schedule: [] }).catch(() => ({ schedule: [] })),
       ]);

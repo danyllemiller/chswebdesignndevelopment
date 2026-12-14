@@ -1234,7 +1234,7 @@ function parseSpecialDatesCSV(text) {
 async function buildCalMap() {
   const calMap = {};
   try {
-    const csvRes = await fetch('/special-dates.csv');
+    const csvRes = await fetch('/special-dates.csv', { cache: 'no-cache' });
     if (csvRes.ok) {
       const csvTypes = parseSpecialDatesCSV(await csvRes.text());
       for (const [d, type] of Object.entries(csvTypes)) calMap[d] = type;

@@ -14,7 +14,7 @@
 
     async function getRotationType() {
         try {
-            const text = await fetch('/special-dates.csv').then(r => r.text());
+            const text = await fetch('/special-dates.csv', { cache: 'no-cache' }).then(r => r.text());
             const today = todayStr();
             for (const line of text.trim().split('\n').slice(1)) {
                 const parts = line.split(',');
