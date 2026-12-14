@@ -647,7 +647,9 @@ async function initExam(config) {
 
     const todayStr = new Date().toISOString().split('T')[0];
     const safeTitle = (chapterTitle || "Assessment").replace(/\s+/g, '_');
-    examProgressId = `${config.pretest ? 'PreTest' : 'Summative'}_${studentId}_${safeTitle}_${todayStr}`;
+    // A paused final (config.progressDate, teacher 12/14) keeps ONE save across days, so a student can
+    // stop at the bell and pick up where they left off another day.
+    examProgressId = `${config.pretest ? 'PreTest' : 'Summative'}_${studentId}_${safeTitle}_${config.progressDate || todayStr}`;
 
     // Pre-tests were never limited to school hours (the server only holds "-Exam" ids to 7am-4pm).
     const windowGate = config.pretest ? { ok: true } : await checkTestingWindow();
@@ -737,6 +739,8 @@ function startExamTimer() {
     // the earliest start on record from today's attempt (server save or this browser).
     let saved = 0;
     try { saved = Number(localStorage.getItem(getTimerKey())) || 0; } catch (e) {}
+    // A paused final (config.progressDate) gets a fresh clock each sitting.
+    if (examConfig.progressDate) { timerStartedAt = 0; saved = 0; }
     const starts = [timerStartedAt, saved].filter(t => t > 0 && Date.now() - t < 12 * 3600000);
     timerStartedAt = starts.length ? Math.min(...starts) : Date.now();
     try { localStorage.setItem(getTimerKey(), String(timerStartedAt)); } catch (e) {}
@@ -950,6 +954,33 @@ function renderAuthScreen() {
         </div>`;
 }
 
+// Shortened final (config.maxQuestions, teacher 12/14: 100 -> 75 mid-test). A saved session with more
+// questions drops UNANSWERED ones, spread evenly through the list (so every chapter loses some), until
+// maxQuestions are left. Answered questions are never dropped: a student who already answered more than
+// maxQuestions keeps them all and is scored out of that many. Answers and flags move with their questions.
+function trimToMaxQuestions() {
+    const max = Number(examConfig.maxQuestions) || 0;
+    if (!max || !Array.isArray(examQuestions) || examQuestions.length <= max) return;
+    const answered = [], unanswered = [];
+    examQuestions.forEach((q, i) => (gradeQuestion(q, userAnswers[i]).isAnswered ? answered : unanswered).push(i));
+    const target = Math.max(max, answered.length);
+    const drop = examQuestions.length - target;
+    if (drop <= 0) return;
+    const dropSet = new Set();
+    for (let k = 0; k < drop; k++) dropSet.add(unanswered[Math.floor((k + 0.5) * unanswered.length / drop)]);
+    const newQ = [], newA = {}, newF = {};
+    examQuestions.forEach((q, i) => {
+        if (dropSet.has(i)) return;
+        const j = newQ.length;
+        newQ.push(q);
+        if (userAnswers[i] !== undefined) newA[j] = userAnswers[i];
+        if (flaggedQuestions && flaggedQuestions[i] !== undefined) newF[j] = flaggedQuestions[i];
+    });
+    examQuestions = newQ; userAnswers = newA; flaggedQuestions = newF;
+    const firstOpen = newQ.findIndex((q, j) => !gradeQuestion(q, newA[j]).isAnswered);
+    currentIndex = firstOpen >= 0 ? firstOpen : 0;
+}
+
 async function checkResume() {
     const footer = document.getElementById('auth-footer');
     if (footer) footer.innerHTML = `<div class="spinner-border text-primary"></div><p class="small mt-2">Checking for saved progress...</p>`;
@@ -958,7 +989,15 @@ async function checkResume() {
         const res = await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(examProgressId)}`);
         if (res.ok) {
             const data = await res.json();
-            if (data.found) {
+            if (data.found && examConfig.progressDate) {
+                // Paused final: always pick up where they left off (no "Resume?" to cancel by mistake).
+                userAnswers = data.userAnswers || {};
+                flaggedQuestions = data.flaggedQuestions || {};
+                currentIndex = data.currentIndex || 0;
+                examQuestions = data.examQuestions || examQuestions;
+                trimToMaxQuestions();
+                showDacAlert("Welcome back", `Your saved answers are back. You have ${examQuestions.length} questions on this final.`);
+            } else if (data.found) {
                 const hoursSinceSave = (Date.now() - (data.timestamp || 0)) / (1000 * 60 * 60);
                 // A timed final's clock carries over even if the student starts fresh.
                 if (hoursSinceSave < 12 && data.timerStartedAt) timerStartedAt = data.timerStartedAt;

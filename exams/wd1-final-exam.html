@@ -43,13 +43,17 @@
     </div>
   </section>
 <script>
-    // Semester final (teacher 2026-11-12): 100 questions split evenly by chapter,
-    // 75-minute timer that auto-submits, one attempt, posts to the Final category.
+    // Semester final (teacher 2026-11-12): split evenly by chapter, one attempt, posts to the Final category.
+    // 12/14 mid-test (no time to finish 100): shortened to 75 questions (maxQuestions trims a saved 100-question
+    // session by dropping unanswered ones), and PAUSED: progressDate keeps the 12/14 save across days so a student
+    // picks up where they left off; each sitting gets a fresh 75-minute clock.
     window.onload = () => {
         initAdaptiveExam({
             chapterTitle: "Web Design 1 Semester Final (Chapters 1–4)",
             examId: "WD1-Final-Exam",
-            finalMix: [{ chapter: 1, mc: 20, tf: 5 }, { chapter: 2, mc: 20, tf: 5 }, { chapter: 3, mc: 20, tf: 5 }, { chapter: 4, mc: 20, tf: 5 }],
+            finalMix: [{ chapter: 1, mc: 15, tf: 4 }, { chapter: 2, mc: 15, tf: 4 }, { chapter: 3, mc: 15, tf: 4 }, { chapter: 4, mc: 14, tf: 4 }],
+            maxQuestions: 75,
+            progressDate: '2026-12-14',
             timeLimitMinutes: 75
         });
     };
@@ -58,6 +62,6 @@
 <div id="footer-placeholder"></div>
 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
-<script src="/js/examLogicWD.js?v=26"></script>
+<script src="/js/examLogicWD.js?v=27"></script>
 </body>
 </html>
