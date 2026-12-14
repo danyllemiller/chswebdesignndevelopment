@@ -184,6 +184,7 @@
   .date-block h2 { color: var(--text-muted); font-weight: 600; font-size: max(14px, 1.333vw); margin: 0; white-space: nowrap; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .min-day-note { color: var(--tasks-title); font-size: .75rem; font-style: italic; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
   .sprint-note { display: inline-block; margin-top: .2rem; background: #ffc107; color: #000; font-weight: 800; font-size: .8rem; border-radius: 999px; padding: .1rem .6rem; }
+  .dated-note { display: table; background: #0d6efd; color: #fff; }
   .title-block { flex: 1 1 auto; min-width: 0; text-align: center; }
   /* The top bar is sized in vw (it matches the 1920x1080 design at 1920 and scales down evenly). */
   .agenda-title {
@@ -645,6 +646,7 @@
         <div id="minDayNote" class="min-day-note d-none">45-minute minimum day</div>
         <div id="alsoNote" class="min-day-note d-none"></div>
         <div id="sprintNote" class="sprint-note d-none"><i class="fas fa-bolt me-1"></i>Monday WRS Sprint: 10 min</div>
+        <div id="datedNotes"></div>
       </div>
       <div class="title-block">
         <h1 class="agenda-title tag-label" data-tag="h1">Today's Agenda</h1>
@@ -737,6 +739,7 @@
 
 <script src="/js/bootstrap.bundle.js"></script>
 <script src="/js/break-countdown.js?v=2"></script>
+<script src="/js/agenda-notes.js?v=1"></script>
 <script>
 // A "why is everything gone" report on this page traced back to data that
 // was actually fully intact server-side -- meaning whatever failed,
@@ -1580,6 +1583,14 @@ if (!courseCfg) {
     minNote.classList.toggle('d-none', !(minutes && minutes <= 60));
     // Web Design 2 does the 10-minute WRS Sprint every Monday (student/wrs-sprint.html).
     document.getElementById('sprintNote').classList.toggle('d-none', !(course === 'wd2' && dateStr && new Date(dateStr + 'T12:00:00').getDay() === 1));
+    // Dated notes for this class (js/agenda-notes.js), e.g. finals-week lab hours.
+    const notesBox = document.getElementById('datedNotes');
+    notesBox.replaceChildren(...(window.chsAgendaNotesFor ? window.chsAgendaNotesFor(dateStr, course, track) : []).map(t => {
+      const d = document.createElement('div');
+      d.className = 'sprint-note dated-note';
+      d.textContent = t;
+      return d;
+    }));
     // A combined day (Jotability gave the chapter fewer days than lessons):
     // say which lessons share this class so none gets skipped.
     const alsoNote = document.getElementById('alsoNote');
