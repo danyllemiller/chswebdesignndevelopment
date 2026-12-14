@@ -44,12 +44,14 @@
   </section>
 <script>
     // Semester final (teacher 2026-11-12): 100 questions split evenly by chapter,
-    // 75-minute timer that auto-submits, one attempt, posts to the Final category.
+    // 75-minute timer that auto-submits, posts to the Final category.
+    // 12/14: up to 3 attempts (first + 2 retakes), the gradebook keeps the best score.
     window.onload = () => {
         initAdaptiveExam({
             chapterTitle: "Web Design 2 Semester Final (Chapters 9–11)",
             examId: "WD2-Final-Exam",
             finalMix: [{ chapter: 9, mc: 26, tf: 7 }, { chapter: 10, mc: 27, tf: 7 }, { chapter: 11, mc: 26, tf: 7 }],
+            maxAttempts: 3,
             timeLimitMinutes: 75
         });
     };
@@ -58,6 +60,6 @@
 <div id="footer-placeholder"></div>
 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
-<script src="/js/examLogicWD.js?v=26"></script>
+<script src="/js/examLogicWD.js?v=29"></script>
 </body>
 </html>

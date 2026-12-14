@@ -660,7 +660,10 @@ async function initExam(config) {
 
     // A final or a pre-test has no chapter pre-work; instead it is one attempt per student.
     if (examConfig.finalMix || examConfig.pretest) {
-        if (await hasSubmittedFinal()) { renderFinalTakenBlock(); return; }
+        if (examConfig.finalMix && Number(examConfig.maxAttempts) > 1) {
+            finalAttemptsUsed = await getFinalAttemptsUsed();
+            if (finalAttemptsUsed >= Number(examConfig.maxAttempts)) { renderFinalTakenBlock(); return; }
+        } else if (await hasSubmittedFinal()) { renderFinalTakenBlock(); return; }
     } else {
         const prework = await checkChapterPrework();
         if (!prework.ok) {
@@ -670,6 +673,30 @@ async function initExam(config) {
     }
 
     renderAuthScreen();
+}
+
+// Retakes on a final (config.maxAttempts, teacher 12/14: "web design should be able to retake the test up to
+// two more after the first attempt"): attempts used = a small counter this page keeps in exam_progress under
+// FinalAttempts_<student>_<exam> (no new server route needed mid-finals), and at least 1 once a score is in the
+// gradebook (everyone who took it before retakes existed). The gradebook keeps the best score.
+let finalAttemptsUsed = 0;
+const finalAttemptsKey = () => `FinalAttempts_${studentId}_${examKey}`;
+async function getFinalAttemptsUsed() {
+    let counted = 0;
+    try {
+        const r = await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(finalAttemptsKey())}`);
+        if (r.ok) { const d = await r.json(); if (d.found) counted = Number(d.count) || 0; }
+    } catch (e) { /* fall back to the gradebook below */ }
+    return Math.max(counted, (await hasSubmittedFinal()) ? 1 : 0);
+}
+async function recordFinalAttempt() {
+    finalAttemptsUsed++;
+    try {
+        await fetch('/api/student/exam-progress', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ student_id: studentId, exam_id: finalAttemptsKey(), count: finalAttemptsUsed, timestamp: Date.now() })
+        });
+    } catch (e) { console.warn('Could not record the final attempt:', e); }
 }
 
 // One attempt on a final (or a pre-test): a score already in the gradebook locks the page.
@@ -696,7 +723,9 @@ function renderFinalTakenBlock() {
             <h4 class="fw-bold"><i class="fas fa-check-circle me-2"></i>${examConfig.pretest ? 'Pre-Assessment Already Taken' : 'Final Already Submitted'}</h4>
             <p class="mb-4">${examConfig.pretest
                 ? `You already took the ${escapeHtml(chapterTitle)} pre-assessment. Each pre-assessment can only be taken once. If you need to take it again, ask Ms. Miller.`
-                : `You have already turned in ${escapeHtml(chapterTitle)}. Your score is in the gradebook.`}</p>
+                : Number(examConfig.maxAttempts) > 1
+                    ? `You have used all ${Number(examConfig.maxAttempts)} attempts on ${escapeHtml(chapterTitle)}. Your best score is in the gradebook.`
+                    : `You have already turned in ${escapeHtml(chapterTitle)}. Your score is in the gradebook.`}</p>
             <a href="/student" class="btn btn-primary fw-bold">&laquo; Back to Portal</a>
             <div class="mt-3">
                 <a href="#" id="override-toggle-link" class="small text-muted">Override</a>
@@ -1636,6 +1665,12 @@ async function processSubmission() {
             });
             return;
         }
+        // A shortened final (config.maxQuestions) is worth maxQuestions points in the gradebook (the server
+        // always uses the catalog's total_points). A student who answered more than maxQuestions before it was
+        // shortened gets the same PERCENTAGE of those points.
+        const maxQ = Number(examConfig.maxQuestions) || 0;
+        const postScore = maxQ && finalTotal > 0 && finalTotal !== maxQ ? Math.round(finalScore / finalTotal * maxQ * 100) / 100 : finalScore;
+        const postTotal = maxQ || finalTotal;
         let shouldSave = true;
         const gradesRes = await fetch(`/api/student/grades?student_id=${encodeURIComponent(studentId)}`);
         if (gradesRes.ok) {
@@ -1643,16 +1678,10 @@ async function processSubmission() {
             const existing = (gradesData.responses || []).find(r => r.exam_id === finalAssignmentKey);
             if (existing) {
                 const existingScore = Number(existing.score);
-                if (existingScore > finalScore) shouldSave = false;
+                if (existingScore > postScore) shouldSave = false;   // the gradebook keeps the best score
             }
         }
         if (!shouldSave) return;
-        // A shortened final (config.maxQuestions) is worth maxQuestions points in the gradebook (the server
-        // always uses the catalog's total_points). A student who answered more than maxQuestions before it was
-        // shortened gets the same PERCENTAGE of those points.
-        const maxQ = Number(examConfig.maxQuestions) || 0;
-        const postScore = maxQ && finalTotal > 0 && finalTotal !== maxQ ? Math.round(finalScore / finalTotal * maxQ * 100) / 100 : finalScore;
-        const postTotal = maxQ || finalTotal;
         const saveBody = JSON.stringify({
             student_id: studentId, exam_id: finalAssignmentKey, score: postScore, total_points: postTotal,
             chapter_title: chapterTitle, report_type: examConfig.finalMix ? 'FINAL EXAM REPORT' : 'CHAPTER EXAM REPORT', question_details: questionDetails
@@ -1696,6 +1725,7 @@ async function processSubmission() {
         try {
             await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(examProgressId)}`, { method: 'DELETE' });
         } catch(e) { console.warn("Could not clear saved progress:", e); }
+        if (examConfig.finalMix && Number(examConfig.maxAttempts) > 1) await recordFinalAttempt();
     }
 
     let badgeHtml = '';
@@ -1733,6 +1763,10 @@ async function processSubmission() {
         ? `<a href="/year${currentChapter >= 9 ? 2 : 1}/${escapeHtml(window.location.pathname.split('/').pop())}" class="btn btn-primary px-4 shadow-sm">Go to Chapter ${currentChapter} &raquo;</a>` : '';
     let titleColor = isRetake ? "text-warning" : "text-success";
     let retakeMsg = isRetake ? `<div class="alert alert-warning fw-bold mt-3"><i class="fas fa-exclamation-triangle"></i> Score is below 80%. You need to retake this test for exams and projects.</div>` : "";
+    if (examConfig.finalMix && Number(examConfig.maxAttempts) > 1 && !gradeSaveFailed) {
+        const maxA = Number(examConfig.maxAttempts), left = Math.max(0, maxA - finalAttemptsUsed);
+        retakeMsg += `<div class="alert alert-info fw-bold mt-3"><i class="fas fa-rotate-right me-1"></i> This was attempt ${finalAttemptsUsed} of ${maxA}. ${left > 0 ? `You can take it ${left} more time${left === 1 ? '' : 's'}. Your best score counts.` : 'That was your last attempt. Your best score counts.'}</div>`;
+    }
     const saveFailedBanner = gradeSaveFailed ? `
         <div class="alert alert-danger fw-bold text-start mb-3">
             <i class="fas fa-triangle-exclamation me-1"></i> Your score below did NOT save to the gradebook (connection problem).

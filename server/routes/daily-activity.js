@@ -80,7 +80,7 @@ router.get('/admin/daily-activity', async (req, res) => {
                 `SELECT ep.student_id, ep.exam_id, ep.updated_at, s.first_name, s.last_name, s.section_id
                  FROM exam_progress ep
                  JOIN students s ON s.student_id = ep.student_id
-                 WHERE ${activeStudentFilter}`,
+                 WHERE ${activeStudentFilter} AND ep.exam_id NOT LIKE 'FinalAttempts\\_%'`,   // a final's attempt counter (js/examLogicWD.js), not a test in progress
                 [currentYear]
             );
             const [allResponses] = await connection.execute(
