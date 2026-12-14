@@ -23,7 +23,7 @@
   <script src="/js/bootstrap.bundle.js"></script>
   <script src="/js/jquery.js"></script>
   <script src="/js/loader.js?v=36"></script>
-  <script src="/js/examLogicCS.js?v=28"></script>
+  <script src="/js/examLogicCS.js?v=29"></script>
 
   <script type="module" src="/js/auth-guard.js?v=2"></script>
 </head>
@@ -74,7 +74,10 @@
                 chapterTitle: "CS Final Exam",
                 questionCount: questions.length,
                 useWeightedMix: false,
-                questions: questions
+                questions: questions,
+                // 12/14: students who run out of class time finish another day. The save is kept under
+                // this date (it's today's date, so the tests in progress now carry over), not reset daily.
+                progressDate: '2026-12-14'
             });
         } catch (err) {
             console.error("Failed to load final exam questions:", err);

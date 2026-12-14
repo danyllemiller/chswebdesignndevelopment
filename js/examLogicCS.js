@@ -238,6 +238,7 @@ async function guardWaitForLogin(context) {
     if (g && studentId) await g.waitForLogin(studentId, studentDisplayName(), context);
 }
 let pretestMode = false;   // config.pretest: this page is a unit's pre-assessment
+let progressDate = '';     // config.progressDate: a paused test keeps ONE save across days (CS Final, teacher 12/14)
 let pretestId = "";        // its gradebook id, e.g. "Unit3-Pre"
 
 const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
@@ -871,6 +872,7 @@ async function initExam(config) {
     // Extract unit number from config if provided (default to "a")
     currentUnit = config.unit || config.chapter || "a";
     pretestMode = !!config.pretest;
+    progressDate = config.progressDate || '';
     pretestId = config.pretestId || `Unit${currentUnit}-Pre`;
 
     let pool = Array.isArray(config) ? config : (config.questions || []);
@@ -1013,7 +1015,9 @@ async function initExam(config) {
 
     const todayStr = new Date().toISOString().split('T')[0];
     const safeTitle = (chapterTitle || "Assessment").replace(/\s+/g, '_');
-    examProgressId = `${pretestMode ? 'PreTest' : 'Summative'}_${studentId}_${safeTitle}_${todayStr}`;
+    // A paused test (config.progressDate) keeps one save under that date, so a student who runs out of
+    // class time picks up where they left off on another day (and after 4 PM, when the UTC date flips).
+    examProgressId = `${pretestMode ? 'PreTest' : 'Summative'}_${studentId}_${safeTitle}_${progressDate || todayStr}`;
     if (isCsFinal()) csFinalServerAttempts = await getCsFinalAttemptsUsed();
 
     renderAuthScreen();
@@ -1122,7 +1126,15 @@ async function checkResume() {
         const res = await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(examProgressId)}`);
         if (res.ok) {
             const data = await res.json();
-            if (data.found) {
+            if (data.found && progressDate) {
+                // Paused test: always pick up where they left off (no "Resume?" to cancel by mistake).
+                userAnswers = data.userAnswers || {};
+                flaggedQuestions = data.flaggedQuestions || {};
+                currentIndex = data.currentIndex || 0;
+                examQuestions = data.examQuestions || examQuestions;
+                const done = examQuestions.filter((q, i) => userAnswers[i] !== undefined && userAnswers[i] !== null && userAnswers[i] !== '').length;
+                showDacAlert("Welcome back", `Your saved answers are back: ${done} of ${examQuestions.length} answered. Pick up where you left off.`);
+            } else if (data.found) {
                 const hoursSinceSave = (Date.now() - (data.timestamp || 0)) / (1000 * 60 * 60);
                 if (hoursSinceSave < 12) {
                     if (confirm(`We found an unfinished session from ${new Date(data.timestamp || 0).toLocaleTimeString()}. Resume where you left off?`)) {
