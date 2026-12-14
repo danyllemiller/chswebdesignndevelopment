@@ -1647,8 +1647,14 @@ async function processSubmission() {
             }
         }
         if (!shouldSave) return;
+        // A shortened final (config.maxQuestions) is worth maxQuestions points in the gradebook (the server
+        // always uses the catalog's total_points). A student who answered more than maxQuestions before it was
+        // shortened gets the same PERCENTAGE of those points.
+        const maxQ = Number(examConfig.maxQuestions) || 0;
+        const postScore = maxQ && finalTotal > 0 && finalTotal !== maxQ ? Math.round(finalScore / finalTotal * maxQ * 100) / 100 : finalScore;
+        const postTotal = maxQ || finalTotal;
         const saveBody = JSON.stringify({
-            student_id: studentId, exam_id: finalAssignmentKey, score: finalScore, total_points: finalTotal,
+            student_id: studentId, exam_id: finalAssignmentKey, score: postScore, total_points: postTotal,
             chapter_title: chapterTitle, report_type: examConfig.finalMix ? 'FINAL EXAM REPORT' : 'CHAPTER EXAM REPORT', question_details: questionDetails
         });
         let saveRes = await fetch('/api/submit-exam', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: saveBody });
