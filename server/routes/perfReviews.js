@@ -1,9 +1,12 @@
 // server/routes/perfReviews.js
 // End-of-semester Performance Reviews for Web Design (teacher 2026-12-04). Every
 // A1 (WD1) and B2 (WD2 + Advanced Studies) student gets a 1:1 review with Ms.
-// Miller during finals week, on the days their period meets:
-//   B2  Mon 12/14 (Wed 12/16 is held open for make-ups)
-//   A1  Tue 12/15 and Thu 12/17 (23 students, so half each day)
+// Miller. Moved from finals week to January (teacher 2026-12-14: "as many days as
+// it takes", ONLY the last 30 minutes of class before the clock-out), on the
+// days their period meets:
+//   A1  Tue 1/5, Thu 1/7, Tue 1/12, Thu 1/14 (5 min each, 6 a day); Tue 1/19 make-ups
+//   B2  Wed 1/6, Fri 1/8 (10 min each, 3 a day); Fri 1/15 make-ups
+// C (all-period) days are skipped: A1 and B2 are only 46 minutes then.
 // It runs like a real agency review: the employee fills out a self-review first
 // (student/performance-review.html), then the manager talks it through and rates
 // 6 areas 0-4, each tied to Nevada Workplace Readiness (WPR) indicators
@@ -33,13 +36,17 @@ const accommodations = require('../lib/accommodations');
 const lateEnrollment = require('../lib/lateEnrollment');
 
 const REVIEW_DAYS = [
-    { date: '2026-12-14', section: 'B2', fill: true },
-    { date: '2026-12-15', section: 'A1', fill: true },
-    { date: '2026-12-16', section: 'B2', fill: false }, // make-ups only
-    { date: '2026-12-17', section: 'A1', fill: true },
+    { date: '2027-01-05', section: 'A1', fill: true },
+    { date: '2027-01-06', section: 'B2', fill: true },
+    { date: '2027-01-07', section: 'A1', fill: true },
+    { date: '2027-01-08', section: 'B2', fill: true },
+    { date: '2027-01-12', section: 'A1', fill: true },
+    { date: '2027-01-14', section: 'A1', fill: true },
+    { date: '2027-01-15', section: 'B2', fill: false }, // make-ups only
+    { date: '2027-01-19', section: 'A1', fill: false }, // make-ups only
 ];
-const SLOT_MIN = { A1: 5, B2: 10 };       // 23 students in A1 vs 5 in B2
-const SKIP_START_MIN = 20;                // clock-in, attendance, do-now
+const SLOT_MIN = { A1: 5, B2: 10 };       // 22 students in A1 vs 5 in B2
+const REVIEW_WINDOW_MIN = 30;             // only the last 30 minutes of class (teacher 12/14)
 const END_BUFFER_MIN = 5;                 // clear for clock-out
 const REVIEW_SECTIONS = ['A1', 'B2', 'AS-B2'];
 const classOf = sec => (sec === 'AS-B2' ? 'B2' : sec);
@@ -47,9 +54,9 @@ const classOf = sec => (sec === 'AS-B2' ? 'B2' : sec);
 const TOTAL_POINTS = 25;
 const EXAM_TITLE = 'Performance Review (Semester 1)';
 const EXAMS = {
-    A1: { exam_id: 'wd1_perf_review', course_id: '05254G1S', due: '2026-12-17' },
-    B2: { exam_id: 'wd2_perf_review', course_id: '05254G2S', due: '2026-12-16' },
-    'AS-B2': { exam_id: 'as_perf_review', course_id: '05254EF-201', due: '2026-12-16' },
+    A1: { exam_id: 'wd1_perf_review', course_id: '05254G1S', due: '2027-01-19' },     // last (make-up) review day
+    B2: { exam_id: 'wd2_perf_review', course_id: '05254G2S', due: '2027-01-15' },
+    'AS-B2': { exam_id: 'as_perf_review', course_id: '05254EF-201', due: '2027-01-15' },
 };
 
 // The 6 rated areas, each tied to the WPR indicators it covers. Students rate
@@ -164,7 +171,8 @@ async function windowFor(c, dayTypes, date, section) {
     const [[p]] = await c.execute(
         'SELECT start_time, end_time FROM bell_schedule WHERE schedule_type = ? AND period_label = ? LIMIT 1', [key, section]);
     if (!p) return null;
-    return { start: toMin(p.start_time) + SKIP_START_MIN, end: toMin(p.end_time) - END_BUFFER_MIN };
+    const end = toMin(p.end_time) - END_BUFFER_MIN;
+    return { start: end - REVIEW_WINDOW_MIN, end };
 }
 
 async function currentStudents(c) {
