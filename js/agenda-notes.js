@@ -4,6 +4,7 @@
 // ('wd1' | 'wd2' | 'cs_s1') and track ('main' | 'A' | 'B') are optional and
 // limit the note to that class. Bump ?v= on both pages' script tag after editing.
 window.CHS_AGENDA_NOTES = [
+    { from: '2026-12-14', to: '2026-12-14', course: 'wd1', text: 'First 20 minutes: how to export from Figma, then we go over the self review and the peer review' },
     { from: '2026-12-14', to: '2026-12-17', text: 'Lab open 7:00–7:30, at lunch, and after school until 2:30' },
 ];
 
