@@ -54,6 +54,20 @@
 })();
 
 // ==========================================
+// SEARCH DURING A TEST (sitewide, every test): while window.examIsActive is
+// set (here or on the test page this notebook sits inside), a site search
+// only searches the student's own notes, in a panel on the same page, so
+// nobody leaves the test or their notebook. See js/test-notes-search.js.
+// ==========================================
+(function injectTestNotesSearch() {
+  if (document.getElementById('test-notes-search-script')) return;
+  const script = document.createElement('script');
+  script.id = 'test-notes-search-script';
+  script.src = '/js/test-notes-search.js?v=1';
+  document.body ? document.body.appendChild(script) : document.head.appendChild(script);
+})();
+
+// ==========================================
 // MESSAGES BADGE (sitewide, self-guards per role -- students and teacher alike)
 // ==========================================
 (function injectMessagesBadge() {
