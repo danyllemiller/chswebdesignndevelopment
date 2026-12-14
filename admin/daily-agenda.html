@@ -2459,7 +2459,7 @@ if (!courseCfg) {
 
   // ── Load data ───────────────────────────────────────────────────────────
   const calendarLoad = Promise.all([
-    fetch('/special-dates.csv').then(r => r.ok ? r.text() : '').then(parseSpecialDatesCSV).catch(() => {}),
+    fetch('/special-dates.csv', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(parseSpecialDatesCSV).catch(() => {}),
     fetch('/api/events').then(r => r.ok ? r.json() : { events: [] }).then(d => (d.events || []).forEach(mergeEventIntoDayTypes)).catch(() => {}),
     fetch('/api/bell-schedule').then(r => r.ok ? r.json() : { schedule: [] }).then(d => { bellSchedule = d.schedule || []; delayDays = new Set(d.delays || []); }).catch(() => {}),
   ]);
