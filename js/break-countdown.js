@@ -52,12 +52,15 @@ window.chsNextBreak = function (now = Date.now()) {
     const target = window.CHS_BREAKS.find(t => new Date(t.date).getTime() > now);
     if (!target) return null;
     const ms = new Date(target.date).getTime() - now;
+    const days = Math.floor(ms / 86400000);
     return {
         label: target.label,
-        days: Math.floor(ms / 86400000),
+        days,
         hours: Math.floor((ms % 86400000) / 3600000),
         minutes: Math.floor((ms % 3600000) / 60000),
-        schoolDays: window.chsSchoolDaysLeft(target.date, now)
+        // Never more school days than calendar days (teacher 12/14: "3d 0h 54m" next to "4 school
+        // days" isn't possible). Counting today's last few hours as a whole school day did that.
+        schoolDays: Math.min(window.chsSchoolDaysLeft(target.date, now), days)
     };
 };
 
