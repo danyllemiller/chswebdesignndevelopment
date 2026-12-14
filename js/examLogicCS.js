@@ -273,6 +273,34 @@ function saveAttemptData() {
     }
 }
 
+// The CS Final (unit 9): 3 attempts in all, best score kept (12/14). The count lives on the
+// server (exam_progress row FinalAttempts_<student>_Final-Exam) so it holds across days and
+// devices; a Final-Exam score already in the gradebook counts as at least one attempt.
+let csFinalServerAttempts = 0;
+const isCsFinal = () => !pretestMode && String(currentUnit) === '9';
+const csFinalAttemptsKey = () => `FinalAttempts_${studentId}_Final-Exam`;
+async function getCsFinalAttemptsUsed() {
+    let counted = 0, submitted = false;
+    try {
+        const r = await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(csFinalAttemptsKey())}`);
+        if (r.ok) { const d = await r.json(); if (d.found) counted = Number(d.count) || 0; }
+    } catch (e) { /* fall back to the gradebook below */ }
+    try {
+        const g = await fetch(`/api/student/grades?student_id=${encodeURIComponent(studentId)}`);
+        if (g.ok) { const { responses = [] } = await g.json(); submitted = responses.some(r => r.exam_id === 'Final-Exam'); }
+    } catch (e) { /* fails open, like the other gates */ }
+    return Math.max(counted, submitted ? 1 : 0);
+}
+async function recordCsFinalAttempt() {
+    csFinalServerAttempts = Math.max(csFinalServerAttempts + 1, attemptCount);
+    try {
+        await fetch('/api/student/exam-progress', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ student_id: studentId, exam_id: csFinalAttemptsKey(), count: csFinalServerAttempts, timestamp: Date.now() })
+        });
+    } catch (e) { console.warn('Could not record the CS Final attempt:', e); }
+}
+
 function canTakeExam() {
     // Check attempt count (if enabled)
     if (ENABLE_ATTEMPT_LIMIT && attemptCount >= MAX_ATTEMPTS) {
@@ -986,6 +1014,7 @@ async function initExam(config) {
     const todayStr = new Date().toISOString().split('T')[0];
     const safeTitle = (chapterTitle || "Assessment").replace(/\s+/g, '_');
     examProgressId = `${pretestMode ? 'PreTest' : 'Summative'}_${studentId}_${safeTitle}_${todayStr}`;
+    if (isCsFinal()) csFinalServerAttempts = await getCsFinalAttemptsUsed();
 
     renderAuthScreen();
 }
@@ -1031,6 +1060,7 @@ function renderAuthScreen() {
 
     // Check attempt and cooldown restrictions
     loadAttemptData();
+    if (isCsFinal()) attemptCount = Math.max(attemptCount, csFinalServerAttempts);
     const examPermission = pretestMode ? { allowed: true } : canTakeExam(); // a pre-test is one attempt (hasTakenPretest), not 3 tries + cooldown
     
     if (!examPermission.allowed) {
@@ -1573,6 +1603,7 @@ async function processSubmission() {
 // failed save can still be resumed and submitted again.
 
     // Save attempt data for tracking (increment count and set submission time)
+    if (isCsFinal()) attemptCount = Math.max(attemptCount, csFinalServerAttempts);
     attemptCount++;
     lastSubmissionTime = Date.now();
     saveAttemptData();
@@ -1678,6 +1709,7 @@ if (shouldSave) {
 } else {
     console.log("[examLogicCS] Grade not saved (existing score higher):", finalAssignmentKey);
 }
+if (isCsFinal() && (gradeSaveSucceeded || !shouldSave)) await recordCsFinalAttempt();
 if (gradeSaveSucceeded) {
     try {
         await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(examProgressId)}`, {
@@ -1729,6 +1761,10 @@ if (gradeSaveSucceeded) {
     const pretestNote = pretestMode ? `<div class="alert alert-info small mt-3 mb-0">Your full completion credit (10/10) is in the gradebook, and this score is saved as your starting point. You'll take the Unit Test at the end of the unit. <strong>This pre-assessment can only be taken once.</strong></div>` : '';
     let titleColor = isRetake ? "text-warning" : "text-success";
     let retakeMsg = isRetake ? `<div class="alert alert-warning fw-bold mt-3"><i class="fas fa-exclamation-triangle"></i> Score is below 80%. You need to retake this test for exams and projects.</div>` : "";
+    if (isCsFinal()) {
+        const left = Math.max(0, MAX_ATTEMPTS - attemptCount);
+        retakeMsg = `<div class="alert alert-info fw-bold mt-3"><i class="fas fa-redo me-1"></i> This was attempt ${Math.min(attemptCount, MAX_ATTEMPTS)} of ${MAX_ATTEMPTS}. ${left > 0 ? `You can take it ${left} more time${left === 1 ? '' : 's'}.` : 'That was your last attempt.'} Your best score counts.</div>`;
+    }
 
     let studyGuideHtml = '';
     if (studyGuide && studyGuide.chapters && studyGuide.chapters.length > 0) {
