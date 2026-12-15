@@ -537,6 +537,124 @@ async function buildFinalQuestions(finalMix) {
     return shuffleArray(picked);
 }
 
+// WD2 semester final (teacher 12/15): NOCTI-style. noctiMix = [{ chapters, areas, n }, ...] -- n multiple-choice
+// questions from those chapters that js/nocti-areas.js tags to one of those NOCTI areas (questions it tags
+// null, like careers or canvas physics, are never drawn). A short group borrows from the leftovers.
+async function buildNoctiQuestions(noctiMix) {
+    const chapters = [...new Set(noctiMix.flatMap(g => g.chapters))];
+    const pools = await Promise.all(chapters.map(ch => fetchExamQuestionsFromAPI(ch)));
+    const areaFor = (window.NOCTI_AREAS && window.NOCTI_AREAS.areaFor) || (() => null);
+    const all = [];
+    pools.forEach((pool, i) => pool.forEach(q => {
+        if (q.type && q.type !== 'mc') return;
+        const chNum = Number(q.chapter != null ? q.chapter : chapters[i]);
+        const area = areaFor({ chapter_number: chNum, section: q.section || '', question_text: q.question || '', correct_answer: q.answer || '' });
+        if (area) all.push({ ...q, noctiArea: area, chapterNum: chNum });
+    }));
+    const used = new Set();
+    const picked = [];
+    noctiMix.forEach(g => {
+        const pool = all.filter(q => !used.has(q.id) && g.chapters.includes(q.chapterNum) && g.areas.includes(q.noctiArea));
+        const pick = pickWithSectionCoverage(pool, g.n).slice(0, g.n);
+        pick.forEach(q => used.add(q.id));
+        picked.push(...pick);
+    });
+    const target = noctiMix.reduce((sum, g) => sum + g.n, 0);
+    if (picked.length < target) picked.push(...shuffleArray(all.filter(q => !used.has(q.id))).slice(0, target - picked.length));
+    return shuffleArray(picked);
+}
+
+// WD2 final Part 2 (teacher 12/15): the practical opens only AFTER Part 1 is submitted, and is turned in on
+// this page. config.practical = { examId, points, folder, templateId } -- the instructions come from the
+// page's <template id=templateId>; files go to uploads/<student>/<folder>/...
+function practicalCardHtml() {
+    const p = examConfig.practical || {};
+    const tpl = document.getElementById(p.templateId || 'final-practical');
+    return `
+    <div class="card shadow border-success mx-auto mb-4 text-start" id="practical-card" style="max-width: 900px;">
+        <div class="card-header bg-success text-white fw-bold fs-5">Part 2: Practical (${Number(p.points) || 0} points)</div>
+        <div class="card-body">
+            ${tpl ? tpl.innerHTML : ''}
+            <div class="border border-success border-3 rounded p-3 mt-3 bg-light" id="practical-turnin">
+                <h5 class="fw-bold mb-2">📤 Turn in Part 2</h5>
+                <ol class="small mb-2">
+                    <li>In VS Code, click <strong>File &rarr; Save All</strong>.</li>
+                    <li>Click the box below (<strong>Choose Files</strong> / <strong>Browse</strong>), open <mark>Desktop</mark>, click your <mark>sierra-sprouts</mark> folder once, then click <strong>Upload</strong>. If the browser asks to upload the files, click <strong>Upload</strong> again.</li>
+                    <li>Click <strong>Turn In Part 2</strong>. Fixed something? Turn it in again: the new files replace the old ones.</li>
+                </ol>
+                <input type="file" id="practical-folder" class="form-control mb-2" webkitdirectory directory multiple aria-label="Your sierra-sprouts folder">
+                <button type="button" id="practical-submit" class="btn btn-success fw-bold">Turn In Part 2</button>
+                <div id="practical-status" class="small mt-2"></div>
+            </div>
+        </div>
+    </div>`;
+}
+
+function wirePractical() {
+    const p = examConfig.practical || {};
+    const btn = document.getElementById('practical-submit');
+    const input = document.getElementById('practical-folder');
+    const status = document.getElementById('practical-status');
+    if (!btn || !input || !status) return;
+    btn.addEventListener('click', async () => {
+        const files = [...(input.files || [])].filter(f => f.name !== '.DS_Store' && !f.name.startsWith('._') && f.name !== 'Thumbs.db');
+        if (!files.length) { status.innerHTML = '<span class="text-danger fw-bold">Choose your sierra-sprouts folder first (step 2).</span>'; return; }
+        const names = files.map(f => f.webkitRelativePath || f.name);
+        const missing = [];
+        if (!names.some(n => /template\.html$/i.test(n))) missing.push('template.html');
+        if (!names.some(n => /css\/style\.css$/i.test(n))) missing.push('css/style.css');
+        if (missing.length && !confirm(`I don't see ${missing.join(' or ')} in that folder. Turn it in anyway?`)) return;
+        btn.disabled = true;
+        let ok = 0, lastErr = '';
+        for (let i = 0; i < files.length; i++) {
+            btn.textContent = `Uploading ${i + 1} of ${files.length}...`;
+            const fd = new FormData();
+            fd.append('studentId', studentId);
+            fd.append('assignment', p.examId);
+            fd.append('file', files[i]);
+            fd.append('path', `${p.folder}/${names[i]}`);
+            try {
+                const r = await fetch('/api/upload', { method: 'POST', body: fd });
+                const j = await r.json().catch(() => ({}));
+                if (j.success) ok++; else lastErr = j.error || `Server returned ${r.status}`;
+            } catch (e) { lastErr = e.message || String(e); }
+        }
+        if (ok > 0) {
+            try {
+                const r = await fetch('/api/submit-exam', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ student_id: studentId, exam_id: p.examId, score: null, total_points: Number(p.points) || 0 }) });
+                if (!r.ok) lastErr = lastErr || `Gradebook returned ${r.status}`;
+            } catch (e) { lastErr = lastErr || e.message || String(e); }
+        }
+        btn.disabled = false;
+        btn.textContent = 'Turn In Part 2';
+        if (ok === files.length && !lastErr) {
+            status.innerHTML = `<div class="alert alert-success fw-bold mb-0">✅ Part 2 is turned in (${ok} file${ok === 1 ? '' : 's'}): ${names.map(n => escapeHtml(n)).join(', ')}</div>`;
+        } else if (ok > 0) {
+            status.innerHTML = `<div class="alert alert-warning fw-bold mb-0">⚠️ ${ok} of ${files.length} files uploaded. Problem: ${escapeHtml(lastErr)}. Click Turn In Part 2 again, or show Ms. Miller this message.</div>`;
+        } else {
+            status.innerHTML = `<div class="alert alert-danger fw-bold mb-0">❌ Nothing uploaded: ${escapeHtml(lastErr)}. ${/401|authori/i.test(lastErr) ? 'You were logged out: log in again in a new tab, then come back and click Turn In Part 2.' : 'Show Ms. Miller this message.'}</div>`;
+        }
+    });
+}
+
+// Coming back after Part 1 is in (any day): Part 2 is right here, and Part 1 can be retaken while tries are left.
+function renderPracticalHome() {
+    const container = document.getElementById('exam-container');
+    if (!container) return;
+    const maxA = Number(examConfig.maxAttempts) || 1;
+    const left = Math.max(0, maxA - finalAttemptsUsed);
+    container.innerHTML = `
+        <div class="alert alert-success text-center fw-bold mx-auto mb-4" style="max-width: 900px;">✅ Part 1 (the questions) is turned in. Your best Part 1 score is in the gradebook. Do Part 2 below.</div>
+        ${practicalCardHtml()}
+        ${left > 0 ? `<div class="text-center mb-4"><button type="button" id="retake-part1" class="btn btn-outline-primary fw-bold">Retake Part 1 (${left} ${left === 1 ? 'try' : 'tries'} left, your best score counts)</button></div>` : ''}`;
+    wirePractical();
+    const rb = document.getElementById('retake-part1');
+    if (rb) rb.addEventListener('click', () => {
+        if (confirm('Start Part 1 over with new questions? Your best Part 1 score stays in the gradebook.')) renderAuthScreen();
+    });
+}
+
 async function initExam(config) {
     examConfig = config || {};
     currentChapter = config.chapter || 1;
@@ -549,7 +667,7 @@ async function initExam(config) {
     const pool = config.finalMix ? [] : await fetchExamQuestionsFromAPI(currentChapter);
 
     if (config.finalMix) {
-        examQuestions = await buildFinalQuestions(config.finalMix);
+        examQuestions = config.noctiMix ? await buildNoctiQuestions(config.noctiMix) : await buildFinalQuestions(config.finalMix);
     } else if (types) {
         const mcPool = shuffleArray(pool.filter(q => q.type === 'mc' || !q.type));
         const tfPool = shuffleArray(pool.filter(q => q.type === 'tf'));
@@ -662,6 +780,7 @@ async function initExam(config) {
     if (examConfig.finalMix || examConfig.pretest) {
         if (examConfig.finalMix && Number(examConfig.maxAttempts) > 1) {
             finalAttemptsUsed = await getFinalAttemptsUsed();
+            if (examConfig.practical && finalAttemptsUsed >= 1) { renderPracticalHome(); return; }
             if (finalAttemptsUsed >= Number(examConfig.maxAttempts)) { renderFinalTakenBlock(); return; }
         } else if (await hasSubmittedFinal()) { renderFinalTakenBlock(); return; }
     } else {
@@ -959,6 +1078,7 @@ function renderAuthScreen() {
                     <p class="small fw-bold text-dark mb-1">${examQuestions.length} questions · ${examConfig.timeLimitMinutes} minutes · one attempt</p>
                     <p class="x-small text-muted mb-0">The timer starts when you click Begin and keeps running if you refresh. When it reaches 0:00, your test turns in automatically.</p>
                 </div>` : ''}
+                ${examConfig.introNote ? `<div class="alert alert-warning small text-start mb-4">${examConfig.introNote}</div>` : ''}
                 <div class="alert alert-info py-3 mb-4 text-start border-info bg-light shadow-sm">
                     <div class="row align-items-center">
                         <div class="col-8">
@@ -1801,6 +1921,12 @@ async function processSubmission() {
                 </div>
             </div>
         </div>`;
+    // WD2 final: Part 2 opens right here, above the Part 1 results, as soon as Part 1 is submitted.
+    if (examConfig.practical) {
+        container.insertAdjacentHTML('afterbegin', `<div class="alert alert-success text-center fw-bold mx-auto mb-4" style="max-width: 900px;">✅ Part 1 is submitted (your score is below). Now do Part 2: the practical.</div>${practicalCardHtml()}`);
+        wirePractical();
+        window.scrollTo(0, 0);
+    }
 }
 
 window.initExam = initExam;

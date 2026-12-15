@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Final Exam: Web Design 2 Semester Final (Chapters 9–11)</title>
+  <title>Final Exam: Web Design 2 Semester Final (NOCTI-style)</title>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
 
   <link rel="shortcut icon" href="/images/favicon/favicon.ico">
@@ -24,6 +24,13 @@
   <script src="/js/loader.js?v=36"></script>
 
   <script type="module" src="/js/auth-guard.js?v=2"></script>
+  <style>
+    .sb { border:2px solid #343a40; border-radius:6px; background:#fff; font-size:.85rem; max-width:640px; }
+    .sb > div { border-bottom:2px dashed #6c757d; padding:.5rem .75rem; }
+    .sb > div:last-child { border-bottom:0; }
+    .sb .lbl { font-weight:700; text-transform:uppercase; font-size:.7rem; color:#6c757d; letter-spacing:.04em; }
+    .swatch { display:inline-block; width:1.1rem; height:1.1rem; border:1px solid #333; border-radius:3px; vertical-align:middle; margin-right:.3rem; }
+  </style>
 </head>
 <body>
   <div class="container-fluid sticky-top px-0 no-print">
@@ -42,17 +49,96 @@
       </div>
     </div>
   </section>
+<!-- Part 2 instructions: js/examLogicWD.js shows these only AFTER Part 1 is submitted (teacher 12/15). -->
+<template id="final-practical">
+  <div class="p-3 rounded border border-warning border-3 mb-3" style="background:#fff8e1;">
+    <h5 class="fw-bold mb-2">🎯 Part 2 to-do list</h5>
+    <ol class="mb-1">
+      <li>Download <strong><a href="/studentFiles/sierraSprouts.zip">sierraSprouts.zip</a></strong>. Open <mark>Downloads</mark>, right-click the zip &rarr; <strong>Extract All</strong> &rarr; <strong>Browse</strong> &rarr; <mark>Desktop</mark> &rarr; <strong>Extract</strong>. Now you have <mark>Desktop &rarr; sierra-sprouts</mark>.</li>
+      <li>In VS Code: <strong>File &rarr; Open Folder</strong> &rarr; <mark>Desktop</mark> &rarr; <mark>sierra-sprouts</mark> &rarr; <strong>Select Folder</strong>.</li>
+      <li><strong>Job 1</strong>: make <code>template.html</code> (23 points).</li>
+      <li><strong>Job 2</strong>: make <code>css/style.css</code> (25 points).</li>
+      <li>Turn in the whole <mark>sierra-sprouts</mark> folder in the green box at the bottom.</li>
+    </ol>
+    <p class="small mb-0">⏱ Plan on about 40 minutes. Out of time? Turn in what you have, and finish on <strong>Thursday 12/17</strong>: open this final again, Part 2 is waiting here, and turning in again replaces your files. Stuck on one step for more than 10 minutes? Write a <code>&lt;!-- TODO --&gt;</code> comment and go to the next step: points come from each step.</p>
+  </div>
+
+  <h5 class="fw-bold mt-3">The client: Sierra Sprouts Community Garden</h5>
+  <p class="small">Sierra Sprouts is a community garden in Carson City. Neighbors rent a plot for the season, share tools and water, and give extra food to the local food bank. Every page of their site will use the template you build today.</p>
+  <div class="sb mb-3">
+    <div style="background:#2F5D3A;color:#FBF7EE"><span class="lbl" style="color:#cfe3d4">header</span><br>[logo.png, 100 px wide] &nbsp; <strong style="font-family:Georgia,serif;font-size:1.1rem">Sierra Sprouts Community Garden</strong> (h1)<br><em>Grow food. Grow friends. Grow Carson City.</em> (tagline, a paragraph)</div>
+    <div style="background:#7BB661"><span class="lbl" style="color:#1e3b25">nav</span><br><strong style="color:#fff">Home &nbsp;|&nbsp; About &nbsp;|&nbsp; Plots &nbsp;|&nbsp; Events &nbsp;|&nbsp; Volunteer &nbsp;|&nbsp; Newsletter</strong> &nbsp;(white links, red on hover)</div>
+    <div style="background:#FBF7EE;min-height:80px"><span class="lbl">main</span><br><strong style="font-family:Georgia,serif;color:#2F5D3A">Page heading</strong> (h2, dark green)<br>Page content, in Verdana, dark gray text on cream</div>
+    <div style="background:#2F5D3A;color:#FBF7EE;text-align:center"><span class="lbl" style="color:#cfe3d4">footer</span><br><small>&copy; 2027 Sierra Sprouts Community Garden, Carson City, NV</small></div>
+  </div>
+  <ul class="small">
+    <li><span class="swatch" style="background:#2F5D3A"></span><strong>Dark green #2F5D3A</strong>: header, footer, h2 text, table header row</li>
+    <li><span class="swatch" style="background:#7BB661"></span><strong>Leaf green #7BB661</strong>: nav bar, article borders</li>
+    <li><span class="swatch" style="background:#D64933"></span><strong>Tomato red #D64933</strong>: link hover, blockquote border</li>
+    <li><span class="swatch" style="background:#FBF7EE"></span><strong>Cream #FBF7EE</strong>: page background, text on dark green</li>
+    <li><span class="swatch" style="background:#2B2B2B"></span><strong>Dark gray #2B2B2B</strong>: body text</li>
+    <li><strong>Headings (h1, h2, h3):</strong> Georgia, serif &nbsp;&middot;&nbsp; <strong>Everything else:</strong> Verdana, sans-serif</li>
+    <li><strong>Copy, don't retype:</strong> the site name, tagline and footer are in <code>content.txt</code>. Typos in the client's words lose points.</li>
+  </ul>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 1: Template and Navigation (23 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts</mark>. Make <code>template.html</code> there.</p>
+      <ol class="mb-0">
+        <li>Start with <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="en"&gt;</code>, a <code>&lt;head&gt;</code> with <code>charset</code>, <code>viewport</code> and a <code>&lt;title&gt;</code>.</li>
+        <li>Link the stylesheet you'll make in Job 2: <code>&lt;link rel="stylesheet" href="css/style.css"&gt;</code>.</li>
+        <li>Build the <strong>header</strong> from the storyboard: <code>images/logo.png</code> with alt text and <code>width="100"</code>, the site name in an <code>&lt;h1&gt;</code>, and the tagline.</li>
+        <li>Build the <strong>nav</strong> with 6 links: <code>index.html</code>, <code>about.html</code>, <code>plots.html</code>, <code>events.html</code>, <code>volunteer.html</code>, <code>newsletter.html</code>. (Those pages don't exist yet. That's OK: link them anyway.)</li>
+        <li>Add an empty <code>&lt;main&gt;</code> with a placeholder <code>&lt;h2&gt;</code>, and the <strong>footer</strong> with the &copy; line.</li>
+        <li>Check it: the page opens in a browser, the logo shows, and the W3C validator (validator.w3.org &rarr; Validate by File Upload) finds 0 errors.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 2: One CSS File (25 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts &rarr; css</mark>. Make <code>style.css</code> there. <strong>No <code>style=""</code> attributes and no <code>&lt;style&gt;</code> tags:</strong> every rule goes in this one file.</p>
+      <ol class="mb-0">
+        <li><code>body</code>: Verdana, cream background, dark gray text, <code>margin: 0</code>.</li>
+        <li><code>h1</code>, <code>h2</code>, <code>h3</code>: Georgia. <code>h1</code> is cream on the dark green header; <code>h2</code> is dark green.</li>
+        <li><code>header</code> and <code>footer</code>: dark green background, cream text. <code>nav</code>: leaf green background.</li>
+        <li>Nav links in LoVe HAte order: <code>nav a:link</code> and <code>nav a:visited</code> white, <code>nav a:hover</code> tomato red, <code>nav a:active</code> cream. Add <code>nav a:focus</code> with an outline.</li>
+        <li><code>blockquote</code>: 5px solid tomato red left border, italic. <em>(The template has no blockquote yet. Write the rule anyway: the client's other pages will use it.)</em></li>
+        <li><code>article</code>: white background, 2px solid leaf green border, padding. <em>(Same: write it now.)</em></li>
+        <li><code>table</code>: <code>border-collapse: collapse</code>, a border on every cell, dark green header row with cream text. <em>(Same: write it now.)</em></li>
+        <li>Check it with the W3C CSS validator (jigsaw.w3.org/css-validator &rarr; By file upload).</li>
+      </ol>
+    </div>
+  </div>
+</template>
 <script>
-    // Semester final (teacher 2026-11-12): 100 questions split evenly by chapter,
-    // 75-minute timer that auto-submits, posts to the Final category.
-    // 12/14: up to 3 attempts (first + 2 retakes), the gradebook keeps the best score.
+    // Semester final, teacher 12/15: NOCTI-style, fits one 90-minute class but may use BOTH finals days.
+    // Part 1: 50 multiple-choice, most from Ch 9-11, some from Ch 1-8, all NOCTI-aligned (js/nocti-areas.js).
+    //   No timer; one save carries over to Thursday 12/17 (progressDate). Up to 3 attempts, best kept.
+    // Part 2: Sierra Sprouts Jobs 1-2 (48 pts), opens only after Part 1 is submitted; turned in on this page.
     window.onload = () => {
+        const ch1to8 = [1, 2, 3, 4, 5, 6, 7, 8];
         initAdaptiveExam({
-            chapterTitle: "Web Design 2 Semester Final (Chapters 9–11)",
+            chapterTitle: "Web Design 2 Semester Final: Part 1 (NOCTI-style)",
             examId: "WD2-Final-Exam",
-            finalMix: [{ chapter: 9, mc: 26, tf: 7 }, { chapter: 10, mc: 27, tf: 7 }, { chapter: 11, mc: 26, tf: 7 }],
+            finalMix: [],
+            noctiMix: [
+                { chapters: [9], areas: ['sc'], n: 12 },          // Scripting
+                { chapters: [10], areas: ['sc', 'wm'], n: 8 },    // JavaScript (no canvas/physics)
+                { chapters: [11], areas: ['am', 'ib'], n: 12 },   // Administration & Maintenance
+                { chapters: ch1to8, areas: ['ib'], n: 2 },        // Internet Basics
+                { chapters: ch1to8, areas: ['pd'], n: 4 },        // Planning & Design
+                { chapters: ch1to8, areas: ['mk'], n: 4 },        // Markup (HTML)
+                { chapters: ch1to8, areas: ['st'], n: 4 },        // Styling (CSS)
+                { chapters: ch1to8, areas: ['mm'], n: 2 },        // Multimedia
+                { chapters: ch1to8, areas: ['wm'], n: 2 }         // Web Marketing & Business
+            ],
             maxAttempts: 3,
-            timeLimitMinutes: 75
+            progressDate: "2026-12-15",
+            introNote: "<strong>Part 1: 50 questions, NOCTI-style</strong> (most from Chapters 9&ndash;11, some from Chapters 1&ndash;8). <strong>No timer.</strong> Your answers save as you go: if the bell rings, close the tab and finish on <strong>Thursday 12/17</strong> right where you left off.<br><strong>Part 2, the practical</strong> (build a page and its CSS), opens after you submit Part 1.",
+            practical: { examId: "WD2-Final-Practical", points: 48, folder: "wd2-final-practical", templateId: "final-practical" }
         });
     };
   </script>
@@ -60,6 +146,7 @@
 <div id="footer-placeholder"></div>
 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
-<script src="/js/examLogicWD.js?v=30"></script>
+<script src="/js/nocti-areas.js?v=1"></script>
+<script src="/js/examLogicWD.js?v=31"></script>
 </body>
 </html>
