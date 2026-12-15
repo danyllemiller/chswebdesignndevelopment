@@ -579,7 +579,7 @@ function practicalCardHtml() {
                 <h5 class="fw-bold mb-2">📤 Turn in Part 2</h5>
                 <ol class="small mb-2">
                     <li>In VS Code, click <strong>File &rarr; Save All</strong>.</li>
-                    <li>Click the box below (<strong>Choose Files</strong> / <strong>Browse</strong>), open <mark>Desktop</mark>, click your <mark>sierra-sprouts</mark> folder once, then click <strong>Upload</strong>. If the browser asks to upload the files, click <strong>Upload</strong> again.</li>
+                    <li>Click the box below (<strong>Choose Files</strong> / <strong>Browse</strong>), open your <mark>thumb drive</mark>, click your <mark>sierra-sprouts</mark> folder once, then click <strong>Upload</strong>. If the browser asks to upload the files, click <strong>Upload</strong> again.</li>
                     <li>Click <strong>Turn In Part 2</strong>. Fixed something? Turn it in again: the new files replace the old ones.</li>
                 </ol>
                 <input type="file" id="practical-folder" class="form-control mb-2" webkitdirectory directory multiple aria-label="Your sierra-sprouts folder">
