@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Tech Talk: Chapter 9 Exhaustive Vocabulary Guide</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+  
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
+<link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>  <script src="/js/loader.js?v=36"></script>
+</head>
+<body>
+  <!--Navigation-->
+  <div class="container-fluid sticky-top px-0 no-print">
+    <div id="nav-placeholder"></div>
+  </div>
+  <section class="container-ultrawide my-5">
+    <div class="row">
+      <div class="col-lg-12">
+        <nav class="mb-4 d-flex justify-content-between small fw-bold">
+            <a href="/year2/the-muscles-advanced-html.html" class="text-decoration-none">&laquo; Back to Lesson</a>
+            <span class="text-muted text-uppercase">The Muscles Dictionary</span>
+        </nav>
+        <hgroup class="mb-5 border-bottom pb-3 mt-4">
+          <h1 class="display-4 fw-bold text-primary">Tech Talk: Chapter 9</h1>
+          <p class="lead text-muted fs-4">Vocabulary for Forms, Tables, Templates &amp; One Stylesheet</p>
+        </hgroup>
+        <div class="content-section">
+          <div class="row">
+            <div class="col-md-6">
+              <dl>
+                <dt class="text-primary fw-bold">action</dt>
+                <dd class="small mb-3">A form attribute: the address the form&#x27;s data is sent to, usually a script on a server.</dd>
+                <dt class="text-primary fw-bold">:active</dt>
+                <dd class="small mb-3">The link state for the moment a link is being clicked.</dd>
+                <dt class="text-primary fw-bold">aria-live=&quot;polite&quot;</dt>
+                <dd class="small mb-3">Makes a screen reader read a message out loud when its text changes. Put it on the box that shows form errors.</dd>
+                <dt class="text-primary fw-bold">&lt;article&gt;</dt>
+                <dd class="small mb-3">Content that makes sense on its own, even copied to another site: a trainer profile, a blog post.</dd>
+                <dt class="text-primary fw-bold">&lt;aside&gt;</dt>
+                <dd class="small mb-3">Side content that is related to the page but not the main point, like a &quot;Bring water and a towel&quot; box.</dd>
+                <dt class="text-primary fw-bold">&lt;blockquote&gt;</dt>
+                <dd class="small mb-3">A quote from someone else that stands on its own, like a member&#x27;s testimonial.</dd>
+                <dt class="text-primary fw-bold">&lt;caption&gt;</dt>
+                <dd class="small mb-3">A table&#x27;s title. It is the first thing inside &lt;table&gt;.</dd>
+                <dt class="text-primary fw-bold">checkbox</dt>
+                <dd class="small mb-3">An input type for &quot;pick any.&quot; Each box is on or off by itself.</dd>
+                <dt class="text-primary fw-bold">&lt;cite&gt;</dt>
+                <dd class="small mb-3">Names the source of a quote, like &quot;Jordan R., member since 2026.&quot;</dd>
+                <dt class="text-primary fw-bold">Client-side validation</dt>
+                <dd class="small mb-3">Checks that run in the browser (HTML attributes or JavaScript) before a form sends. They help people; they are not security.</dd>
+                <dt class="text-primary fw-bold">colspan / rowspan</dt>
+                <dd class="small mb-3">Stretch one table cell across several columns / down several rows. A colspan=&quot;3&quot; cell counts as 3 cells.</dd>
+                <dt class="text-primary fw-bold">&lt;!DOCTYPE html&gt;</dt>
+                <dd class="small mb-3">The first line of a page. It tells the browser this is modern HTML, so it doesn&#x27;t switch to its old &quot;quirks&quot; mode.</dd>
+                <dt class="text-primary fw-bold">event.preventDefault()</dt>
+                <dd class="small mb-3">JavaScript that stops a form from sending when a check fails.</dd>
+                <dt class="text-primary fw-bold">&lt;fieldset&gt; / &lt;legend&gt;</dt>
+                <dd class="small mb-3">A fieldset groups related boxes; its legend is the group&#x27;s question, like &quot;When can you come?&quot;</dd>
+                <dt class="text-primary fw-bold">&lt;figure&gt; / &lt;figcaption&gt;</dt>
+                <dd class="small mb-3">A picture, chart or code sample with its caption.</dd>
+                <dt class="text-primary fw-bold">:focus</dt>
+                <dd class="small mb-3">The state of a link or box selected with the Tab key, for people who don&#x27;t use a mouse.</dd>
+                <dt class="text-primary fw-bold">GET</dt>
+                <dd class="small mb-3">A form method that puts the data in the address bar (?q=yoga). Fine for searches and bookmarks.</dd>
+                <dt class="text-primary fw-bold">:hover</dt>
+                <dd class="small mb-3">The link state while the mouse points at a link.</dd>
+                <dt class="text-primary fw-bold">&lt;label&gt;</dt>
+                <dd class="small mb-3">The words for a box. Its for attribute matches the box&#x27;s id, so clicking the words puts the cursor in the box.</dd>
+                <dt class="text-primary fw-bold">LoVe HAte</dt>
+                <dd class="small mb-3">The memory trick for link-state order: :link, :visited, :hover, :active.</dd>
+              </dl>
+            </div>
+            <div class="col-md-6">
+              <dl>
+                <dt class="text-primary fw-bold">meta description</dt>
+                <dd class="small mb-3">One or two sentences in the &lt;head&gt; that Google may show under your link in search results.</dd>
+                <dt class="text-primary fw-bold">method</dt>
+                <dd class="small mb-3">A form attribute that says how the data is sent: get or post.</dd>
+                <dt class="text-primary fw-bold">name</dt>
+                <dd class="small mb-3">An attribute on every box: the label the server sees, like email=jordan@example.com. A box with no name isn&#x27;t sent.</dd>
+                <dt class="text-primary fw-bold">pattern</dt>
+                <dd class="small mb-3">An attribute with a short code (a regular expression) the answer must match. pattern=&quot;[0-9]{5}&quot; means exactly 5 digits.</dd>
+                <dt class="text-primary fw-bold">placeholder</dt>
+                <dd class="small mb-3">Gray hint text inside a box. It disappears when you type, so it is never a replacement for a label.</dd>
+                <dt class="text-primary fw-bold">POST</dt>
+                <dd class="small mb-3">A form method that sends the data inside the request. Use it for sign-ups, logins and anything private.</dd>
+                <dt class="text-primary fw-bold">radio button</dt>
+                <dd class="small mb-3">An input type for &quot;pick exactly one.&quot; Buttons with the same name work as one group.</dd>
+                <dt class="text-primary fw-bold">Relative path</dt>
+                <dd class="small mb-3">A path from the current folder, like css/style.css or images/logo.png, so the site still works when the folder moves.</dd>
+                <dt class="text-primary fw-bold">required</dt>
+                <dd class="small mb-3">An attribute that makes the browser refuse an empty box.</dd>
+                <dt class="text-primary fw-bold">scope</dt>
+                <dd class="small mb-3">On a &lt;th&gt;, says whether the header is for a column (scope=&quot;col&quot;) or a row (scope=&quot;row&quot;).</dd>
+                <dt class="text-primary fw-bold">&lt;section&gt;</dt>
+                <dd class="small mb-3">A themed part of a page with its own heading, like &quot;Our Classes.&quot;</dd>
+                <dt class="text-primary fw-bold">&lt;select&gt; / &lt;option&gt;</dt>
+                <dd class="small mb-3">A drop-down list and its choices. The option&#x27;s value is what gets sent.</dd>
+                <dt class="text-primary fw-bold">submit event</dt>
+                <dd class="small mb-3">The event a form fires when someone clicks its submit button or presses Enter. Form checks listen for it.</dd>
+                <dt class="text-primary fw-bold">Template</dt>
+                <dd class="small mb-3">A master page with the shared header, nav and footer. You copy it to make each page and never link to it.</dd>
+                <dt class="text-primary fw-bold">&lt;textarea&gt;</dt>
+                <dd class="small mb-3">A box for several lines of text. It has an opening and a closing tag.</dd>
+                <dt class="text-primary fw-bold">&lt;thead&gt; / &lt;tbody&gt; / &lt;tfoot&gt;</dt>
+                <dd class="small mb-3">The header rows, the data rows, and a totals row of a table.</dd>
+                <dt class="text-primary fw-bold">&lt;th&gt; / &lt;td&gt;</dt>
+                <dd class="small mb-3">A header cell / a data cell in a table.</dd>
+                <dt class="text-primary fw-bold">viewport meta tag</dt>
+                <dd class="small mb-3">Makes the page fit a phone&#x27;s screen instead of showing a tiny desktop page.</dd>
+                <dt class="text-primary fw-bold">W3C Validator</dt>
+                <dd class="small mb-3">A free checker at validator.w3.org that lists HTML mistakes with their line numbers. CSS uses jigsaw.w3.org/css-validator.</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<div id="footer-nav"></div>
+<div id="footer-placeholder"></div>
+
+  
+  
+<a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+<script src="/js/bootstrap.bundle.js"></script>
+</body>
+</html>

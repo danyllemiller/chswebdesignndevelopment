@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Practice Quiz: Chapter 9 - The "Muscles"</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon/web-app-manifest-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon/web-app-manifest-512x512.png">
+  
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400..700" rel="stylesheet"/>
+
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
+  <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=36"></script>
+  <!-- Auth Guard formats the navigation menus! -->
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
+  <script src="/js/practiceQuiz.js?v=1"></script>
+</head>
+<body>
+  <!--Navigation-->
+  <div class="container-fluid sticky-top px-0 no-print">
+    <div id="nav-placeholder"></div>
+  </div>
+
+  <section class="container my-5 text-center">
+    <div class="row">
+      <div class="col-lg-9">
+        <hgroup class="mb-5 border-bottom pb-3">
+          <h1 class="display-5 fw-bold text-primary">Chapter 9 Skill Practice</h1>
+          <p class="lead text-muted">Randomized Practice: 10 Questions from 40. Practice only: this doesn't go in the gradebook.</p>
+        </hgroup>
+        <div id="quiz-questions" class="text-start mb-5">
+            <div class="text-center p-5"><div class="spinner-border text-primary"></div><p class="mt-2">Shuffling the form bank...</p></div>
+        </div>
+        <div class="row text-center g-3 mt-5 no-print border-top pt-4">
+            <div class="col-6 col-md-3"><a href="/year2/the-muscles-advanced-html.html" class="btn btn-outline-primary w-100 small rounded-pill">Back to Lesson</a></div>
+            <div class="col-6 col-md-3"><a href="/techTalkA-ZGuide/the-muscles-advanced-html.html" class="btn btn-outline-primary w-100 small rounded-pill">Tech Talk A-Z</a></div>
+            <div class="col-6 col-md-3"><a href="/toLongDidntRead/the-muscles-advanced-html.html" class="btn btn-outline-primary w-100 small rounded-pill">TL;DR Version</a></div>
+            <div class="col-6 col-md-3"><a href="/infographics/the-muscles-advanced-html.html" class="btn btn-outline-primary w-100 small rounded-pill">Infographics</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const pool = [
+        {"question": "Which form attribute says where the data is sent?", "options": ["action", "method", "target", "enctype"], "correct": 0},
+        {"question": "A box has an id but no name. What does the server get from it?", "options": ["Nothing at all", "The box's id", "A blank value", "An error page"], "correct": 0},
+        {"question": "Which method should a login form use?", "options": ["post", "get", "put", "send"], "correct": 0},
+        {"question": "What does method=\"get\" do with the data?", "options": ["Shows it in the address bar", "Hides it inside the request", "Saves it in a cookie", "Emails it to the owner"], "correct": 0},
+        {"question": "A label's for attribute must match the box's...", "options": ["id", "name", "value", "type"], "correct": 0},
+        {"question": "Why isn't a placeholder enough instead of a label?", "options": ["It vanishes once you type", "It allows only ten letters", "It only works on phones", "It's sent to the server"], "correct": 0},
+        {"question": "Which input type refuses \"jordan at gmail\"?", "options": ["email", "text", "tel", "search"], "correct": 0},
+        {"question": "Which input type shows a number pad on phones but does NOT check the format?", "options": ["tel", "number", "digits", "phone"], "correct": 0},
+        {"question": "Radio buttons work as one group when they share the same...", "options": ["name", "id", "label", "class"], "correct": 0},
+        {"question": "\"Which emails do you want? Pick any.\" needs...", "options": ["checkboxes", "radio buttons", "one text box", "a textarea"], "correct": 0},
+        {"question": "Which tag groups related boxes under one question?", "options": ["<fieldset>", "<section>", "<article>", "<group>"], "correct": 0},
+        {"question": "In a <fieldset>, the group's question goes in...", "options": ["<legend>", "<caption>", "<title>", "<label>"], "correct": 0},
+        {"question": "Which tag is a box for several lines of text?", "options": ["<textarea>", "<input rows>", "<textbox>", "<pre>"], "correct": 0},
+        {"question": "Which attribute refuses an empty box?", "options": ["required", "mandatory", "validate", "notempty"], "correct": 0},
+        {"question": "What does pattern=\"[0-9]{5}\" accept?", "options": ["Exactly 5 digits", "Up to 5 letters", "Any 5 characters", "At least 5 numbers"], "correct": 0},
+        {"question": "Why add a title next to a pattern?", "options": ["It's shown when the check fails", "It names the box for the server", "It makes the check ignore spaces", "It sets the box's tab order"], "correct": 0},
+        {"question": "Which attributes set the range of a number box?", "options": ["min and max", "low and high", "from and to", "start and end"], "correct": 0},
+        {"question": "Why does the server check the data again?", "options": ["Anyone can turn checks off", "Browsers can't read patterns", "It makes the page load faster", "Forms only send blank boxes"], "correct": 0},
+        {"question": "Which event should a form check listen for?", "options": ["submit", "click", "change", "load"], "correct": 0},
+        {"question": "Which line stops a bad form from sending?", "options": ["event.preventDefault();", "form.cancelSending();", "event.stopTheClick();", "window.blockSubmit();"], "correct": 0},
+        {"question": "What does if (picked.length === 0) ask?", "options": ["Is the count equal to 0?", "Set the count to 0", "Is the count bigger than 0?", "Add 0 to the count"], "correct": 0},
+        {"question": "What does aria-live=\"polite\" do on the error message box?", "options": ["A screen reader reads new text", "The message fades in slowly", "The text is sent to the server", "The box only shows on phones"], "correct": 0},
+        {"question": "The form is finally correct. What should the script do with the old message?", "options": ["Clear it", "Show it again", "Make it red", "Send it to the server"], "correct": 0},
+        {"question": "When should you use a table?", "options": ["For data in rows and columns", "To lay out a page's columns", "To center a heading", "To space out a nav bar"], "correct": 0},
+        {"question": "Which tag gives a table its title?", "options": ["<caption>", "<legend>", "<title>", "<thead>"], "correct": 0},
+        {"question": "Why use <th scope=\"col\"> instead of bold <td> cells?", "options": ["Screen readers announce it", "Bold isn't allowed in tables", "It makes the column wider", "Browsers sort the column"], "correct": 0},
+        {"question": "A row has one extra <td>. What happens?", "options": ["It sticks out past the edge", "The browser deletes the cell", "The table turns into a list", "The extra cell is hidden"], "correct": 0},
+        {"question": "Sunday's \"Closed\" should stretch across 3 columns. Use...", "options": ["colspan=\"3\"", "rowspan=\"3\"", "span=\"3\"", "width=\"3\""], "correct": 0},
+        {"question": "A trainer profile that makes sense on its own uses...", "options": ["<article>", "<section>", "<aside>", "<div>"], "correct": 0},
+        {"question": "A \"Bring water and a towel\" side box uses...", "options": ["<aside>", "<article>", "<figure>", "<footer>"], "correct": 0},
+        {"question": "A member testimonial that stands on its own uses...", "options": ["<blockquote>", "<q>", "<em>", "<i>"], "correct": 0},
+        {"question": "Which head line makes a page fit a phone's screen?", "options": ["The viewport meta tag", "The charset meta tag", "The title tag", "The DOCTYPE line"], "correct": 0},
+        {"question": "What may Google show under your link in search results?", "options": ["The meta description", "The viewport tag", "The stylesheet link", "The footer text"], "correct": 0},
+        {"question": "Why should you never link to template.html?", "options": ["Visitors see placeholder text", "Browsers can't open it", "It breaks the stylesheet", "It loads slower than pages"], "correct": 0},
+        {"question": "Which is the correct order for link states?", "options": [":link, :visited, :hover, :active", ":hover, :link, :active, :visited", ":active, :hover, :visited, :link", ":visited, :link, :active, :hover"], "correct": 0},
+        {"question": "Why does the LoVe HAte order matter?", "options": ["Tied rules: the later one wins", "CSS is read bottom to top", "The first rule always wins", "Browsers skip the last rule"], "correct": 0},
+        {"question": "Which link state is for keyboard users pressing Tab?", "options": [":focus", ":hover", ":active", ":visited"], "correct": 0},
+        {"question": "Which path keeps working when the site folder is moved?", "options": ["css/style.css", "C:/Users/me/style.css", "D:/site/css/style.css", "file:///E:/style.css"], "correct": 0},
+        {"question": "What does the W3C Validator do?", "options": ["Lists mistakes by line number", "Uploads your site to the web", "Fixes your code for you", "Checks your spelling"], "correct": 0},
+        {"question": "One missing </div> shows 10 errors. What do you fix first?", "options": ["The first error", "The last error", "All 10 at once", "None, they're warnings"], "correct": 0}
+    ];
+    window.onload = () => initQuiz(pool);
+  </script>
+
+  
+<div id="footer-nav"></div>
+<div id="footer-placeholder"></div>
+
+  
+
+  
+<a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+</body>
+</html>

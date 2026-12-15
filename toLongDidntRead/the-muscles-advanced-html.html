@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>TL;DR: Chapter 9 - The "Muscles"</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+  
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
+<link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/loader.js?v=36"></script>
+</head>
+<body>
+  <!--Navigation-->
+  <div class="container-fluid sticky-top px-0 no-print">
+    <div id="nav-placeholder"></div>
+  </div>
+  <section class="container-ultrawide my-5">
+    <div class="row">
+      <div class="col-12">
+        <nav class="mb-4 d-flex justify-content-between small fw-bold">
+            <a href="/year2/the-muscles-advanced-html.html" class="text-decoration-none">&laquo; Back to Lesson</a>
+            <span class="text-muted text-uppercase">Dev Cheat Sheet</span>
+        </nav>
+        <hgroup class="mb-5 border-bottom pb-3 mt-4">
+          <h1 class="display-4 fw-bold text-primary">TL;DR: Chapter 9</h1>
+          <p class="lead text-muted fs-4">Forms, Tables, Templates &amp; One Stylesheet</p>
+        </hgroup>
+        <div class="content-section">
+          <div class="row mb-5 pb-4 border-bottom align-items-start">
+            <div class="col-lg-8">
+              <h2 class="section-title mt-0">The Muscles Rules</h2>
+              <h5 class="fw-bold mt-4 text-primary">1. Forms send data somewhere</h5>
+              <p class="small">A form needs an <strong>action</strong> (where the data goes), a <strong>method</strong> (<code>get</code> for searches, <code>post</code> for sign-ups and logins), and a <strong>name</strong> on every box. <strong>No name, no data.</strong></p>
+              <h5 class="fw-bold mt-4 text-primary">2. Labels belong to boxes</h5>
+              <p class="small">The label's <code>for</code> matches the box's <code>id</code>. A <strong>placeholder is not a label</strong>: it vanishes when you type.</p>
+              <h5 class="fw-bold mt-4 text-primary">3. Pick the right box</h5>
+              <p class="small"><code>email</code>, <code>tel</code>, <code>number</code>, <code>date</code>, <code>password</code>. <strong>Radio</strong> = pick one (same name). <strong>Checkbox</strong> = pick any. <code>&lt;select&gt;</code> for a drop-down, <code>&lt;textarea&gt;</code> for several lines, <code>&lt;fieldset&gt;</code> + <code>&lt;legend&gt;</code> to group boxes under one question.</p>
+              <h5 class="fw-bold mt-4 text-primary">4. Let the browser check</h5>
+              <p class="small"><code>required</code> (not empty), <code>type="email"</code> (name@place), <code>minlength</code>/<code>maxlength</code>, <code>min</code>/<code>max</code>, and <code>pattern</code> with a <code>title</code> that says the rule in plain words.</p>
+              <h5 class="fw-bold mt-4 text-primary">5. JavaScript checks what HTML can't</h5>
+              <p class="small">Listen for <strong>submit</strong> on the form. Read <code>.value</code> and <code>:checked</code>. If something is wrong, <code>event.preventDefault()</code> and write a message in a box with <code>aria-live="polite"</code>. If it's right, clear the old message. <code>=</code> puts a value in; <code>===</code> asks "is equal to?"</p>
+              <h5 class="fw-bold mt-4 text-primary">6. Tables are for data, not layout</h5>
+              <p class="small"><code>&lt;caption&gt;</code> first, then <code>&lt;thead&gt;</code> and <code>&lt;tbody&gt;</code>. Header cells are <code>&lt;th scope="col"&gt;</code>, not bold <code>&lt;td&gt;</code>. Every row has the same number of cells (a <code>colspan="3"</code> cell counts as 3). Page layout is CSS's job.</p>
+              <h5 class="fw-bold mt-4 text-primary">7. Content blocks mean something</h5>
+              <p class="small"><code>&lt;article&gt;</code> stands on its own, <code>&lt;section&gt;</code> is a themed part with a heading, <code>&lt;aside&gt;</code> is side content, <code>&lt;figure&gt;</code> + <code>&lt;figcaption&gt;</code> is a picture with its caption, <code>&lt;blockquote&gt;</code> + <code>&lt;cite&gt;</code> is a quote and its source.</p>
+              <h5 class="fw-bold mt-4 text-primary">8. One template, one stylesheet</h5>
+              <p class="small">The <code>&lt;head&gt;</code> has the doctype, <code>lang</code>, charset, viewport, description, title and the stylesheet link. Build <strong>template.html</strong> once, Save As for each page, and <strong>never link to the template</strong>. Use relative paths. Link states go in <strong>LoVe HAte</strong> order. Check every page with the W3C Validator.</p>
+            </div>
+            <div class="col-lg-4">
+              <div class="card bg-primary text-white shadow-sm mb-4 border-0">
+                <div class="card-header fw-bold">No Name, No Data</div>
+                <div class="card-body small">If a box has no <code class="text-white">name</code>, the server never gets it, no matter what the person typed. Check every box.</div>
+              </div>
+              <div class="card bg-warning text-dark shadow-sm mb-4 border-0">
+                <div class="card-header fw-bold">Checks Are for People</div>
+                <div class="card-body small">Browser and JavaScript checks make a form friendlier, but anyone can turn them off. The server checks everything again before it saves it.</div>
+              </div>
+              <div class="card shadow-sm border-primary">
+                <div class="card-header fw-bold">NOCTI Hands-On Jobs</div>
+                <div class="card-body small">Template + nav 23% &middot; One CSS file 25% &middot; Home page 11% &middot; 4 content pages 29% &middot; Newsletter form 12%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<div id="footer-nav"></div>
+<div id="footer-placeholder"></div>
+
+  
+  
+<a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+</body>
+</html>

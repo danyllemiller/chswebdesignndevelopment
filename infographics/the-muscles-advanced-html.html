@@ -1,0 +1,128 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Infographic: Chapter 9 - The Form Data Journey</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon/web-app-manifest-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon/web-app-manifest-512x512.png">
+  
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400..700" rel="stylesheet"/>
+
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
+  <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=36"></script>
+  <style>
+    .network-map { background: #f1f5f9; border: 3px solid var(--primary-color); border-radius: 20px; padding: 30px; }
+    .node { background: white; border: 2px solid var(--primary-color); border-radius: 10px; padding: 15px; position: relative; height: 100%; }
+    .arrow { font-size: 2rem; color: var(--secondary-color); }
+    .tree { background: #fff; border: 2px solid var(--primary-color); border-radius: 10px; padding: 15px; font-size: .9rem; text-align: left; }
+  </style>
+</head>
+<body>
+  <!--Navigation-->
+  <div class="container-fluid sticky-top px-0 no-print">
+    <div id="nav-placeholder"></div>
+  </div>
+
+  <section class="container-ultrawide my-5">
+    <div class="row justify-content-center text-center">
+      <div class="col-12">
+        <h1 class="display-4 fw-bold text-primary mb-5 text-uppercase">The Form Data Journey</h1>
+
+        <div class="network-map mb-5 shadow">
+            <h2 class="section-title mt-0">From a Box to the Server</h2>
+            <div class="row align-items-center g-2">
+                <div class="col-md-2"><div class="node shadow-sm"><span class="d-block h2">🏷️</span><h6 class="fw-bold mb-0">Label</h6><small class="x-small"><code>for="email"</code></small></div></div>
+                <div class="col-md-1"><span class="arrow">➔</span></div>
+                <div class="col-md-2"><div class="node shadow-sm"><span class="d-block h2">📝</span><h6 class="fw-bold mb-0">Box</h6><small class="x-small"><code>id="email"</code><br><code>name="email"</code></small></div></div>
+                <div class="col-md-1"><span class="arrow">➔</span></div>
+                <div class="col-md-2"><div class="node shadow-sm bg-site-secondary border-secondary"><span class="d-block h2">✅</span><h6 class="fw-bold mb-0">Checks</h6><small class="x-small"><code>required</code>, <code>type</code>, <code>pattern</code>, JavaScript</small></div></div>
+                <div class="col-md-1"><span class="arrow">➔</span></div>
+                <div class="col-md-3"><div class="node shadow-sm"><span class="d-block h2">📮</span><h6 class="fw-bold mb-0">Form sends it</h6><small class="x-small"><code>action</code> = where &middot; <code>method</code> = how</small></div></div>
+            </div>
+            <p class="mt-4 small text-muted">The server receives <code>email=jordan@example.com</code>. No <code>name</code>? Nothing arrives.</p>
+        </div>
+
+        <div class="row mb-5 text-start g-4">
+            <div class="col-md-6">
+                <h3 class="fw-bold text-primary border-bottom pb-2">GET or POST?</h3>
+                <div class="p-3 bg-light border rounded small">
+                    <div class="d-flex justify-content-between mb-2 border-bottom pb-1"><strong>Method</strong> <strong>Use it for</strong></div>
+                    <div class="d-flex justify-content-between mb-1"><span class="badge bg-primary">GET</span> <span>Searches: data shows in the address bar (<code>?q=yoga</code>)</span></div>
+                    <div class="d-flex justify-content-between"><span class="badge bg-success">POST</span> <span>Sign-ups, logins, anything private</span></div>
+                </div>
+                <h3 class="fw-bold text-primary border-bottom pb-2 mt-4">Pick the Right Box</h3>
+                <div class="row g-2 small">
+                    <div class="col-6"><div class="p-2 border rounded"><strong>radio</strong><br>pick exactly one (same <code>name</code>)</div></div>
+                    <div class="col-6"><div class="p-2 border rounded"><strong>checkbox</strong><br>pick any</div></div>
+                    <div class="col-6"><div class="p-2 border rounded"><strong>&lt;select&gt;</strong><br>drop-down of <code>&lt;option&gt;</code>s</div></div>
+                    <div class="col-6"><div class="p-2 border rounded"><strong>&lt;textarea&gt;</strong><br>several lines</div></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h3 class="fw-bold text-primary border-bottom pb-2">Table Anatomy</h3>
+                <table class="table table-bordered table-sm small bg-white">
+                    <caption class="caption-top fw-bold text-dark">&lt;caption&gt; Weekly class schedule</caption>
+                    <thead class="table-light"><tr><th scope="col">&lt;th scope="col"&gt; Day</th><th scope="col">Time</th><th scope="col">Class</th></tr></thead>
+                    <tbody>
+                        <tr><td>&lt;td&gt; Monday</td><td>6:00 AM</td><td>Barbell Basics</td></tr>
+                        <tr><td>Sunday</td><td colspan="2">&lt;td colspan="2"&gt; Closed</td></tr>
+                    </tbody>
+                </table>
+                <p class="x-small text-muted mb-0">Every row needs the same number of cells. Tables are for data, never for page layout.</p>
+            </div>
+        </div>
+
+        <div class="row mb-5 text-start g-4">
+            <div class="col-md-6">
+                <h3 class="fw-bold text-primary border-bottom pb-2">Link States: LoVe HAte</h3>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="badge bg-primary fs-6">1 :link</span><span class="arrow fs-5">➔</span>
+                    <span class="badge bg-info text-dark fs-6">2 :visited</span><span class="arrow fs-5">➔</span>
+                    <span class="badge bg-warning text-dark fs-6">3 :hover</span><span class="arrow fs-5">➔</span>
+                    <span class="badge bg-danger fs-6">4 :active</span>
+                </div>
+                <p class="small mt-2 mb-0">Tied rules: the later one wins. Put <code>:hover</code> first and it never shows. Add <code>:focus</code> for keyboard users.</p>
+            </div>
+            <div class="col-md-6">
+                <h3 class="fw-bold text-primary border-bottom pb-2">One Template, One Stylesheet</h3>
+<pre class="tree mb-0">📁 summit-strength
+├── template.html   ← never link to it
+├── index.html      ← Save As from the template
+├── classes.html, trainers.html,
+│   membership.html, contact.html
+├── 📁 css
+│   └── style.css   ← the ONE stylesheet
+└── 📁 images</pre>
+            </div>
+        </div>
+
+        <div class="text-center mb-5 no-print">
+            <button onclick="window.print()" class="btn btn-outline-primary px-4 shadow-sm fw-bold">🖨️ Print This Infographic</button>
+            <a href="/year2/the-muscles-advanced-html.html" class="btn btn-primary px-5 shadow fw-bold ms-2">Return to Training</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+<div id="footer-nav"></div>
+<div id="footer-placeholder"></div>
+
+  
+
+  
+<a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+</body>
+</html>

@@ -41,7 +41,11 @@
         }
 
         // --- 3. OVERWRITE THE BUTTONS ---
-        if (currentIndex !== -1) {
+        // Only on the chapter pages themselves (year1/ or year2/). Study pages share the
+        // chapter's file name, and rewriting there turned their "« Back to Lesson" link
+        // into a link to the previous chapter.
+        var pageFolder = currentPath.split('/').slice(-2, -1)[0];
+        if (currentIndex !== -1 && (pageFolder === 'year1' || pageFolder === 'year2')) {
             var prevPage = (currentIndex > 0) ? courseMap[currentIndex - 1] : null;
             var nextPage = (currentIndex < courseMap.length - 1) ? courseMap[currentIndex + 1] : null;
             // Year boundary: Chapter 8 ends Year 1; Chapter 9 starts Year 2 after the Crash Review.
