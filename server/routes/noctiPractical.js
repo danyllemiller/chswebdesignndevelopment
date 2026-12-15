@@ -1,7 +1,7 @@
 // server/routes/noctiPractical.js
 // NOCTI Practice Run auto-check (the hands-on half of the NOCTI practice; the
 // written half is noctiPractice.js). Students turn in their whole sierra-sprouts
-// folder in the Advanced HTML Guided Notebook, Day 8 (turn-in block with
+// folder in the Advanced HTML Guided Notebook, Day 7 (turn-in block with
 // "autoCheck": "sierra-sprouts"). The notebook uploads the files to
 // uploads/<student>/ as usual, then calls /student/nocti-practical/check, which
 // scores the 31 rubric items (server/lib/sierraCheck.js) and posts the total to
