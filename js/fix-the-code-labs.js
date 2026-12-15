@@ -817,6 +817,100 @@ SELECT game_title, COUNT(*) FROM HighScores;
         ]
     },
 
+    'ch20-form-check': {
+        chapter: 20, chapterTitle: 'Advanced HTML: The Muscles', chapterUrl: '/year2/the-muscles-advanced-html.html',
+        title: "Coach Cruz's Free-Trial Check", points: 25, replaces: 'Forms + JavaScript', dropbox: 'Guided Notebook Day 4',
+        filename: 'script.js', type: 'js',
+        intro: `<p><b>Text from Coach Cruz:</b> "My nephew wrote a script so the free-trial form catches bad phone numbers before it sends. Now the message shows up when people just click a checkbox, good phone numbers get yelled at, and forms with mistakes still go through. Can you fix it?"</p>
+            <p class="mb-1"><b>What you need to know:</b></p>
+            <ul class="mb-0">
+              <li>The browser's own checks (<code>required</code>, <code>pattern</code>) can't do everything. HTML can't say "pick <b>at least one</b> checkbox", so JavaScript checks it.</li>
+              <li>Listen for the form's <code>"submit"</code> event, not a click. Submit happens whether people click the button or press Enter.</li>
+              <li><code>event.preventDefault()</code> stops the form from sending. Only call it when something is wrong.</li>
+              <li><code>=</code> puts a value in. To compare, use <code>===</code> (is equal) or <code>!==</code> (is not equal).</li>
+              <li><code>getElementById</code> needs the exact id from the page. When everything is right, clear the old message.</li>
+              <li>To test: type in the preview and click <b>Start My Free Trial</b>.</li>
+            </ul>`,
+        template: `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;background:#F4F6F8;color:#222;margin:0}header{background:#1B3A5C;color:#fff;padding:.8rem 1.2rem}header h1{margin:0;font-size:1.3rem}main{padding:1rem 1.2rem;max-width:520px}label{display:block;font-weight:bold;margin-top:.7rem}input[type=text],input[type=tel]{width:100%;padding:6px;box-sizing:border-box}fieldset{margin-top:.9rem;border:1px solid #9AA5B1}fieldset label{display:inline;font-weight:normal;margin-right:.8rem}button{margin-top:1rem;background:#E8702A;color:#fff;border:0;padding:10px 18px;font-weight:bold;cursor:pointer}#trial-error{color:#B3261E;font-weight:bold;min-height:1.2em}#sent{color:#1a7f37;font-weight:bold}</style></head><body>
+<header><h1>Summit Strength Gym</h1></header>
+<main>
+<h2>Free 7-Day Trial</h2>
+<form id="trial-form" action="https://summitstrength.example/trial" method="post">
+  <label for="name">Name</label>
+  <input type="text" id="name" name="name">
+  <label for="phone">Phone</label>
+  <input type="tel" id="phone" name="phone">
+  <fieldset>
+    <legend>Your goals (pick at least one)</legend>
+    <input type="checkbox" id="g-strength" name="goals" value="strength"><label for="g-strength">Get stronger</label>
+    <input type="checkbox" id="g-cardio" name="goals" value="cardio"><label for="g-cardio">Cardio</label>
+    <input type="checkbox" id="g-classes" name="goals" value="classes"><label for="g-classes">Try classes</label>
+  </fieldset>
+  <p id="trial-error" aria-live="polite"></p>
+  <button type="submit">Start My Free Trial</button>
+</form>
+<p id="sent"></p>
+</main>
+<script>
+// Lab page only (not your code): the preview can't really send a form, so the button acts it out.
+document.querySelector('#trial-form button').addEventListener('click', function (e) {
+  e.preventDefault();
+  var f = document.getElementById('trial-form'), ev = new Event('submit', { cancelable: true, bubbles: true });
+  var sent = f.dispatchEvent(ev);
+  document.getElementById('sent').textContent = sent ? '✅ Sent to the gym! (A real form would leave this page now.)' : '';
+});
+<\/script>
+{{JS}}
+</body></html>`,
+        scenario: `const f = document.getElementById('trial-form'), p = document.getElementById('phone'), box = document.getElementById('trial-error');
+const goals = [...document.querySelectorAll('input[name="goals"]')];
+const run = (tag, phone, pick) => { p.value = phone; goals.forEach((g, i) => { g.checked = pick && i === 0; });
+  const ev = new Event('submit', { cancelable: true, bubbles: true }); f.dispatchEvent(ev);
+  __state.calls.push(tag + '|' + ev.defaultPrevented + '|' + (box ? box.textContent.trim() : '')); };
+run('short', '775-555-014', true);
+run('good', '(775) 555-0142', true);
+run('nogoal', '775 555 0142', false);`,
+        watch: [],
+        code: `// Summit Strength Gym: check the free-trial form before it sends.
+const form = document.getElementById("trial-form");
+const phone = document.getElementById("phone");
+const error = document.getElementById("form-error");
+
+form.addEventListener("click", function (event) {
+  // keep only the numbers: "(775) 555-0142" becomes "7755550142"
+  const digits = phone.value.replace(/\\D/g, "");
+  const goals = document.querySelectorAll('input[name="goals"]:checked');
+
+  if (digits.length = 10) {
+    error.textContent = "Phone numbers need 10 digits, like 775-555-0142.";
+    phone.focus();
+  } else if (goals.length === 0) {
+    error.textContent = "Pick at least one goal.";
+  }
+});
+`,
+        checks: [
+            { label: 'The check runs when the form is submitted (a "submit" listener on the form)',
+              hint: 'A click listener on the form runs every time someone clicks anything in it, even a checkbox. Listen for "submit" instead.',
+              test: ({ code }) => /form\s*\.\s*addEventListener\s*\(\s*["'`]submit["'`]/.test(code) },
+            { label: 'The script finds the message box (the id matches the page)',
+              hint: 'The page\'s message box is <p id="trial-error">. Compare it to the id on line 4.',
+              test: ({ code }) => /getElementById\s*\(\s*["'`]trial-error["'`]\s*\)|querySelector\s*\(\s*["'`]#trial-error["'`]\s*\)/.test(code) },
+            { label: 'A phone number with only 9 digits is stopped, with the 10-digit message',
+              hint: 'digits.length = 10 puts 10 in; it doesn\'t compare. You want "if it is NOT 10": !== 10. And a stopped form needs event.preventDefault().',
+              test: ({ state }) => { const r = (state.calls.find(c => c.startsWith('short|')) || '').split('|'); return r[1] === 'true' && /10/.test(r[2] || ''); } },
+            { label: 'A form with no goal picked is stopped, with a message',
+              hint: 'The goals message shows, but the form still sends. Add event.preventDefault() in that branch too.',
+              test: ({ state }) => { const r = (state.calls.find(c => c.startsWith('nogoal|')) || '').split('|'); return r[1] === 'true' && /goal/i.test(r[2] || ''); } },
+            { label: 'A good form goes through, and the old message is cleared',
+              hint: 'Don\'t call preventDefault when everything is right. Add an else that empties the message: error.textContent = "";',
+              test: ({ state }) => { const s = (state.calls.find(c => c.startsWith('short|')) || '').split('|'), r = (state.calls.find(c => c.startsWith('good|')) || '').split('|'); return !!s[2] && r.length === 3 && r[1] === 'false' && r[2] === ''; } },
+            { label: 'No errors in the Console when the form is checked',
+              hint: 'Most errors here come from the wrong id (the message box is null). Fix that check first.',
+              test: ({ state }) => state.errors.length === 0 && !!(state.calls.find(c => c.startsWith('short|')) || '').split('|')[2] }
+        ]
+    },
+
     'ch20-stylesheet': {
         chapter: 20, chapterTitle: 'Advanced HTML: The Muscles', chapterUrl: '/year2/the-muscles-advanced-html.html',
         title: 'The Summit Strength Stylesheet', points: 25, replaces: 'One Stylesheet', dropbox: 'Guided Notebook Day 5',

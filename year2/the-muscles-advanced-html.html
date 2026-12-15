@@ -142,9 +142,9 @@
             <ol class="mb-0 ps-3">
               <li><a href="#forms">Forms: where the data goes</a> (Day 1)</li>
               <li><a href="#form-checks">Choices and checks</a> + Fix the Code (Day 2)</li>
-              <li><a href="#tables">Tables for data</a> + Fix the Code (Day 3)</li>
-              <li><a href="#content-blocks">Content blocks and the head</a> (Day 4)</li>
-              <li><a href="#template">One template, one stylesheet</a> + Fix the Code (Day 5)</li>
+              <li><a href="#tables">Tables for data</a> and <a href="#content-blocks">content blocks</a> + Fix the Code (Day 3)</li>
+              <li><a href="#js-checks">Check it before it sends: JavaScript for forms</a> + Fix the Code (Day 4)</li>
+              <li><a href="#template">The head, one template, one stylesheet</a> + Fix the Code (Day 5)</li>
               <li><a href="#practice-run">NOCTI Practice Run</a> (Days 6&ndash;8)</li>
             </ol>
           </div>
@@ -472,7 +472,7 @@
       </div>
     </div>
 
-    <!-- SECTION 5: CONTENT BLOCKS & THE HEAD -->
+    <!-- SECTION 5: CONTENT BLOCKS (Day 3) -->
     <div class="row mb-5 pb-4 border-bottom align-items-start" id="content-blocks">
       <div class="col-lg-8 pe-lg-5">
         <h2 class="section-title mt-0">Content Blocks That Mean Something</h2>
@@ -509,6 +509,114 @@
 &lt;/blockquote&gt;</code></pre>
         <p class="small text-muted">Quick test: <em>Could this block be copied to another website and still make sense?</em> Yes: <code>&lt;article&gt;</code>. Is it just a part of this page with a heading? <code>&lt;section&gt;</code>. Only for looks, with no meaning at all? <code>&lt;div&gt;</code>.</p>
 
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-warning shadow-sm text-start mb-4">
+            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
+            <div class="card-body small">
+                <p class="mb-0"><strong>A quote is not a <code>&lt;q&gt;</code> and not italics.</strong> A short quote inside a sentence uses <code>&lt;q&gt;</code>. A quote that stands on its own, like a testimonial, uses <code>&lt;blockquote&gt;</code>. Let CSS make it italic.</p>
+            </div>
+        </div>
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-0">The test's CSS job styles <code>blockquote</code> and <code>article</code> by name, so your pages need real <code>&lt;blockquote&gt;</code> and <code>&lt;article&gt;</code> tags for those styles to show up.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5B: JAVASCRIPT FORM CHECKS (Day 4) -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="js-checks">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">Check It Before It Sends: JavaScript for Forms</h2>
+        <p>The browser's checks (<code>required</code>, <code>type="email"</code>, <code>pattern</code>) look at one box at a time. They can't say "pick <strong>at least one</strong> of these checkboxes" or "these two passwords must match," and their pop-up bubbles vanish in a few seconds. Coach Cruz got 14 free-trial sign-ups with no goals picked and 6 with phone numbers like <code>555-01</code>. Her coaches couldn't call anyone back. That's a job for JavaScript, which you used in Chapters 9 and 10.</p>
+
+        <h3 class="h5 fw-bold mt-4">The four moves</h3>
+        <ol>
+          <li><strong>Listen for <code>"submit"</code> on the form</strong>, not a click on the button. Submit happens when someone clicks the button <em>or</em> presses Enter. A click listener on the form also runs when someone just ticks a checkbox.</li>
+          <li><strong>Read what they typed</strong> with <code>.value</code>, and find the ticked checkboxes with <code>:checked</code>.</li>
+          <li><strong>If something is wrong:</strong> <code>event.preventDefault()</code> stops the form from sending. Then write a message in a box on the page that says what to fix.</li>
+          <li><strong>If everything is right:</strong> clear the old message and let the form send.</li>
+        </ol>
+
+        <p class="mb-1">The message box goes in the HTML, right above the button. <code>aria-live="polite"</code> makes a screen reader read the message out loud when it changes:</p>
+        <pre class="p-3 rounded no-copy mb-2" data-file="trial.html"><code>&lt;p id="trial-error" aria-live="polite"&gt;&lt;/p&gt;
+&lt;button type="submit"&gt;Start My Free Trial&lt;/button&gt;</code></pre>
+
+        <p class="mb-1">Here's the check for "pick at least one goal":</p>
+        <pre class="p-3 rounded no-copy mb-2" data-file="script.js"><code>const form = document.getElementById("trial-form");
+const message = document.getElementById("trial-error");
+
+form.addEventListener("submit", function (event) {
+  const picked = document.querySelectorAll('input[name="goals"]:checked');
+
+  if (picked.length === 0) {
+    event.preventDefault();                 // stop: don't send it
+    message.textContent = "Pick at least one goal.";
+  } else {
+    message.textContent = "";               // all good: clear the old message
+  }
+});</code></pre>
+
+        <div class="table-responsive">
+          <table class="table table-sm table-bordered small align-middle">
+            <caption class="caption-top">One equals sign or three?</caption>
+            <thead class="table-light"><tr><th scope="col">You write</th><th scope="col">It means</th><th scope="col">Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>=</code></td><td>Put a value in (not a question)</td><td><code>message.textContent = "";</code></td></tr>
+              <tr><td><code>===</code></td><td>Is equal to?</td><td><code>if (picked.length === 0)</code></td></tr>
+              <tr><td><code>!==</code></td><td>Is NOT equal to?</td><td><code>if (digits.length !== 10)</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="alert alert-danger small border">
+          <strong>JavaScript checks are for people too, not for security.</strong> Anyone can turn JavaScript off or send data without the page. The browser's checks and your JavaScript make the form friendlier; the server still checks everything again before it saves it.
+        </div>
+
+        <!-- LAB 4 CARD -->
+        <div class="card border-success shadow-sm my-4 mt-5 text-start" id="fc20-js-card">
+            <div class="card-header bg-success text-white fw-bold">Fix the Code: Coach Cruz's Free-Trial Check [25 pts]</div>
+            <div class="card-body small p-4">
+                <div class="todo-box mb-3">
+                  <p class="fw-bold mb-1">🎯 To do:</p>
+                  <ol>
+                    <li>Click <strong>Open Fix the Code</strong> below. The broken <code>script.js</code> opens in an editor, with the free-trial form in a live preview.</li>
+                    <li>Fix the script until all <strong>6 checks</strong> are ✅. Test it in the preview like a member would: type <mark>775-555-014</mark> (only 9 digits), then try with no goals ticked, then a good form.</li>
+                    <li>Take <strong>one screenshot</strong> that shows your code and all 6 checks ✅.</li>
+                    <li>Upload it in <strong>Guided Notebook Day 4</strong> (button below).</li>
+                  </ol>
+                </div>
+                <p class="mb-3">The nephew's script listens for the wrong event, looks for a message box that isn't there, uses one equals sign where it needs to compare, never stops a bad form, and never clears an old message.</p>
+                <a class="btn btn-success btn-sm fw-bold" href="/year2/fix-the-code.html?lab=ch20-form-check">Open Fix the Code: Coach Cruz's Free-Trial Check</a>
+                <p class="mt-3 mb-3 text-danger fw-bold">Turn In: one screenshot that shows your code and all 6 checks ✅, in the Notebook Day 4 dropbox.</p>
+                <a href="/student/notes.html?chapter=20&amp;day=4&amp;turnin=Fix%20the%20Code%3A%20Coach%20Cruz%27s%20Free-Trial%20Check%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 4</a>
+            </div>
+        </div>
+      </div>
+      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
+        <div class="card roadmap-card border-warning shadow-sm text-start mb-4">
+            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
+            <div class="card-body small">
+                <p class="mb-0"><strong>Test the bad AND the good.</strong> A check that stops every form is as broken as one that stops none. Try one mistake at a time, then a perfect form, and make sure the old message disappears.</p>
+            </div>
+        </div>
+        <div class="card roadmap-card border-info shadow-sm text-start">
+          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
+          <div class="card-body small">
+              <p class="mb-0">The written test asks what client-side validation is, which event a form fires, and why the server checks again. The hands-on form job is HTML: <code>action</code>, <code>method</code>, a <code>name</code> on every box, labels, and <code>required</code>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: TEMPLATE + ONE STYLESHEET -->
+    <div class="row mb-5 pb-4 border-bottom align-items-start" id="template">
+      <div class="col-lg-8 pe-lg-5">
+        <h2 class="section-title mt-0">One Template, Five Pages, One Stylesheet</h2>
+        <p>A real site repeats the same header, nav and footer on every page. Typing them five times means five chances for a typo. Professionals build the shared parts <strong>once</strong>, in a <strong>template</strong>, then copy it for each page. One stylesheet, linked from every page, gives them all the same look.</p>
+
         <h3 class="h5 fw-bold mt-4">The head: what the browser and Google read first</h3>
         <p>Everything in <code>&lt;head&gt;</code> is invisible on the page but changes how the page works:</p>
         <pre class="p-3 rounded no-copy mb-2" data-file="index.html"><code>&lt;!DOCTYPE html&gt;
@@ -537,32 +645,10 @@
                 </div>
             </div>
         </div>
-      </div>
-      <div class="col-lg-4 mt-4 mt-lg-0 text-center">
-        <div class="card roadmap-card border-warning shadow-sm text-start mb-4">
-            <div class="card-header bg-warning text-dark fw-bold">Pro Tip:</div>
-            <div class="card-body small">
-                <p class="mb-0"><strong>A quote is not a <code>&lt;q&gt;</code> and not italics.</strong> A short quote inside a sentence uses <code>&lt;q&gt;</code>. A quote that stands on its own, like a testimonial, uses <code>&lt;blockquote&gt;</code>. Let CSS make it italic.</p>
-            </div>
-        </div>
-        <div class="card roadmap-card border-info shadow-sm text-start">
-          <div class="card-header bg-site-secondary fw-bold text-info border-bottom">NOCTI Tip:</div>
-          <div class="card-body small">
-              <p class="mb-0">The test's CSS job styles <code>blockquote</code> and <code>article</code> by name, so your pages need real <code>&lt;blockquote&gt;</code> and <code>&lt;article&gt;</code> tags for those styles to show up.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SECTION 6: TEMPLATE + ONE STYLESHEET -->
-    <div class="row mb-5 pb-4 border-bottom align-items-start" id="template">
-      <div class="col-lg-8 pe-lg-5">
-        <h2 class="section-title mt-0">One Template, Five Pages, One Stylesheet</h2>
-        <p>A real site repeats the same header, nav and footer on every page. Typing them five times means five chances for a typo. Professionals build the shared parts <strong>once</strong>, in a <strong>template</strong>, then copy it for each page. One stylesheet, linked from every page, gives them all the same look.</p>
 
         <p class="fw-bold mb-1">Coach Cruz's site folder:</p>
         <div class="site-map-box mb-3">
-<pre class="mb-0 no-copy" data-window="none" style="white-space:pre;font-size:.85rem">📁 Desktop
+<pre class="mb-0 no-copy" data-window="none" style="white-space:pre;font-size:.85rem">📁 Your thumb drive
 └── 📁 summit-strength
     ├── template.html      ← build this first, never link to it
     ├── index.html         ← Home (made from the template)
