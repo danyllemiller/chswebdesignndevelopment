@@ -289,6 +289,7 @@ const TOUCH = window.matchMedia && window.matchMedia('(pointer: coarse)').matche
 document.addEventListener('click', (e) => {
     if (e.target && e.target.id === 'rosterRetry') { rosterError = null; nameList.innerHTML = '<div class="list-group-item text-muted small">Loading…</div>'; loadCurrentPeriod(); return; }
     if (TOUCH) return;
+    if (e.target.closest && e.target.closest('nav, .navbar, .dropdown-menu, .offcanvas')) return; // using the site menu
     if (noIdPanelOpen || noIdPanel.contains(e.target) || e.target === noIdToggle) return;
     if (rosterPanel.contains(e.target) || e.target === rosterToggle) return;
     if (hcPanel.contains(e.target)) return;
@@ -297,6 +298,9 @@ document.addEventListener('click', (e) => {
 });
 setInterval(() => {
     if (TOUCH || noIdPanelOpen || pendingOverrideStudentId) return;
+    // Leave the focus alone while the site menu is open
+    if (document.querySelector('.navbar-collapse.show, .navbar-collapse.collapsing, .dropdown-menu.show')) return;
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest('nav, .navbar')) return;
     if (document.activeElement !== input) focusInput();
 }, 2000);
 
