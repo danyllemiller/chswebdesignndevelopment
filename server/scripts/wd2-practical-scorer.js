@@ -53,6 +53,13 @@ function scoreStudent(sid) {
     const base = path.join(UPLOADS, String(sid), FOLDER);
     const siteDir = newestSite(base);
     const r = checkSite(base, { final: true, siteDir });
+    // A blank or starter file passes a validator, so the validator points need real work in that file.
+    const item = (j, k) => r.jobs[j].items.find(i => i.key === k);
+    const sumOf = (j, keys) => keys.reduce((n, k) => n + ((item(j, k) || {}).earned || 0), 0);
+    const zero = (j, k, why) => { const i = item(j, k); if (i && i.earned) { i.earned = 0; i.parts = [{ label: why, ok: false }]; } };
+    if (sumOf(0, ['j1_header', 'j1_nav', 'j1_main']) === 0) zero(0, 'j1_valid', 'no header, nav or main yet, so nothing to validate');
+    if (sumOf(1, ['j2_body', 'j2_heads', 'j2_bars', 'j2_links', 'j2_quote', 'j2_article', 'j2_table']) === 0) zero(1, 'j2_valid', 'no styles yet, so nothing to validate');
+    r.jobs.forEach(j => { j.earned = j.items.reduce((n, i) => n + i.earned, 0); });
     const jobs = r.jobs.slice(0, 2).map(j => ({
         name: j.name, max: j.max, earned: j.earned,
         items: j.items.map(i => ({ label: STUDENT_LABELS[i.key] || i.label, pts: i.pts, earned: i.earned })),
