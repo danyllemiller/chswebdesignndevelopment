@@ -85,7 +85,7 @@
         gate.className = 'chgate-card';
         gate.innerHTML = `
             <div class="card shadow border-warning mb-4">
-                <div class="card-header bg-warning fw-bold fs-5">🔒 Chapter ${chapter} opens after your pre-work</div>
+                <div class="card-header bg-warning fw-bold fs-5">🔒 Chapter ${(globalThis.WD_CHAPTERS && globalThis.WD_CHAPTERS.num(chapter)) || chapter} opens after your pre-work</div>
                 <div class="card-body">
                     <p class="mb-3">Do these 2 things first. They show Ms. Miller what you already know before we start. When both say <b>Done</b>, come back to this page.</p>
                     ${step(1, result.preScaleOk, `/proficiencyScales/${page}`, 'Proficiency Scale (Pre-Scale)')}

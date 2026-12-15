@@ -108,4 +108,4 @@ window.migrationPool = window.migrationPool || []; window.migrationPool.push(...
         { cat: "Roles & SEO", val: 500, q: "An internal, private network for a specific group powered by a CMS.", a: "Intranet", d: ["Extranet", "Internet", "Localhost"] },
         { cat: "Roles & SEO", val: 500, q: "Ensuring a CMS matches a company's look and feel.", a: "Branding", d: ["Formatting", "Curation", "Validation"] },
         { cat: "Roles & SEO", val: 500, q: "The standard version number assigned to a software release.", a: "Version", d: ["Edition", "Batch", "Serial"] }
-    ].map(item => ({ ...item, chapter: "Chapter 12", grade: "Web Design 2" })));
+    ].map(item => ({ ...item, chapter: "Chapter 13", grade: "Web Design 2" })));

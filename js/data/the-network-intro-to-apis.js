@@ -108,4 +108,4 @@ window.migrationPool = window.migrationPool || []; window.migrationPool.push(...
         { cat: "Errors & Security", val: 500, q: "A permanent URL redirect code.", a: "301", d: ["302", "404", "500"] },
         { cat: "Errors & Security", val: 500, q: "A temporary URL redirect code.", a: "302", d: ["301", "200", "403"] },
         { cat: "Errors & Security", val: 500, q: "The process of tracking API usage and behavior.", a: "Logging", d: ["Fetching", "Parsing", "Stringifying"] }
-    ].map(item => ({ ...item, chapter: "Chapter 13", grade: "Web Design 2" })));
+    ].map(item => ({ ...item, chapter: "Chapter 14", grade: "Web Design 2" })));

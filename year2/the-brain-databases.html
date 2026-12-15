@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Chapter 14: The "Brain" (Databases) | CHS Web Design</title>
+  <title>Chapter 16: The "Brain" (Databases) | CHS Web Design</title>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
 
   <link rel="shortcut icon" href="/images/favicon/favicon.ico">
@@ -26,7 +26,8 @@
   <script src="/js/bootstrap.bundle.js"></script>
   <script src="/js/jquery.js"></script>
   <script src="/js/loader.js?v=37"></script>
-  <script src="/js/chapter-gate.js?v=4" data-chapter="14"></script>
+  <script src="/js/wd-chapters.js?v=1"></script>
+  <script src="/js/chapter-gate.js?v=5" data-chapter="14"></script>
 </head>
 <body class="bg-white">
 
@@ -38,12 +39,12 @@
   <section class="container-ultrawide my-5">
         
     <nav class="mb-4 d-flex justify-content-between small fw-bold">
-        <a href="/year2/the-network-intro-to-apis.html" class="text-decoration-none text-primary">&laquo; Previous: 13: The "Network"</a>
-        <a href="/year2/the-game-never-ends.html" class="text-decoration-none text-primary">Next: 15: The "Future" &raquo;</a>
+        <a href="/year2/the-network-intro-to-apis.html" class="text-decoration-none text-primary">&laquo; Previous: 14: The "Network"</a>
+        <a href="/year2/the-game-never-ends.html" class="text-decoration-none text-primary">Next: 16: The "Future" &raquo;</a>
     </nav>
 
     <!-- CLEAN MODERN HEADER -->
-    <h1 class="text-center text-primary fw-bold mt-5 mb-2">Chapter 14: The "Brain"</h1>
+    <h1 class="text-center text-primary fw-bold mt-5 mb-2">Chapter 16: The "Brain"</h1>
     <p class="text-center text-secondary fst-italic fs-5 mb-5">Databases, SQL &amp; Data Security (Exhaustive Edition)</p>
 
     <!-- SECTION 1: OVERVIEW & PERSONA -->
@@ -60,7 +61,7 @@
         
         <!-- Notebook gap-fill (Oct 2026): Guided Notebook Ch14 Day 1 -->
         <div class="alert alert-info small border my-4">
-            <strong>Remember your Chapter 10 game?</strong> Reload the page and every score is gone. Why? The score lived only in a JavaScript variable, in the browser's <strong>memory</strong>, and memory resets on every reload. What's missing is a <strong>database</strong>: <strong>persistent storage</strong> that keeps data after the page closes. No memory means no <strong>accounts</strong>, no <strong>leaderboards</strong>, no <strong>saved progress</strong>, and for most apps, no business. Social media, online games, and banking all depend on one.
+            <strong>Remember your Chapter 11 game?</strong> Reload the page and every score is gone. Why? The score lived only in a JavaScript variable, in the browser's <strong>memory</strong>, and memory resets on every reload. What's missing is a <strong>database</strong>: <strong>persistent storage</strong> that keeps data after the page closes. No memory means no <strong>accounts</strong>, no <strong>leaderboards</strong>, no <strong>saved progress</strong>, and for most apps, no business. Social media, online games, and banking all depend on one.
         </div>
 
         <h2 class="section-title mt-5" id="purpose-of-database">Meet the User: "Competitive Cody"</h2>
@@ -485,7 +486,7 @@ if (savedScore !== null) {
                 <p class="mb-2"><strong>This year:</strong> this worksheet takes the place of Milestone 1. It works on a Chromebook, at home, or on paper.</p>
                 <p class="mb-2"><strong>Where:</strong> type your answers in your <strong>Guided Notebook, Day 2</strong> (they save as you type), or ask Ms. Miller for the paper copy.</p>
                 <p class="mb-2">Use the chapter page (The Amnesia Problem, Describing the Database, Analyzing Database Types, and Bridging the Gap) and your notes. Answer in complete sentences. Questions 1–10 are 2 points each; question 11 is 5 points.</p>
-                <ol class="mb-3"><li class="mb-1">Cody&#x27;s Chapter 10 high score lived in a JavaScript variable. What happens to it when he reloads the page, and why? What solves this &quot;amnesia problem&quot;? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Local Storage keeps Cody&#x27;s score after a reload. Why is it still not good enough for ByteBox&#x27;s leaderboard? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What does each letter of CRUD stand for? Give one real action from an app you use for each. <span class="text-muted">(2 pts)</span></li><li class="mb-1">In a library system, who does each CRUD action (a librarian or a patron), and what do they do? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a database schema? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Pick the best data type for each: a username, a high score, a date of birth, and &quot;is a premium member.&quot; <span class="text-muted">(2 pts)</span></li><li class="mb-1">What are the two rules for a primary key? Give a real-life example of one. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a foreign key? How does a row in HighScores &quot;know&quot; which player earned it? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Give one strength and one good use for a SQL (relational) database and for a NoSQL (document) database. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a cloud-hosted database or Backend-as-a-Service (like Firebase or Supabase)? Why would ByteBox use one? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Design check (5 pts): Describe the two tables for Cody&#x27;s leaderboard. For each table give its name, at least 3 columns with data types, and its primary key. Then name the foreign key that links them and which table it points to. <span class="text-muted">(5 pts)</span></li></ol>
+                <ol class="mb-3"><li class="mb-1">Cody&#x27;s Chapter 11 high score lived in a JavaScript variable. What happens to it when he reloads the page, and why? What solves this &quot;amnesia problem&quot;? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Local Storage keeps Cody&#x27;s score after a reload. Why is it still not good enough for ByteBox&#x27;s leaderboard? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What does each letter of CRUD stand for? Give one real action from an app you use for each. <span class="text-muted">(2 pts)</span></li><li class="mb-1">In a library system, who does each CRUD action (a librarian or a patron), and what do they do? <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a database schema? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Pick the best data type for each: a username, a high score, a date of birth, and &quot;is a premium member.&quot; <span class="text-muted">(2 pts)</span></li><li class="mb-1">What are the two rules for a primary key? Give a real-life example of one. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a foreign key? How does a row in HighScores &quot;know&quot; which player earned it? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Give one strength and one good use for a SQL (relational) database and for a NoSQL (document) database. <span class="text-muted">(2 pts)</span></li><li class="mb-1">What is a cloud-hosted database or Backend-as-a-Service (like Firebase or Supabase)? Why would ByteBox use one? <span class="text-muted">(2 pts)</span></li><li class="mb-1">Design check (5 pts): Describe the two tables for Cody&#x27;s leaderboard. For each table give its name, at least 3 columns with data types, and its primary key. Then name the foreign key that links them and which table it points to. <span class="text-muted">(5 pts)</span></li></ol>
                 <p class="mb-3 text-danger fw-bold">Turn In: in the Notebook Day 2 Turn In box, click Turn in my answers from this page. Did it on paper? Upload a photo of it there instead.</p>
                 <a href="/student/notes.html?chapter=14&amp;day=2&amp;turnin=Worksheet%3A%20CRUD%20%26%20Describing%20the%20Database%20%2825%20pts%29" class="btn btn-sm btn-outline-success fw-bold shadow-sm">⬇️ Jump to Dropbox: Notebook Day 2</a>
             </div>
@@ -558,7 +559,7 @@ if (savedScore !== null) {
       <div class="col-lg-8 pe-lg-5">
         <h2 class="section-title mt-0" id="incorporate-external-db">Bridging the Gap: Connecting to a Real External Database</h2>
         <p><strong>Why it matters:</strong> Local Storage solved the "amnesia" problem, but it created a new one: Cody's high score only lives inside <em>his</em> browser. His friend on a different computer can't see it, and if Cody clears his cache, it's gone forever. For a real competitive leaderboard, ByteBox needs a database that lives on a shared server everyone's browser can reach.</p>
-        <p><strong>What it is:</strong> Writing raw SQL in a sandbox is great for learning the language, but how does a front-end developer actually <em>incorporate</em> a live external database into a real website without building and hosting an entire custom backend server? The professional shortcut is a <strong>Backend-as-a-Service (BaaS)</strong> platform — <strong>Firebase</strong> (Google) or <strong>Supabase</strong> (open-source, built on Postgres SQL) are the two most common. A BaaS hosts a real, shared database in the cloud and exposes it through a simple API — meaning you connect to it using the exact <code>fetch()</code> and <code>async/await</code> skills from Chapter 13.</p>
+        <p><strong>What it is:</strong> Writing raw SQL in a sandbox is great for learning the language, but how does a front-end developer actually <em>incorporate</em> a live external database into a real website without building and hosting an entire custom backend server? The professional shortcut is a <strong>Backend-as-a-Service (BaaS)</strong> platform — <strong>Firebase</strong> (Google) or <strong>Supabase</strong> (open-source, built on Postgres SQL) are the two most common. A BaaS hosts a real, shared database in the cloud and exposes it through a simple API — meaning you connect to it using the exact <code>fetch()</code> and <code>async/await</code> skills from Chapter 14.</p>
         <pre class="p-3 border rounded shadow-sm mb-4 no-copy"><code>// Saving Cody's score to a REAL shared database (Firebase example)
 async function saveScoreToCloud(username, score) {
     await fetch("https://bytebox-scores.firebaseio.com/scores.json", {
@@ -573,7 +574,7 @@ async function loadLeaderboard() {
     const data = await response.json();
     return data; // Every player's scores, not just this browser's
 }</code></pre>
-        <p>Notice this is the exact same <code>fetch()</code>/<code>await</code>/<code>JSON.parse()</code> pattern from Chapter 13 — a BaaS just puts a real, shared database behind that familiar API.</p>
+        <p>Notice this is the exact same <code>fetch()</code>/<code>await</code>/<code>JSON.parse()</code> pattern from Chapter 14 — a BaaS just puts a real, shared database behind that familiar API.</p>
         <div class="alert alert-warning border-0 border-start border-4 border-warning small mb-4 shadow-sm">
           <strong>Trap — Where Everyone Gets Ambushed:</strong> Assuming you always need to build a full custom backend server (Node.js, PHP) to use a real database. For many small-to-medium client projects, a BaaS eliminates that entire layer — a front-end-focused agency developer can ship a genuine shared-database feature without ever writing server code.
         </div>
@@ -1259,7 +1260,7 @@ JOIN Studios ON Games.studio_id = Studios.studio_id;</code></pre>
                      data-chapter-project-id="21"
                      data-course="WD"
                      data-exam-id="ch14_milestone"
-                     data-project-label="Chapter 14 Project"
+                     data-project-label="Chapter 16 Project"
                      data-dropbox="/student/notes.html?chapter=14&amp;day=7&amp;turnin=Project%3A%20The%20Library%20Database%20%28100%20pts%29"
                      data-rubric='[{"key": "item1", "label": "Books and Authors with primary keys and a foreign key", "description": ""}, {"key": "item2", "label": "INSERTs fill both tables", "description": ""}, {"key": "item3", "label": "The 3 SELECT queries work", "description": ""}, {"key": "item4", "label": "INSERT, UPDATE, and DELETE all work, and UPDATE and DELETE use WHERE", "description": ""}, {"key": "item5", "label": "The whole file runs with no errors", "description": ""}, {"key": "item6", "label": "2 specific privacy rules", "description": ""}]'>
                   <div class="card-body small p-4 text-muted"><i class="fas fa-spinner fa-spin me-1"></i>Loading grading tool&hellip;</div>
@@ -1289,8 +1290,8 @@ JOIN Studios ON Games.studio_id = Studios.studio_id;</code></pre>
           </div>
         </div>
         <nav class="d-flex justify-content-between align-items-center mt-3 gap-2">
-    <a href="/year2/the-network-intro-to-apis.html" class="btn btn-outline-secondary fw-bold shadow-sm">&laquo; Ch 13 — APIs</a>
-    <a href="/year2/the-game-never-ends.html" class="btn-primary btn fw-bold shadow-sm">Next: Ch 15 — Emerging Tech &raquo;</a>
+    <a href="/year2/the-network-intro-to-apis.html" class="btn btn-outline-secondary fw-bold shadow-sm">&laquo; Ch 14 — APIs</a>
+    <a href="/year2/the-game-never-ends.html" class="btn-primary btn fw-bold shadow-sm">Next: Ch 16 — Emerging Tech &raquo;</a>
 </nav>
       </div>
     </div>

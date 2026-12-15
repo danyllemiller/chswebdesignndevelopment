@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Chapter 10: The Game Developer (Adv JS) | CHS Web Design</title>
+  <title>Chapter 11: The Game Developer (Adv JS) | CHS Web Design</title>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
 
   <link rel="shortcut icon" href="/images/favicon/favicon.ico">
@@ -26,7 +26,8 @@
   <script src="/js/bootstrap.bundle.js"></script>
   <script src="/js/jquery.js"></script>
   <script src="/js/loader.js?v=37"></script>
-  <script src="/js/chapter-gate.js?v=4" data-chapter="10"></script>
+  <script src="/js/wd-chapters.js?v=1"></script>
+  <script src="/js/chapter-gate.js?v=5" data-chapter="10"></script>
 </head>
 <body class="bg-white">
 
@@ -38,12 +39,12 @@
   <section class="container-ultrawide my-5">
         
     <nav class="mb-4 d-flex justify-content-between small fw-bold">
-        <a href="/year2/the-brains-intro-to-javascript.html" class="text-decoration-none text-primary">&laquo; Previous: 9: The "Brains" (Intro to JS)</a>
-        <a href="/year2/the-cloud-collaboration-hosting.html" class="text-decoration-none text-primary">Next: 11: The "Cloud" (Hosting) &raquo;</a>
+        <a href="/year2/the-brains-intro-to-javascript.html" class="text-decoration-none text-primary">&laquo; Previous: 8: The "Brains" (Intro to JS)</a>
+        <a href="/year2/the-cloud-collaboration-hosting.html" class="text-decoration-none text-primary">Next: 12: The "Cloud" (Hosting) &raquo;</a>
     </nav>
 
     <!-- CLEAN MODERN HEADER -->
-    <h1 class="text-center text-primary fw-bold mt-5 mb-2">Chapter 10: The Game Developer</h1>
+    <h1 class="text-center text-primary fw-bold mt-5 mb-2">Chapter 11: The Game Developer</h1>
     <p class="text-center text-secondary fst-italic fs-5 mb-5">Advanced JS &amp; Game Logic</p>
     <!-- Hook, Line & Sinker for this chapter (data/chapter-hooks.json) -->
     <div id="chapter-hook"></div>
@@ -54,7 +55,7 @@
     <div class="row mb-5 pb-4 border-bottom align-items-start">
       <div class="col-lg-8 pe-lg-5">
         <h2 class="section-title mt-0">Level Up: Building Agency Gamification</h2>
-        <p>Welcome back, Full-Stack Developers. At the Cohort Hatchery Web Design & Marketing Agency, we understand that user engagement equals higher conversion rates for our clients. In Chapter 9, you learned how to make a website react to basic user input using the DOM. Now, we are going to throw the standard "website" concept out the window. We are going to build a fully functional <strong>Video Game</strong> entirely in the browser using the HTML5 Canvas to create a highly addictive promotional tool for a client.</p>
+        <p>Welcome back, Full-Stack Developers. At the Cohort Hatchery Web Design & Marketing Agency, we understand that user engagement equals higher conversion rates for our clients. In Chapter 8, you learned how to make a website react to basic user input using the DOM. Now, we are going to throw the standard "website" concept out the window. We are going to build a fully functional <strong>Video Game</strong> entirely in the browser using the HTML5 Canvas to create a highly addictive promotional tool for a client.</p>
         
         <p>Why a game? Because games require <strong>Advanced Logic</strong>. A normal website usually just sits there waiting for the user to click something. A game has to have a mind of its own: it has to continuously draw graphics 60 times a second, calculate complex math for gravity, spawn enemies automatically, and detect fast keyboard inputs instantly. To build our project, "Cosmic Clicker," we need to master the <strong>Canvas API</strong>, <strong>Object-Oriented Programming (OOP)</strong>, and complex <strong>State Management</strong>.</p>
         
@@ -243,7 +244,7 @@ ctx.fillRect(50, 50, 40, 40);</code></pre>
             <div class="card-body small p-4">
                   <p><strong>Objective:</strong> Prove spatial reasoning mastery to the Agency Lead Developer by generating digital art via scripting.</p>
                   <p class="mb-3"><strong>Time:</strong> about 35 minutes · <strong>You need:</strong> VS Code and Chrome · <strong>Turn in:</strong> your <code>script.js</code></p>
-                  <p class="mb-2">Chapter 10's milestones build one game in a folder named <code>pixelplay-game</code>. Practice files go in a separate <code>practice</code> folder.</p>
+                  <p class="mb-2">Chapter 11's milestones build one game in a folder named <code>pixelplay-game</code>. Practice files go in a separate <code>practice</code> folder.</p>
                   <h6 class="fw-bold mt-3">Step 1 · Practice: a robot face</h6>
                   <ol>
                       <li class="mb-1">Make a folder <code>practice</code> with <code>index.html</code> (Emmet <code>!</code> + Tab) and <code>script.js</code>.</li>
@@ -947,7 +948,7 @@ ctx.drawImage(
         <div class="card roadmap-card border-info shadow-sm text-start">
           <div class="card-header bg-site-secondary fw-bold text-info border-bottom">E.O.P. Exam Tip:</div>
           <div class="card-body small">
-              <p class="mb-0">Don't confuse the browser <strong>Console</strong> (runtime errors, Chapter 9) with a <strong>Linter</strong> (static analysis, before runtime). Professionals use both.</p>
+              <p class="mb-0">Don't confuse the browser <strong>Console</strong> (runtime errors, Chapter 8) with a <strong>Linter</strong> (static analysis, before runtime). Professionals use both.</p>
           </div>
         </div>
         <!-- Gemini prompt (gemini-3-pro-image, Oct 2026): Title "A LINTER CATCHES BUGS THAT DON'T CRASH". Left: a code editor card showing exactly these six lines of JavaScript in a monospace font: line 1 "function hit(a, b) {", line 2 "  scor = 10;", line 3 "  if (a.x == b.x) {", line 4 "    return true;", line 5 "    lives-;", line 6 "  }". Yellow warning triangles beside lines 2, 3 and 5, with callout labels: line 2 "Undeclared variable", line 3 "Use === instead of ==", line 5 "Unreachable code". Right: a small browser console panel showing "0 errors" with the label "The console stays quiet". -->
@@ -1096,7 +1097,7 @@ function gameLoop() {
                      data-chapter-project-id="17"
                      data-course="WD"
                      data-exam-id="ch10_milestone"
-                     data-project-label="Chapter 10 Project"
+                     data-project-label="Chapter 11 Project"
                      data-dropbox="/student/notes.html?chapter=10&amp;day=9&amp;turnin=Project%3A%20Game%20Assembly%20%26%20QA%20%28100%20pts%29"
                      data-rubric='[{"key": "item1", "label": "A Start Screen that waits for the player", "description": ""}, {"key": "item2", "label": "A score that counts", "description": ""}, {"key": "item3", "label": "Game Over when the Player and an Enemy collide", "description": ""}, {"key": "item4", "label": "Comments explaining the math", "description": ""}, {"key": "item5", "label": "Playtested and fixed", "description": ""}]'>
                   <div class="card-body small p-4 text-muted"><i class="fas fa-spinner fa-spin me-1"></i>Loading grading tool&hellip;</div>
@@ -1152,13 +1153,13 @@ function gameLoop() {
           </div>
         </div>
         <nav class="d-flex justify-content-between align-items-center mt-3 gap-2">
-    <a href="/year2/the-brains-intro-to-javascript.html" class="btn btn-outline-secondary fw-bold shadow-sm">&laquo; Ch 9 — Intro to JS</a>
-    <a href="/year2/the-cloud-collaboration-hosting.html" class="btn-primary btn fw-bold shadow-sm">Next: Ch 11 — The Cloud &raquo;</a>
+    <a href="/year2/the-brains-intro-to-javascript.html" class="btn btn-outline-secondary fw-bold shadow-sm">&laquo; Ch 8 — Intro to JS</a>
+    <a href="/year2/the-cloud-collaboration-hosting.html" class="btn-primary btn fw-bold shadow-sm">Next: Ch 12 — The Cloud &raquo;</a>
 </nav>
         <!-- Gemini prompt (gemini-3-pro-image, Oct 2026): Title "CHAPTER 10 RECAP: A GAME IN THE BROWSER". Five small icons spread evenly in one row across the full width, each with a short label on ONE line underneath: a grid with a dot at its top-left corner labeled "Canvas coordinates", a looping arrow labeled "The game loop", a blueprint with three small aliens labeled "Classes & instances", two overlapping rectangles labeled "AABB collisions", and three connected boxes labeled "Game states". -->
         <figure class="mb-4">
-          <img src="/images/the-game-dev-advanced-js-game-logic/game-in-the-browser.jpg" alt="Chapter 10 recap, a game in the browser: canvas coordinates, the game loop, classes and instances, AABB collisions and game states." class="img-fluid rounded border shadow-sm w-100" loading="lazy">
-          <figcaption class="p-2 small text-muted text-center">Chapter 10 recap: a game in the browser.</figcaption>
+          <img src="/images/the-game-dev-advanced-js-game-logic/game-in-the-browser.jpg" alt="Chapter 11 recap, a game in the browser: canvas coordinates, the game loop, classes and instances, AABB collisions and game states." class="img-fluid rounded border shadow-sm w-100" loading="lazy">
+          <figcaption class="p-2 small text-muted text-center">Chapter 11 recap: a game in the browser.</figcaption>
         </figure>
       </div>
     </div>

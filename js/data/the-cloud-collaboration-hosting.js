@@ -108,4 +108,4 @@ window.migrationPool = window.migrationPool || []; window.migrationPool.push(...
         { cat: "Workflows", val: 500, q: "A JavaScript block used to handle errors gracefully without crashing the entire script.", a: "Try / Catch", d: ["If / Else", "While Loop", "Switch Case"] },
         { cat: "Workflows", val: 500, q: "The modern JavaScript keyword used to pause execution until a Promise finishes.", a: "await", d: ["halt", "wait", "yield"] },
         { cat: "Workflows", val: 500, q: "A collection of your best work shown to potential employers to prove your skills.", a: "Portfolio", d: ["Resume", "Transcript", "Folder"] }
-    ].map(item => ({ ...item, chapter: "Chapter 11", grade: "Web Design 2" })));
+    ].map(item => ({ ...item, chapter: "Chapter 12", grade: "Web Design 2" })));

@@ -88,7 +88,7 @@ async function syncNotebookPage(connection, studentId, chapter, dayNum, data) {
     const score = pageScore(day, data);
     if (!score) return false; // a blank page never counts as 0
     return writeAsScore(connection, studentId, `AS-NB-ch${chapter.chapter}-d${day.day}`,
-        `Notebook Ch${chapter.chapter} Day ${day.day}: ${day.title || ''}`, PAGE_POINTS, 'assignment', score);
+        `Notebook Ch${require('./wdChapters').num(chapter.chapter)} Day ${day.day}: ${day.title || ''}`, PAGE_POINTS, 'assignment', score);
 }
 
 // After a Web 2 project grade posts (server/lib/csProjectGate.js).
@@ -99,7 +99,7 @@ async function syncProjectCopy(connection, studentId, examId) {
         'SELECT TRIM(title) AS title, total_points FROM exams WHERE exam_id = ? AND course_id = ? LIMIT 1', [examId, WD2_COURSE]);
     const [[best]] = await connection.execute('SELECT score, total_points FROM responses WHERE student_id = ? AND exam_id = ? LIMIT 1', [String(studentId), examId]);
     if (!exam || !best || best.score === null || best.score === '' || isNaN(Number(best.score))) return false;
-    return writeAsScore(connection, studentId, `AS-${examId}`, `Ch${m[1]} ${exam.title || 'Project'} (Web 2)`,
+    return writeAsScore(connection, studentId, `AS-${examId}`, `Ch${require('./wdChapters').num(m[1])} ${exam.title || 'Project'} (Web 2)`,
         exam.total_points || best.total_points || 100, 'project_quiz', Number(best.score));
 }
 

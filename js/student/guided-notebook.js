@@ -61,7 +61,7 @@
             if (!out.available) { chapterData = null; section.classList.add('d-none'); return; }
             chapterData = out;
             section.classList.remove('d-none');
-            titleEl.textContent = `Guided Notebook · Ch ${out.chapter}: ${out.title}`;
+            titleEl.textContent = `Guided Notebook · Ch ${(globalThis.WD_CHAPTERS && globalThis.WD_CHAPTERS.num(out.chapter)) || out.chapter}: ${String(out.title || '').replace(/^Ch(apter)?\s*\d+:\s*/i, '')}`;
             let saved = null;
             try { saved = Number(JSON.parse(localStorage.getItem(DAY_KEY) || '{}')[n]); } catch (e) { /* none */ }
             // Open on today's lesson when there is one (once per day; after that, wherever they left off).
@@ -546,7 +546,7 @@
                 return `<h3>${esc(f.label)}</h3><p class="${a ? '' : 'blank'}">${a ? esc(a).replace(/\n/g, '<br>') : '(blank)'}</p>`;
             }).join('');
         }).join('');
-        const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(name)} · Ch ${chapterData.chapter} Day ${day.day} answers</title>
+        const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(name)} · Ch ${(globalThis.WD_CHAPTERS && globalThis.WD_CHAPTERS.num(chapterData.chapter)) || chapterData.chapter} Day ${day.day} answers</title>
 <style>body{font-family:system-ui,Arial,sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#1f2328}h1{font-size:22px}h2{font-size:18px;border-bottom:2px solid #1f2a44;padding-bottom:4px;margin-top:24px}h3{font-size:14px;color:#57606a;margin:16px 0 4px}p{margin:0 0 8px;white-space:normal}.blank{color:#cf222e}</style></head>
 <body><h1>${esc(chapterData.title || ('Chapter ' + chapterData.chapter))} · Day ${day.day}</h1><p><b>${esc(name)}</b> (${esc(studentId)}) · turned in ${esc(new Date().toLocaleString())}</p>${parts}</body></html>`;
         return new File([html], `ch${chapterData.chapter}-day${day.day}-worksheet-answers.html`, { type: 'text/html' });

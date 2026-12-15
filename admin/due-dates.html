@@ -14,6 +14,7 @@
   <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
 
   <script src="/js/loader.js?v=37"></script>
+  <script src="/js/wd-chapters.js?v=1"></script>
   <script type="module" src="/js/auth-guard.js?v=3"></script>
 
   <style>
@@ -503,7 +504,27 @@ const WD_MAP = [
   ], milestones: [
     { id: 'ch16_milestone', title: 'Capstone: Live Portfolio Launch', pts: 100 },
   ]},
+  { ch: 20, title: 'The "Muscles" (Advanced HTML)', labs: [
+    { id: 'ch20_lab1', title: "Fix the Code: Coach Cruz's Newsletter Form",   pts: 25 },
+    { id: 'ch20_lab2', title: "Fix the Code: Coach Cruz's Class Schedule",    pts: 25 },
+    { id: 'ch20_lab4', title: "Fix the Code: Coach Cruz's Free-Trial Check",  pts: 25 },
+    { id: 'ch20_lab3', title: 'Fix the Code: The Summit Strength Stylesheet', pts: 25 },
+  ], milestones: [
+    { id: 'ch20_practice_run', title: 'NOCTI Practice Run', pts: 100 },
+  ]},
 ];
+
+// Web Design chapters in the NEW 8 + 8 order (js/wd-chapters.js, 12/2026). WD_MAP's `ch` stays the
+// internal id (Ch7-Exam, ch7_lab1 ...); what the page shows and the "next chapter" come from here.
+const WD_INFO = (id) => (globalThis.WD_CHAPTERS && globalThis.WD_CHAPTERS.fromId(id)) || { num: id, year: id <= 8 ? 1 : 2, order: id };
+const WD_ORDERED = WD_MAP.slice().sort((a, b) => WD_INFO(a.ch).order - WD_INFO(b.ch).order);
+const wdNum = (id) => WD_INFO(id).num + (WD_INFO(id).part ? (WD_INFO(id).part === 1 ? 'a' : 'b') : '');
+// The chapter taught right after this one in the same year (its pre-work is due with this test), or null.
+function wdNextId(id) {
+  const i = WD_ORDERED.findIndex(c => c.ch === id);
+  const nxt = WD_ORDERED[i + 1];
+  return nxt && WD_INFO(nxt.ch).year === WD_INFO(id).year ? nxt.ch : null;
+}
 
 // ─── Title map (exam_id → human label) ───────────────────────────────────────
 
@@ -650,9 +671,10 @@ function preGroups() {
     if (!CS_MAP.some(x => x.unitNum === u.unitNum + 1)) continue;
     out.push({ key: `cs${u.unitNum + 1}`, testId: `Unit${u.unitNum}-Exam`, ids: csPreIds(u.unitNum + 1) });
   }
-  for (const c of WD_MAP) {
-    if (!wdHasNextPre(c.ch)) continue;
-    out.push({ key: `wd${c.ch + 1}`, testId: `Ch${c.ch}-Exam`, ids: wdPreIds(c.ch + 1) });
+  for (const c of WD_ORDERED) {
+    const nxt = wdNextId(c.ch);
+    if (!nxt) continue;
+    out.push({ key: `wd${nxt}`, testId: `Ch${c.ch}-Exam`, ids: wdPreIds(nxt) });
   }
   return out;
 }
@@ -772,15 +794,15 @@ function csPreIds(n) { return [`Unit${n} Pre-Scale`, `Unit${n}-Pre`]; }
 // WD pre-work ids for one chapter: its Pre-Scale and its Pre-Assessment.
 function wdPreIds(n) { return [`Ch${n} Pre-Scale`, wdPreId(n)]; }
 // Ch 1 and Ch 9 start a course (WD1, WD2), so their pre-work has its own
-// date; every other chapter's pre-work follows the chapter before's test.
-function wdHasNextPre(n) { return n !== 8 && WD_MAP.some(c => c.ch === n + 1); }
+// date; every other chapter's pre-work follows the test of the chapter before it (new order).
+function wdHasNextPre(n) { return wdNextId(n) !== null; }
 
 // Real course_id values (must exist as rows in the `courses` table — the
 // exams.course_id FK enforces this). WD is split at the Ch8/Ch9 boundary to
 // match the real Web Design I / Web Design II course records; CS has no such
 // split. These are NOT the flat 'wd'/'cs' bucket the old code used to send.
-const COURSE_ID_WD1 = '05254G1S'; // Web Design I  (Chapters 1-8)
-const COURSE_ID_WD2 = '05254G2S'; // Web Design II (Chapters 9-16)
+const COURSE_ID_WD1 = '05254G1S'; // Web Design I  (Chapters 1-8: internal 1-6, 8, 9)
+const COURSE_ID_WD2 = '05254G2S'; // Web Design II (Chapters 9-16: internal 20, 7, 10-13, 16, 14, 15)
 const COURSE_ID_CS  = '10003GS';  // Comp Sci & Intg Tech (all chapters)
 
 function renderCS() {
@@ -834,21 +856,21 @@ function renderCS() {
 function renderWD() {
   let html = '';
 
-  for (const ch of WD_MAP) {
+  for (const ch of WD_ORDERED) {
     const n = ch.ch;
-    // Ch 1-8 = Level 1 (Web Design I); Ch 9-16 = Level 2 (Web Design II)
-    const courseId = n <= 8 ? COURSE_ID_WD1 : COURSE_ID_WD2;
+    // Chapters 1-8 = Year 1 (Web Design I); 9-16 = Year 2 (Web Design II), in the new order.
+    const courseId = WD_INFO(n).year === 1 ? COURSE_ID_WD1 : COURSE_ID_WD2;
     html += `<div class="card section-card wd mb-3">
       <div class="card-header">
-        <i class="fas fa-globe me-2"></i>Chapter ${n}: ${ch.title}
+        <i class="fas fa-globe me-2"></i>Chapter ${wdNum(n)}: ${ch.title}
       </div>
       <div class="card-body p-0">`;
 
     // Ch 1 and Ch 9 start a course, so their pre-work gets its own date.
     // Every other chapter's pre-work sits under the previous chapter's test.
-    if (!WD_MAP.some(c => wdHasNextPre(c.ch) && c.ch + 1 === n)) {
-      html += assignmentRow(`Ch${n} Pre-Scale`, `Ch ${n} Pre-Scale`, 'pre', 10, courseId);
-      html += assignmentRow(wdPreId(n), `Ch ${n} Pre-Assessment`, 'pre', 10, courseId);
+    if (!WD_MAP.some(c => wdNextId(c.ch) === n)) {
+      html += assignmentRow(`Ch${n} Pre-Scale`, `Ch ${wdNum(n)} Pre-Scale`, 'pre', 10, courseId);
+      html += assignmentRow(wdPreId(n), `Ch ${wdNum(n)} Pre-Assessment`, 'pre', 10, courseId);
     }
 
     for (const lab of ch.labs) {
@@ -859,14 +881,15 @@ function renderWD() {
       html += assignmentRow(ms.id, ms.title, 'milestone', ms.pts, courseId);
     }
 
-    html += assignmentRow(`Ch${n}-Exam`, `Ch ${n}: ${ch.title} — Exam`, 'exam', 20, courseId);
+    html += assignmentRow(`Ch${n}-Exam`, `Ch ${wdNum(n)}: ${ch.title} — Exam`, 'exam', 20, courseId);
 
-    if (wdHasNextPre(n)) {
-      const [scaleId, preId] = wdPreIds(n + 1);
-      html += preGroupRows(`wd${n + 1}`, [
-        { id: scaleId, label: `Ch ${n + 1} Pre-Scale` },
-        { id: preId,   label: `Ch ${n + 1} Pre-Assessment` }
-      ], `Ch${n}-Exam`, `Ch ${n} test`, courseId);
+    const nxt = wdNextId(n);
+    if (nxt) {
+      const [scaleId, preId] = wdPreIds(nxt);
+      html += preGroupRows(`wd${nxt}`, [
+        { id: scaleId, label: `Ch ${wdNum(nxt)} Pre-Scale` },
+        { id: preId,   label: `Ch ${wdNum(nxt)} Pre-Assessment` }
+      ], `Ch${n}-Exam`, `Ch ${wdNum(n)} test`, courseId);
     }
 
     html += `</div></div>`;
@@ -1520,12 +1543,16 @@ function collectCSIds() {
 // only a leftover in the id; it's worth 10, like every pre-test.
 function wdPreId(n) { return `Ch${n} Pre-Assessment [15 pts]`; }
 
+// chStart/chEnd are the chapter numbers students see (new order); ids stay internal.
 function collectWDIds(chStart, chEnd) {
   const ids = [];
-  for (const ch of WD_MAP) {
-    if (ch.ch < chStart || ch.ch > chEnd) continue;
+  let first = true;
+  for (const ch of WD_ORDERED) {
+    const shown = WD_INFO(ch.ch).num;
+    if (shown < chStart || shown > chEnd) continue;
     const n = ch.ch;
-    if (n === chStart) ids.push(...wdPreIds(n));   // the rest follow the test before them
+    if (first) ids.push(...wdPreIds(n));   // the rest follow the test before them
+    first = false;
     for (const lab of ch.labs)       ids.push(lab.id);
     for (const ms  of ch.milestones) ids.push(ms.id);
     ids.push(`Ch${n}-Exam`);

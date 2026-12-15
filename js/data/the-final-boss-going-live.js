@@ -108,4 +108,4 @@ window.migrationPool = window.migrationPool || []; window.migrationPool.push(...
         { cat: "Analytics & Workflow", val: 500, q: "Testing exactly how a button or a form behaves when used by a person.", a: "Functional Testing", d: ["Design Review", "SEO Audit", "Load Testing"] },
         { cat: "Analytics & Workflow", val: 500, q: "Adhering to legal regulations such as GDPR or ADA for your website.", a: "Compliance", d: ["Formatting", "Indexing", "Validation"] },
         { cat: "Analytics & Workflow", val: 500, q: "The official term for releasing a website to the public for the first time.", a: "Launch", d: ["Deployment", "Production", "Upload"] }
-    ].map(item => ({ ...item, chapter: "Chapter 16", grade: "Web Design 2" })));
+    ].map(item => ({ ...item, chapter: "Chapter 15", grade: "Web Design 2" })));

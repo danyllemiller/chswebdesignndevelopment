@@ -108,4 +108,4 @@ window.migrationPool = window.migrationPool || []; window.migrationPool.push(...
         { cat: "Box Model", val: 500, q: "This display type allows width/height dimensions but sits in line with text.", a: "inline-block", d: ["block", "flex", "static"] },
         { cat: "Box Model", val: 500, q: "To center a block, both margin-left and margin-right must be set to this.", a: "auto", d: ["100%", "center", "0"] },
         { cat: "Box Model", val: 500, q: "If an element has 100px width and 10px padding (border-box), the content width is...", a: "80px", d: ["100px", "90px", "120px"] }
-    ].map(item => ({ ...item, chapter: "Chapter 7", grade: "Web Design 1" })));
+    ].map(item => ({ ...item, chapter: "Chapter 10", grade: "Web Design 1" })));

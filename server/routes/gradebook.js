@@ -1172,6 +1172,8 @@ router.post('/admin/mark-grades-entered-ic', async (req, res) => {
 // ========================================================
 // PRE-TEST / EXAM ATTEMPT ANALYTICS
 // ========================================================
+// Web Design chapters in the new 8 + 8 order (js/wd-chapters.js); ids stay internal, labels show the new number.
+const WD_CH = require('../lib/wdChapters');
 const ATTEMPT_ANALYTICS_CONFIG = {
     CS: {
         courseId: '10003GS',
@@ -1183,16 +1185,17 @@ const ATTEMPT_ANALYTICS_CONFIG = {
     },
     WD1: {
         courseId: '05254G1S',
-        chapters: [1, 2, 3, 4, 5, 6, 7, 8],
-        label: (n) => `Chapter ${n}`,
+        chapters: WD_CH.list.filter(c => c.year === 1).map(c => c.id),
+        label: (n) => `Chapter ${WD_CH.num(n)}`,
         preExamId: (n) => `Ch${n} Pre-Assessment [15 pts]-Score`,
         examExamId: (n) => `Ch${n}-Exam`,
         periods: ['A1']
     },
     WD2: {
         courseId: '05254G2S',
-        chapters: [9, 10, 11, 12, 13, 14, 15, 16],
-        label: (n) => `Chapter ${n}`,
+        // 9 (JS Intro) stays listed for this year's Web Design 2, who took it in fall 2026.
+        chapters: [9, ...WD_CH.list.filter(c => c.year === 2).map(c => c.id)],
+        label: (n) => `Chapter ${WD_CH.num(n)}${WD_CH.fromId(n) && WD_CH.fromId(n).part ? (WD_CH.fromId(n).part === 1 ? 'a' : 'b') : ''}`,
         preExamId: (n) => `Ch${n} Pre-Assessment [15 pts]-Score`,
         examExamId: (n) => `Ch${n}-Exam`,
         periods: ['B2']

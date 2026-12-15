@@ -2,8 +2,22 @@
 import { getLoggedInUser } from '../modules/user-session.js';
 import { apiFetch } from '../modules/api-client.js';
 import { escapeHtml, parsePts } from '../modules/utils.js';
+import '../wd-chapters.js?v=1';
 import { COURSE_WEIGHTS, periodToCourseKey } from '../modules/grade-weights.js?v=5';
 import { computeGradeStats, computeBadges } from '../modules/achievements.js?v=20261211';
+
+// Web Design chapters in the NEW order (js/wd-chapters.js, 12/2026). The loop variable stays the
+// internal chapter id (ch7, Ch7-Exam ...) so saved ratings and grades still match; only the label changes.
+function chapterOrder(isCS, totalItems) {
+    const W = globalThis.WD_CHAPTERS;
+    if (isCS || !W) return Array.from({ length: totalItems }, (_, k) => k + 1);
+    return W.list.map(c => c.id);
+}
+function chapterShown(isCS, id) {
+    const W = globalThis.WD_CHAPTERS;
+    const c = !isCS && W ? W.fromId(id) : null;
+    return c ? `${c.num}${c.part ? (c.part === 1 ? 'a' : 'b') : ''}` : id;
+}
 
 // My Grades has no Turn In button (teacher 2026-12-02): work is turned in where
 // it's assigned and graded in the gradebook, and a clock-in can't be made up.
@@ -639,7 +653,7 @@ async function renderProficiencyScales(keys, myGrades, userId, courseKey, assess
     const keyPrefix = isCS ? "unit" : "ch";
 
     let cardsHtml = '<div class="row g-4">';
-    for (let i = 1; i <= totalItems; i++) {
+    for (const i of chapterOrder(isCS, totalItems)) {
         const lookupKey = `${keyPrefix}${i}`.toLowerCase().trim();
         const level = selfAssessments[lookupKey] || 0;
         
@@ -647,7 +661,7 @@ async function renderProficiencyScales(keys, myGrades, userId, courseKey, assess
             <div class="col-md-6 col-lg-4">
                 <div class="card shadow-sm h-100 border-primary" style="border-width: 2px !important;">
                     <div class="card-header bg-site-secondary text-primary fw-bold py-2 text-center">
-                        ${isCS ? "Unit" : "Chapter"} ${i} Tracker
+                        ${isCS ? "Unit" : "Chapter"} ${chapterShown(isCS, i)} Tracker
                     </div>
                     <div class="card-body p-3">
                         <div class="mb-3 p-2 bg-light rounded border border-secondary shadow-sm">
@@ -750,7 +764,7 @@ async function renderSelfAssessmentChart(assessmentsArray, courseKey, myGrades) 
     const perceivedData = [];
     const actualLevelsData = []; // Actual level from pretest + exam
     
-for (let i = 1; i <= totalItems; i++) {
+for (const i of chapterOrder(isCS, totalItems)) {
         const lookupKey = `${keyPrefix}${i}`.toLowerCase().trim();
         const assessment = assessmentsArray.find(a => String(a.chapter_id).toLowerCase().trim() === lookupKey);
         const level = assessment ? Number(assessment.level) : 0;
@@ -768,8 +782,8 @@ for (let i = 1; i <= totalItems; i++) {
         const examLevel = examScore > 0 ? Math.min(4, (examScore / 100) * 4) : 0;
         
         // FIX: TWO labels per unit - pretest first, then exam
-        labels.push(isCS ? `Unit ${i} Pre` : `Ch ${i} Pre`);
-        labels.push(isCS ? `Unit ${i} Exam` : `Ch ${i} Exam`);
+        labels.push(isCS ? `Unit ${i} Pre` : `Ch ${chapterShown(isCS, i)} Pre`);
+        labels.push(isCS ? `Unit ${i} Exam` : `Ch ${chapterShown(isCS, i)} Exam`);
         
         // Perceived level repeats for both points (shows self-assessment at both moments)
         perceivedData.push(level);

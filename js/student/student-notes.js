@@ -224,7 +224,8 @@ function initNotebookUI() {
     const restoredChapter = units.includes(savedChapter) ? savedChapter : units[0];
 
     if (tabsContainer) {
-        tabsContainer.innerHTML = units.map((ch) =>
+        const ordered = TAB_ORDER.map(id => units[id - 1]).filter(Boolean);
+        tabsContainer.innerHTML = ordered.map((ch) =>
             `<button class="chapter-tab-btn ${ch === restoredChapter ? 'active' : ''}" data-chapter="${ch.replace(/"/g, '&quot;')}">${tabText(ch)}</button>`
         ).join('');
     }
@@ -238,20 +239,30 @@ function initNotebookUI() {
     }
 
     const listTitle = document.getElementById('list-chapter-title');
-    if (listTitle) listTitle.innerText = currentChapterTab;
+    if (listTitle) listTitle.innerText = tabText(currentChapterTab);
 
     setupToolbars();
     setupTemplatesAndHTML();
     applyCourseTabs();
 }
 
-function tabText(label) { return String(label).replace(/^(1[7-9]|20): /, ''); }
+// What a tab SAYS. The label's leading number is the internal chapter id (it is how notes are saved),
+// so the display number comes from js/wd-chapters.js (new 8 + 8 order, 12/2026; 20 = Advanced HTML = Ch 9).
+function tabText(label) {
+    const id = chapterIdFromLabel(label);
+    if (id >= 17 && id <= 19) return String(label).replace(/^\d+: /, '');
+    const c = globalThis.WD_CHAPTERS && globalThis.WD_CHAPTERS.fromId(id);
+    if (!c) return String(label).replace(/^20: /, '');
+    return `${c.num}: ${c.short}${c.part ? ` (${c.partTitle.split(': ')[1]})` : ''}`;
+}
+// Tab order = the new chapter order (internal ids), with WD2's Boot Camp first and EOP/Agency Studio last.
+const TAB_ORDER = [1, 2, 3, 4, 5, 6, 8, 9, 17, 20, 7, 10, 11, 12, 13, 16, 14, 15, 18, 19];
 
-// Only the student's own course's tabs: Web Design 1 = Chapters 1-8; Web
-// Design 2 = Boot Camp, 9-16, EOP, Agency Studio. Any tab that already
+// Only the student's own course's tabs: Web Design 1 = Chapters 1-8 (internal 1-6, 8, 9); Web
+// Design 2 = Boot Camp, 9-16 (internal 20, 7, 10-13, 16, 14, 15), EOP, Agency Studio. Any tab that already
 // holds the student's notes or guided-notebook work stays visible, so
 // nothing a student wrote is ever hidden. Staff see everything.
-const COURSE_TABS = { wd1: [1, 2, 3, 4, 5, 6, 7, 8], wd2: [17, 9, 10, 11, 12, 13, 20, 14, 15, 16, 18, 19] };
+const COURSE_TABS = { wd1: [1, 2, 3, 4, 5, 6, 8, 9], wd2: [17, 20, 7, 10, 11, 12, 13, 16, 14, 15, 18, 19] };
 async function applyCourseTabs() {
     const userId = getActiveUserId();
     const tabsContainer = document.getElementById('chapterTabsContainer');
@@ -977,7 +988,7 @@ document.body.addEventListener('click', async (e) => {
         currentChapterTab = e.target.dataset.chapter || e.target.textContent.trim();
         localStorage.setItem(LAST_CHAPTER_KEY, currentChapterTab);
         const listTitle = document.getElementById('list-chapter-title');
-        if (listTitle) listTitle.innerText = `${currentChapterTab}`;
+        if (listTitle) listTitle.innerText = tabText(currentChapterTab);
         activeNoteId = null;
         await fetchNotes();
         return;

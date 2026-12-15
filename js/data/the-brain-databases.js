@@ -108,4 +108,4 @@ window.migrationPool = window.migrationPool || []; window.migrationPool.push(...
         { cat: "Modern Data", val: 500, q: "The process of splitting a large database into smaller, faster, more manageable pieces.", a: "Sharding", d: ["Slicing", "Splitting", "Partitioning"] },
         { cat: "Modern Data", val: 500, q: "The automatic copying of data from one server to another for redundancy and backup.", a: "Replication", d: ["Cloning", "Mirroring", "Syncing"] },
         { cat: "Modern Data", val: 500, q: "A database optimized specifically for handling time-stamped or sequential data.", a: "Time-Series", d: ["Event-log", "Data-Track", "Chronos"] }
-    ].map(item => ({ ...item, chapter: "Chapter 14", grade: "Web Design 2" })));
+    ].map(item => ({ ...item, chapter: "Chapter 16", grade: "Web Design 2" })));

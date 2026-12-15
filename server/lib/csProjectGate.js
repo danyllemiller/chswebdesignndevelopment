@@ -32,7 +32,7 @@ const isGatedProject = (examId) => isCsUnitProject(examId) || isWdProject(examId
 const projectUnitLabel = (examId) => {
     const s = String(examId || '');
     const cs = s.match(/^Unit(\d+)-Project$/); if (cs) return `Unit ${cs[1]}`;
-    const wd = s.match(/^ch(\d+)_milestone$/); if (wd) return `Chapter ${wd[1]}`;
+    const wd = s.match(/^ch(\d+)_milestone$/); if (wd) return `Chapter ${require('./wdChapters').num(wd[1])}`;
     return 'this';
 };
 

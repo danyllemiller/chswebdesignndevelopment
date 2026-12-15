@@ -183,6 +183,10 @@ let chapterTitle = "";
 let examIsActive = false;
 let examProgressId = "";
 let currentChapter = 1;
+// Chapter numbers students see come from js/wd-chapters.js (new 8 + 8 order, 12/2026).
+// currentChapter stays the INTERNAL id (Advanced HTML = 20) so exam ids and the question bank don't change.
+function wdInfo(id) { const W = globalThis.WD_CHAPTERS; return (W && W.fromId(id)) || null; }
+function wdNum(id) { const c = wdInfo(id); return c ? c.num : id; }
 
 // Logged-out safeguard (js/exam-session-guard.js, 12/11): if the server stops
 // knowing who the student is mid-test, stop and have them log back in
@@ -760,9 +764,16 @@ async function initExam(config) {
         // test and the current chapter keeps the rest (Ch2 95/5, Ch3 90/5/5, Ch4 85/5/5/5 ... Ch8 65%). Web Design
         // 1 is Ch1-8 and Web Design 2 is Ch9-16, so Ch9 starts fresh. Review questions take MC slots, so the T/F,
         // matching and image-label counts don't change; a chapter with too few questions gives its slot back.
-        const courseStart = currentChapter >= 9 ? 9 : 1;
-        const priorChapters = [];
-        for (let c = courseStart; c < currentChapter; c++) priorChapters.push(c);
+        // Earlier chapters of the same year in the NEW order (Year 1 = 1-8, Year 2 = 9-16).
+        const me = wdInfo(currentChapter);
+        let priorChapters = [];
+        if (me) {
+            priorChapters = globalThis.WD_CHAPTERS.list
+                .filter(c => c.year === me.year && c.order < me.order && c.num < me.num).map(c => c.id);
+        } else {
+            const courseStart = currentChapter >= 9 ? 9 : 1;
+            for (let c = courseStart; c < currentChapter; c++) priorChapters.push(c);
+        }
         const testSize = (types.mc || 0) + (types.tf || 0) + (types.matching || 0) + (types.image_label || 0);
         const perPrior = Math.max(1, Math.round(testSize * 0.05));
         const priorPools = await Promise.all(priorChapters.map(c => fetchExamQuestionsFromAPI(c)));
@@ -1150,7 +1161,7 @@ function renderAuthScreen() {
                 <h5 class="text-primary mb-3">${chapterTitle}</h5>
                 ${examConfig.pretest ? `
                 <div class="alert alert-light border border-secondary small text-start mb-4">
-                    <strong>This is built just like the Chapter ${currentChapter} Test</strong>: the same question bank and the same kinds of questions${(currentChapter === 1 || currentChapter === 9) ? '' : ', including a few from earlier chapters'}. You get <strong>one try</strong>. It shows what you already know before the chapter starts, so you can see how much you grow by the test.
+                    <strong>This is built just like the Chapter ${wdNum(currentChapter)} Test</strong>: the same question bank and the same kinds of questions${[1, 9].includes(wdNum(currentChapter)) ? '' : ', including a few from earlier chapters'}. You get <strong>one try</strong>. It shows what you already know before the chapter starts, so you can see how much you grow by the test.
                 </div>` : ''}
                 ${examConfig.timeLimitMinutes ? `
                 <div class="p-3 rounded border border-primary mb-4 text-center">
@@ -1957,10 +1968,10 @@ async function processSubmission() {
     let isRetake = !examConfig.finalMix && !examConfig.pretest && finalPercentage < 80; // a final or pre-test is one attempt, no retake message
     let boxStyle = isRetake ? "background-color: #FFF2CC; border: 2px solid #ffc107;" : "background-color: var(--site-secondary); border: 2px solid var(--primary-color);";
     let titleText = examConfig.pretest ? "Pre-Assessment Submitted!" : isRetake ? "Assessment Submitted - Retake Required" : "Assessment Submitted!";
-    const pretestNote = examConfig.pretest ? `<div class="alert alert-info small mt-3 mb-0">Your full completion credit (10/10) is in the gradebook, and this score is saved as your starting point. You'll take the Chapter ${currentChapter} Test at the end of the chapter. <strong>This pre-assessment can only be taken once.</strong></div>` : '';
+    const pretestNote = examConfig.pretest ? `<div class="alert alert-info small mt-3 mb-0">Your full completion credit (10/10) is in the gradebook, and this score is saved as your starting point. You'll take the Chapter ${wdNum(currentChapter)} Test at the end of the chapter. <strong>This pre-assessment can only be taken once.</strong></div>` : '';
     // Pre-assessments sit next to their chapter page: /pre-assessments/x.html -> /year1|year2/x.html
     const chapterPageLink = examConfig.pretest
-        ? `<a href="/year${currentChapter >= 9 ? 2 : 1}/${escapeHtml(window.location.pathname.split('/').pop())}" class="btn btn-primary px-4 shadow-sm">Go to Chapter ${currentChapter} &raquo;</a>` : '';
+        ? `<a href="/${(wdInfo(currentChapter) || {}).folder || (currentChapter >= 9 ? 'year2' : 'year1')}/${escapeHtml(window.location.pathname.split('/').pop())}" class="btn btn-primary px-4 shadow-sm">Go to Chapter ${wdNum(currentChapter)} &raquo;</a>` : '';
     let titleColor = isRetake ? "text-warning" : "text-success";
     let retakeMsg = isRetake ? `<div class="alert alert-warning fw-bold mt-3"><i class="fas fa-exclamation-triangle"></i> Score is below 80%. You need to retake this test for exams and projects.</div>` : "";
     if (examConfig.finalMix && Number(examConfig.maxAttempts) > 1 && !gradeSaveFailed) {

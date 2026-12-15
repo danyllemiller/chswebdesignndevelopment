@@ -11,6 +11,8 @@ const path = require('path');
 const { withConnection } = require('../db');
 const { requireLogin, requireSelfOrStaff } = require('../helpers');
 const { sanitizeNotebookHtml } = require('../sanitizeNotebookHtml');
+const WD_CH = require('../lib/wdChapters'); // shown chapter numbers (new 8 + 8 order)
+const chWhere = (id) => (Number(id) >= 17 && Number(id) <= 19) ? ({ 17: 'Boot Camp', 18: 'EOP Review', 19: 'Agency Studio' })[Number(id)] : `Chapter ${WD_CH.num(id)}`;
 
 const ROOT = path.join(__dirname, '..', '..');
 const COURSE_DIRS = [['WD1', 'year1'], ['WD2', 'year2'], ['CS', 'compsci']];
@@ -210,10 +212,10 @@ router.get('/student/search-notes', requireSelfOrStaff('student_id'), async (req
             } catch (e) { /* no guided notebook table yet */ }
             return [
                 ...cs.map(r => ({ source: 'cs', id: r.id, title: r.title || 'Untitled', where: r.chapter || '', category: r.category || 'Notes', date: dateOf(r.timestamp), text: noteText(r.content), open: csNoteLink(r.chapter) })),
-                ...nb.map(r => ({ source: 'notebook', id: r.id, title: r.title || 'Untitled Note', where: `Chapter ${r.chapter_id}`, category: r.category || 'Notes', date: dateOf(r.updated_at), text: noteText(r.content), open: '/student/notes.html' })),
+                ...nb.map(r => ({ source: 'notebook', id: r.id, title: r.title || 'Untitled Note', where: chWhere(r.chapter_id), category: r.category || 'Notes', date: dateOf(r.updated_at), text: noteText(r.content), open: '/student/notes.html' })),
                 ...gd.map(r => {
                     let json = null; try { json = JSON.parse(r.data_json); } catch (e) { /* skip */ }
-                    return { source: 'guided', id: `${r.chapter_id}-${r.day}`, title: `Guided notebook, Day ${r.day}`, where: `Chapter ${r.chapter_id}`, category: 'Guided notebook', date: dateOf(r.updated_at), text: json ? guidedText(json) : '', open: null };
+                    return { source: 'guided', id: `${r.chapter_id}-${r.day}`, title: `Guided notebook, Day ${r.day}`, where: chWhere(r.chapter_id), category: 'Guided notebook', date: dateOf(r.updated_at), text: json ? guidedText(json) : '', open: null };
                 })
             ];
         });
@@ -246,13 +248,13 @@ router.get('/student/search-note', requireSelfOrStaff('student_id'), async (req,
             }
             if (source === 'notebook') {
                 const [[r]] = await c.execute('SELECT title, chapter_id, content FROM notebook_entries WHERE id = ? AND student_id = ?', [Number(id), sid]);
-                return r && { title: r.title, where: `Chapter ${r.chapter_id}`, html: sanitizeNotebookHtml(r.content) };
+                return r && { title: r.title, where: chWhere(r.chapter_id), html: sanitizeNotebookHtml(r.content) };
             }
             if (source === 'guided') {
                 const [ch, day] = id.split('-').map(Number);
                 const [[r]] = await c.execute('SELECT data_json FROM guided_notebook_responses WHERE student_id = ? AND chapter_id = ? AND day = ?', [sid, ch, day]);
                 let json = null; try { json = r && JSON.parse(r.data_json); } catch (e) { /* skip */ }
-                return r && { title: `Guided notebook, Day ${day}`, where: `Chapter ${ch}`, text: json ? guidedText(json) : '' };
+                return r && { title: `Guided notebook, Day ${day}`, where: chWhere(ch), text: json ? guidedText(json) : '' };
             }
             return null;
         });

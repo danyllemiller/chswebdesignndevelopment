@@ -108,4 +108,4 @@ window.migrationPool = window.migrationPool || []; window.migrationPool.push(...
         { cat: "Assets & Sound", val: 500, q: "A small script that mathematically generates sound in real-time.", a: "Synthesizer", d: ["Oscillator", "Sampler", "Mixer"] },
         { cat: "Assets & Sound", val: 500, q: "The common JSON or XML file format used for defining 2D game levels.", a: "Tilemap", d: ["Gridmap", "Levelset", "Worldfile"] },
         { cat: "Assets & Sound", val: 500, q: "The specialized object that tracks the loading progress of all assets.", a: "Asset Loader", d: ["File Manager", "Progress Tracker", "Registry"] }
-    ].map(item => ({ ...item, chapter: "Chapter 10", grade: "Web Design 2" })));
+    ].map(item => ({ ...item, chapter: "Chapter 11", grade: "Web Design 2" })));
