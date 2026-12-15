@@ -540,27 +540,48 @@ async function buildFinalQuestions(finalMix) {
 // WD2 semester final (teacher 12/15): NOCTI-style. noctiMix = [{ chapters, areas, n }, ...] -- n multiple-choice
 // questions from those chapters that js/nocti-areas.js tags to one of those NOCTI areas (questions it tags
 // null, like careers or canvas physics, are never drawn). A short group borrows from the leftovers.
+// noctiMix groups: { chapters, areas (optional), n, type: 'mc' (default) | 'tf' | 'matching', exclude: [ids] }.
+// Every question must tag to a NOCTI area (js/nocti-areas.js); matching sets are tagged from their prompt + pairs.
+// Teacher 12/15: the final mixes types like the chapter tests (multiple choice, true/false, matching).
 async function buildNoctiQuestions(noctiMix) {
-    const chapters = [...new Set(noctiMix.flatMap(g => g.chapters))];
-    const pools = await Promise.all(chapters.map(ch => fetchExamQuestionsFromAPI(ch)));
+    const typeOf = g => g.type || 'mc';
+    const chapters = [...new Set(noctiMix.filter(g => typeOf(g) !== 'matching').flatMap(g => g.chapters))];
+    const matchChapters = [...new Set(noctiMix.filter(g => typeOf(g) === 'matching').flatMap(g => g.chapters))];
+    const [pools, matchPools] = await Promise.all([
+        Promise.all(chapters.map(ch => fetchExamQuestionsFromAPI(ch))),
+        Promise.all(matchChapters.map(ch => fetchMatchingQuestionsFromAPI(ch)))
+    ]);
     const areaFor = (window.NOCTI_AREAS && window.NOCTI_AREAS.areaFor) || (() => null);
     const all = [];
     pools.forEach((pool, i) => pool.forEach(q => {
-        if (q.type && q.type !== 'mc') return;
+        const type = q.type || 'mc';
+        if (type !== 'mc' && type !== 'tf') return;
         const chNum = Number(q.chapter != null ? q.chapter : chapters[i]);
         const area = areaFor({ chapter_number: chNum, section: q.section || '', question_text: q.question || '', correct_answer: q.answer || '' });
-        if (area) all.push({ ...q, noctiArea: area, chapterNum: chNum });
+        if (area) all.push({ ...q, noctiArea: area, chapterNum: chNum, noctiType: type, pickKey: `${type}:${q.id}` });
+    }));
+    matchPools.forEach((pool, i) => pool.forEach(q => {
+        const chNum = matchChapters[i];
+        const text = [q.prompt || q.question || '', ...(q.items || []), ...(q.targets || [])].join(' ');
+        const area = areaFor({ chapter_number: chNum, section: '', question_text: text, correct_answer: '' });
+        if (area) all.push({ ...q, type: 'matching', chapter: q.chapter != null ? q.chapter : chNum, noctiArea: area, chapterNum: chNum, noctiType: 'matching', pickKey: `matching:${q.id}` });
     }));
     const used = new Set();
     const picked = [];
     noctiMix.forEach(g => {
-        const pool = all.filter(q => !used.has(q.id) && g.chapters.includes(q.chapterNum) && g.areas.includes(q.noctiArea));
-        const pick = pickWithSectionCoverage(pool, g.n).slice(0, g.n);
-        pick.forEach(q => used.add(q.id));
+        const t = typeOf(g);
+        const pool = all.filter(q => !used.has(q.pickKey) && q.noctiType === t && g.chapters.includes(q.chapterNum)
+            && (!g.areas || g.areas.includes(q.noctiArea)) && !(g.exclude || []).includes(q.id));
+        const pick = (t === 'mc' ? pickWithSectionCoverage(pool, g.n) : shuffleArray(pool)).slice(0, g.n);
+        pick.forEach(q => used.add(q.pickKey));
         picked.push(...pick);
     });
+    // A thin group gives its slots to multiple choice from the same chapters, so the test is always full length.
     const target = noctiMix.reduce((sum, g) => sum + g.n, 0);
-    if (picked.length < target) picked.push(...shuffleArray(all.filter(q => !used.has(q.id))).slice(0, target - picked.length));
+    if (picked.length < target) {
+        const chs = new Set(noctiMix.flatMap(g => g.chapters));
+        picked.push(...shuffleArray(all.filter(q => !used.has(q.pickKey) && q.noctiType === 'mc' && chs.has(q.chapterNum))).slice(0, target - picked.length));
+    }
     return shuffleArray(picked);
 }
 
