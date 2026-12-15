@@ -90,6 +90,7 @@ function areaFor(q) {
     return 'am';
   }
   if (ch === 20) { // Advanced HTML (forms, tables, semantic) from 2027 on
+    if (/javascript/i.test(q.section || '') || has(t, /JavaScript|preventDefault|addEventListener|submit event|\.value\b|===|aria-live/i)) return 'sc';
     if (has(t, /CSS|style|selector|:hover|:focus/i)) return 'st';
     return 'mk';
   }
