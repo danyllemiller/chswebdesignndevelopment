@@ -21,6 +21,7 @@
 // period (period_due_dates) and due_date = the later of the two.
 // Every change is logged in due_date_sync_log (old and new values) for undo.
 const { withConnection } = require('../db');
+const WD_CH = require('../lib/wdChapters');
 
 // OFF until Jotability sends lessons in order: on 2026-10-20 its WD2 pacing
 // put Ch13 Day 5 before Day 1 and the project-due day before Day 3, which
@@ -62,8 +63,12 @@ const coreTitle = (t) => String(t || '')
     .replace(/\s*[\[(]\d+\s*pts?[\])]/i, '')
     .trim();
 
-function groupOf(label) {
+function groupOf(label, course) {
     const head = String(label || '').split(' · ')[0].trim();
+    // WD agenda labels show the new chapter numbers (Ch 9 = Advanced HTML, internal 20); exam ids keep
+    // the internal number. fromLabel reads old and new labels alike (the words after the number decide).
+    const wd = course !== 'cs_s1' ? WD_CH.fromLabel(head) : null;
+    if (wd) return `ch${wd.id}`;
     let m = head.match(/^Chapter\s+(\d+)/i);
     if (m) return `ch${m[1]}`;
     m = head.match(/^Unit\s+(\d+)/i);
@@ -82,7 +87,7 @@ async function loadCourse(connection, course) {
         const tasks = Array.isArray(c.tasksList) ? c.tasksList : [];
         blocks[r.block_num] = {
             num: r.block_num,
-            group: groupOf(c.chapterLabel),
+            group: groupOf(c.chapterLabel, course),
             title: c.tasksTitle || '',
             milestone: ms || null,
             text: [c.tasksTitle, ...tasks, ms].filter(Boolean).join(' | '),

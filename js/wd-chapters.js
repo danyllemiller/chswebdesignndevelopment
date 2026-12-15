@@ -63,6 +63,42 @@
       var c = byId[Number(id)]; if (!c) return [];
       return CHAPTERS.filter(function (x) { return x.order < c.order && x.num < c.num; }).map(function (x) { return x.id; });
     },
+    /**
+     * The chapter an agenda or lesson label means, old numbers or new:
+     * "Chapter 9: The Brains" (before 12/2026) -> JS Intro, "Chapter 9: The "Muscles"" -> Advanced HTML,
+     * "Chapter 16, Part 2: Emerging Tech" -> internal 15. The words after the number decide between the
+     * chapter shown with that number now and the one that had it before; with no telling words, an
+     * exact "Part" or the old numbering wins (labels saved before the switch say nothing new).
+     */
+    fromLabel: function (label) {
+      var m = String(label || '').split(' \u00b7 ')[0].match(/^\s*Chapter\s+(\d+)\s*(?:,?\s*\(?Part\s*(\d)\)?)?\s*:?\s*(.*)$/i);
+      if (!m) return null;
+      var n = Number(m[1]), part = m[2] ? Number(m[2]) : null;
+      var STOP = { the: 1, and: 1, of: 1, to: 1, intro: 1, advanced: 1, adv: 1, part: 1, chapter: 1, a: 1, it: 1 };
+      var words = function (t) { return String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').split(' ').filter(function (w) { return w && !STOP[w] && !/^\d+$/.test(w); }); };
+      var said = words(m[3]);
+      if (part && /part\s*2|emerging|future/i.test(m[3] + ' part ' + part) && part === 2) said.push('emerging');
+      var cands = CHAPTERS.filter(function (c) { return c.num === n || c.id === n; });
+      if (!cands.length) return null;
+      var score = function (c) {
+        var mine = words(c.short + ' ' + c.title + ' ' + (c.partTitle || '') + ' ' + c.slug.replace(/-/g, ' '));
+        var hit = 0; said.forEach(function (w) { if (mine.indexOf(w) >= 0) hit++; });
+        if (part && c.num === n && c.part === part) hit += 5;
+        return hit;
+      };
+      var best = null, bestScore = -1;
+      cands.forEach(function (c) {
+        var sc = score(c);
+        // ties: an exact Part match, then the old numbering (c.id === n)
+        if (sc > bestScore || (sc === bestScore && best && c.id === n && best.id !== n && !part)) { best = c; bestScore = sc; }
+      });
+      return best;
+    },
+    /** The agenda's label for a chapter: "Chapter 9: The "Muscles" (Adv HTML)", "Chapter 16, Part 1: Databases". */
+    agendaLabel: function (id) {
+      var c = byId[Number(id)]; if (!c) return 'Chapter ' + id;
+      return c.part ? 'Chapter ' + c.num + ', ' + c.partTitle : 'Chapter ' + c.num + ': ' + c.short;
+    },
     /** "Chapter 10: The "Style" (Advanced CSS & Layout)" */
     label: function (id) { var c = byId[Number(id)]; return c ? 'Chapter ' + c.num + ': ' + c.title : 'Chapter ' + id; }
   };

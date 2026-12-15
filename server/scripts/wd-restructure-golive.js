@@ -7,12 +7,15 @@
 //      (exams + chapter_projects rows), so each class's gradebook shows the chapters it now takes.
 //   3. Review games: the-brains-intro-to-javascript -> Web Design 1, the-style-advanced-css-layout -> Web Design 2
 //   4. Guided Notebook files (/var/lib/chs-guided-notebook/chN.json): `course` field and "Chapter N" text
+//   5. Agenda chapter labels (agenda_content, wd1 + wd2): "Chapter 9: The Brains · Day 2 of 8" ->
+//      "Chapter 8: The "Brains" (JS Intro) · Day 2 of 8". Jotability keeps a unit's existing label on
+//      later sends, so this is what the daily agenda shows from now on.
 //
 // RUN ONLY AFTER the fall Semester Archive is built (spring-semester go-live), so fall grades are saved
 // under the course they were earned in.
 //
 // Dry run (default) prints every change. Back up first, then apply:
-//   sudo mysqldump chs_gradebook exams chapter_projects review_questions > ~/restructure_bak_$(date +%Y%m%d).sql
+//   sudo mysqldump chs_gradebook exams chapter_projects review_questions agenda_content > ~/restructure_bak_$(date +%Y%m%d).sql
 //   sudo cp -a /var/lib/chs-guided-notebook /var/lib/chs-guided-notebook.bak-restructure
 //   sudo node server/scripts/wd-restructure-golive.js            # dry run
 //   sudo node server/scripts/wd-restructure-golive.js --apply    # write
@@ -89,6 +92,24 @@ function walk(v) {
                 log.push(`review_questions ${slug}: ${n} rows -> ${grade}`);
                 if (APPLY) await conn.execute('UPDATE review_questions SET grade = ? WHERE chapter = ?', [grade, slug]);
             }
+        }
+        // 5: agenda chapter labels (only the part before " · ")
+        const [ags] = await conn.query("SELECT course, block_num, content FROM agenda_content WHERE course IN ('wd1', 'wd2')");
+        for (const r of ags) {
+            let c; try { c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content; } catch (e) { continue; }
+            const label = String((c && c.chapterLabel) || '');
+            const parts = label.split(' · '), head = parts[0].trim();
+            const ch = W.fromLabel(head);
+            if (!ch) continue;
+            const shown = Number((/^Chapter\s+(\d+)/i.exec(head) || [])[1]);
+            const sameNum = shown === ch.num && !(ch.part && !/part/i.test(head));   // same number: keep the head as written
+            if (!sameNum) parts[0] = W.agendaLabel(ch.id);
+            // the day part ("Ch 12 class 1 · part 1 of 2") names old numbers too
+            for (let i = 1; i < parts.length; i++) parts[i] = renumberText(parts[i]);
+            if (parts.join(' · ') === label) continue;
+            c.chapterLabel = parts.join(' · ');
+            log.push(`agenda ${r.course} block ${r.block_num}: "${label}" -> "${c.chapterLabel}"`);
+            if (APPLY) await conn.execute('UPDATE agenda_content SET content = ? WHERE course = ? AND block_num = ?', [JSON.stringify(c), r.course, r.block_num]);
         }
     });
     // 4: guided notebook files
