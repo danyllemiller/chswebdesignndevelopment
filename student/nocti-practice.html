@@ -12,7 +12,7 @@
   <link href="/css/student-pages.css" rel="stylesheet" />
   <script src="/js/loader.js?v=36"></script>
   <script type="module" src="/js/auth-guard.js?v=2"></script>
-  <script src="/js/wrs-test-ui.js?v=14"></script>
+  <script src="/js/wrs-test-ui.js?v=15"></script>
   <style>
     .np-wrap { max-width: 900px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
     .np-card { background: #fff; border-radius: 1rem; box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12); padding: 1.5rem; }
@@ -191,11 +191,11 @@
     // Full how-to before Start (teacher 12/15: same as the WD2 final's start page).
     return `<div class="alert alert-warning text-start mb-3" style="font-size:.95rem;">
       <h5 class="fw-bold text-dark mb-2">📋 How this practice test works (read all of it before you click Start)</h5>
-      <p class="mb-2">This is a practice run of the <strong>NOCTI Web Design test</strong>, in 2 parts like the real one. <strong>Part 1</strong> is the written test: ${total} questions, a new random mix each time, weighted like the real test's 8 areas (Markup, Styling, Planning &amp; Design, Scripting, and more). <strong>Part 2</strong> is the practical: you build the client's 6-page website in 5 jobs. Part 2 opens on this page after you submit Part 1. <strong>It isn't in the gradebook.</strong> It shows you and Ms. Miller how long the real test takes you and which areas to study first.</p>
+      <p class="mb-2">This is a practice run of the <strong>NOCTI Web Design test</strong>, in 2 parts like the real one. <strong>Part 1</strong> is the written test: ${total} questions (multiple choice, true/false and matching, like your chapter tests), a new random mix each time, weighted like the real test's 8 areas (Markup, Styling, Planning &amp; Design, Scripting, and more). <strong>Part 2</strong> is the practical: you build the client's 6-page website in 5 jobs. Part 2 opens on this page after you submit Part 1. <strong>It isn't in the gradebook.</strong> It shows you and Ms. Miller how long the real test takes you and which areas to study first.</p>
       <div class="alert alert-danger py-2 fw-bold mb-2">📵 No notes. Like the real NOCTI test, you can't use your Guided Notebook, your own notes, or any other website during this test (Part 2 allows only the W3C validators). The test doesn't open your notebook.</div>
       <table class="table table-sm table-bordered bg-white mb-3">
         <tbody>
-          <tr><th class="table-light" style="width:30%">Questions</th><td>${total} multiple choice</td></tr>
+          <tr><th class="table-light" style="width:30%">Questions</th><td>${total}: multiple choice, true/false and matching</td></tr>
           <tr><th class="table-light">Time</th><td>${hours}. The clock only runs while you're in the test.</td></tr>
           <tr><th class="table-light">Sittings</th><td>Up to 3, like the real test (today and other days)</td></tr>
           <tr><th class="table-light">Notes</th><td><strong>None.</strong> No notebook, no notes, no other websites.</td></tr>
@@ -207,6 +207,7 @@
         <li>Click the big <strong>Start</strong> button at the bottom (<strong>Pick up where you left off</strong> if you already started). The test fills the whole screen.</li>
         <li><strong>Stay in the test.</strong> The first time you leave it (another tab, another app, or pressing Esc to leave full screen), the test locks behind a warning. <strong>The second time, that sitting ends.</strong></li>
         <li>Click an answer, then <strong>Next</strong>. Use <strong>Previous</strong> to go back. Not sure? Click <strong>Flag this question</strong> and come back to it.</li>
+        <li><strong>Matching questions:</strong> choose the match for each item from its dropdown. Every pair you get right earns part of the point.</li>
         <li>Tools at the top: <strong>Calculator</strong> and <strong>Scratch Paper</strong> (scratch paper isn't graded).</li>
         <li><strong>Bell about to ring?</strong> Click <strong>Stop for today</strong> at the top, then confirm. Your answers save and <strong>your clock stops</strong>. Next time, open this same page and click <strong>Pick up where you left off</strong>. You get up to 3 sittings.</li>
         <li>Done? Click <strong>Review &amp; Submit</strong>. The Review screen shows any <strong>unanswered</strong> and <strong>flagged</strong> questions: click one to go back to it. Then click <strong>Submit test</strong>. A blank question counts as wrong.</li>

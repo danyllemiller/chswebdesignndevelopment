@@ -46,10 +46,10 @@ async function load() {
   const body = document.getElementById('body');
   try {
     const { areas, attempts } = await apiFetch('/api/admin/nocti-practice');
-    document.getElementById('head').innerHTML = `<tr><th class="ps-3">Student</th><th>Status</th><th class="n">Score</th><th class="n">Answered</th><th class="n">Time used</th><th class="n">Sittings</th><th class="n">Pace</th><th class="n">Projected</th>
+    document.getElementById('head').innerHTML = `<tr><th class="ps-3">Student</th><th>Status</th><th class="n">Score</th><th class="n" title="Part 2, the practical: best of all turn-ins, scored automatically (100 points)">Part 2<br><small class="text-muted">practical</small></th><th class="n">Answered</th><th class="n">Time used</th><th class="n">Sittings</th><th class="n">Pace</th><th class="n">Projected</th>
       ${areas.map(a => `<th class="n" title="${esc(a.name)} (${a.count} questions)">${esc(SHORT[a.key] || a.name)}<br><small class="text-muted">${a.count} Qs</small></th>`).join('')}<th class="n">Left test</th><th></th></tr>`;
     if (!attempts.length) {
-      body.innerHTML = `<tr><td colspan="${12 + areas.length}" class="text-center text-muted py-4">No practice tests yet.</td></tr>`;
+      body.innerHTML = `<tr><td colspan="${13 + areas.length}" class="text-center text-muted py-4">No practice tests yet.</td></tr>`;
       return;
     }
     body.innerHTML = attempts.map(a => {
@@ -63,11 +63,16 @@ async function load() {
         const p = Math.round(x.correct / x.total * 100);
         return `<td class="area ${p < 60 ? 'low' : p < 75 ? 'mid' : 'ok'}" title="${x.correct} of ${x.total} · ${dur(x.seconds)} spent">${p}%</td>`;
       }).join('');
+      const pr = a.practical;
+      const pracCell = pr && pr.best != null
+        ? `<td class="n fw-bold" title="${esc((pr.lastJobs || []).map(j => `${j.name}: ${j.earned}/${j.max}`).join('\n'))}">${Math.round(pr.best * 2) / 2}<small class="text-muted fw-normal">/100</small><br><small class="text-muted fw-normal">${pr.turnIns} turn-in${pr.turnIns === 1 ? '' : 's'}</small></td>`
+        : '<td class="n text-muted">—</td>';
       const sittings = (a.sittings || []).map((s, i) => `Sitting ${i + 1}: ${day(s.start)} ${s.start ? new Date(s.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : ''} · ${dur(s.secs)}${s.end ? '' : ' (open)'}`).join(' &nbsp;|&nbsp; ');
       return `<tr>
         <td class="ps-3 fw-bold">${esc(a.name)} <small class="text-muted">${esc(a.section)}</small></td>
         <td>${status}</td>
         <td class="n fw-bold">${pct === null ? '—' : `${pct}%<br><small class="text-muted fw-normal">${a.correct}/${a.total}</small>`}</td>
+        ${pracCell}
         <td class="n">${a.answered} / ${a.total}</td>
         <td class="n">${dur(a.usedSeconds)}</td>
         <td class="n">${a.sessions}</td>
@@ -76,7 +81,7 @@ async function load() {
         ${areaCells}
         <td class="n ${a.violations ? 'text-danger fw-bold' : 'text-muted'}">${a.violations ? a.violations + '×' : '—'}</td>
         <td><button class="btn btn-sm btn-outline-danger" data-del="${a.id}" title="Delete this attempt"><i class="fas fa-trash"></i></button></td>
-      </tr>${sittings ? `<tr class="detail"><td></td><td colspan="${11 + areas.length}">${sittings}</td></tr>` : ''}`;
+      </tr>${sittings ? `<tr class="detail"><td></td><td colspan="${12 + areas.length}">${sittings}${pr && pr.lastJobs ? ` &nbsp;|&nbsp; Part 2 latest: ${pr.lastJobs.map(j => `${esc(j.name.replace(/^Job (\d+).*/, 'Job $1'))} ${j.earned}/${j.max}`).join(', ')}` : ''}</td></tr>` : ''}`;
     }).join('');
   } catch (e) {
     body.innerHTML = `<tr><td class="text-center text-danger py-4">Couldn't load results.</td></tr>`;

@@ -269,7 +269,8 @@
         function renderQuestion() {
             onReview = false; onStopScreen = false;
             const q = questions[cur];
-            const kind = (q.kind === 'tf' ? 'True or False' : 'Multiple Choice') + (q.topic === 'safety' ? ' · Workplace Safety' : '');
+            const isMatch = q.kind === 'matching';
+            const kind = (q.kind === 'tf' ? 'True or False' : isMatch ? 'Matching' : 'Multiple Choice') + (q.topic === 'safety' ? ' · Workplace Safety' : '');
             const flagged = flags.has(cur);
             mount.innerHTML = `${bar(`Question ${cur + 1} of ${questions.length}`)}
               <div class="${flagged ? 'wt-flagged' : ''}">
@@ -282,7 +283,7 @@
               ${q.prompt && q.kind !== 'tf' ? `<div class="wt-prompt small fw-bold text-primary mt-2">${esc(q.prompt)}</div>` : ''}
               <div class="wt-q">${esc(q.q)}</div>
               </div>
-              <div role="radiogroup">${q.options.map((o, i) => `<button class="wt-opt ${answers[cur] === i ? 'sel' : ''}" role="radio" aria-checked="${answers[cur] === i}" data-opt="${i}"><span class="letter">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>
+              ${isMatch ? matchHtml(q) : `<div role="radiogroup">${q.options.map((o, i) => `<button class="wt-opt ${answers[cur] === i ? 'sel' : ''}" role="radio" aria-checked="${answers[cur] === i}" data-opt="${i}"><span class="letter">${LETTERS[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`}
               <div class="d-flex justify-content-between align-items-center my-3 gap-2">
                 <button class="btn btn-outline-secondary fw-bold" data-wt="prev" ${cur === 0 ? 'disabled' : ''}><i class="fas fa-arrow-left me-1"></i>Previous</button>
                 <button class="btn btn-link btn-sm fw-bold text-decoration-none" data-wt="nav">${showNav ? 'Hide' : 'Show'} question navigator</button>
@@ -290,7 +291,7 @@
               </div>
               ${showNav ? `<div class="small text-muted mb-1"><span class="wt-key" style="background:#198754"></span> answered &nbsp; <span class="wt-key" style="background:#ffc107"></span> flagged &nbsp; <span class="wt-key" style="outline:2px solid #0d6efd"></span> current</div>
               <div class="wt-grid">${questions.map((_, i) => `<button class="${answers[i] !== undefined ? 'ans' : ''} ${i === cur ? 'cur' : ''} ${flags.has(i) ? 'flag' : ''}" data-go="${i}">${i + 1}</button>`).join('')}</div>` : ''}
-              <div class="small text-muted mt-2">Shortcuts: A–D or 1–4 choose · ← → move · F flag${readAloud ? ' · R read aloud' : ''}</div>`;
+              <div class="small text-muted mt-2">${isMatch ? 'Shortcuts: ← → move · F flag (click outside the boxes first)' : `Shortcuts: A–D or 1–4 choose · ← → move · F flag${readAloud ? ' · R read aloud' : ''}`}</div>`;
             highlight();
             tickNow();
         }
@@ -355,6 +356,27 @@
             stopReading(); cur = i; renderQuestion();
         };
         const toggleFlag = () => { flags.has(cur) ? flags.delete(cur) : flags.add(cur); saveFlags(); emit('flag', { on: flags.has(cur) }); renderQuestion(); };
+        // Matching (NOCTI practice, teacher 12/15): pick the match for each item from a dropdown.
+        function matchHtml(q) {
+            const a = Array.isArray(answers[cur]) ? answers[cur] : [];
+            return `<div class="small fw-bold text-muted mb-2">Choose the match for each item.</div>` + q.items.map((it, k) =>
+                `<div class="d-flex flex-wrap align-items-center gap-2 mb-2 p-2 border rounded bg-white">
+                  <div class="fw-bold" style="flex:0 0 14rem;max-width:100%">${esc(it)}</div>
+                  <select class="form-select" style="flex:1 1 18rem" data-match="${k}" aria-label="Match for ${esc(it)}">
+                    <option value="">Choose a match…</option>
+                    ${q.targets.map((t, ti) => `<option value="${ti}" ${a[k] === ti ? 'selected' : ''}>${esc(t)}</option>`).join('')}
+                  </select></div>`).join('');
+        }
+        function onMatchChange(e) {
+            const sel = e.target && e.target.closest ? e.target.closest('select[data-match]') : null;
+            if (!sel || submitting || paused) return;
+            const q = questions[cur];
+            const arr = Array.isArray(answers[cur]) ? answers[cur].slice() : new Array(q.items.length).fill(null);
+            arr[Number(sel.dataset.match)] = sel.value === '' ? null : Number(sel.value);
+            if (arr.every(v => v === null)) delete answers[cur]; else answers[cur] = arr;
+            dirty = true;
+            emit('answer', { via: 'match' });
+        }
         const choose = (i, via) => { emit('answer', { via, changed: answers[cur] !== undefined && answers[cur] !== i }); answers[cur] = i; dirty = true; renderQuestion(); };
 
         // ---- Read aloud (a support the teacher turns on): the browser's own text-to-speech reads the question
@@ -387,7 +409,8 @@
             if (q.kind === 'tf') parts.push(['True or false?', null]);
             else if (q.prompt) parts.push([q.prompt, '.wt-prompt']);
             parts.push([q.q, '.wt-q']);
-            q.options.forEach((o, i) => parts.push([`${LETTERS[i]}. ${o}`, `[data-opt="${i}"]`]));
+            if (q.kind === 'matching') q.items.forEach((it, k) => parts.push([it, `[data-match="${k}"]`]));
+            else q.options.forEach((o, i) => parts.push([`${LETTERS[i]}. ${o}`, `[data-opt="${i}"]`]));
             const voices = synth.getVoices();
             const voice = voices.find(v => /^en[-_]US/i.test(v.lang) && v.localService) || voices.find(v => /^en[-_]US/i.test(v.lang)) || voices.find(v => /^en\b/i.test(v.lang)) || null;
             speaking = true;
@@ -451,17 +474,18 @@
             else if (a === 'stopyes' && opts.onStop) stopNow('student');
         }
         function onKey(e) {
-            if (submitting || paused || !lock.hidden || onReview || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+            if (submitting || paused || !lock.hidden || onReview || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
             const q = questions[cur];
             const k = e.key.toUpperCase();
             const idx = /^[1-6]$/.test(k) ? Number(k) - 1 : LETTERS.indexOf(k);
             if (k === 'R' && readAloud) { e.preventDefault(); speaking ? stopReading() : readQuestion(); }
             else if (k === 'F') toggleFlag();
-            else if (k.length === 1 && idx >= 0 && idx < q.options.length) { e.preventDefault(); choose(idx, 'key'); }
+            else if (k.length === 1 && q.options && idx >= 0 && idx < q.options.length) { e.preventDefault(); choose(idx, 'key'); }
             else if (e.key === 'ArrowRight') go(cur + 1, 'key');
             else if (e.key === 'ArrowLeft') go(cur - 1, 'key');
         }
         mount.addEventListener('click', onClick);
+        mount.addEventListener('change', onMatchChange);
         document.addEventListener('keydown', onKey);
 
         // ---- Calculator
@@ -592,6 +616,7 @@
         function teardown() {
             clearInterval(tick); clearInterval(autosave); clearInterval(clockCheck); clearTimeout(settleTimer);
             mount.removeEventListener('click', onClick);
+            mount.removeEventListener('change', onMatchChange);
             document.removeEventListener('keydown', onKey);
             document.getElementById('wtCalcKeys').removeEventListener('click', onCalc);
             document.removeEventListener('click', onClose);
