@@ -44,6 +44,13 @@
         if (currentIndex !== -1) {
             var prevPage = (currentIndex > 0) ? courseMap[currentIndex - 1] : null;
             var nextPage = (currentIndex < courseMap.length - 1) ? courseMap[currentIndex + 1] : null;
+            // Year boundary: Chapter 8 ends Year 1; Chapter 9 starts Year 2 after the Crash Review.
+            if (courseMap[currentIndex].file === 'the-brains-intro-to-javascript.html') {
+                nextPage = { href: '/level2andUp.html', title: 'Year 1 complete! Year 2 starts with Chapter 9', bare: true };
+            }
+            if (courseMap[currentIndex].file === 'the-muscles-advanced-html.html') {
+                prevPage = { href: '/year2/level1-crash-review.html', title: 'Level 1 Crash Review' };
+            }
 
             var allLinks = document.getElementsByTagName('a');
             
@@ -52,7 +59,7 @@
 
                 if (linkText.includes('previous') || linkText.includes('«')) {
                     if (prevPage) {
-                        allLinks[j].href = '/' + prevPage.folder + '/' + prevPage.file;
+                        allLinks[j].href = prevPage.href || ('/' + prevPage.folder + '/' + prevPage.file);
                         allLinks[j].innerHTML = '&laquo; Previous: ' + prevPage.title; 
                         allLinks[j].style.display = 'inline-block';
                     } else {
@@ -63,8 +70,8 @@
 
                 if (linkText.includes('next') || linkText.includes('»')) {
                     if (nextPage) {
-                        allLinks[j].href = '/' + nextPage.folder + '/' + nextPage.file;
-                        allLinks[j].innerHTML = 'Next: ' + nextPage.title + ' &raquo;';
+                        allLinks[j].href = nextPage.href || ('/' + nextPage.folder + '/' + nextPage.file);
+                        allLinks[j].innerHTML = (nextPage.bare ? '' : 'Next: ') + nextPage.title + ' &raquo;';
                         allLinks[j].style.display = 'inline-block';
                     } else {
                         allLinks[j].innerHTML = 'Course Complete! &raquo;';
