@@ -574,20 +574,68 @@ function practicalCardHtml() {
     <div class="card shadow border-success mx-auto mb-4 text-start" id="practical-card" style="max-width: 900px;">
         <div class="card-header bg-success text-white fw-bold fs-5">Part 2: Practical (${Number(p.points) || 0} points)</div>
         <div class="card-body">
+            <div id="practical-score"></div>
             ${tpl ? tpl.innerHTML : ''}
             <div class="border border-success border-3 rounded p-3 mt-3 bg-light" id="practical-turnin">
                 <h5 class="fw-bold mb-2">📤 Turn in Part 2</h5>
                 <ol class="small mb-2">
                     <li>In VS Code, click <strong>File &rarr; Save All</strong>.</li>
                     <li>Click the box below (<strong>Choose Files</strong> / <strong>Browse</strong>), open your <mark>thumb drive</mark>, click your <mark>sierra-sprouts</mark> folder once, then click <strong>Upload</strong>. If the browser asks to upload the files, click <strong>Upload</strong> again.</li>
-                    <li>Click <strong>Turn In Part 2</strong>. Fixed something? Turn it in again: the new files replace the old ones.</li>
+                    <li>Click <strong>Turn In Part 2</strong>. It is scored automatically in a few seconds, and your score shows at the top of Part 2.</li>
                 </ol>
+                <p class="small fw-bold mb-2">You get <mark>3 turn-ins</mark>. Your best score counts, so you can fix things and turn it in again.</p>
                 <input type="file" id="practical-folder" class="form-control mb-2" webkitdirectory directory multiple aria-label="Your sierra-sprouts folder">
                 <button type="button" id="practical-submit" class="btn btn-success fw-bold">Turn In Part 2</button>
                 <div id="practical-status" class="small mt-2"></div>
             </div>
         </div>
     </div>`;
+}
+
+const practicalResultId = () => `FinalAttempts_${studentId}_${(examConfig.practical || {}).examId}-Score`;
+async function fetchPracticalResult() {
+    try {
+        const r = await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(studentId)}&exam_id=${encodeURIComponent(practicalResultId())}`, { cache: 'no-store' });
+        if (!r.ok) return null;
+        const j = await r.json();
+        return j && j.found ? j : null;
+    } catch (e) { return null; }
+}
+function showPracticalResult(res) {
+    const box = document.getElementById('practical-score');
+    if (!box || !res || !res.last) return;
+    const pts = Number(res.points) || Number((examConfig.practical || {}).points) || 0;
+    const max = Number(res.maxTurnIns) || 3;
+    const used = Number(res.turnIns) || 0;
+    const left = Math.max(0, max - used);
+    const f = n => String(Math.round(Number(n || 0) * 2) / 2);
+    const rows = (res.last.jobs || []).map(j =>
+        `<tr class="table-success"><th>${escapeHtml(j.name)}</th><th class="text-end text-nowrap">${f(j.earned)} / ${j.max}</th></tr>` +
+        (j.items || []).map(i => `<tr><td>${i.earned >= i.pts ? '✅' : i.earned > 0 ? '🟡' : '❌'} ${escapeHtml(i.label)}</td><td class="text-end text-nowrap">${f(i.earned)} / ${i.pts}</td></tr>`).join('')).join('');
+    box.innerHTML = `
+        <div class="alert alert-info mb-3">
+            <div class="fs-4 fw-bold">Part 2 score: ${f(res.last.score)} / ${pts}</div>
+            <div>Turn-in ${res.last.attempt} of ${max}. Your best Part 2 score (the one in the gradebook): <strong>${f(res.best)} / ${pts}</strong>.</div>
+            <div class="fw-bold mt-1">${left ? `${left} turn-in${left === 1 ? '' : 's'} left. ✅ = full points, 🟡 = some points, ❌ = no points: fix those, then turn it in again.` : 'No turn-ins left. Your best score counts.'}</div>
+            <table class="table table-sm mt-2 mb-0 bg-white">${rows}</table>
+        </div>`;
+    const turnin = document.getElementById('practical-turnin');
+    if (turnin && used >= max) turnin.innerHTML = '<div class="fw-bold">You have used all 3 turn-ins for Part 2. Your best score is in the gradebook.</div>';
+}
+async function waitForPracticalScore(prevAttempt) {
+    const status = document.getElementById('practical-status');
+    for (let i = 0; i < 30; i++) {
+        await new Promise(r => setTimeout(r, 2000));
+        const res = await fetchPracticalResult();
+        if (res && res.last && Number(res.last.attempt) > prevAttempt) {
+            showPracticalResult(res);
+            if (status) status.innerHTML = `<div class="alert alert-success fw-bold mb-0">✅ Scored: ${String(Math.round(Number(res.last.score) * 2) / 2)} / ${Number(res.points) || 0}. Your score is at the top of Part 2.</div>`;
+            const card = document.getElementById('practical-card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            return;
+        }
+    }
+    if (status) status.innerHTML += '<div class="alert alert-warning fw-bold mt-2 mb-0">Your turn-in is saved, but the score is taking longer than usual. Refresh the page in a minute to see it.</div>';
 }
 
 function wirePractical() {
@@ -605,6 +653,13 @@ function wirePractical() {
         if (!names.some(n => /css\/style\.css$/i.test(n))) missing.push('css/style.css');
         if (missing.length && !confirm(`I don't see ${missing.join(' or ')} in that folder. Turn it in anyway?`)) return;
         btn.disabled = true;
+        const prev = await fetchPracticalResult();
+        const prevAttempt = prev && prev.last ? Number(prev.last.attempt) || 0 : 0;
+        if (prev && Number(prev.turnIns) >= (Number(prev.maxTurnIns) || 3)) {
+            btn.disabled = false;
+            status.innerHTML = '<span class="text-danger fw-bold">You have already used all 3 turn-ins for Part 2.</span>';
+            return;
+        }
         let ok = 0, lastErr = '';
         for (let i = 0; i < files.length; i++) {
             btn.textContent = `Uploading ${i + 1} of ${files.length}...`;
@@ -629,7 +684,10 @@ function wirePractical() {
         btn.disabled = false;
         btn.textContent = 'Turn In Part 2';
         if (ok === files.length && !lastErr) {
-            status.innerHTML = `<div class="alert alert-success fw-bold mb-0">✅ Part 2 is turned in (${ok} file${ok === 1 ? '' : 's'}): ${names.map(n => escapeHtml(n)).join(', ')}</div>`;
+            status.innerHTML = `<div class="alert alert-success fw-bold mb-0">✅ Part 2 is turned in (${ok} file${ok === 1 ? '' : 's'}). Scoring it now, this takes a few seconds...</div>`;
+            btn.disabled = true;
+            await waitForPracticalScore(prevAttempt);
+            btn.disabled = false;
         } else if (ok > 0) {
             status.innerHTML = `<div class="alert alert-warning fw-bold mb-0">⚠️ ${ok} of ${files.length} files uploaded. Problem: ${escapeHtml(lastErr)}. Click Turn In Part 2 again, or show Ms. Miller this message.</div>`;
         } else {
@@ -649,6 +707,7 @@ function renderPracticalHome() {
         ${practicalCardHtml()}
         ${left > 0 ? `<div class="text-center mb-4"><button type="button" id="retake-part1" class="btn btn-outline-primary fw-bold">Retake Part 1 (${left} ${left === 1 ? 'try' : 'tries'} left, your best score counts)</button></div>` : ''}`;
     wirePractical();
+    fetchPracticalResult().then(showPracticalResult);
     const rb = document.getElementById('retake-part1');
     if (rb) rb.addEventListener('click', () => {
         if (confirm('Start Part 1 over with new questions? Your best Part 1 score stays in the gradebook.')) renderAuthScreen();
@@ -1925,6 +1984,7 @@ async function processSubmission() {
     if (examConfig.practical) {
         container.insertAdjacentHTML('afterbegin', `<div class="alert alert-success text-center fw-bold mx-auto mb-4" style="max-width: 900px;">✅ Part 1 is submitted (your score is below). Now do Part 2: the practical.</div>${practicalCardHtml()}`);
         wirePractical();
+        fetchPracticalResult().then(showPracticalResult);
         window.scrollTo(0, 0);
     }
 }
