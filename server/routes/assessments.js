@@ -1,4 +1,5 @@
 const express = require('express');
+const WD_CH = require('../lib/wdChapters');
 const router = express.Router();
 const { withConnection } = require('../db');
 const { sanitizeNotebookHtml } = require('../sanitizeNotebookHtml');
@@ -326,8 +327,8 @@ router.get('/student/study-guide/latest', async (req, res) => {
 router.get('/wd-exam-questions', requireLogin, async (req, res) => {
     const { chapter } = req.query;
     const chapterNum = parseInt(chapter, 10);
-    if (isNaN(chapterNum) || chapterNum < 1 || chapterNum > 16) {
-        return res.status(400).json({ error: 'Valid chapter number (1-16) required' });
+    if (isNaN(chapterNum) || !WD_CH.fromId(chapterNum)) {
+        return res.status(400).json({ error: 'Valid chapter number (1-16, or 20 for Advanced HTML) required' });
     }
     // Every call re-shuffles/re-samples server-side -- never let a browser
     // (or an intermediate cache) serve back a stale, previously-seen order.
@@ -362,8 +363,8 @@ router.get('/wd-exam-questions', requireLogin, async (req, res) => {
 router.get('/wd-exam-matching', requireLogin, async (req, res) => {
     const { chapter } = req.query;
     const chapterNum = parseInt(chapter, 10);
-    if (isNaN(chapterNum) || chapterNum < 1 || chapterNum > 16) {
-        return res.status(400).json({ error: 'Valid chapter number (1-16) required' });
+    if (isNaN(chapterNum) || !WD_CH.fromId(chapterNum)) {
+        return res.status(400).json({ error: 'Valid chapter number (1-16, or 20 for Advanced HTML) required' });
     }
     res.set('Cache-Control', 'no-store');
     try {
@@ -400,8 +401,8 @@ router.get('/wd-exam-matching', requireLogin, async (req, res) => {
 router.get('/wd-exam-image-labeling', requireLogin, async (req, res) => {
     const { chapter } = req.query;
     const chapterNum = parseInt(chapter, 10);
-    if (isNaN(chapterNum) || chapterNum < 1 || chapterNum > 16) {
-        return res.status(400).json({ error: 'Valid chapter number (1-16) required' });
+    if (isNaN(chapterNum) || !WD_CH.fromId(chapterNum)) {
+        return res.status(400).json({ error: 'Valid chapter number (1-16, or 20 for Advanced HTML) required' });
     }
     res.set('Cache-Control', 'no-store');
     try {

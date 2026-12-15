@@ -11,7 +11,11 @@ let gatewayMode = 'pre'; // 'pre' or 'post'
 // Automatically grab the Chapter/Unit name and ID from the document title
 const unitTitle = document.title || 'Unknown Unit';
 const chapterMatch = unitTitle.match(/(?:Chapter|Unit)\s*(\d+)/i);
-const chapterNum = chapterMatch ? parseInt(chapterMatch[1]) : 1;
+// Web Design titles show the NEW chapter numbers (js/wd-chapters.js: "Chapter 14" is the Network, internal 13),
+// but every gradebook id uses the internal number, so a WD page takes its chapter from its file name.
+const wdPageChapter = (!/^unit/i.test(chapterMatch ? chapterMatch[0] : '') && globalThis.WD_CHAPTERS)
+    ? globalThis.WD_CHAPTERS.fromSlug(window.location.pathname) : null;
+const chapterNum = wdPageChapter ? wdPageChapter.id : (chapterMatch ? parseInt(chapterMatch[1]) : 1);
 // CS pages title as "Unit N", WD pages title as "Chapter N" — the gradebook
 // exam_id must use the matching prefix or it creates a duplicate entry
 // alongside the one cs-interactive.js/dashboard.js already write.

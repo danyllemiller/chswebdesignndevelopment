@@ -98,12 +98,29 @@ function isAssignmentVisible(name, period, registryData) {
         if (target !== 'All' && target !== studentCourse) return false;
     }
 
+    // A row with a course (exams.course_id) already passed the check above: that is the real rule.
+
+    // The chapter number in the name is only a fallback for rows with no course yet. Web Design
+
+    // chapters belong to the year js/wd-chapters.js gives them (WD1 takes internal 1-6, 8, 9; WD2
+
+    // takes Advanced HTML (20), Advanced CSS (7) and 10-16) -- the old 1-8 / 9-16 ranges hid WD1's
+
+    // ch5-ch8 milestones and AS tasks named after a chapter.
+
+    if (registryEntry && registryEntry.targetCourse && registryEntry.targetCourse !== 'All') return true;
+
     const lowerName = String(name).toLowerCase();
+
     const match = lowerName.match(/(?:chapter|ch|unit|milestone)\s*(\d+)/i);
+
     const num = match ? parseInt(match[1], 10) : null;
 
+    const wdc = num !== null && !lowerName.includes('unit') ? (globalThis.WD_CHAPTERS && globalThis.WD_CHAPTERS.fromId(num)) : null;
+
     if (studentCourse === 'WD1') {
-        if (num !== null) return lowerName.includes('unit') || lowerName.includes('milestone') ? num >= 1 && num <= 4 : num >= 1 && num <= 8;
+        if (wdc) return wdc.year === 1;
+        if (num !== null) return lowerName.includes('unit') ? num >= 1 && num <= 4 : num >= 1 && num <= 8;
         return true;
     }
     if (studentCourse === 'WD2' || studentCourse === 'AS') {
@@ -111,6 +128,7 @@ function isAssignmentVisible(name, period, registryData) {
         // assignment (ch9_milestone .. ch16_milestone) -- no separate 1-4
         // milestone-only numbering scheme, so it needs the same 9-16 range
         // as everything else or every WD2 milestone is silently invisible.
+        if (wdc) return wdc.year === 2 || num === 9;
         if (num !== null) return num >= 9 && num <= 16;
         return true;
     }

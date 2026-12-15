@@ -176,7 +176,7 @@ const { isProjectExempt, isProjectAfterTest } = require('../lib/projectExemption
 // the same override row (daily code / admin tool) clears it. Grades already
 // earned without the pre-work stay as they are.
 async function checkWdChapterPrework(connection, studentId, examId, chNum) {
-    if (chNum < 1 || chNum > 16) return { ok: true };
+    if (!WD_CH.fromId(chNum)) return { ok: true };   // 1-16, and 20 (Advanced HTML, shown as Chapter 9)
 
     await ensureUnitPrereqOverridesTable(connection);
     const [overrideRows] = await connection.execute(
