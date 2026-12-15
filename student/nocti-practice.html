@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOCTI Written Practice Test | CHS Web Design</title>
+  <title>NOCTI Practice Test | CHS Web Design</title>
   <link rel="shortcut icon" href="/images/favicon/favicon.ico">
   <link href="/css/bootstrap.min.css" rel="stylesheet"/>
   <link rel="stylesheet" href="/css/fontawesome.min.css">
@@ -21,6 +21,11 @@
     .np-area-bar span { display: block; height: 100%; background: #198754; }
     .np-area-bar span.low { background: #dc3545; }
     .np-area-bar span.mid { background: #fd7e14; }
+    .sb { border:2px solid #343a40; border-radius:6px; background:#fff; font-size:.85rem; max-width:640px; }
+    .sb > div { border-bottom:2px dashed #6c757d; padding:.5rem .75rem; }
+    .sb > div:last-child { border-bottom:0; }
+    .sb .lbl { font-weight:700; text-transform:uppercase; font-size:.7rem; color:#6c757d; letter-spacing:.04em; }
+    .swatch { display:inline-block; width:1.1rem; height:1.1rem; border:1px solid #333; border-radius:3px; vertical-align:middle; margin-right:.3rem; }
     td.num { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
   </style>
 </head>
@@ -30,6 +35,126 @@
 <div class="np-wrap">
   <div id="screen" class="np-card"><p class="text-center text-muted my-4">Loading…</p></div>
 </div>
+
+
+<!-- Part 2 instructions (teacher 12/15): shown only after Part 1 is submitted. Jobs 1-2 match the WD2 final;
+     Jobs 3-5 follow the NOCTI 4750 practical (home page 11%, content pages 29%, newsletter form 12%).
+     Steps name the tags to use but never give the answer. Scored by server/scripts/wd2-practical-scorer.js. -->
+<template id="nocti-practical">
+  <div class="p-3 rounded border border-warning border-3 mb-3" style="background:#fff8e1;">
+    <h5 class="fw-bold mb-2">🎯 Part 2 to-do list</h5>
+    <ol class="mb-1">
+      <li>Plug in your <strong>thumb drive</strong>. Download <strong><a href="/studentFiles/sierraSprouts.zip">sierraSprouts.zip</a></strong>. Open <mark>Downloads</mark>, right-click the zip &rarr; <strong>Extract All</strong> &rarr; <strong>Browse</strong> &rarr; click your <mark>thumb drive</mark> (under <strong>This PC</strong>, like <em>USB Drive (D:)</em>) &rarr; <strong>Select Folder</strong> &rarr; <strong>Extract</strong>. Now you have <mark>thumb drive &rarr; sierra-sprouts</mark>. <strong>Save to your thumb drive, never the Desktop.</strong> (Already have a <mark>sierra-sprouts</mark> folder from the Web Design 2 final? Keep building on it.)</li>
+      <li>In VS Code: <strong>File &rarr; Open Folder</strong> &rarr; your <mark>thumb drive</mark> &rarr; <mark>sierra-sprouts</mark> &rarr; <strong>Select Folder</strong>.</li>
+      <li>Do the 5 jobs below. Suggested times add up to the real test's <strong>3 hours</strong>:
+        <table class="table table-sm table-bordered bg-white mt-1 mb-1" style="max-width:560px;">
+          <thead class="table-light"><tr><th>Job</th><th>Points</th><th>About</th></tr></thead>
+          <tbody>
+            <tr><td>1. Template and navigation</td><td>23</td><td>35 min</td></tr>
+            <tr><td>2. One CSS file</td><td>25</td><td>45 min</td></tr>
+            <tr><td>3. Home page</td><td>11</td><td>20 min</td></tr>
+            <tr><td>4. Four content pages</td><td>29</td><td>55 min</td></tr>
+            <tr><td>5. Newsletter form</td><td>12</td><td>25 min</td></tr>
+          </tbody>
+        </table>
+      </li>
+      <li>Turn in the whole <mark>sierra-sprouts</mark> folder in the green box at the bottom.</li>
+    </ol>
+    <p class="small mb-0"><strong>No notes</strong> in Part 2 either: just the client's files, VS Code, a browser to check your pages, and the two W3C validators. Stuck on one step for more than 10 minutes? Write a <code>&lt;!-- TODO --&gt;</code> comment and go to the next step: points come from each finished piece.</p>
+  </div>
+
+  <h5 class="fw-bold mt-3">The client: Sierra Sprouts Community Garden</h5>
+  <p class="small">Sierra Sprouts is a community garden in Carson City. Neighbors rent a plot for the season, share tools and water, and give extra food to the local food bank. They want a 6-page website: Home, About, Plots, Events, Volunteer, and a Newsletter sign-up page.</p>
+  <div class="sb mb-3">
+    <div style="background:#2F5D3A;color:#FBF7EE"><span class="lbl" style="color:#cfe3d4">header</span><br>[logo.png, 100 px wide] &nbsp; <strong style="font-family:Georgia,serif;font-size:1.1rem">Sierra Sprouts Community Garden</strong> (h1)<br><em>Grow food. Grow friends. Grow Carson City.</em> (tagline, a paragraph)</div>
+    <div style="background:#7BB661"><span class="lbl" style="color:#1e3b25">nav</span><br><strong style="color:#fff">Home &nbsp;|&nbsp; About &nbsp;|&nbsp; Plots &nbsp;|&nbsp; Events &nbsp;|&nbsp; Volunteer &nbsp;|&nbsp; Newsletter</strong> &nbsp;(white links, red on hover)</div>
+    <div style="background:#FBF7EE;min-height:80px"><span class="lbl">main</span><br><strong style="font-family:Georgia,serif;color:#2F5D3A">Page heading</strong> (h2, dark green)<br>Page content, in Verdana, dark gray text on cream</div>
+    <div style="background:#2F5D3A;color:#FBF7EE;text-align:center"><span class="lbl" style="color:#cfe3d4">footer</span><br><small>&copy; 2027 Sierra Sprouts Community Garden, Carson City, NV</small></div>
+  </div>
+  <ul class="small">
+    <li><span class="swatch" style="background:#2F5D3A"></span><strong>Dark green</strong> <code>#2F5D3A</code>: header, footer, h2 text, table header row</li>
+    <li><span class="swatch" style="background:#7BB661"></span><strong>Leaf green</strong> <code>#7BB661</code>: nav bar, article borders</li>
+    <li><span class="swatch" style="background:#D64933"></span><strong>Tomato red</strong> <code>#D64933</code>: link hover, blockquote border</li>
+    <li><span class="swatch" style="background:#FBF7EE"></span><strong>Cream</strong> <code>#FBF7EE</code>: page background, text on dark green</li>
+    <li><span class="swatch" style="background:#2B2B2B"></span><strong>Dark gray</strong> <code>#2B2B2B</code>: body text</li>
+    <li><strong>Headings (h1, h2, h3):</strong> Georgia, serif &nbsp;&middot;&nbsp; <strong>Everything else:</strong> Verdana, sans-serif</li>
+    <li><strong>Copy, don't retype:</strong> the site name, tagline and footer are in <code>content.txt</code>. Typos in the client's words lose points.</li>
+  </ul>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 1: Template and Navigation (23 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>thumb drive &rarr; sierra-sprouts</mark>. Make <code>template.html</code> there.</p>
+      <ol class="mb-0">
+        <li>Start with the HTML5 document type, an <code>&lt;html&gt;</code> tag with the language set to English, and a <code>&lt;head&gt;</code> with the <code>charset</code>, the <code>viewport</code> and a <code>&lt;title&gt;</code>.</li>
+        <li>In the <code>&lt;head&gt;</code>, link the stylesheet you'll make in Job 2 (<code>css/style.css</code>).</li>
+        <li>Build the <strong>header</strong> from the storyboard: <code>images/logo.png</code> shown 100 pixels wide with alt text, the site name in an <code>&lt;h1&gt;</code>, and the tagline.</li>
+        <li>Build the <strong>nav</strong> with 6 links: <code>index.html</code>, <code>about.html</code>, <code>plots.html</code>, <code>events.html</code>, <code>volunteer.html</code>, <code>newsletter.html</code>. (You make those pages in Jobs 3&ndash;5.)</li>
+        <li>Add a <code>&lt;main&gt;</code> with a placeholder <code>&lt;h2&gt;</code> that has words in it (an empty heading gets a validator warning), and the <strong>footer</strong> with the &copy; line.</li>
+        <li>Check it: the page opens in a browser, the logo shows, and the W3C validator (validator.w3.org &rarr; Validate by File Upload) finds 0 errors.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 2: One CSS File (25 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>thumb drive &rarr; sierra-sprouts &rarr; css</mark>. Make <code>style.css</code> there. <strong>No <code>style=""</code> attributes and no <code>&lt;style&gt;</code> tags:</strong> every rule goes in this one file.</p>
+      <ol class="mb-0">
+        <li><code>body</code>: Verdana, cream background, dark gray text, and no margin around the page.</li>
+        <li><code>h1</code>, <code>h2</code>, <code>h3</code>: Georgia. <code>h1</code> is cream on the dark green header; <code>h2</code> is dark green.</li>
+        <li><code>header</code> and <code>footer</code>: dark green background, cream text. <code>nav</code>: leaf green background.</li>
+        <li>Nav links: white before and after they're visited, tomato red on hover, cream while clicked. Write the four link-state rules (<code>:active</code>, <code>:hover</code>, <code>:link</code>, <code>:visited</code>) in the order that makes them work. Add <code>nav a:focus</code> so the link you reach by pressing <strong>Tab</strong> gets an <strong>underline</strong>.</li>
+        <li><code>blockquote</code>: 5px solid tomato red border on the left side, italic. <em>(You use it in Job 4.)</em></li>
+        <li><code>article</code>: white background, 2px solid leaf green border, and <strong>1em</strong> of padding. Use a relative unit (<code>em</code>, <code>rem</code> or <code>%</code>), not pixels. <em>(Job 4 uses it.)</em></li>
+        <li><code>table</code>: cell borders merged into single lines (not double), a border on every cell, and a dark green header row with cream text. <em>(Job 4 uses it.)</em></li>
+        <li>Check it with the W3C CSS validator (jigsaw.w3.org/css-validator &rarr; By file upload).</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 3: Home Page (11 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>thumb drive &rarr; sierra-sprouts</mark>. Open <code>template.html</code> &rarr; <strong>File &rarr; Save As</strong> &rarr; <code>index.html</code>.</p>
+      <ol class="mb-0">
+        <li>Change the <code>&lt;title&gt;</code> to <mark>Home | Sierra Sprouts Community Garden</mark>.</li>
+        <li>Copy the Home text from <code>content.txt</code>: the heading (in the <code>&lt;h2&gt;</code>) and both paragraphs.</li>
+        <li>Add <code>images/garden.png</code> with alt text that describes the picture, and its real width and height (1200 by 500).</li>
+        <li>Make the words <mark>Sign up for our monthly newsletter</mark> a link to <code>newsletter.html</code>.</li>
+        <li>Check it with the W3C validator.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 4: Four Content Pages (29 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>thumb drive &rarr; sierra-sprouts</mark>. Make each page from <code>template.html</code> with <strong>Save As</strong>. Give each page its own <code>&lt;title&gt;</code> (like Home's), keep the same header, nav and footer, and copy its text from <code>content.txt</code>.</p>
+      <ol class="mb-0">
+        <li><code>about.html</code>: two <code>&lt;section&gt;</code>s, Our Story and Our Mission, each with an <code>&lt;h3&gt;</code>. The testimonial goes in a <code>&lt;blockquote&gt;</code>, with the person's name in a <code>&lt;cite&gt;</code>.</li>
+        <li><code>plots.html</code>: the plot table with a <code>&lt;caption&gt;</code>, a <code>&lt;thead&gt;</code> and a <code>&lt;tbody&gt;</code>, and <code>&lt;th&gt;</code> header cells marked as column headers. All 4 plot rows. Then the discount sentence.</li>
+        <li><code>events.html</code>: each of the 3 events in its own <code>&lt;article&gt;</code>, with an <code>&lt;h3&gt;</code>, the date and the description. Add <code>images/tomatoes.png</code> in a <code>&lt;figure&gt;</code> with a <code>&lt;figcaption&gt;</code>.</li>
+        <li><code>volunteer.html</code>: the 4 volunteer jobs as a bulleted list, <code>images/volunteers.png</code> in a <code>&lt;figure&gt;</code> with a <code>&lt;figcaption&gt;</code>, and the email address as a link that opens an email.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 5: Newsletter Form (12 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>thumb drive &rarr; sierra-sprouts</mark>. Make <code>newsletter.html</code> from the template, with its own <code>&lt;title&gt;</code> and the Newsletter text from <code>content.txt</code>.</p>
+      <ol class="mb-0">
+        <li>A <code>&lt;form&gt;</code> that sends to <mark>https://sierrasprouts.example/subscribe</mark> using the <strong>post</strong> method.</li>
+        <li>Boxes for first name, last name, email and ZIP code. Every box has its own <code>&lt;label&gt;</code> connected to it, and a <code>name</code>.</li>
+        <li>First name and email must be filled in before the form sends. The email box only takes an email address.</li>
+        <li>The ZIP code box takes exactly 5 numbers (use a <code>pattern</code>), with a <code>title</code> that tells the user what to type.</li>
+        <li>Three interest checkboxes (Planting tips, Events, Recipes), grouped in a <code>&lt;fieldset&gt;</code> with the <code>&lt;legend&gt;</code> <mark>What do you want to hear about?</mark></li>
+        <li>A submit button that says <mark>Subscribe</mark>.</li>
+      </ol>
+    </div>
+  </div>
+</template>
 
 <div id="footer-placeholder"></div>
 <script src="/js/bootstrap.bundle.js"></script>
@@ -66,12 +191,15 @@
     // Full how-to before Start (teacher 12/15: same as the WD2 final's start page).
     return `<div class="alert alert-warning text-start mb-3" style="font-size:.95rem;">
       <h5 class="fw-bold text-dark mb-2">📋 How this practice test works (read all of it before you click Start)</h5>
-      <p class="mb-2">This is a practice run of the <strong>NOCTI Web Design written test</strong>: ${total} multiple-choice questions, a new random mix each time, weighted like the real test's 8 areas (Markup, Styling, Planning &amp; Design, Scripting, and more). <strong>It isn't in the gradebook.</strong> It shows you and Ms. Miller how long the real test takes you and which areas to study first.</p>
+      <p class="mb-2">This is a practice run of the <strong>NOCTI Web Design test</strong>, in 2 parts like the real one. <strong>Part 1</strong> is the written test: ${total} questions, a new random mix each time, weighted like the real test's 8 areas (Markup, Styling, Planning &amp; Design, Scripting, and more). <strong>Part 2</strong> is the practical: you build the client's 6-page website in 5 jobs. Part 2 opens on this page after you submit Part 1. <strong>It isn't in the gradebook.</strong> It shows you and Ms. Miller how long the real test takes you and which areas to study first.</p>
+      <div class="alert alert-danger py-2 fw-bold mb-2">📵 No notes. Like the real NOCTI test, you can't use your Guided Notebook, your own notes, or any other website during this test (Part 2 allows only the W3C validators). The test doesn't open your notebook.</div>
       <table class="table table-sm table-bordered bg-white mb-3">
         <tbody>
           <tr><th class="table-light" style="width:30%">Questions</th><td>${total} multiple choice</td></tr>
           <tr><th class="table-light">Time</th><td>${hours}. The clock only runs while you're in the test.</td></tr>
           <tr><th class="table-light">Sittings</th><td>Up to 3, like the real test (today and other days)</td></tr>
+          <tr><th class="table-light">Notes</th><td><strong>None.</strong> No notebook, no notes, no other websites.</td></tr>
+          <tr><th class="table-light">Part 2</th><td>The practical: 5 jobs, 100 points, about 3 hours. Opens after Part 1.</td></tr>
         </tbody>
       </table>
       <h6 class="fw-bold text-dark">Taking the test</h6>
@@ -123,9 +251,132 @@
       ${weakest.length ? `<p class="mb-0"><strong>Study first:</strong> ${weakest.map(a => esc(a.name)).join(' and ')}.</p>` : ''}`;
   }
 
+  // ---- Part 2: the practical (teacher 12/15). Opens after Part 1 is submitted; each turn-in is scored in a few
+  // seconds by server/scripts/wd2-practical-scorer.js (all 5 Sierra Sprouts jobs, 100 pts, practice only).
+  const PRACTICAL = { examId: 'NOCTI-Practice-Practical', folder: 'nocti-practice-practical', points: 100 };
+  const authReady = new Promise(res => {
+    if (window.dacAuthData && window.dacAuthData.user) return res();
+    document.addEventListener('authComplete', () => res(), { once: true });
+    setTimeout(res, 8000);
+  });
+  const sid = () => { const u = window.dacAuthData && window.dacAuthData.user; return u ? String(u.student_id || '') : ''; };
+  const half = n => String(Math.round(Number(n || 0) * 2) / 2);
+
+  function practicalCardHtml() {
+    const tpl = document.getElementById('nocti-practical');
+    return `<div class="card shadow border-success mb-4 text-start" id="practical-card">
+      <div class="card-header bg-success text-white fw-bold fs-5">Part 2: The Practical (100 points)</div>
+      <div class="card-body">
+        <div id="practical-score"></div>
+        ${tpl ? tpl.innerHTML : ''}
+        <div class="border border-success border-3 rounded p-3 mt-3 bg-light" id="practical-turnin">
+          <h5 class="fw-bold mb-2">📤 Turn in Part 2</h5>
+          <ol class="small mb-2">
+            <li>In VS Code, click <strong>File &rarr; Save All</strong>.</li>
+            <li>Click the box below (<strong>Choose Files</strong> / <strong>Browse</strong>), open your <mark>thumb drive</mark>, click your <mark>sierra-sprouts</mark> folder once, then click <strong>Upload</strong>. If the browser asks to upload the files, click <strong>Upload</strong> again.</li>
+            <li>Click <strong>Turn In Part 2</strong>. It is scored automatically in a few seconds, and your score shows at the top of Part 2.</li>
+          </ol>
+          <p class="small fw-bold mb-2">Turn it in as many times as you want: fix something, turn it in again, and it's scored again. Not done when the bell rings? Turn in what you have and keep going next class.</p>
+          <input type="file" id="practical-folder" class="form-control mb-2" webkitdirectory directory multiple aria-label="Your sierra-sprouts folder">
+          <button type="button" id="practical-submit" class="btn btn-success fw-bold">Turn In Part 2</button>
+          <div id="practical-status" class="small mt-2"></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  async function fetchPracticalResult() {
+    await authReady;
+    try {
+      const r = await fetch(`/api/student/exam-progress?student_id=${encodeURIComponent(sid())}&exam_id=${encodeURIComponent(`FinalAttempts_${sid()}_${PRACTICAL.examId}-Score`)}`, { cache: 'no-store' });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return j && j.found ? j : null;
+    } catch (e) { return null; }
+  }
+
+  function showPracticalResult(res) {
+    const box = document.getElementById('practical-score');
+    if (!box || !res || !res.last) return;
+    const rows = (res.last.jobs || []).map(j =>
+      `<tr class="table-success"><th>${esc(j.name)}</th><th class="text-end text-nowrap">${half(j.earned)} / ${j.max}</th></tr>` +
+      (j.items || []).map(i => `<tr><td>${i.earned >= i.pts ? '✅' : i.earned > 0 ? '🟡' : '❌'} ${esc(i.label)}</td><td class="text-end text-nowrap">${half(i.earned)} / ${i.pts}</td></tr>`).join('')).join('');
+    box.innerHTML = `<div class="alert alert-info mb-3">
+        <div class="fs-4 fw-bold">Part 2 score: ${half(res.last.score)} / ${res.points || PRACTICAL.points}</div>
+        <div>Turn-in ${res.last.attempt}. Your best so far: <strong>${half(res.best)} / ${res.points || PRACTICAL.points}</strong>.</div>
+        <div class="fw-bold mt-1">✅ = full points, 🟡 = some points, ❌ = no points. Fix those, then turn it in again.</div>
+        <table class="table table-sm mt-2 mb-0 bg-white">${rows}</table>
+      </div>`;
+  }
+
+  async function waitForPracticalScore(prevAttempt) {
+    const status = document.getElementById('practical-status');
+    for (let i = 0; i < 30; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      const res = await fetchPracticalResult();
+      if (res && res.last && Number(res.last.attempt) > prevAttempt) {
+        showPracticalResult(res);
+        if (status) status.innerHTML = `<div class="alert alert-success fw-bold mb-0">✅ Scored: ${half(res.last.score)} / ${res.points || PRACTICAL.points}. Your score is at the top of Part 2.</div>`;
+        const card = document.getElementById('practical-card');
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+    }
+    if (status) status.innerHTML += '<div class="alert alert-warning fw-bold mt-2 mb-0">Your turn-in is saved, but the score is taking longer than usual. Refresh the page in a minute to see it.</div>';
+  }
+
+  function wirePractical() {
+    const btn = document.getElementById('practical-submit');
+    const input = document.getElementById('practical-folder');
+    const status = document.getElementById('practical-status');
+    if (!btn || !input || !status) return;
+    fetchPracticalResult().then(showPracticalResult);
+    btn.addEventListener('click', async () => {
+      const files = [...(input.files || [])].filter(f => f.name !== '.DS_Store' && !f.name.startsWith('._') && f.name !== 'Thumbs.db');
+      if (!files.length) { status.innerHTML = '<span class="text-danger fw-bold">Choose your sierra-sprouts folder first (step 2).</span>'; return; }
+      const names = files.map(f => f.webkitRelativePath || f.name);
+      if (!names.some(n => /template\.html$/i.test(n)) && !confirm("I don't see template.html in that folder. Turn it in anyway?")) return;
+      btn.disabled = true;
+      await authReady;
+      const prev = await fetchPracticalResult();
+      const prevAttempt = prev && prev.last ? Number(prev.last.attempt) || 0 : 0;
+      let ok = 0, lastErr = '';
+      for (let i = 0; i < files.length; i++) {
+        btn.textContent = `Uploading ${i + 1} of ${files.length}...`;
+        const fd = new FormData();
+        fd.append('studentId', sid());
+        fd.append('assignment', PRACTICAL.examId);
+        fd.append('file', files[i]);
+        fd.append('path', `${PRACTICAL.folder}/${names[i]}`);
+        try {
+          const r = await fetch('/api/upload', { method: 'POST', body: fd });
+          const j = await r.json().catch(() => ({}));
+          if (j.success) ok++; else lastErr = j.error || `Server returned ${r.status}`;
+        } catch (e) { lastErr = e.message || String(e); }
+      }
+      if (ok > 0) {
+        try {
+          const r = await fetch('/api/submit-exam', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ student_id: sid(), exam_id: PRACTICAL.examId, score: null, total_points: PRACTICAL.points }) });
+          if (!r.ok) lastErr = lastErr || `Server returned ${r.status}`;
+        } catch (e) { lastErr = lastErr || e.message || String(e); }
+      }
+      btn.textContent = 'Turn In Part 2';
+      if (ok === files.length && !lastErr) {
+        status.innerHTML = `<div class="alert alert-success fw-bold mb-0">✅ Part 2 is turned in (${ok} file${ok === 1 ? '' : 's'}). Scoring it now, this takes a few seconds...</div>`;
+        await waitForPracticalScore(prevAttempt);
+      } else if (ok > 0) {
+        status.innerHTML = `<div class="alert alert-warning fw-bold mb-0">⚠️ ${ok} of ${files.length} files uploaded. Problem: ${esc(lastErr)}. Click Turn In Part 2 again, or show Ms. Miller this message.</div>`;
+      } else {
+        status.innerHTML = `<div class="alert alert-danger fw-bold mb-0">❌ Nothing uploaded: ${esc(lastErr)}. ${/401|authori/i.test(lastErr) ? 'You were logged out: log in again in a new tab, then come back and click Turn In Part 2.' : 'Show Ms. Miller this message.'}</div>`;
+      }
+      btn.disabled = false;
+    });
+  }
+
   function showHome(st) {
     if (st.state === 'not-enrolled') {
-      screen.innerHTML = `<h1 class="h3 fw-bold mb-3"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Written Practice Test</h1>
+      screen.innerHTML = `<h1 class="h3 fw-bold mb-3"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Practice Test</h1>
         <div class="alert alert-secondary mb-0">This practice test is open to Advanced Studies (AS-B2) right now. Web Design 2 gets it in January.</div>`;
       return;
     }
@@ -142,15 +393,19 @@
         ${rulesHtml(st)}
         <button id="startBtn" class="btn btn-warning btn-lg fw-bold w-100"><i class="fas fa-play me-2"></i>Pick up where you left off (full screen)</button>`;
     } else if (st.state === 'done') {
-      body = resultHtml(st.result) + `<hr><button id="freshBtn" class="btn btn-outline-primary fw-bold"><i class="fas fa-rotate me-1"></i>Take a new practice test (a new random mix of ${st.total})</button>`;
+      body = `<div class="alert alert-success fw-bold">✅ Part 1 (the written test) is submitted. Your Part 1 results are below Part 2.</div>`
+        + practicalCardHtml()
+        + `<h2 class="h5 fw-bold mt-4">Part 1 results</h2>` + resultHtml(st.result)
+        + `<hr><button id="freshBtn" class="btn btn-outline-primary fw-bold"><i class="fas fa-rotate me-1"></i>Take a new Part 1 (a new random mix of ${st.total})</button>`;
     }
     screen.innerHTML = `
-      <h1 class="h3 fw-bold mb-1"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Written Practice Test</h1>
-      <p class="text-muted">Web Design (NOCTI 4750) · written part · 143 questions · 3 hours</p>
+      <h1 class="h3 fw-bold mb-1"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Practice Test</h1>
+      <p class="text-muted">Web Design (NOCTI 4750) · Part 1: written, 143 questions, 3 hours · Part 2: practical, 5 jobs, about 3 hours</p>
       ${notice}${body}`;
     notice = '';
     const b = document.getElementById('startBtn');
     if (b) b.addEventListener('click', () => start(false));
+    if (st.state === 'done') wirePractical();
     const f = document.getElementById('freshBtn');
     if (f) f.addEventListener('click', () => { if (confirm('Start a brand-new 3-hour practice test? Your last result stays with Ms. Miller.')) start(true); });
   }
@@ -196,8 +451,11 @@
         submit: async (answers, reason) => {
           const out = await api('/nocti-practice/submit', { ...body(answers), reason });
           try { localStorage.removeItem(keepKey); } catch (e) {}
-          screen.innerHTML = `<h1 class="h3 fw-bold mb-3"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Written Practice Test</h1>${resultHtml(out.result)}
-            <hr><a href="/student/nocti-practice.html" class="btn btn-outline-secondary fw-bold">Done</a>`;
+          screen.innerHTML = `<h1 class="h3 fw-bold mb-3"><i class="fas fa-file-pen text-primary me-2"></i>NOCTI Practice Test</h1>
+            <div class="alert alert-success fw-bold">✅ Part 1 is submitted. Now do Part 2, the practical, below. Your Part 1 results are under it.</div>
+            ${practicalCardHtml()}<h2 class="h5 fw-bold mt-4">Part 1 results</h2>${resultHtml(out.result)}`;
+          wirePractical();
+          window.scrollTo(0, 0);
         }
       });
     } catch (e) {
