@@ -60,7 +60,7 @@
       <li><strong>Job 2</strong>: make <code>css/style.css</code> (25 points).</li>
       <li>Turn in the whole <mark>sierra-sprouts</mark> folder in the green box at the bottom.</li>
     </ol>
-    <p class="small mb-0">⏱ Plan on about 40 minutes. Out of time? Turn in what you have, and finish on <strong>Thursday 12/17</strong>: open this final again, Part 2 is waiting here, and turning in again replaces your files. Stuck on one step for more than 10 minutes? Write a <code>&lt;!-- TODO --&gt;</code> comment and go to the next step: points come from each step.</p>
+    <p class="small mb-0">⏱ Plan on about 40 minutes. Out of time? Turn in what you have, and finish on <strong>Thursday 12/17</strong>: open this final again, Part 2 is waiting here, and turning in again replaces your files. Stuck on one step for more than 10 minutes? Skip it and go to the next step: points come from each step.</p>
   </div>
 
   <h5 class="fw-bold mt-3">The client: Sierra Sprouts Community Garden</h5>
@@ -84,14 +84,15 @@
   <div class="card border-primary shadow-sm mb-3">
     <div class="card-header bg-primary text-white fw-bold">Job 1: Template and Navigation (23 points)</div>
     <div class="card-body small">
-      <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts</mark>. Make <code>template.html</code> there.</p>
+      <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts</mark>. Make a page named <code>template.html</code> there. Every page of the client's site will start from it.</p>
       <ol class="mb-0">
-        <li>Start with <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="en"&gt;</code>, a <code>&lt;head&gt;</code> with <code>charset</code>, <code>viewport</code> and a <code>&lt;title&gt;</code>.</li>
-        <li>Link the stylesheet you'll make in Job 2: <code>&lt;link rel="stylesheet" href="css/style.css"&gt;</code>.</li>
-        <li>Build the <strong>header</strong> from the storyboard: <code>images/logo.png</code> with alt text and <code>width="100"</code>, the site name in an <code>&lt;h1&gt;</code>, and the tagline.</li>
-        <li>Build the <strong>nav</strong> with 6 links: <code>index.html</code>, <code>about.html</code>, <code>plots.html</code>, <code>events.html</code>, <code>volunteer.html</code>, <code>newsletter.html</code>. (Those pages don't exist yet. That's OK: link them anyway.)</li>
-        <li>Add a <code>&lt;main&gt;</code> with a placeholder heading that has words in it: <mark><code>&lt;h2&gt;Page Heading&lt;/h2&gt;</code></mark> (an empty <code>&lt;h2&gt;&lt;/h2&gt;</code> gets a validator warning). Then add the <strong>footer</strong> with the &copy; line.</li>
-        <li>Check it: the page opens in a browser, the logo shows, and the W3C validator (validator.w3.org &rarr; Validate by File Upload) finds 0 errors.</li>
+        <li>Make it a complete HTML5 page: the document type, the language set to English, the character set, the viewport setting for phones, and a page title.</li>
+        <li>Link the page to the stylesheet you'll make in Job 2 (<code>css/style.css</code>).</li>
+        <li>Build the <strong>header</strong> from the storyboard: the logo (<code>images/logo.png</code>) shown 100 pixels wide with alt text that describes it, the site name as the page's main heading, and the tagline.</li>
+        <li>Build the <strong>navigation bar</strong> with 6 links: Home &rarr; <code>index.html</code>, About &rarr; <code>about.html</code>, Plots &rarr; <code>plots.html</code>, Events &rarr; <code>events.html</code>, Volunteer &rarr; <code>volunteer.html</code>, Newsletter &rarr; <code>newsletter.html</code>. Those pages don't exist yet: link them anyway.</li>
+        <li>Add the <strong>main content area</strong> with a placeholder page heading (a second-level heading) that has words in it.</li>
+        <li>Add the <strong>footer</strong> with the copyright line from <code>content.txt</code>.</li>
+        <li>Check your work: the page opens in a browser, the logo shows, and the W3C HTML validator finds 0 errors.</li>
       </ol>
     </div>
   </div>
@@ -99,16 +100,16 @@
   <div class="card border-primary shadow-sm mb-3">
     <div class="card-header bg-primary text-white fw-bold">Job 2: One CSS File (25 points)</div>
     <div class="card-body small">
-      <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts &rarr; css</mark>. Make <code>style.css</code> there. <strong>No <code>style=""</code> attributes and no <code>&lt;style&gt;</code> tags:</strong> every rule goes in this one file.</p>
+      <p class="mb-2">📁 Work in: <mark>Desktop &rarr; sierra-sprouts &rarr; css</mark>. Make a file named <code>style.css</code> there. <strong>Every style goes in this one file:</strong> no styles inside the HTML page.</p>
       <ol class="mb-0">
-        <li><code>body</code>: Verdana, cream background, dark gray text, <code>margin: 0</code>.</li>
-        <li><code>h1</code>, <code>h2</code>, <code>h3</code>: Georgia. <code>h1</code> is cream on the dark green header; <code>h2</code> is dark green.</li>
-        <li><code>header</code> and <code>footer</code>: dark green background, cream text. <code>nav</code>: leaf green background.</li>
-        <li>Nav links in LoVe HAte order: <code>nav a:link</code> and <code>nav a:visited</code> white, <code>nav a:hover</code> tomato red, <code>nav a:active</code> cream. Add <code>nav a:focus</code> so the link you reach by pressing <strong>Tab</strong> gets an <strong>underline</strong>. Test it: open the page and press Tab.</li>
-        <li><code>blockquote</code>: 5px solid tomato red left border, italic. <em>(The template has no blockquote yet. Write the rule anyway: the client's other pages will use it.)</em></li>
-        <li><code>article</code>: white background, 2px solid leaf green border, padding. <em>(Same: write it now.)</em></li>
-        <li><code>table</code>: <code>border-collapse: collapse</code>, a border on every cell, dark green header row with cream text. <em>(Same: write it now.)</em></li>
-        <li>Check it with the W3C CSS validator (jigsaw.w3.org/css-validator &rarr; By file upload).</li>
+        <li><strong>Whole page:</strong> Verdana, cream background, dark gray text, and no gap around the edges of the page.</li>
+        <li><strong>Headings:</strong> all three heading levels in Georgia. The main heading is cream; second-level headings are dark green.</li>
+        <li><strong>Header and footer:</strong> dark green background with cream text. <strong>Navigation bar:</strong> leaf green background.</li>
+        <li><strong>Navigation links:</strong> white before and after they're visited, tomato red when the mouse is over them, and cream while they're being clicked. Put the link states in the correct order. The link you reach by pressing <strong>Tab</strong> gets an <strong>underline</strong>.</li>
+        <li><strong>Block quotes:</strong> a 5-pixel solid tomato red line down the left side, and italic text. <em>(The template has no quotes yet. Style them anyway: the client's other pages will use them.)</em></li>
+        <li><strong>Articles:</strong> white background, a 2-pixel solid leaf green border, and space inside the border. <em>(Same: style them now.)</em></li>
+        <li><strong>Tables:</strong> the cell borders merged into single lines, a border on every cell, and a dark green header row with cream text. <em>(Same: style them now.)</em></li>
+        <li>Check your work with the W3C CSS validator.</li>
       </ol>
     </div>
   </div>
