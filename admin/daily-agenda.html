@@ -740,6 +740,7 @@
 <script src="/js/bootstrap.bundle.js"></script>
 <script src="/js/break-countdown.js?v=3"></script>
 <script src="/js/agenda-notes.js?v=3"></script>
+<script src="/js/wd-chapters.js?v=1"></script>
 <script>
 // A "why is everything gone" report on this page traced back to data that
 // was actually fully intact server-side -- meaning whatever failed,
@@ -815,6 +816,13 @@ function chapterLabelToUrl(label) {
   if (!m) return null;
   const chNum = parseInt(m[1], 10);
   if (course === 'wd1' || course === 'wd2') {
+    // Agenda labels use the chapter numbers students see (new 8 + 8 order, js/wd-chapters.js).
+    const W = globalThis.WD_CHAPTERS;
+    if (W) {
+      const hits = W.list.filter(c => c.num === chNum);
+      const c = /part\s*2/i.test(label) ? (hits[1] || hits[0]) : hits[0];
+      if (c) return `/${c.folder}/${c.slug}.html`;
+    }
     const file = WD_CHAPTER_FILES[chNum];
     if (!file) return null;
     return `/${chNum <= 8 ? 'year1' : 'year2'}/${file}`;

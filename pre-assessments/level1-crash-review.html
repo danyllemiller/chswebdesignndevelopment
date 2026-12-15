@@ -48,7 +48,7 @@
   </section>
 
   <script>
-    // Level 1 Crash Review Diagnostic Pool — spans Chapters 1-8.
+    // Level 1 Crash Review Diagnostic Pool — spans Year 1, Chapters 1-8 (new order, 12/2026: 7 = Media, 8 = JS Intro).
     // Every question carries an explicit `answer` field rather than relying on
     // "the first option is correct" -- that positional convention is what let
     // a mis-ordered options array grade silently wrong in the first place.
@@ -76,15 +76,15 @@
         { question: "Which CSS selector targets an element by its unique ID?", options: [".header", "#header", "*header", "header{}"], answer: "#header" },
         { question: "What are the four layers of the CSS Box Model, from inside out?", options: ["Margin, Border, Padding, Content", "Content, Padding, Border, Margin", "Padding, Content, Margin, Border", "Border, Content, Padding, Margin"], answer: "Content, Padding, Border, Margin" },
         { question: "Which rule determines which CSS style wins when two rules conflict?", options: ["Alphabetical order", "Specificity", "File size", "Browser default"], answer: "Specificity" },
-        // Ch 7: Advanced Layout
-        { question: "Which CSS layout system arranges items along a single row or column?", options: ["CSS Grid", "Flexbox", "Float", "Position: absolute"], answer: "Flexbox" },
-        { question: "What does a media query enable?", options: ["Playing audio files", "Responsive design across screen sizes", "Database queries", "Font loading"], answer: "Responsive design across screen sizes" },
-        { question: "Which layout system is best for a full two-dimensional row-and-column layout?", options: ["Flexbox", "CSS Grid", "Inline-block", "Text-align"], answer: "CSS Grid" },
-        // Ch 8: Sights & Sounds
+        // Ch 7: Sights & Sounds
         { question: "Which image format is best for a scalable logo or icon?", options: ["JPG", "SVG", "BMP", "TIFF"], answer: "SVG" },
         { question: "Why should you compress/optimize images before publishing a site?", options: ["It's required by copyright law", "Unoptimized files slow down page load", "It changes the file's color profile", "It's only needed for print"], answer: "Unoptimized files slow down page load" },
         { question: "Which HTML tag embeds a native video player without a plugin?", options: ["<media>", "<video>", "<embed-video>", "<film>"], answer: "<video>" },
-        { question: "Which image format supports transparency?", options: ["JPG", "PNG", "BMP", "TIFF"], answer: "PNG" }
+        { question: "Which image format supports transparency?", options: ["JPG", "PNG", "BMP", "TIFF"], answer: "PNG" },
+        // Ch 8: The "Brains" (Intro to JavaScript)
+        { question: "Which keyword makes a variable whose value can't be reassigned?", options: ["let", "const", "var", "set"], answer: "const" },
+        { question: "Which method runs your code when a user clicks a button?", options: ["querySelectorAll", "addEventListener", "getElementById", "createElement"], answer: "addEventListener" },
+        { question: "What does the DOM let JavaScript do?", options: ["Save new files onto the web server", "Find and change parts of the page", "Shrink large images before uploading", "Find and register a domain name"], answer: "Find and change parts of the page" }
     ];
 
     const config = {

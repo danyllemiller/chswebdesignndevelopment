@@ -6,25 +6,12 @@
 // "Answer Key" button on each chapter page does this).
 import { apiFetch } from '../modules/api-client.js';
 
-// Web Design chapters 1-8 are Web Design I, 9-16 are Web Design II & AS.
-const WD_CHAPTERS = [
-    [1, "The Developer's World", '/year1/join-the-developers-guild.html'],
-    [2, 'The "Rules"', '/year1/the-rules-how-not-to-get-sued.html'],
-    [3, 'The Blueprint', '/year1/the-blueprint.html'],
-    [4, 'Intro to UI/UX', '/year1/the-why-intro-to-uiux.html'],
-    [5, 'The "Bones" (HTML)', '/year1/the-bones-intro-to-html.html'],
-    [6, 'The "Clothes" (CSS)', '/year1/the-clothes-intro-to-css.html'],
-    [7, 'The "Style" (Advanced CSS Layout)', '/year1/the-style-advanced-css-layout.html'],
-    [8, 'Sights & Sounds', '/year1/sights-sounds-making-it-pop-html-media.html'],
-    [9, 'The "Brains" (Intro to JS)', '/year2/the-brains-intro-to-javascript.html'],
-    [10, 'The Game Developer', '/year2/the-game-dev-advanced-js-game-logic.html'],
-    [11, 'The Cloud', '/year2/the-cloud-collaboration-hosting.html'],
-    [12, 'The Manager (CMS)', '/year2/the-manager-cms-platforms.html'],
-    [13, 'The Network (APIs)', '/year2/the-network-intro-to-apis.html'],
-    [14, 'The "Brain" (Databases)', '/year2/the-brain-databases.html'],
-    [15, 'The Future (Emerging Tech)', '/year2/the-game-never-ends.html'],
-    [16, 'The "Launch" (Deployment)', '/year2/the-final-boss-going-live.html']
-];
+// Web Design chapters in the new 8 + 8 order (js/wd-chapters.js, 12/2026): 1-8 Web Design I, 9-16 Web Design II & AS.
+// `ch` stays the internal id the key files use (wd-7 = Advanced CSS, now Chapter 10); `shown` is the number students see.
+import '../wd-chapters.js?v=1';
+const WD_CHAPTERS = globalThis.WD_CHAPTERS.list
+    .filter(c => c.id !== 20)
+    .map(c => [c.id, c.title + (c.part ? ` (${c.partTitle})` : ''), `/${c.folder}/${c.slug}.html`, c.num, c.year]);
 
 const classSelect = document.getElementById('classSelect');
 const chapterSelect = document.getElementById('chapterSelect');
@@ -41,8 +28,8 @@ function courseKey(cls) { return cls === 'cs' ? 'cs' : 'wd'; }
 
 function chaptersFor(cls) {
     if (cls === 'cs') return csUnits.flatMap(u => u.chapters.map(c => ({ ...c, group: u.name })));
-    const [lo, hi] = cls === 'wd1' ? [1, 8] : [9, 16];
-    return WD_CHAPTERS.filter(([n]) => n >= lo && n <= hi).map(([ch, title, page]) => ({ ch, title, page, group: null }));
+    const year = cls === 'wd1' ? 1 : 2;
+    return WD_CHAPTERS.filter(c => c[4] === year).map(([ch, title, page, shown]) => ({ ch, title, page, shown, group: null }));
 }
 
 function fillChapters(selected) {
@@ -55,7 +42,7 @@ function fillChapters(selected) {
             group = c.group;
         }
         const has = written.has(`${courseKey(cls)}-${c.ch}`);
-        html += `<option value="${c.ch}">Ch ${c.ch}: ${esc(c.title)}${has ? '' : ' (no key yet)'}</option>`;
+        html += `<option value="${c.ch}">Ch ${c.shown || c.ch}: ${esc(c.title)}${has ? '' : ' (no key yet)'}</option>`;
     }
     if (group) html += '</optgroup>';
     chapterSelect.innerHTML = html;
@@ -108,7 +95,7 @@ function renderKey(k) {
           </div>
         </div>` : '';
     keyBody.innerHTML = `
-        <h3 class="fw-bold mb-1">${esc(k.className || '')} · Chapter ${esc(k.chapter)}: ${esc(k.title)}</h3>
+        <h3 class="fw-bold mb-1">${esc(k.className || '')} · Chapter ${esc(k.course === 'wd' && globalThis.WD_CHAPTERS ? globalThis.WD_CHAPTERS.num(k.chapter) : k.chapter)}: ${esc(k.title)}</h3>
         ${k.unit ? `<p class="text-muted fw-bold mb-3">${esc(k.unit)}</p>` : '<div class="mb-3"></div>'}
         ${acts}${disc}`;
 }
@@ -119,7 +106,7 @@ async function show() {
     pageLink.href = info ? info.page : '#';
     history.replaceState(null, '', `?course=${cls}&ch=${ch}`);
     if (!written.has(`${courseKey(cls)}-${ch}`)) {
-        keyBody.innerHTML = `<div class="card shadow-sm border-0"><div class="card-body p-4 empty-note">The key for Chapter ${ch} isn't written yet.</div></div>`;
+        keyBody.innerHTML = `<div class="card shadow-sm border-0"><div class="card-body p-4 empty-note">The key for Chapter ${(info && info.shown) || ch} isn't written yet.</div></div>`;
         return;
     }
     keyBody.innerHTML = '<p class="text-muted">Loading the key…</p>';

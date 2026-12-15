@@ -35,9 +35,9 @@
         '/year1/the-why-intro-to-uiux.html': 'wd1&ch=4',
         '/year1/the-bones-intro-to-html.html': 'wd1&ch=5',
         '/year1/the-clothes-intro-to-css.html': 'wd1&ch=6',
-        '/year1/the-style-advanced-css-layout.html': 'wd1&ch=7',
+        '/year1/the-style-advanced-css-layout.html': 'wd2&ch=7',   // Chapter 10 (Year 2) since 12/2026
         '/year1/sights-sounds-making-it-pop-html-media.html': 'wd1&ch=8',
-        '/year2/the-brains-intro-to-javascript.html': 'wd2&ch=9',
+        '/year2/the-brains-intro-to-javascript.html': 'wd1&ch=9',   // Chapter 8 (Year 1) since 12/2026
         '/year2/the-game-dev-advanced-js-game-logic.html': 'wd2&ch=10',
         '/year2/the-cloud-collaboration-hosting.html': 'wd2&ch=11',
         '/year2/the-manager-cms-platforms.html': 'wd2&ch=12',

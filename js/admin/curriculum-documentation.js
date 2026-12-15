@@ -83,7 +83,10 @@ const WD_DOC_DATA = [
     work: [ ['Milestone: Capstone Future-Cast Expo', 100] ] },
   { ch: 16, title: 'The Final Boss (Going Live)', slug: 'the-final-boss-going-live',
     standards: ['1.4.1','1.4.3','6.2.1','6.2.2','6.2.3','6.2.4','6.2.5','6.3.1','6.3.2','6.3.3','6.3.4','6.3.5'],
-    work: [ ['Milestone: Live Portfolio Launch', 100] ] }
+    work: [ ['Milestone: Live Portfolio Launch', 100] ] },
+  { ch: 20, title: 'The Muscles (Advanced HTML)', slug: 'the-muscles-advanced-html',
+    standards: ['4.6.3','5.1.3','5.1.4','5.1.5','5.2.3','5.2.4','5.3.1','5.3.4'],
+    work: [ ['Fix the Code labs (4)', 100], ['NOCTI Practice Run', 100] ] }
 ];
 
 // Standards codes come from compsci/scope&sequence.txt (the real Nevada
@@ -115,9 +118,17 @@ const CS_DOC_DATA = [
     work: [ ['Project: The Network Audit', 100] ] }
 ];
 
+function wdRows(year) {
+  const W = globalThis.WD_CHAPTERS;
+  if (!W) return WD_DOC_DATA.filter(r => (year === 1 ? r.ch <= 8 : r.ch >= 9));
+  return W.list.filter(c => c.year === year)
+    .map(c => { const r = WD_DOC_DATA.find(x => x.ch === c.id); return r && { ...r, shown: `${c.num}${c.part ? (c.part === 1 ? 'a' : 'b') : ''}` }; })
+    .filter(Boolean);
+}
 const COURSES = {
-  WD1: { label: 'Web Design 1', levelLabel: 'Level 1 — Web Design I (Chapters 1–8)', rows: WD_DOC_DATA.filter(r => r.ch <= 8), kind: 'wd' },
-  WD2: { label: 'Web Design 2', levelLabel: 'Level 2 — Web Design II (Chapters 9–16)', rows: WD_DOC_DATA.filter(r => r.ch >= 9), kind: 'wd' },
+  // New 8 + 8 order (js/wd-chapters.js, 12/2026); r.ch stays the internal id the analytics use.
+  WD1: { label: 'Web Design 1', levelLabel: 'Level 1 — Web Design I (Chapters 1–8)', rows: wdRows(1), kind: 'wd' },
+  WD2: { label: 'Web Design 2', levelLabel: 'Level 2 — Web Design II (Chapters 9–16)', rows: wdRows(2), kind: 'wd' },
   CS:  { label: 'Computer Science', levelLabel: 'Computer Science & Integrated Technology (Units 1–7)', rows: CS_DOC_DATA, kind: 'cs' }
 };
 
@@ -223,7 +234,7 @@ function renderRows(courseKey, analyticsByUnit) {
       ? `<a class="doc-link" href="/admin/lesson-plan-binder.html#ch${r.ch}" target="_blank" rel="noopener"><i class="fas fa-book me-1"></i>5E / AVID Lesson Plan</a>`
       : `<span class="text-muted small">Lesson-plan binder not yet built for CS.</span>`;
 
-    const label = course.kind === 'wd' ? `Ch ${r.ch}: ${esc(r.title)}` : esc(r.title);
+    const label = course.kind === 'wd' ? `Ch ${r.shown || r.ch}: ${esc(r.title)}` : esc(r.title);
 
     return `
       <tr>

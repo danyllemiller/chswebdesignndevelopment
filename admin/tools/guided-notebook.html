@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/css/fontawesome.min.css">
   <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
   <script src="/js/loader.js?v=37"></script>
+  <script src="/js/wd-chapters.js?v=1"></script>
   <script type="module" src="/js/auth-guard.js?v=3"></script>
   <style>
     body { background: #f4f6fb; }
@@ -53,7 +54,11 @@
     try {
       const { chapters } = await getJson('/api/admin/guided-notebook/chapters');
       if (!chapters.length) { out.innerHTML = '<p class="text-muted">No guided notebook chapters are on the server yet.</p>'; return; }
-      chap.innerHTML = chapters.map(c => `<option value="${c.chapter}">${esc(c.course)} Ch ${c.chapter}: ${esc(c.title)}</option>`).join('');
+      // New 8 + 8 order and numbers (js/wd-chapters.js); the value stays the internal chapter id.
+      const W = globalThis.WD_CHAPTERS;
+      const ord = (c) => (W && W.fromId(c.chapter) ? W.fromId(c.chapter).order : 100 + Number(c.chapter));
+      chapters.sort((a, b) => ord(a) - ord(b));
+      chap.innerHTML = chapters.map(c => `<option value="${c.chapter}">${esc(c.course)} Ch ${W ? W.num(c.chapter) : c.chapter}: ${esc(c.title)}</option>`).join('');
       await load(true);
     } catch (e) { out.innerHTML = `<div class="alert alert-warning">${esc(e.message)}</div>`; }
   }

@@ -26,8 +26,17 @@ const wdUnits = [
     "1: Developer's World", "2: The \"Rules\"", "3: The Blueprint", "4: UI/UX Design",
     "5: The \"Bones\"", "6: The \"Clothes\"", "7: Advanced Layout", "8: Sights & Sounds",
     "9: The \"Brains\"", "10: Advanced JavaScript", "11: The Cloud", "12: The \"Manager\"",
-    "13: The \"Network\"", "14: The \"Brain\"", "15: The Future", "16: The \"Launch\""
+    "13: The \"Network\"", "14: The \"Brain\"", "15: The Future", "16: The \"Launch\"",
+    "20: Advanced HTML"
 ];
+// Tabs in the new 8 + 8 order (js/wd-chapters.js, 12/2026). A tab's data-chapter keeps the internal label
+// above (that is how notes are filed); only the button text shows the number students see now.
+const WD_TAB_ORDER = [1, 2, 3, 4, 5, 6, 8, 9, 20, 7, 10, 11, 12, 13, 16, 14, 15];
+function wdTabText(label) {
+    const id = parseInt(String(label), 10);
+    const c = globalThis.WD_CHAPTERS && globalThis.WD_CHAPTERS.fromId(id);
+    return c ? `Ch ${c.num}${c.part ? (c.part === 1 ? 'a' : 'b') : ''}` : `Ch ${id}`;
+}
 
 const csUnits = [
     "1: How Computers Work", "2: Essential Computer Skills", "3: Intro to Office Software",
@@ -218,13 +227,13 @@ document.getElementById('periodFilter').addEventListener('change', renderStudent
 function renderChapterTabs(student) {
     const tabsContainer = document.getElementById('chapterTabsContainer');
     const isCS = student.period && student.period.startsWith("CS");
-    const units = isCS ? csUnits : wdUnits;
+    const units = isCS ? csUnits : WD_TAB_ORDER.map(id => wdUnits.find(u => parseInt(u, 10) === id)).filter(Boolean);
 
     let tabsHtml = '';
     units.forEach((chName, i) => {
         const activeClass = i === 0 ? 'active' : '';
         const safeName = chName.replace(/"/g, '&quot;');
-        tabsHtml += `<button class="chapter-tab-btn ${activeClass}" data-chapter="${safeName}">Ch ${i+1}</button>`;
+        tabsHtml += `<button class="chapter-tab-btn ${activeClass}" data-chapter="${safeName}">${isCS ? `Ch ${i+1}` : wdTabText(chName)}</button>`;
     });
 
     tabsContainer.innerHTML = tabsHtml;
