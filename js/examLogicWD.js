@@ -1062,7 +1062,7 @@ function renderAuthScreen() {
     if (!container) return;
 
     container.innerHTML = `
-        <div class="card shadow border-primary mx-auto" style="max-width: 550px;">
+        <div class="card shadow border-primary mx-auto" style="max-width: ${examConfig.introNote ? 900 : 550}px;">
             <div class="card-header bg-primary text-center py-3">
                 <h4 class="mb-0 text-white gochi">${examConfig.pretest ? 'Pre-Assessment' : examConfig.finalMix ? 'Semester Final' : 'Chapter Exam'}</h4>
             </div>
@@ -1078,7 +1078,7 @@ function renderAuthScreen() {
                     <p class="small fw-bold text-dark mb-1">${examQuestions.length} questions · ${examConfig.timeLimitMinutes} minutes · one attempt</p>
                     <p class="x-small text-muted mb-0">The timer starts when you click Begin and keeps running if you refresh. When it reaches 0:00, your test turns in automatically.</p>
                 </div>` : ''}
-                ${examConfig.introNote ? `<div class="alert alert-warning small text-start mb-4">${examConfig.introNote}</div>` : ''}
+                ${examConfig.introNote ? `<div class="alert alert-warning text-start mb-4" style="font-size:.95rem;">${examConfig.introNote}</div>` : ''}
                 <div class="alert alert-info py-3 mb-4 text-start border-info bg-light shadow-sm">
                     <div class="row align-items-center">
                         <div class="col-8">

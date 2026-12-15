@@ -137,7 +137,35 @@
             ],
             maxAttempts: 3,
             progressDate: "2026-12-15",
-            introNote: "<strong>Part 1: 50 questions, NOCTI-style</strong> (most from Chapters 9&ndash;11, some from Chapters 1&ndash;8). <strong>No timer.</strong> Your answers save as you go: if the bell rings, close the tab and finish on <strong>Thursday 12/17</strong> right where you left off.<br><strong>Part 2, the practical</strong> (build a page and its CSS), opens after you submit Part 1.",
+            introNote: `
+<h5 class="fw-bold text-dark mb-2">📋 How this final works (read all of it before you click Begin)</h5>
+<p class="mb-2">This final has <strong>2 parts</strong>, built like the NOCTI Web Design test you'll take in the spring. You have <strong>today and Thursday 12/17</strong> to finish both parts.</p>
+<table class="table table-sm table-bordered bg-white mb-3">
+  <thead class="table-light"><tr><th></th><th>What it is</th><th>Points</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Part 1</strong></td><td>50 multiple-choice questions. Most are from Chapters 9&ndash;11, some from Chapters 1&ndash;8.</td><td>50</td></tr>
+    <tr><td><strong>Part 2</strong></td><td>The practical: build a web page template and its CSS file for a client.</td><td>48</td></tr>
+  </tbody>
+</table>
+<h6 class="fw-bold text-dark">Part 1: the questions</h6>
+<ol class="mb-3">
+  <li>Click <strong>Begin Assessment</strong> at the bottom of this box. Your Digital Notebook opens next to the test: you can use your own notes.</li>
+  <li><strong>Stay on the test screen.</strong> The first time you leave it (another tab, another app), you get a warning. <strong>The second time, your test turns in automatically</strong> with only the answers you have.</li>
+  <li>Click an answer, then <strong>Next</strong>. Use <strong>Previous</strong> or the question numbers at the top to go back. Not sure? Click the <strong>🚩 flag</strong> and come back to it.</li>
+  <li><strong>There's no timer.</strong> Your answers save every time you click one.</li>
+  <li><strong>Bell rings before you're done?</strong> Just close the tab. On Thursday 12/17, open this final again and you pick up right where you stopped.</li>
+  <li>On the last question, click <strong>Submit Test</strong>, then <strong>Submit Assessment</strong>. Check for unanswered questions first: a blank one counts as wrong.</li>
+  <li>You get <strong>up to 3 tries</strong> at Part 1. Your <strong>best</strong> score counts.</li>
+</ol>
+<h6 class="fw-bold text-dark">Part 2: the practical</h6>
+<ol class="mb-3">
+  <li>Part 2 opens <strong>on this page as soon as you submit Part 1</strong>, above your Part 1 score. Click <strong>📥 Download PDF Report</strong> for Part 1 first if you want a copy.</li>
+  <li>Once Part 1 is submitted, the lockout is off. You <strong>can</strong> use VS Code, File Explorer, a browser and the W3C validators.</li>
+  <li>You'll download <strong>sierraSprouts.zip</strong>, unzip it to your Desktop, and open the <mark>sierra-sprouts</mark> folder in VS Code. <strong>Job 1:</strong> make <code>template.html</code>. <strong>Job 2:</strong> make <code>css/style.css</code>. Every step is listed in Part 2.</li>
+  <li>Turn in the whole <mark>sierra-sprouts</mark> folder in the <strong>green Turn In box</strong> at the bottom of Part 2. You can turn in again to replace your files.</li>
+  <li>Not done when the bell rings? Turn in what you have. On Thursday, open this final again: Part 2 is waiting.</li>
+</ol>
+<p class="mb-0">✋ Stuck or something looks broken? Raise your hand. Don't close the test to ask a classmate.</p>`,
             practical: { examId: "WD2-Final-Practical", points: 48, folder: "wd2-final-practical", templateId: "final-practical" }
         });
     };
@@ -147,6 +175,6 @@
 
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
 <script src="/js/nocti-areas.js?v=1"></script>
-<script src="/js/examLogicWD.js?v=31"></script>
+<script src="/js/examLogicWD.js?v=32"></script>
 </body>
 </html>
