@@ -115,7 +115,7 @@
 </template>
 <script>
     // Semester final, teacher 12/15: NOCTI-style, fits one 90-minute class but may use BOTH finals days.
-    // Part 1: 50 multiple-choice, most from Ch 9-11, some from Ch 1-8, all NOCTI-aligned (js/nocti-areas.js).
+    // Part 1: 50 questions (34 multiple choice, 10 true/false, 6 matching), most from Ch 9-11, some from Ch 1-8, all NOCTI-aligned (js/nocti-areas.js).
     //   No timer; one save carries over to Thursday 12/17 (progressDate). Up to 3 attempts, best kept.
     // Part 2: Sierra Sprouts Jobs 1-2 (48 pts), opens only after Part 1 is submitted; turned in on this page.
     window.onload = () => {
@@ -124,8 +124,26 @@
             chapterTitle: "Web Design 2 Semester Final: Part 1 (NOCTI-style)",
             examId: "WD2-Final-Exam",
             finalMix: [],
+            // Teacher 12/15: same mix as the chapter tests (about 2/3 multiple choice, 1/5 true/false, the rest matching).
             noctiMix: [
-                { chapters: [9], areas: ['sc'], n: 12 },          // Scripting
+                { chapters: [9], areas: ['sc'], n: 8 },           // Scripting
+                { chapters: [10], areas: ['sc', 'wm'], n: 6 },    // JavaScript (no canvas/physics)
+                { chapters: [11], areas: ['am', 'ib'], n: 8 },    // Administration & Maintenance
+                { chapters: ch1to8, areas: ['ib'], n: 1 },        // Internet Basics
+                { chapters: ch1to8, areas: ['pd'], n: 3 },        // Planning & Design
+                { chapters: ch1to8, areas: ['mk'], n: 3 },        // Markup (HTML)
+                { chapters: ch1to8, areas: ['st'], n: 3 },        // Styling (CSS)
+                { chapters: ch1to8, areas: ['mm'], n: 1 },        // Multimedia
+                { chapters: ch1to8, areas: ['wm'], n: 1 },        // Web Marketing & Business
+                { type: 'tf', chapters: [9], n: 3 },
+                { type: 'tf', chapters: [10], n: 2 },
+                { type: 'tf', chapters: [11], n: 3 },
+                { type: 'tf', chapters: ch1to8, n: 2 },
+                { type: 'matching', chapters: [9], n: 2 },
+                { type: 'matching', chapters: [10], n: 1 },
+                { type: 'matching', chapters: [11], n: 2 },
+                { type: 'matching', chapters: ch1to8, n: 1 }
+            ], areas: ['sc'], n: 12 },          // Scripting
                 { chapters: [10], areas: ['sc', 'wm'], n: 8 },    // JavaScript (no canvas/physics)
                 { chapters: [11], areas: ['am', 'ib'], n: 12 },   // Administration & Maintenance
                 { chapters: ch1to8, areas: ['ib'], n: 2 },        // Internet Basics
@@ -143,7 +161,7 @@
 <table class="table table-sm table-bordered bg-white mb-3">
   <thead class="table-light"><tr><th></th><th>What it is</th><th>Points</th></tr></thead>
   <tbody>
-    <tr><td><strong>Part 1</strong></td><td>50 multiple-choice questions. Most are from Chapters 9&ndash;11, some from Chapters 1&ndash;8.</td><td>50</td></tr>
+    <tr><td><strong>Part 1</strong></td><td>50 questions: multiple choice, true/false and matching, like your chapter tests. Most are from Chapters 9&ndash;11, some from Chapters 1&ndash;8.</td><td>50</td></tr>
     <tr><td><strong>Part 2</strong></td><td>The practical: build a web page template and its CSS file for a client.</td><td>48</td></tr>
   </tbody>
 </table>
@@ -152,6 +170,7 @@
   <li>Click <strong>Begin Assessment</strong> at the bottom of this box. Your Digital Notebook opens next to the test: you can use your own notes.</li>
   <li><strong>Stay on the test screen.</strong> The first time you leave it (another tab, another app), you get a warning. <strong>The second time, your test turns in automatically</strong> with only the answers you have.</li>
   <li>Click an answer, then <strong>Next</strong>. Use <strong>Previous</strong> or the question numbers at the top to go back. Not sure? Click <strong>Flag for Review</strong> and come back to it.</li>
+                    <li><strong>Matching questions:</strong> drag each item onto its match, like on your chapter tests. Each matching question is worth 1 point, and every pair you get right earns part of it.</li>
   <li><strong>There's no timer.</strong> Your answers save every time you click one.</li>
   <li><strong>Bell rings before you're done?</strong> Just close the tab. On Thursday 12/17, open this final again and you pick up right where you stopped.</li>
   <li>On the last question, click <strong>Submit Test</strong>, then <strong>Submit Assessment</strong>. Check for unanswered questions first: a blank one counts as wrong.</li>
