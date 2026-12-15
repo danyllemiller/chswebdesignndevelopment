@@ -62,14 +62,35 @@
 
   function rulesHtml(st) {
     const hours = st.testSeconds && st.testSeconds !== 10800 ? dur(st.testSeconds) + ' (your extra time is included)' : '3 hours';
-    return `<ul class="mb-3">
-      <li><strong>${st.total || 143} multiple-choice questions</strong>, like the NOCTI Web Design written test. Each test is a new random mix, weighted like the real test's 8 areas (Markup, Styling, Planning &amp; Design, Scripting, and more).</li>
-      <li>You have <strong>${hours}</strong>. Like the real test, you can split it into <strong>up to 3 sittings</strong>: click <strong>Stop for today</strong> and your clock stops until you come back.</li>
-      <li>Same tools as the WRS Sprint: <strong>Flag</strong> questions to come back to, <strong>Scratch Paper</strong>, a <strong>Calculator</strong>, and a <strong>Review</strong> screen before you submit.</li>
-      <li><strong>The test runs full screen. Do not leave it.</strong> Leaving locks the test with a warning. The second time, that sitting ends.</li>
-      <li>When you finish, you see your score in each of the 8 areas and how long the whole test took you. The answers are not shown.</li>
-      <li>This isn't in the gradebook. It shows you and Ms. Miller how long the real test will take you and which areas to study first.</li>
-    </ul>`;
+    const total = st.total || 143;
+    // Full how-to before Start (teacher 12/15: same as the WD2 final's start page).
+    return `<div class="alert alert-warning text-start mb-3" style="font-size:.95rem;">
+      <h5 class="fw-bold text-dark mb-2">📋 How this practice test works (read all of it before you click Start)</h5>
+      <p class="mb-2">This is a practice run of the <strong>NOCTI Web Design written test</strong>: ${total} multiple-choice questions, a new random mix each time, weighted like the real test's 8 areas (Markup, Styling, Planning &amp; Design, Scripting, and more). <strong>It isn't in the gradebook.</strong> It shows you and Ms. Miller how long the real test takes you and which areas to study first.</p>
+      <table class="table table-sm table-bordered bg-white mb-3">
+        <tbody>
+          <tr><th class="table-light" style="width:30%">Questions</th><td>${total} multiple choice</td></tr>
+          <tr><th class="table-light">Time</th><td>${hours}. The clock only runs while you're in the test.</td></tr>
+          <tr><th class="table-light">Sittings</th><td>Up to 3, like the real test (today and other days)</td></tr>
+        </tbody>
+      </table>
+      <h6 class="fw-bold text-dark">Taking the test</h6>
+      <ol class="mb-3">
+        <li>Click the big <strong>Start</strong> button at the bottom (<strong>Pick up where you left off</strong> if you already started). The test fills the whole screen.</li>
+        <li><strong>Stay in the test.</strong> The first time you leave it (another tab, another app, or pressing Esc to leave full screen), the test locks behind a warning. <strong>The second time, that sitting ends.</strong></li>
+        <li>Click an answer, then <strong>Next</strong>. Use <strong>Previous</strong> to go back. Not sure? Click <strong>Flag this question</strong> and come back to it.</li>
+        <li>Tools at the top: <strong>Calculator</strong> and <strong>Scratch Paper</strong> (scratch paper isn't graded).</li>
+        <li><strong>Bell about to ring?</strong> Click <strong>Stop for today</strong> at the top, then confirm. Your answers save and <strong>your clock stops</strong>. Next time, open this same page and click <strong>Pick up where you left off</strong>. You get up to 3 sittings.</li>
+        <li>Done? Click <strong>Review &amp; Submit</strong>. The Review screen shows any <strong>unanswered</strong> and <strong>flagged</strong> questions: click one to go back to it. Then click <strong>Submit test</strong>. A blank question counts as wrong.</li>
+        <li>If your time runs out, the test turns in on its own with the answers you have.</li>
+      </ol>
+      <h6 class="fw-bold text-dark">After you submit</h6>
+      <ul class="mb-2">
+        <li>You see your score in each of the 8 areas, how long the whole test took you, and which areas to study first.</li>
+        <li>The answers are not shown, because the questions come from your chapter tests.</li>
+      </ul>
+      <p class="mb-0">✋ Stuck or something looks broken? Raise your hand.</p>
+    </div>`;
   }
 
   function areaTable(areas) {
