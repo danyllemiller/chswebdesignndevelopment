@@ -14,7 +14,8 @@ const multer = require('multer');
 const fs = require('fs');
 const path = require('path');
 const { withConnection } = require('../db');
-const { requireSelfOrStaff, requireStaff } = require('../helpers');
+const { requireSelfOrStaff, requireStaff, isStaffSession } = require('../helpers');
+const bcrypt = require('bcrypt');
 const { QUARTER_BOUNDARIES } = require('../tardyLogic');
 
 const STORE_IMAGE_ROOT = path.join(__dirname, '..', '..', 'images', 'budget-game-store');
@@ -1918,6 +1919,7 @@ router.get('/admin/budget-game/leaderboard', requireStaff, async (req, res) => {
                         COALESCE(gs.checking_balance, 0) + COALESCE(gs.savings_balance, 0) + COALESCE(gs.invested_balance, 0) AS net_worth,
                         SUM(CASE WHEN t.type = 'paycheck' THEN 1 ELSE 0 END) AS paychecks,
                         SUM(CASE WHEN t.type = 'paycheck' THEN t.amount ELSE 0 END) AS income_total,
+                        SUM(CASE WHEN t.type = 'zelle_in' THEN t.amount ELSE 0 END) AS zelle_in,
                         SUM(CASE WHEN t.type = 'bill' THEN 1 ELSE 0 END) AS bills_paid,
                         SUM(CASE WHEN t.type IN ('to_savings', 'to_invest') THEN ABS(t.amount) ELSE 0 END) AS saved_in,
                         SUM(CASE WHEN t.type IN ('from_savings', 'from_invest') THEN ABS(t.amount) ELSE 0 END) AS saved_out,
@@ -1940,7 +1942,9 @@ router.get('/admin/budget-game/leaderboard', requireStaff, async (req, res) => {
             const billsRate = paychecks > 0 ? Math.min(1, Number(r.bills_paid) / paychecks) : 0;
             const income = Number(r.income_total);
             const netSaved = Number(r.saved_in) - Number(r.saved_out);
-            const savingsRate = income > 0 ? Math.min(1, Math.max(0, netSaved / income)) : 0;
+            // Money a friend sent (Send & Request) counts as money in, so it can't push someone's savings rate up.
+            const moneyIn = income + Number(r.zelle_in || 0);
+            const savingsRate = moneyIn > 0 ? Math.min(1, Math.max(0, netSaved / moneyIn)) : 0;
             const overdraftPenalty = Math.min(20, Number(r.overdrafts) * 5);
             const score = Math.round(billsRate * 40 + savingsRate * 40 + (20 - overdraftPenalty));
             return {
@@ -2054,6 +2058,300 @@ router.patch('/admin/budget-game/store-items/:id', requireStaff, upload.single('
     } catch (err) {
         console.error('[budget-game] update store item error:', err);
         res.status(500).json({ error: 'Failed to update item.' });
+    }
+});
+
+// ============================================================================
+// SEND & REQUEST MONEY (teacher 12/16/2026: "web design students want to be
+// able to Zell each other money in the game")
+//   * Any Web Design student (WD1, WD2, Advanced Studies), any period. Demo
+//     logins only with demo logins. Checking to checking only.
+//   * The payer types their own password for every payment (a direct send,
+//     or paying a request). Asking for money needs no password.
+//   * $50 a day sent per student (paid requests count), so nobody empties
+//     their account to one friend in a click. A request can't be over $50.
+//   * Every payment and its note shows in both transaction logs and on the
+//     teacher's leaderboard page (Send & Request log).
+// ============================================================================
+const ZELLE_DAILY_LIMIT = 50;
+const ZELLE_MAX_OPEN_REQUESTS = 5;
+const WD_COURSES = ['05254G1S', '05254G2S', '05254EF-201'];
+let zelleTableReady = false;
+async function ensureZelleTable(connection) {
+    if (zelleTableReady) return;
+    await connection.execute(`
+      CREATE TABLE IF NOT EXISTS budget_game_zelle (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        from_id VARCHAR(50) NOT NULL,
+        to_id VARCHAR(50) NOT NULL,
+        amount DECIMAL(10,2) NOT NULL,
+        memo VARCHAR(100) NOT NULL,
+        kind VARCHAR(10) NOT NULL,
+        status VARCHAR(10) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        resolved_at TIMESTAMP NULL DEFAULT NULL,
+        KEY idx_from (from_id, status),
+        KEY idx_to (to_id, status)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
+    zelleTableReady = true;
+}
+// from_id always pays, to_id always gets the money. kind 'send' rows are born
+// 'paid'; kind 'request' rows start 'pending' (to_id asked from_id) and end
+// 'paid', 'declined' or 'canceled'.
+
+// Wrong passwords: 5 per 15 minutes per payer, like the peer review screen.
+const zelleFailures = new Map();
+const ZELLE_FAIL_WINDOW = 15 * 60 * 1000;
+const zelleRecentFails = id => (zelleFailures.get(id) || []).filter(t => Date.now() - t < ZELLE_FAIL_WINDOW);
+
+async function zellePerson(connection, column, value) {
+    const [[p]] = await connection.execute(
+        `SELECT s.student_id, s.username, s.first_name, s.last_name, s.section_id, s.archived, cs.course_id
+           FROM students s LEFT JOIN class_sections cs ON cs.section_id = s.section_id
+          WHERE s.${column === 'username' ? 'username' : 'student_id'} = ? LIMIT 1`, [String(value || '').trim()]);
+    if (!p) return null;
+    const last = String(p.last_name || '').trim();
+    return {
+        id: p.student_id, username: p.username,
+        name: `${String(p.first_name || '').trim()}${last ? ' ' + last[0].toUpperCase() + '.' : ''}`,
+        wd: WD_COURSES.includes(p.course_id) && !Number(p.archived),
+        demo: String(p.section_id || '').startsWith('DEMO-')
+    };
+}
+
+// The other person, typed by username: an error message, or { other }.
+async function zelleOther(connection, me, username) {
+    if (!String(username || '').trim()) return { error: "Type your friend's username." };
+    const other = await zellePerson(connection, 'username', username);
+    if (!other || !other.wd || other.demo !== me.demo) return { error: `No Web Design student has the username "${String(username).trim()}". Check the spelling.` };
+    if (other.id === me.id) return { error: "That's your own username." };
+    return { other };
+}
+
+function zelleAmount(raw) {
+    const amt = round2(Number(raw));
+    if (!(amt > 0)) return { error: 'Enter an amount greater than $0.' };
+    if (amt > ZELLE_DAILY_LIMIT) return { error: `The most you can send or ask for at once is $${ZELLE_DAILY_LIMIT.toFixed(2)}.` };
+    return { amt };
+}
+function zelleMemo(raw) {
+    const memo = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    return memo ? { memo } : { error: "Say what it's for (for example: pizza, half the movie tickets)." };
+}
+
+async function zellePasswordOk(connection, payerId, password) {
+    if (zelleRecentFails(payerId).length >= 5) return { status: 429, error: 'Too many wrong passwords. Wait 15 minutes and try again.' };
+    if (!password) return { status: 403, error: 'Type your own password to send money.' };
+    const [[row]] = await connection.execute('SELECT password, password_hash FROM students WHERE student_id = ? LIMIT 1', [payerId]);
+    const hash = row && (row.password || row.password_hash);
+    const typed = String(password);
+    if (hash && (await bcrypt.compare(typed, hash) || (typed.trim() !== typed && await bcrypt.compare(typed.trim(), hash)))) return null;
+    zelleFailures.set(payerId, [...zelleRecentFails(payerId), Date.now()]);
+    return { status: 403, error: "That password isn't right. Check Caps Lock and try again." };
+}
+
+async function zelleSentToday(connection, payerId) {
+    const [[r]] = await connection.execute(
+        "SELECT COALESCE(SUM(amount), 0) AS sent FROM budget_game_zelle WHERE from_id = ? AND status = 'paid' AND resolved_at >= CURDATE()", [payerId]);
+    return round2(Number(r.sent));
+}
+
+// Moves the money in one database transaction, with both checking accounts
+// locked, so two payments at once (or a double-click) can't make or lose money.
+// requestId: the pending request this pays, or null for a direct send.
+async function zelleMove(connection, payer, payee, amt, memo, requestId) {
+    await connection.beginTransaction();
+    try {
+        const [rows] = await connection.execute(
+            'SELECT student_id, checking_balance FROM budget_game_state WHERE student_id IN (?, ?) FOR UPDATE', [payer.id, payee.id]);
+        const from = rows.find(r => r.student_id === payer.id), to = rows.find(r => r.student_id === payee.id);
+        const stop = async (error) => { await connection.rollback(); return { status: 400, error }; };
+        if (!from) return await stop('Open The Paycheck first.');
+        if (!to) return await stop(`${payee.name} hasn't opened The Paycheck yet. Ask them to open it once, then try again.`);
+        if (requestId) {
+            const [[req]] = await connection.execute(
+                "SELECT status FROM budget_game_zelle WHERE id = ? AND from_id = ? AND to_id = ? FOR UPDATE", [requestId, payer.id, payee.id]);
+            if (!req || req.status !== 'pending') return await stop('That request was already paid, declined or canceled.');
+        }
+        const sent = await zelleSentToday(connection, payer.id);
+        const left = round2(ZELLE_DAILY_LIMIT - sent);
+        if (amt > left) return await stop(left > 0
+            ? `You can send $${left.toFixed(2)} more today (the limit is $${ZELLE_DAILY_LIMIT.toFixed(2)} a day).`
+            : `You've already sent $${ZELLE_DAILY_LIMIT.toFixed(2)} today, the daily limit. Try again tomorrow.`);
+        const fromChecking = Number(from.checking_balance);
+        if (fromChecking < amt) return await stop(`You only have $${fromChecking.toFixed(2)} in checking.`);
+        const newFrom = round2(fromChecking - amt), newTo = round2(Number(to.checking_balance) + amt);
+        await connection.execute('UPDATE budget_game_state SET checking_balance = ? WHERE student_id = ?', [newFrom, payer.id]);
+        await connection.execute('UPDATE budget_game_state SET checking_balance = ? WHERE student_id = ?', [newTo, payee.id]);
+        if (requestId) {
+            await connection.execute("UPDATE budget_game_zelle SET status = 'paid', resolved_at = NOW() WHERE id = ?", [requestId]);
+        } else {
+            await connection.execute(
+                "INSERT INTO budget_game_zelle (from_id, to_id, amount, memo, kind, status, resolved_at) VALUES (?, ?, ?, ?, 'send', 'paid', NOW())",
+                [payer.id, payee.id, amt, memo]);
+        }
+        await logTxn(connection, payer.id, 'zelle_out', `${requestId ? 'Paid' : 'Sent'} ${payee.name} $${amt.toFixed(2)} · "${memo}"`, -amt, newFrom);
+        await logTxn(connection, payee.id, 'zelle_in', `${payer.name} ${requestId ? 'paid your request for' : 'sent you'} $${amt.toFixed(2)} · "${memo}"`, amt, newTo);
+        await connection.commit();
+        return { status: 200, checking: newFrom, left: round2(left - amt) };
+    } catch (e) {
+        await connection.rollback().catch(() => {});
+        throw e;
+    }
+}
+
+// Shared start for the student's own Send & Request actions: the signed-in
+// student (staff preview is read-only), as a Web Design student.
+async function zelleMe(req, connection) {
+    if (isStaffSession(req)) return { status: 403, error: 'Staff preview is read-only.' };
+    const me = await zellePerson(connection, 'student_id', req.body?.student_id);
+    if (!me || !me.wd) return { status: 403, error: 'Send & Request is for Web Design students.' };
+    return { me };
+}
+
+const zelleRoute = (handler) => async (req, res) => {
+    try {
+        const out = await withConnection(async (connection) => {
+            await ensureTables(connection);
+            await ensureZelleTable(connection);
+            return handler(req, connection);
+        });
+        if (out.error) return res.status(out.status || 400).json({ error: out.error });
+        res.json({ success: true, ...out.body });
+    } catch (err) {
+        console.error('[budget-game] send & request error:', err);
+        res.status(500).json({ error: 'Something went wrong. Nothing was sent. Try again.' });
+    }
+};
+
+// GET /student/budget-game/zelle?student_id= -- limit left today, requests
+// waiting on me, my own requests, and recent payments both ways.
+router.get('/student/budget-game/zelle', requireSelfOrStaff(), async (req, res) => {
+    const { student_id } = req.query;
+    try {
+        const out = await withConnection(async (connection) => {
+            await ensureZelleTable(connection);
+            const me = await zellePerson(connection, 'student_id', student_id);
+            if (!me || !me.wd) return { eligible: false };
+            const sent = await zelleSentToday(connection, me.id);
+            const [rows] = await connection.execute(
+                `SELECT z.id, z.from_id, z.to_id, z.amount, z.memo, z.kind, z.status, z.created_at, z.resolved_at,
+                        CONCAT(f.first_name, ' ', LEFT(f.last_name, 1), '.') AS from_name,
+                        CONCAT(t.first_name, ' ', LEFT(t.last_name, 1), '.') AS to_name
+                   FROM budget_game_zelle z
+                   LEFT JOIN students f ON f.student_id = z.from_id
+                   LEFT JOIN students t ON t.student_id = z.to_id
+                  WHERE (z.from_id = ? OR z.to_id = ?)
+                    AND (z.status = 'pending' OR z.created_at >= NOW() - INTERVAL 30 DAY)
+                  ORDER BY z.id DESC LIMIT 40`, [me.id, me.id]);
+            const pick = r => ({ id: r.id, amount: Number(r.amount), memo: r.memo, status: r.status, created_at: r.created_at });
+            return {
+                eligible: true, limit: ZELLE_DAILY_LIMIT, sent_today: sent, left_today: round2(Math.max(0, ZELLE_DAILY_LIMIT - sent)),
+                // someone asked ME for money
+                asked_of_me: rows.filter(r => r.kind === 'request' && r.status === 'pending' && r.from_id === me.id).map(r => ({ ...pick(r), name: r.to_name })),
+                // I asked someone for money (pending, and recent answers)
+                my_requests: rows.filter(r => r.kind === 'request' && r.to_id === me.id).slice(0, 10).map(r => ({ ...pick(r), name: r.from_name })),
+                recent: rows.filter(r => r.status === 'paid').slice(0, 10).map(r => ({ ...pick(r), direction: r.from_id === me.id ? 'out' : 'in', name: r.from_id === me.id ? r.to_name : r.from_name }))
+            };
+        });
+        res.json(out);
+    } catch (err) {
+        console.error('[budget-game] send & request status error:', err);
+        res.status(500).json({ error: 'Could not load Send & Request.' });
+    }
+});
+
+// GET /student/budget-game/zelle/lookup?student_id=&username= -- the name to
+// check before sending ("Jade M."), like Zelle showing who you're paying.
+router.get('/student/budget-game/zelle/lookup', requireSelfOrStaff(), async (req, res) => {
+    try {
+        const out = await withConnection(async (connection) => {
+            const me = await zellePerson(connection, 'student_id', req.query.student_id);
+            if (!me || !me.wd) return { status: 403, error: 'Send & Request is for Web Design students.' };
+            const r = await zelleOther(connection, me, req.query.username);
+            return r.error ? { status: 404, error: r.error } : { name: r.other.name };
+        });
+        if (out.error) return res.status(out.status).json({ error: out.error });
+        res.json(out);
+    } catch (err) {
+        console.error('[budget-game] lookup error:', err);
+        res.status(500).json({ error: 'Could not look that up.' });
+    }
+});
+
+// POST /student/budget-game/zelle/send -- { student_id, to_username, amount, memo, password }
+router.post('/student/budget-game/zelle/send', requireSelfOrStaff(), zelleRoute(async (req, connection) => {
+    const m = await zelleMe(req, connection); if (m.error) return m;
+    const o = await zelleOther(connection, m.me, req.body.to_username); if (o.error) return { error: o.error };
+    const a = zelleAmount(req.body.amount); if (a.error) return { error: a.error };
+    const n = zelleMemo(req.body.memo); if (n.error) return { error: n.error };
+    const pw = await zellePasswordOk(connection, m.me.id, req.body.password); if (pw) return pw;
+    const moved = await zelleMove(connection, m.me, o.other, a.amt, n.memo, null);
+    if (moved.error) return moved;
+    return { body: { message: `Sent $${a.amt.toFixed(2)} to ${o.other.name}.`, checking: moved.checking, left_today: moved.left } };
+}));
+
+// POST /student/budget-game/zelle/request -- { student_id, from_username, amount, memo }
+router.post('/student/budget-game/zelle/request', requireSelfOrStaff(), zelleRoute(async (req, connection) => {
+    const m = await zelleMe(req, connection); if (m.error) return m;
+    const o = await zelleOther(connection, m.me, req.body.from_username); if (o.error) return { error: o.error };
+    const a = zelleAmount(req.body.amount); if (a.error) return { error: a.error };
+    const n = zelleMemo(req.body.memo); if (n.error) return { error: n.error };
+    const [[open]] = await connection.execute(
+        "SELECT COUNT(*) AS n FROM budget_game_zelle WHERE to_id = ? AND kind = 'request' AND status = 'pending'", [m.me.id]);
+    if (Number(open.n) >= ZELLE_MAX_OPEN_REQUESTS) return { error: `You already have ${ZELLE_MAX_OPEN_REQUESTS} requests waiting. Cancel one, or wait for an answer.` };
+    await connection.execute(
+        "INSERT INTO budget_game_zelle (from_id, to_id, amount, memo, kind, status) VALUES (?, ?, ?, ?, 'request', 'pending')",
+        [o.other.id, m.me.id, a.amt, n.memo]);
+    return { body: { message: `Asked ${o.other.name} for $${a.amt.toFixed(2)}. They'll see it on their Paycheck page.` } };
+}));
+
+// POST /student/budget-game/zelle/pay -- { student_id, request_id, password }: pay a request someone sent me
+router.post('/student/budget-game/zelle/pay', requireSelfOrStaff(), zelleRoute(async (req, connection) => {
+    const m = await zelleMe(req, connection); if (m.error) return m;
+    const [[r]] = await connection.execute(
+        "SELECT * FROM budget_game_zelle WHERE id = ? AND from_id = ? AND kind = 'request'", [Number(req.body.request_id) || 0, m.me.id]);
+    if (!r || r.status !== 'pending') return { error: 'That request was already paid, declined or canceled.' };
+    const payee = await zellePerson(connection, 'student_id', r.to_id);
+    if (!payee || !payee.wd) return { error: "That student isn't in Web Design anymore." };
+    const pw = await zellePasswordOk(connection, m.me.id, req.body.password); if (pw) return pw;
+    const moved = await zelleMove(connection, m.me, payee, Number(r.amount), r.memo, r.id);
+    if (moved.error) return moved;
+    return { body: { message: `Paid ${payee.name} $${Number(r.amount).toFixed(2)}.`, checking: moved.checking, left_today: moved.left } };
+}));
+
+// POST /student/budget-game/zelle/decline -- { student_id, request_id }: say no to a request
+// POST /student/budget-game/zelle/cancel  -- { student_id, request_id }: take back my own request
+for (const [action, whoCol, status] of [['decline', 'from_id', 'declined'], ['cancel', 'to_id', 'canceled']]) {
+    router.post(`/student/budget-game/zelle/${action}`, requireSelfOrStaff(), zelleRoute(async (req, connection) => {
+        const m = await zelleMe(req, connection); if (m.error) return m;
+        const [result] = await connection.execute(
+            `UPDATE budget_game_zelle SET status = ?, resolved_at = NOW() WHERE id = ? AND ${whoCol} = ? AND kind = 'request' AND status = 'pending'`,
+            [status, Number(req.body.request_id) || 0, m.me.id]);
+        if (!result.affectedRows) return { error: 'That request was already paid, declined or canceled.' };
+        return { body: { message: action === 'decline' ? 'Request declined.' : 'Request canceled.' } };
+    }));
+}
+
+// GET /admin/budget-game/zelle -- every payment and request (teacher), newest first.
+router.get('/admin/budget-game/zelle', requireStaff, async (req, res) => {
+    try {
+        const rows = await withConnection(async (connection) => {
+            await ensureZelleTable(connection);
+            const [rows] = await connection.execute(
+                `SELECT z.id, z.amount, z.memo, z.kind, z.status, z.created_at, z.resolved_at,
+                        CONCAT(f.first_name, ' ', f.last_name) AS payer, f.section_id AS payer_section,
+                        CONCAT(t.first_name, ' ', t.last_name) AS payee, t.section_id AS payee_section
+                   FROM budget_game_zelle z
+                   LEFT JOIN students f ON f.student_id = z.from_id
+                   LEFT JOIN students t ON t.student_id = z.to_id
+                  ORDER BY z.id DESC LIMIT 300`);
+            return rows;
+        });
+        res.json({ rows, limit: ZELLE_DAILY_LIMIT });
+    } catch (err) {
+        console.error('[budget-game] admin send & request error:', err);
+        res.status(500).json({ error: 'Could not load the Send & Request log.' });
     }
 });
 

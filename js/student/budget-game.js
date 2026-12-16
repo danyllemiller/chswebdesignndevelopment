@@ -81,6 +81,7 @@ async function init() {
         if (debt) payOne('/api/student/budget-game/pay-collection', { collection_id: debt.dataset.paycoll }, 'creditMsg');
     });
     document.getElementById('addRoommateBtn').addEventListener('click', () => housing('add_roommate'));
+    initZelle();
     document.getElementById('housingCard').addEventListener('click', e => {
         const btn = e.target.closest('[data-housing]');
         if (btn) housing(btn.dataset.housing, btn.dataset.id);
@@ -178,6 +179,7 @@ function renderState(data) {
     if (data.housing) renderHousing(data.housing);
     if (data.credit) renderCredit(data);
     renderTransactions(data.transactions);
+    loadZelle();
     if (!isStaffPreview) {
         maybeShowPaycheckBanner(data.transactions);
         maybeShowLifeEventBanner(data.transactions);
@@ -435,6 +437,153 @@ async function transfer(direction) {
         msg.classList.add('text-danger', 'fw-bold');
         msg.textContent = e.message || 'Could not complete transfer.';
     }
+}
+
+// ============================================================================
+// SEND & REQUEST MONEY (teacher 12/16): pay a Web Design friend from checking,
+// or ask them for money. Every payment takes the payer's own password; $50 a
+// day sent. Server: server/routes/budgetGame.js (budget_game_zelle).
+// ============================================================================
+let zelleLookupTimer = null;
+const zelleMode = () => document.querySelector('input[name="zelleMode"]:checked')?.value || 'send';
+
+async function loadZelle() {
+    const targetId = previewStudentId || studentData.student_id;
+    let d;
+    try { d = await apiFetch(`/api/student/budget-game/zelle?student_id=${encodeURIComponent(targetId)}`); }
+    catch { return; }
+    const card = document.getElementById('zelleCard');
+    card.classList.toggle('d-none', !d.eligible);
+    if (!d.eligible) return;
+    document.getElementById('zelleForm').classList.toggle('d-none', isStaffPreview);
+    document.getElementById('zelleLimit').innerHTML = isStaffPreview
+        ? `Sent today: ${money(d.sent_today)} of ${money(d.limit)}.`
+        : `You can send <b>${money(d.left_today)}</b> more today (the limit is ${money(d.limit)} a day). Your teacher can see every payment and what it was for.`;
+    const memo = m => `<span class="text-muted">· “${esc(m)}”</span>`;
+    const off = isStaffPreview ? ' disabled' : '';
+    document.getElementById('zelleAskedOfMe').innerHTML = d.asked_of_me.length ? `
+        <div class="alert alert-warning py-2">
+          <div class="fw-bold mb-1"><i class="fas fa-bell me-1"></i>Money requests waiting on you</div>
+          ${d.asked_of_me.map(r => `
+            <div class="d-flex flex-wrap align-items-center gap-2 py-1 border-top">
+              <div class="me-auto"><b>${esc(r.name)}</b> asks you for <b>${money(r.amount)}</b> ${memo(r.memo)}</div>
+              <input type="password" class="form-control form-control-sm" style="width:11rem" placeholder="your password" autocomplete="off" data-zpw="${r.id}"${off}>
+              <button class="btn btn-success btn-sm fw-bold" data-zpay="${r.id}"${off}>Pay ${money(r.amount)}</button>
+              <button class="btn btn-outline-secondary btn-sm" data-zdecline="${r.id}"${off}>Decline</button>
+            </div>`).join('')}
+          <div class="small mt-1" id="zelleAskMsg"></div>
+        </div>` : '';
+    const statusText = { pending: '<span class="badge bg-warning text-dark">waiting</span>', paid: '<span class="badge bg-success">paid ✓</span>', declined: '<span class="badge bg-secondary">declined</span>', canceled: '<span class="badge bg-light text-muted border">canceled</span>' };
+    const mine = d.my_requests.map(r => `
+        <div class="d-flex flex-wrap align-items-center gap-2 py-1 border-top small">
+          <div class="me-auto">You asked <b>${esc(r.name)}</b> for <b>${money(r.amount)}</b> ${memo(r.memo)}</div>
+          ${statusText[r.status] || ''}
+          ${r.status === 'pending' ? `<button class="btn btn-outline-danger btn-sm py-0" data-zcancel="${r.id}"${off}>Cancel</button>` : ''}
+        </div>`).join('');
+    const recent = d.recent.map(r => `
+        <div class="d-flex flex-wrap gap-2 py-1 border-top small">
+          <div class="me-auto">${r.direction === 'out' ? `You paid <b>${esc(r.name)}</b>` : `<b>${esc(r.name)}</b> paid you`} ${memo(r.memo)}</div>
+          <b class="${r.direction === 'out' ? 'text-danger' : 'text-success'}">${r.direction === 'out' ? '−' : '+'}${money(r.amount)}</b>
+        </div>`).join('');
+    document.getElementById('zelleMine').innerHTML =
+        (mine ? `<div class="fw-bold small mb-1">Your requests</div>${mine}` : '') +
+        (recent ? `<div class="fw-bold small mb-1 mt-3">Recent payments (last 30 days)</div>${recent}` : '');
+}
+
+function zelleSetMode() {
+    const send = zelleMode() === 'send';
+    document.getElementById('zellePwWrap').classList.toggle('d-none', !send);
+    document.querySelector('label[for="zelleUser"]').firstChild.textContent = send ? "1. Your friend's username " : '1. Username of the friend you’re asking ';
+    zelleUpdateButton();
+    zelleLookup();
+}
+
+function zelleUpdateButton() {
+    const send = zelleMode() === 'send';
+    const amt = parseFloat(document.getElementById('zelleAmount').value);
+    const who = document.getElementById('zelleWho').dataset.name || '';
+    const btn = document.getElementById('zelleGo');
+    const amtText = amt > 0 ? ` ${money(amt)}` : '';
+    btn.innerHTML = send
+        ? `<i class="fas fa-paper-plane me-1"></i>Send${amtText}${who ? ` to ${esc(who)}` : ''}`
+        : `<i class="fas fa-hand-holding-dollar me-1"></i>Request${amtText}${who ? ` from ${esc(who)}` : ''}`;
+}
+
+function zelleLookup() {
+    clearTimeout(zelleLookupTimer);
+    const who = document.getElementById('zelleWho');
+    const username = document.getElementById('zelleUser').value.trim();
+    who.dataset.name = '';
+    if (!username) { who.innerHTML = ''; zelleUpdateButton(); return; }
+    zelleLookupTimer = setTimeout(async () => {
+        try {
+            const r = await apiFetch(`/api/student/budget-game/zelle/lookup?student_id=${encodeURIComponent(studentData.student_id)}&username=${encodeURIComponent(username)}`);
+            who.dataset.name = r.name;
+            who.innerHTML = `<span class="text-success fw-bold"><i class="fas fa-circle-check me-1"></i>${zelleMode() === 'send' ? 'Sending to' : 'Asking'} ${esc(r.name)}.</span> <span class="text-muted">Not the right person? Fix the username.</span>`;
+        } catch (e) {
+            who.innerHTML = `<span class="text-danger">${esc(e.message)}</span>`;
+        }
+        zelleUpdateButton();
+    }, 400);
+}
+
+async function zelleSubmit() {
+    const msg = document.getElementById('zelleMsg');
+    const send = zelleMode() === 'send';
+    const username = document.getElementById('zelleUser').value.trim();
+    const amount = document.getElementById('zelleAmount').value;
+    const memo = document.getElementById('zelleMemo').value.trim();
+    const pw = document.getElementById('zellePw');
+    const btn = document.getElementById('zelleGo');
+    msg.className = 'small mt-2';
+    btn.disabled = true;
+    try {
+        const body = send
+            ? { student_id: studentData.student_id, to_username: username, amount, memo, password: pw.value }
+            : { student_id: studentData.student_id, from_username: username, amount, memo };
+        const r = await apiFetch(`/api/student/budget-game/zelle/${send ? 'send' : 'request'}`, { method: 'POST', body: JSON.stringify(body) });
+        ['zelleUser', 'zelleAmount', 'zelleMemo', 'zellePw'].forEach(id => { document.getElementById(id).value = ''; });
+        document.getElementById('zelleWho').innerHTML = '';
+        document.getElementById('zelleWho').dataset.name = '';
+        msg.className = 'small mt-2 text-success fw-bold';
+        msg.textContent = r.message;
+        await loadState();
+    } catch (e) {
+        pw.value = '';
+        msg.className = 'small mt-2 text-danger fw-bold';
+        msg.textContent = e.message || 'Nothing was sent. Try again.';
+    }
+    btn.disabled = false;
+    zelleUpdateButton();
+}
+
+async function zelleAct(action, id) {
+    const msg = document.getElementById('zelleAskMsg') || document.getElementById('zelleMsg');
+    const body = { student_id: studentData.student_id, request_id: id };
+    if (action === 'pay') body.password = document.querySelector(`[data-zpw="${id}"]`)?.value || '';
+    try {
+        const r = await apiFetch(`/api/student/budget-game/zelle/${action}`, { method: 'POST', body: JSON.stringify(body) });
+        await loadState();
+        const m = document.getElementById('zelleAskMsg') || document.getElementById('zelleMsg');
+        m.className = 'small mt-1 text-success fw-bold';
+        m.textContent = r.message;
+    } catch (e) {
+        msg.className = 'small mt-1 text-danger fw-bold';
+        msg.textContent = e.message || 'That didn’t work. Try again.';
+    }
+}
+
+function initZelle() {
+    document.querySelectorAll('input[name="zelleMode"]').forEach(r => r.addEventListener('change', zelleSetMode));
+    document.getElementById('zelleUser').addEventListener('input', zelleLookup);
+    document.getElementById('zelleAmount').addEventListener('input', zelleUpdateButton);
+    document.getElementById('zelleGo').addEventListener('click', zelleSubmit);
+    document.getElementById('zelleCard').addEventListener('click', e => {
+        const pay = e.target.closest('[data-zpay]'), dec = e.target.closest('[data-zdecline]'), can = e.target.closest('[data-zcancel]');
+        if (pay) zelleAct('pay', pay.dataset.zpay);
+        if (dec && confirm('Decline this request? They’ll see it was declined.')) zelleAct('decline', dec.dataset.zdecline);
+        if (can) zelleAct('cancel', can.dataset.zcancel);
+    });
 }
 
 document.addEventListener('DOMContentLoaded', init);

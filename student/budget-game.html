@@ -235,6 +235,45 @@
     </div>
   </div>
 
+  <!-- Send & Request Money (teacher 12/16): Web Design students pay each other, checking to checking (js/student/budget-game.js) -->
+  <div class="card shadow-sm mb-4 d-none" id="zelleCard">
+    <div class="card-header bg-white fw-bold"><i class="fas fa-paper-plane me-2 text-primary"></i>Send &amp; Request Money <span class="small text-muted fw-normal">· like Zelle: your checking to a friend's checking</span></div>
+    <div class="card-body">
+      <div id="zelleAskedOfMe"></div>
+      <div id="zelleForm">
+        <div class="btn-group mb-3" role="group" aria-label="Send or request">
+          <input type="radio" class="btn-check" name="zelleMode" id="zelleModeSend" value="send" checked>
+          <label class="btn btn-outline-primary btn-sm fw-bold" for="zelleModeSend"><i class="fas fa-paper-plane me-1"></i>Send money</label>
+          <input type="radio" class="btn-check" name="zelleMode" id="zelleModeRequest" value="request">
+          <label class="btn btn-outline-primary btn-sm fw-bold" for="zelleModeRequest"><i class="fas fa-hand-holding-dollar me-1"></i>Request money</label>
+        </div>
+        <div class="row g-2">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold" for="zelleUser">1. Your friend's username <span class="text-muted fw-normal">(what they log in with)</span></label>
+            <input type="text" class="form-control" id="zelleUser" name="zelle-friend" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div id="zelleWho" class="small mt-1"></div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold" for="zelleAmount">2. Amount</label>
+            <input type="number" class="form-control" id="zelleAmount" min="0.01" max="50" step="0.01" placeholder="0.00">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold" for="zelleMemo">3. What's it for?</label>
+            <input type="text" class="form-control" id="zelleMemo" maxlength="60" placeholder="pizza, half the movie tickets...">
+          </div>
+          <div class="col-md-6" id="zellePwWrap">
+            <label class="form-label small fw-bold" for="zellePw">4. Your own password <span class="text-muted fw-normal">(proves it's really you sending)</span></label>
+            <input type="password" class="form-control" id="zellePw" name="zelle-confirm" autocomplete="off">
+          </div>
+        </div>
+        <button type="button" id="zelleGo" class="btn btn-primary fw-bold mt-3"><i class="fas fa-paper-plane me-1"></i>Send</button>
+        <div id="zelleMsg" class="small mt-2"></div>
+      </div>
+      <p class="small text-muted mb-0 mt-2" id="zelleLimit"></p>
+      <div id="zelleMine" class="mt-3"></div>
+    </div>
+  </div>
+
   <div class="card shadow-sm mb-5">
     <div class="card-header bg-white fw-bold"><i class="fas fa-list me-2 text-primary"></i>Transaction Log</div>
     <div id="txnLog"></div>
@@ -245,6 +284,6 @@
 <div id="footer-placeholder"></div>
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
 
-<script type="module" src="/js/student/budget-game.js?v=12"></script>
+<script type="module" src="/js/student/budget-game.js?v=13"></script>
 </body>
 </html>

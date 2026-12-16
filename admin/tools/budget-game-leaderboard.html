@@ -59,7 +59,7 @@
         <strong>How the score works (100 pts max):</strong>
         <ul class="mb-0 mt-1">
           <li><strong>Bills Rate (40 pts)</strong> -- paid bills every period they got a real paycheck, not just some periods.</li>
-          <li><strong>Savings Rate (40 pts)</strong> -- how much of what they earned actually got moved into savings/invest, instead of sitting in checking or going to the store.</li>
+          <li><strong>Savings Rate (40 pts)</strong> -- how much of what they earned actually got moved into savings/invest, instead of sitting in checking or going to the store. Money a friend sent them counts as money in, so it can't push this up.</li>
           <li><strong>No Overdrafts (20 pts)</strong> -- checking never went negative. -5 pts per time it did.</li>
         </ul>
       </div>
@@ -88,9 +88,24 @@
   </div>
 </div>
 
+<div class="container mb-5">
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <h3 class="gochi text-primary mb-1"><i class="fas fa-paper-plane me-2"></i>Send &amp; Request Log</h3>
+      <p class="text-muted small mb-3">Every payment and money request between Web Design students in The Paycheck, newest first (last 300). Each student can send up to $50 a day, and every payment takes the payer's own password.</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover table-bordered bg-white mb-0">
+          <thead class="table-primary"><tr><th>When</th><th>Who paid</th><th>Who got it</th><th>Amount</th><th>For</th><th>What</th></tr></thead>
+          <tbody id="zelleLogBody"><tr><td colspan="6" class="text-center text-muted p-3">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="footer-placeholder"></div>
 
 <script src="/js/bootstrap.bundle.js"></script>
-<script type="module" src="/js/admin/budget-game-leaderboard.js?v=1"></script>
+<script type="module" src="/js/admin/budget-game-leaderboard.js?v=2"></script>
 </body>
 </html>

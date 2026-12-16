@@ -74,4 +74,28 @@ async function init() {
     });
 }
 
+// Send & Request log (teacher 12/16): every student-to-student payment and request.
+const escHtml = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+async function loadZelleLog() {
+    const body = document.getElementById('zelleLogBody');
+    if (!body) return;
+    try {
+        const { rows } = await apiFetch('/api/admin/budget-game/zelle');
+        if (!rows.length) { body.innerHTML = '<tr><td colspan="6" class="text-center text-muted p-3">No payments or requests yet.</td></tr>'; return; }
+        const what = r => r.kind === 'send' ? 'Sent' : ({ paid: 'Request · paid', pending: 'Request · waiting', declined: 'Request · declined', canceled: 'Request · canceled' }[r.status] || r.status);
+        body.innerHTML = rows.map(r => `
+            <tr class="${r.kind === 'request' && r.status !== 'paid' ? 'text-muted' : ''}">
+              <td class="text-nowrap">${new Date(r.resolved_at || r.created_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</td>
+              <td>${escHtml(r.payer)} <span class="text-muted small">${escHtml(r.payer_section || '')}</span></td>
+              <td>${escHtml(r.payee)} <span class="text-muted small">${escHtml(r.payee_section || '')}</span></td>
+              <td class="fw-bold">${money(r.amount)}</td>
+              <td>${escHtml(r.memo)}</td>
+              <td class="small">${what(r)}</td>
+            </tr>`).join('');
+    } catch (e) {
+        body.innerHTML = `<tr><td colspan="6" class="text-center text-danger p-3">${escHtml(e.message)}</td></tr>`;
+    }
+}
+
 document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', loadZelleLog);
