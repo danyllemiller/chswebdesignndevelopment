@@ -583,12 +583,14 @@ const studentClass = String(
             if (isINTV) { studentMenuINTV.classList.remove('d-none'); studentMenuINTV.style.setProperty('display', 'block', 'important'); }
             else studentMenuINTV.style.setProperty('display', 'none', 'important');
         }
-        // Monday WRS Sprint and WPR Practice Tests (wprpracticepro.com, class
-        // code from the teacher) are Web Design 2 (B2) and AS-B2 only (the
-        // teacher branch above shows both).
+        // Monday WRS Sprint: Web Design 1 and 2 + AS-B2. WPR Practice Tests
+        // (wprpracticepro.com, class code from the teacher) stay Web Design 2
+        // (B2) and AS-B2 only (the teacher branch above shows both).
         const isWd2 = studentClass === 'B2' || studentClass === 'AS-B2' || studentClass.startsWith('WD2');
+        const isWd1 = studentClass === 'A1' || studentClass.startsWith('WD1');
+        // Spring 2027: Web Design 1 takes the Monday Sprint too (graded, server/lib/wprGraded.js).
         const wrsSprintItem = document.getElementById('wd-wrs-sprint-item');
-        if (wrsSprintItem) wrsSprintItem.classList.toggle('d-none', !isWd2);
+        if (wrsSprintItem) wrsSprintItem.classList.toggle('d-none', !(isWd2 || isWd1));
         const wprPracticeItem = document.getElementById('wd-wpr-practice-item');
         if (wprPracticeItem) wprPracticeItem.classList.toggle('d-none', !isWd2);
     }

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="google" content="notranslate">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WPR Full Practice Test | CHS Web Design</title>
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="/css/fontawesome.min.css">
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet" />
+  <link href="/css/student-pages.css" rel="stylesheet" />
+  <script src="/js/loader.js?v=36"></script>
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
+  <script src="/js/wrs-test-ui.js?v=13"></script>
+  <style>
+    .sprint-wrap { max-width: 900px; margin: 1.5rem auto 3rem; padding: 0 1rem; }
+    .sprint-card { background: #fff; border-radius: 1rem; box-shadow: 0 .5rem 1.5rem rgba(0,0,0,.12); padding: 1.5rem; }
+  </style>
+</head>
+<body>
+<div id="nav-placeholder"></div>
+
+<div class="sprint-wrap">
+  <div id="screen" class="sprint-card"><p class="text-center text-muted my-4">Loading…</p></div>
+</div>
+
+<div id="footer-placeholder"></div>
+<script src="/js/bootstrap.bundle.js"></script>
+
+<script>
+// WPR Full Practice Test (server/routes/wprFull.js): 100 questions, 1 hour,
+// like the state test, on the shared engine in /js/wrs-test-ui.js. One try;
+// graded for Web Design 1 and 2.
+(function () {
+  const screen = document.getElementById('screen');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtDay = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  const TITLE = '<h1 class="h3 fw-bold mb-1"><i class="fas fa-clipboard-check text-primary me-2"></i>WPR Full Practice Test</h1>';
+
+  async function api(path, body) {
+    const res = await fetch('/api' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(data.error || 'Something went wrong.'); e.data = data; throw e; }
+    return data;
+  }
+
+  function rulesHtml(st) {
+    return `<div class="table-responsive"><table class="table table-sm table-bordered mb-3" style="max-width:520px">
+        <tr><th>Questions</th><td>100, all multiple choice, like the state WRS test</td></tr>
+        <tr><th>Time</th><td>${st.minutes} minutes. The clock keeps running if you close the tab.</td></tr>
+        <tr><th>Tries</th><td>One</td></tr>
+        <tr><th>Grade</th><td>${st.graded ? `${st.points} points: your correct answers ÷ 4 (80 right = 20 / 25)` : 'Not graded (practice)'}</td></tr>
+        <tr><th>Notes</th><td>None. No notes, no other websites.</td></tr>
+      </table></div>
+      <h2 class="h6 fw-bold">How it works</h2>
+      <ol class="mb-3">
+        <li>Click <strong>Start</strong>. The test goes full screen and the 1-hour clock starts.</li>
+        <li><strong>Stay in the test.</strong> Leaving it (another tab, site or app) locks it with a warning. The second time, your test is submitted.</li>
+        <li>Answer each question, then <strong>Next</strong>. Not sure? <strong>Flag</strong> it and come back. There's a <strong>Calculator</strong> and <strong>Scratch Paper</strong> on screen.</li>
+        <li><strong>Answer every question.</strong> A blank counts as wrong, so guess if you have to.</li>
+        <li>Click <strong>Review</strong> to see anything unanswered or flagged, then <strong>Submit</strong>. At 0:00 it submits itself.</li>
+        <li>Then you'll see your score and every question you answered, with the right answer for any you missed. Save that page as a PDF to your <strong>thumb drive</strong> to study from.</li>
+      </ol>`;
+  }
+
+  function resultsHtml(r, reason) {
+    const pts = r.points != null ? `<div class="alert alert-success py-2 fw-bold mb-3"><i class="fas fa-check-circle me-1"></i>Gradebook: ${r.points} / ${r.outOf} points</div>` : '';
+    return `${pts}${WrsTestUI.reviewHtml(r, reason)}`;
+  }
+
+  function showHome(st) {
+    let action = '';
+    if (st.state === 'open') action = `${st.makeup ? `<div class="alert alert-warning py-2 fw-bold">Make-up: the test was ${fmtDay(st.testDate)}. It closes after ${fmtDay(st.makeupUntil)}.</div>` : ''}<button id="startBtn" class="btn btn-primary btn-lg fw-bold w-100"><i class="fas fa-play me-2"></i>Start the 1-hour test (full screen)</button>${st.preview ? '<p class="small text-muted mt-2 mb-0">Teacher preview: works any day, can be retaken, and is never graded.</p>' : ''}`;
+    else if (st.state === 'in-progress') action = `<button id="startBtn" class="btn btn-warning btn-lg fw-bold w-100">Resume your test (the clock kept running)</button>`;
+    else if (st.state === 'closed') action = `<div class="alert alert-info mb-0">The WPR Full Practice Test isn't open today.${st.nextTest ? ` Your class takes it <strong>${fmtDay(st.nextTest)}</strong>.` : ''}</div>`;
+    else if (st.state === 'not-enrolled') action = `<div class="alert alert-secondary mb-0">The WPR Full Practice Test is for Web Design 1, Web Design 2 and AS-B2.</div>`;
+    screen.innerHTML = `${TITLE}<p class="text-muted">Workplace Readiness Skills · the same length and time as the state test</p>
+      ${st.state === 'done' ? resultsHtml(st.result) : rulesHtml(st) + action}`;
+    const b = document.getElementById('startBtn');
+    if (b) b.addEventListener('click', start);
+  }
+
+  async function start() {
+    WrsTestUI.enterFullscreen(); // must happen inside the click itself
+    const b = document.getElementById('startBtn');
+    if (b) b.disabled = true;
+    try {
+      const data = await api('/wpr-full/start', {});
+      WrsTestUI.run({
+        mount: screen,
+        questions: data.questions,
+        answers: data.answers || {},
+        secondsLeft: data.secondsLeft,
+        readAloud: !!data.readAloud,
+        noTranslate: true,
+        flagKey: `wpr_full_flags_${new Date().toLocaleDateString('en-CA')}`,
+        save: answers => api('/wpr-full/save', { answers }),
+        saveBeacon: answers => navigator.sendBeacon && navigator.sendBeacon('/api/wpr-full/save', new Blob([JSON.stringify({ answers })], { type: 'application/json' })),
+        onViolation: count => api('/wpr-full/violation', { count }),
+        submit: async (answers, reason) => {
+          const out = await api('/wpr-full/submit', { answers, reason });
+          screen.innerHTML = `${TITLE}${resultsHtml(out.result, reason)}`;
+        }
+      });
+    } catch (e) {
+      try { if (document.fullscreenElement) document.exitFullscreen(); } catch (x) {}
+      screen.innerHTML = `<div class="alert alert-warning mb-0">${esc(e.message)}</div>`;
+      if (e.data && e.data.expired) setTimeout(load, 1500);
+    }
+  }
+
+  async function load() {
+    try { showHome(await api('/wpr-full/status')); }
+    catch (e) { screen.innerHTML = `<div class="alert alert-warning mb-0">${esc(e.message)}</div>`; }
+  }
+  load();
+})();
+</script>
+</body>
+</html>

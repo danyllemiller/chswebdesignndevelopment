@@ -66,21 +66,26 @@
     return `<div class="chart-wrap">${svg}</svg></div><p class="small text-muted mb-0"><span style="color:#198754">■</span> correct &nbsp; <span style="color:#9ec5fe">■</span> answered</p>`;
   }
 
-  function rulesHtml() {
+  function rulesHtml(st) {
+    const grade = st && st.graded
+      ? `<li><strong>Graded: 1 point for each correct answer, up to ${st.points} points.</strong> Get ${st.points} right and you have full credit, so read carefully. Guessing fast doesn't help.</li>`
+      : `<li>This one isn't graded. It tracks your progress, so aim to beat last week.</li>`;
     return `<ul class="mb-3">
       <li><strong>100 questions</strong> about workplace skills, including a few on workplace safety and ergonomics. All multiple choice, like the state test, with a different shuffled mix every week.</li>
       <li>You have <strong>10 minutes</strong>. Answer as many as you can. The test submits itself when time runs out.</li>
       <li>Just like the state WRS test: <strong>Flag</strong> questions to come back to, use the on-screen <strong>Calculator</strong> and <strong>Scratch Paper</strong>, and check the <strong>Review</strong> screen before you submit.</li>
       <li><strong>The test runs full screen. Do not leave it.</strong> Switching tabs or opening another site or app locks the test with a warning. The second time, your test is submitted. If full screen turns off, the test hides until you go back.</li>
       <li>Afterward you'll see every question you answered, right or wrong, with the correct answer for any you missed.</li>
-      <li>This doesn't go in the gradebook. It tracks your progress every Monday, so aim to beat last week.</li>
+      ${grade}
+      <li>One try a week. We take it in class on Monday. Missed Monday? Take it your next class that week (it closes Friday).</li>
     </ul>`;
   }
 
   function resultsHtml(r, history, reason) {
+    const pts = r && r.points != null ? `<div class="alert alert-success py-2 fw-bold mb-3"><i class="fas fa-check-circle me-1"></i>Gradebook: ${r.points} / ${r.outOf} points (1 per correct answer, up to ${r.outOf})</div>` : '';
     const prev = history && history.length > 1 ? history[history.length - 2] : null;
     const change = prev && history[history.length - 1] ? history[history.length - 1].correct - prev.correct : null;
-    return `${change !== null ? `<div class="mb-2 fw-bold ${change >= 0 ? 'text-success' : 'text-danger'}">${change >= 0 ? '+' : ''}${change} correct vs. last week</div>` : ''}
+    return `${pts}${change !== null ? `<div class="mb-2 fw-bold ${change >= 0 ? 'text-success' : 'text-danger'}">${change >= 0 ? '+' : ''}${change} correct vs. last week</div>` : ''}
       ${WrsTestUI.reviewHtml(r, reason)}
       <h2 class="h6 fw-bold mt-4">Your weekly progress</h2>${chart(history)}`;
   }
@@ -89,14 +94,29 @@
     let action = '';
     if (st.state === 'open') action = `${st.beta ? '<div class="alert alert-info py-2 fw-bold">Beta tester: you can test the Sprint any day, as many times as you like. Your runs never count and aren\'t on the class results.</div>' : (st.practice && !st.preview ? '<div class="alert alert-info py-2 fw-bold">Today is a practice run. It won\'t count on your weekly chart. The real Sprint starts Monday.</div>' : '')}<button id="startBtn" class="btn btn-primary btn-lg fw-bold w-100"><i class="fas fa-stopwatch me-2"></i>Start the 10-minute Sprint (full screen)</button>${st.preview ? '<p class="small text-muted mt-2 mb-0">Teacher preview: works any day and is not saved to student results.</p>' : ''}`;
     else if (st.state === 'in-progress') action = `<button id="startBtn" class="btn btn-warning btn-lg fw-bold w-100">Resume your Sprint (the clock kept running)</button>`;
-    else if (st.state === 'closed') action = `<div class="alert alert-info mb-0">The WRS Sprint opens on <strong>Mondays</strong>. See you then!</div>`;
-    else if (st.state === 'not-enrolled') action = `<div class="alert alert-secondary mb-0">The Monday WRS Sprint is for Web Design 2 (B2) and AS-B2.</div>`;
+    else if (st.state === 'closed') action = `<div class="alert alert-info mb-0">No Sprint this week.${st.nextSprint ? ` The next one is <strong>Monday, ${fmtWeek(st.nextSprint)}</strong>.` : ''}</div>`;
+    else if (st.state === 'not-enrolled') action = `<div class="alert alert-secondary mb-0">The Monday WRS Sprint is for Web Design 1, Web Design 2 and AS-B2.</div>`;
+    if (st.state === 'open' && st.makeup) action = `<div class="alert alert-warning py-2 fw-bold">Make-up: you missed Monday's Sprint. Take it now; it closes Friday.</div>` + action;
     screen.innerHTML = `
       <h1 class="h3 fw-bold mb-1"><i class="fas fa-bolt text-warning me-2"></i>Monday WRS Sprint</h1>
-      <p class="text-muted">Workplace Readiness Skills · Web Design 2 &amp; AS</p>
-      ${st.state === 'done' ? resultsHtml(st.result, st.history) : rulesHtml() + action + `<h2 class="h6 fw-bold mt-4">Your weekly progress</h2>${chart(st.history)}`}`;
+      <p class="text-muted">Workplace Readiness Skills · Web Design 1, Web Design 2 &amp; AS</p>
+      <div id="fullTestCard"></div>
+      ${st.state === 'done' ? resultsHtml(st.result, st.history) : rulesHtml(st) + action + `<h2 class="h6 fw-bold mt-4">Your weekly progress</h2>${chart(st.history)}`}`;
     const b = document.getElementById('startBtn');
     if (b) b.addEventListener('click', start);
+    fullTestCard();
+  }
+
+  // When the WPR Full Practice Test is open for this student, point to it here too.
+  async function fullTestCard() {
+    try {
+      const ft = await api('/wpr-full/status');
+      const box = document.getElementById('fullTestCard');
+      if (!box || ft.preview || !['open', 'in-progress'].includes(ft.state)) return;
+      box.innerHTML = `<div class="alert alert-primary d-flex flex-wrap justify-content-between align-items-center gap-2 fw-bold">
+        <span><i class="fas fa-clipboard-check me-1"></i>The WPR Full Practice Test is open: 100 questions, 1 hour${ft.graded ? `, graded (${ft.points} pts)` : ''}.</span>
+        <a class="btn btn-primary btn-sm fw-bold" href="/student/wpr-full-practice.html">${ft.state === 'in-progress' ? 'Finish it' : 'Go to the test'}</a></div>`;
+    } catch (e) { /* extra; never block the Sprint */ }
   }
 
   async function start() {

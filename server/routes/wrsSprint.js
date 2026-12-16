@@ -1,8 +1,12 @@
 // server/routes/wrsSprint.js
-// Monday WRS Sprint (student/wrs-sprint.html): every Monday, Web Design 2
-// (B2) and AS-B2 students get 100 random Workplace Readiness Skills questions and
-// answer as many as they can in 10 minutes. Progress only -- no gradebook
-// column. One attempt per student per Monday. Questions and answers live
+// Monday WRS Sprint (student/wrs-sprint.html): on the Mondays listed in
+// server/lib/wprGraded.js, Web Design 1 (A1), Web Design 2 (B2) and AS-B2
+// students get 100 random Workplace Readiness Skills questions and answer as
+// many as they can in 10 minutes. Spring 2027 on, it's graded for WD1 and WD2
+// (1 point per correct answer, up to 10, Career category); AS-B2 stays
+// progress only. One attempt per student per week: given in class Monday,
+// and a student who missed Monday can make it up any later school day that
+// week (the attempt is still filed under that Monday). Questions and answers live
 // server-side in the attempt row (the page only ever gets prompts and
 // options), the 10-minute deadline is the server's clock, and answers
 // autosave so a closed tab or an auto-submit still counts what was done.
@@ -13,8 +17,9 @@ const { requireLogin, requireStaff, isStaffSession } = require('../helpers');
 const { getLocalDateStr } = require('../tardyLogic');
 const { buildTest } = require('../lib/wrsPool');
 const accommodations = require('../lib/accommodations');
+const wpr = require('../lib/wprGraded');
 
-const SECTIONS = ['B2', 'AS-B2'];
+const SECTIONS = ['B2', 'AS-B2', 'A1'];
 // Extra one-off days the Sprint is open as a PRACTICE run (is_preview = 2):
 // students take it normally, but it never appears on their weekly chart.
 // 2026-10-21: the teacher's trial run before the first real Monday.
@@ -49,12 +54,40 @@ async function ensureTable(connection) {
     // it ended ('student', 'time', or 'left-test' = auto-submitted on the 2nd leave).
     await connection.execute('ALTER TABLE wrs_sprint_attempts ADD COLUMN IF NOT EXISTS violations INT NOT NULL DEFAULT 0');
     await connection.execute('ALTER TABLE wrs_sprint_attempts ADD COLUMN IF NOT EXISTS end_reason VARCHAR(20) NULL');
+    await wpr.ensureExams(connection);   // the gradebook columns (once per server start)
 }
 
 const isMonday = (dateStr) => new Date(`${dateStr}T12:00:00`).getDay() === 1;
 const toDateStr = d => (d instanceof Date) ? getLocalDateStr(d) : String(d).slice(0, 10);
+// The Monday of the week dateStr is in (Sunday counts with the week before).
+function mondayOf(dateStr) {
+    const d = new Date(`${dateStr}T12:00:00`);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    return getLocalDateStr(d);
+}
+const isWeekday = (dateStr) => { const g = new Date(`${dateStr}T12:00:00`).getDay(); return g >= 1 && g <= 5; };
+// This week's Sprint for this student's class: { monday, open, makeup, graded, course }
+async function sprintWeek(connection, studentId, today) {
+    const course = await wpr.courseOf(connection, studentId);
+    const monday = mondayOf(today);
+    const days = wpr.SPRINT_MONDAYS[wpr.scheduleCourse(course)] || [];
+    const open = days.includes(monday) && isWeekday(today);
+    return { course, monday, open, makeup: open && today !== monday, graded: open && wpr.isGraded(course), next: days.find(d => d > today) || null };
+}
+// After a real (not preview) attempt is scored, its points go in the gradebook.
+async function postGrade(connection, attemptId) {
+    const [[row]] = await connection.execute('SELECT student_id, week_date, correct, is_preview, submitted_at FROM wrs_sprint_attempts WHERE id = ?', [attemptId]);
+    if (!row || !row.submitted_at || row.is_preview !== 0) return null;
+    const course = await wpr.courseOf(connection, String(row.student_id));
+    const monday = toDateStr(row.week_date);
+    if (!wpr.isGraded(course) || !(wpr.SPRINT_MONDAYS[course] || []).includes(monday)) return null;
+    const pts = wpr.sprintPoints(row.correct);
+    await wpr.postScore(connection, String(row.student_id), wpr.sprintExamId(course, monday), pts, wpr.SPRINT_POINTS);
+    return pts;
+}
 
 async function inSection(connection, studentId) {
+    if (await wpr.courseOf(connection, studentId)) return true;   // A1, B2, AS-B2 (and the DEMO- test logins)
     const [[s]] = await connection.execute('SELECT section_id FROM students WHERE student_id = ? LIMIT 1', [studentId]);
     if (s && SECTIONS.includes(s.section_id)) return true;
     const [extra] = await connection.execute(
@@ -106,14 +139,17 @@ async function finish(connection, row, answers, reason) {
     await connection.execute(
         'UPDATE wrs_sprint_attempts SET submitted_at = NOW(), answers_json = ?, answered = ?, correct = ?, end_reason = ? WHERE id = ? AND submitted_at IS NULL',
         [JSON.stringify(answers), g.answered, g.correct, reason || 'time', row.id]);
+    try { await postGrade(connection, row.id); } catch (e) { console.error('[wrs-sprint] gradebook post failed:', e.message); }
     return g;
 }
 
-function resultFor(row) {
+function resultFor(row, graded) {
     const questions = JSON.parse(row.questions_json);
     const answers = row.answers_json ? JSON.parse(row.answers_json) : {};
     const g = grade(questions, answers);
-    return { answered: g.answered, correct: g.correct, total: questions.length, review: g.review, missed: g.missed };
+    const out = { answered: g.answered, correct: g.correct, total: questions.length, review: g.review, missed: g.missed };
+    if (graded && row.is_preview === 0) { out.points = wpr.sprintPoints(g.correct); out.outOf = wpr.SPRINT_POINTS; }
+    return out;
 }
 
 // GET /wrs-sprint/status -- can this student take it today, and their history
@@ -125,16 +161,19 @@ router.get('/wrs-sprint/status', requireLogin, async (req, res) => {
             await ensureTable(connection);
             const today = getLocalDateStr();
             const eligible = staff || await inSection(connection, studentId);
+            const wk = await sprintWeek(connection, studentId, today);
+            const key = wk.open ? wk.monday : today;
             const [[row]] = await connection.execute(
-                'SELECT * FROM wrs_sprint_attempts WHERE student_id = ? AND week_date = ?', [studentId, today]);
+                'SELECT * FROM wrs_sprint_attempts WHERE student_id = ? AND week_date = ?', [studentId, key]);
             const beta = BETA_TESTERS.has(studentId);
             let state = 'closed';
             if (!eligible) state = 'not-enrolled';
             else if (row && row.submitted_at && !beta) state = 'done';
             else if (row && !row.submitted_at) state = 'in-progress';
-            else if (isMonday(today) || PRACTICE_DATES.has(today) || staff || beta) state = 'open';
-            const body = { state, today, isMonday: isMonday(today), practice: !isMonday(today) && PRACTICE_DATES.has(today), beta, preview: staff, history: await history(connection, studentId) };
-            if (state === 'done') body.result = resultFor(row);
+            else if (wk.open || PRACTICE_DATES.has(today) || staff || beta) state = 'open';
+            const body = { state, today, isMonday: isMonday(today), makeup: wk.makeup, graded: wk.graded && !staff && !beta, points: wpr.SPRINT_POINTS,
+                nextSprint: wk.next, practice: !wk.open && PRACTICE_DATES.has(today), beta, preview: staff, history: await history(connection, studentId) };
+            if (state === 'done') body.result = resultFor(row, wk.graded);
             return body;
         });
         res.json(out);
@@ -152,9 +191,11 @@ router.post('/wrs-sprint/start', requireLogin, async (req, res) => {
         const out = await withConnection(async (connection) => {
             await ensureTable(connection);
             const today = getLocalDateStr();
-            if (!staff && !(await inSection(connection, studentId))) return { status: 403, body: { error: 'The WRS Sprint is for Web Design 2 (B2) and AS-B2.' } };
+            if (!staff && !(await inSection(connection, studentId))) return { status: 403, body: { error: 'The WRS Sprint is for Web Design 1, Web Design 2 and AS-B2.' } };
+            const wk = await sprintWeek(connection, studentId, today);
+            const key = wk.open ? wk.monday : today;
             let [[row]] = await connection.execute(
-                'SELECT * FROM wrs_sprint_attempts WHERE student_id = ? AND week_date = ?', [studentId, today]);
+                'SELECT * FROM wrs_sprint_attempts WHERE student_id = ? AND week_date = ?', [studentId, key]);
             const beta = BETA_TESTERS.has(studentId);
             if (row && row.submitted_at && (staff || beta)) {
                 // Teacher previews and beta-tester practice runs can be retaken any time.
@@ -163,14 +204,14 @@ router.post('/wrs-sprint/start', requireLogin, async (req, res) => {
             }
             if (row && row.submitted_at) return { status: 409, body: { error: 'You already took this week\'s WRS Sprint.' } };
             if (!row) {
-                const practice = !isMonday(today) && PRACTICE_DATES.has(today);
-                if (!isMonday(today) && !practice && !staff && !beta) return { status: 403, body: { error: 'The WRS Sprint opens on Mondays.' } };
+                const practice = !wk.open && PRACTICE_DATES.has(today);
+                if (!wk.open && !practice && !staff && !beta) return { status: 403, body: { error: 'The WRS Sprint isn\'t open this week.' } };
                 const questions = buildTest(100);
                 await connection.execute(
                     'INSERT IGNORE INTO wrs_sprint_attempts (student_id, week_date, started_at, questions_json, total, is_preview) VALUES (?, ?, NOW(), ?, ?, ?)',
-                    [studentId, today, JSON.stringify(questions), questions.length, (staff || beta) ? 1 : (practice ? 2 : 0)]);
+                    [studentId, key, JSON.stringify(questions), questions.length, (staff || beta) ? 1 : (practice ? 2 : 0)]);
                 [[row]] = await connection.execute(
-                    'SELECT * FROM wrs_sprint_attempts WHERE student_id = ? AND week_date = ?', [studentId, today]);
+                    'SELECT * FROM wrs_sprint_attempts WHERE student_id = ? AND week_date = ?', [studentId, key]);
             }
             const [[{ now }]] = await connection.execute('SELECT NOW() AS now');
             const elapsed = (new Date(now) - new Date(row.started_at)) / 1000;
@@ -201,8 +242,8 @@ router.post('/wrs-sprint/save', requireLogin, async (req, res) => {
             await ensureTable(connection);
             const seconds = await secondsFor(connection, studentId);
             const [[row]] = await connection.execute(
-                `SELECT id, total, started_at FROM wrs_sprint_attempts WHERE student_id = ? AND week_date = ? AND submitted_at IS NULL
-                 AND started_at > NOW() - INTERVAL ${seconds + LATE_GRACE_SECONDS} SECOND`, [studentId, getLocalDateStr()]);
+                `SELECT id, total, started_at FROM wrs_sprint_attempts WHERE student_id = ? AND submitted_at IS NULL
+                 AND started_at > NOW() - INTERVAL ${seconds + LATE_GRACE_SECONDS} SECOND ORDER BY started_at DESC LIMIT 1`, [studentId]);
             if (row) {
                 await connection.execute('UPDATE wrs_sprint_attempts SET answers_json = ? WHERE id = ?',
                     [JSON.stringify(cleanAnswers(req.body && req.body.answers, row.total)), row.id]);
@@ -221,8 +262,9 @@ router.post('/wrs-sprint/submit', requireLogin, async (req, res) => {
     try {
         const out = await withConnection(async (connection) => {
             await ensureTable(connection);
+            const wk = await sprintWeek(connection, studentId, getLocalDateStr());
             const [[row]] = await connection.execute(
-                'SELECT * FROM wrs_sprint_attempts WHERE student_id = ? AND week_date = ?', [studentId, getLocalDateStr()]);
+                'SELECT * FROM wrs_sprint_attempts WHERE student_id = ? AND week_date IN (?, ?) ORDER BY started_at DESC LIMIT 1', [studentId, wk.monday, getLocalDateStr()]);
             if (!row) return { status: 404, body: { error: 'No WRS Sprint in progress.' } };
             if (!row.submitted_at) {
                 const [[{ now }]] = await connection.execute('SELECT NOW() AS now');
@@ -235,7 +277,7 @@ router.post('/wrs-sprint/submit', requireLogin, async (req, res) => {
                 await finish(connection, row, answers, reason);
             }
             const [[done]] = await connection.execute('SELECT * FROM wrs_sprint_attempts WHERE id = ?', [row.id]);
-            return { status: 200, body: { result: resultFor(done), history: await history(connection, studentId) } };
+            return { status: 200, body: { result: resultFor(done, wk.graded), history: await history(connection, studentId) } };
         });
         res.status(out.status).json(out.body);
     } catch (err) {
@@ -252,8 +294,8 @@ router.post('/wrs-sprint/violation', requireLogin, async (req, res) => {
         await withConnection(async (connection) => {
             await ensureTable(connection);
             await connection.execute(
-                'UPDATE wrs_sprint_attempts SET violations = GREATEST(violations, ?) WHERE student_id = ? AND week_date = ? AND submitted_at IS NULL',
-                [count, studentId, getLocalDateStr()]);
+                'UPDATE wrs_sprint_attempts SET violations = GREATEST(violations, ?) WHERE student_id = ? AND submitted_at IS NULL',
+                [count, studentId]);
         });
         res.json({ success: true });
     } catch (err) {
@@ -262,7 +304,7 @@ router.post('/wrs-sprint/violation', requireLogin, async (req, res) => {
     }
 });
 
-// GET /admin/wrs-sprint -- every B2 student's weekly results
+// GET /admin/wrs-sprint -- every A1, B2 and AS-B2 student's weekly results
 router.get('/admin/wrs-sprint', requireStaff, async (req, res) => {
     try {
         const out = await withConnection(async (connection) => {
