@@ -2239,8 +2239,8 @@ router.get('/student/budget-game/zelle', requireSelfOrStaff(), async (req, res) 
                         CONCAT(f.first_name, ' ', LEFT(f.last_name, 1), '.') AS from_name,
                         CONCAT(t.first_name, ' ', LEFT(t.last_name, 1), '.') AS to_name
                    FROM budget_game_zelle z
-                   LEFT JOIN students f ON f.student_id = z.from_id
-                   LEFT JOIN students t ON t.student_id = z.to_id
+                   LEFT JOIN students f ON f.student_id = z.from_id COLLATE utf8mb4_general_ci
+                   LEFT JOIN students t ON t.student_id = z.to_id COLLATE utf8mb4_general_ci
                   WHERE (z.from_id = ? OR z.to_id = ?)
                     AND (z.status = 'pending' OR z.created_at >= NOW() - INTERVAL 30 DAY)
                   ORDER BY z.id DESC LIMIT 40`, [me.id, me.id]);
@@ -2288,7 +2288,7 @@ router.post('/student/budget-game/zelle/send', requireSelfOrStaff(), zelleRoute(
     const pw = await zellePasswordOk(connection, m.me.id, req.body.password); if (pw) return pw;
     const moved = await zelleMove(connection, m.me, o.other, a.amt, n.memo, null);
     if (moved.error) return moved;
-    return { body: { message: `Sent $${a.amt.toFixed(2)} to ${o.other.name}.`, checking: moved.checking, left_today: moved.left } };
+    return { body: { message: `Sent $${a.amt.toFixed(2)} to ${o.other.name}`, checking: moved.checking, left_today: moved.left } };
 }));
 
 // POST /student/budget-game/zelle/request -- { student_id, from_username, amount, memo }
@@ -2317,7 +2317,7 @@ router.post('/student/budget-game/zelle/pay', requireSelfOrStaff(), zelleRoute(a
     const pw = await zellePasswordOk(connection, m.me.id, req.body.password); if (pw) return pw;
     const moved = await zelleMove(connection, m.me, payee, Number(r.amount), r.memo, r.id);
     if (moved.error) return moved;
-    return { body: { message: `Paid ${payee.name} $${Number(r.amount).toFixed(2)}.`, checking: moved.checking, left_today: moved.left } };
+    return { body: { message: `Paid ${payee.name} $${Number(r.amount).toFixed(2)}`, checking: moved.checking, left_today: moved.left } };
 }));
 
 // POST /student/budget-game/zelle/decline -- { student_id, request_id }: say no to a request
@@ -2343,8 +2343,8 @@ router.get('/admin/budget-game/zelle', requireStaff, async (req, res) => {
                         CONCAT(f.first_name, ' ', f.last_name) AS payer, f.section_id AS payer_section,
                         CONCAT(t.first_name, ' ', t.last_name) AS payee, t.section_id AS payee_section
                    FROM budget_game_zelle z
-                   LEFT JOIN students f ON f.student_id = z.from_id
-                   LEFT JOIN students t ON t.student_id = z.to_id
+                   LEFT JOIN students f ON f.student_id = z.from_id COLLATE utf8mb4_general_ci
+                   LEFT JOIN students t ON t.student_id = z.to_id COLLATE utf8mb4_general_ci
                   ORDER BY z.id DESC LIMIT 300`);
             return rows;
         });

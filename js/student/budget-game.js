@@ -519,7 +519,7 @@ function zelleLookup() {
         try {
             const r = await apiFetch(`/api/student/budget-game/zelle/lookup?student_id=${encodeURIComponent(studentData.student_id)}&username=${encodeURIComponent(username)}`);
             who.dataset.name = r.name;
-            who.innerHTML = `<span class="text-success fw-bold"><i class="fas fa-circle-check me-1"></i>${zelleMode() === 'send' ? 'Sending to' : 'Asking'} ${esc(r.name)}.</span> <span class="text-muted">Not the right person? Fix the username.</span>`;
+            who.innerHTML = `<span class="text-success fw-bold"><i class="fas fa-circle-check me-1"></i>${zelleMode() === 'send' ? 'Sending to' : 'Asking'} ${esc(r.name)}</span> <span class="text-muted">Not the right person? Fix the username.</span>`;
         } catch (e) {
             who.innerHTML = `<span class="text-danger">${esc(e.message)}</span>`;
         }
