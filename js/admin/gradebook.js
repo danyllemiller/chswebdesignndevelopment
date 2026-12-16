@@ -2199,11 +2199,12 @@ let score = "", display = '', bg = "";
     tooltipTriggerList.map(function (tooltipTriggerEl) { return new bootstrap.Tooltip(tooltipTriggerEl); });
 }
 
-// The grade table's box is as tall as the window, even though #gbMain is drawn
-// at 80% (css/teacher-gradebook.css) and the teacher may also use per-page
-// zoom (js/page-zoom.js): divide the window height by both scales.
-// (Teacher 12/16: keep the full-window table, about 20 students at a time;
-// the title and toolbar scroll away above it. A sticky toolbar cost ~7 rows.)
+// The grade table's box is as tall as the window (teacher 12/16: keep the box
+// large, about 20 students; she scrolls the page to see the rest), even though
+// #gbMain is drawn at 80% (css/teacher-gradebook.css) and the teacher may also
+// use per-page zoom (js/page-zoom.js): divide the window height by both scales.
+// The menu bar (#nav-placeholder) stays at the top; the yellow Save Changes bar sits
+// under it when it shows; #gbHeader (title, filters, buttons) sticks under both.
 function fitGradebookPane() {
     const pane = document.querySelector('.gradebook-container .table-responsive');
     if (!pane) return;
@@ -2211,10 +2212,22 @@ function fitGradebookPane() {
     const scale = (main && parseFloat(getComputedStyle(main).zoom)) || 1;
     const pageZoom = parseFloat(document.documentElement.style.zoom) || 1;
     pane.style.maxHeight = Math.max(300, (window.innerHeight - 4) / (scale * pageZoom)) + 'px';
+    const nav = document.getElementById('nav-placeholder');
+    const bar = document.getElementById('pendingChangesBar');
+    const header = document.getElementById('gbHeader');
+    const navH = nav ? nav.getBoundingClientRect().height : 0;
+    const barH = bar ? bar.getBoundingClientRect().height : 0;
+    if (bar) bar.style.top = (navH / pageZoom) + 'px';
+    if (header) header.style.top = ((navH + barH) / (scale * pageZoom)) + 'px';
 }
 window.addEventListener('resize', fitGradebookPane);
 window.addEventListener('DOMContentLoaded', fitGradebookPane);
 new MutationObserver(fitGradebookPane).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+if (window.ResizeObserver) {
+    // The menu bar fills in after load, and the Save Changes bar comes and goes.
+    const ro = new ResizeObserver(() => fitGradebookPane());
+    ['nav-placeholder', 'pendingChangesBar', 'gbHeader'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
+}
 
 // Pins the Due Date / Possible Points / Class Average rows directly beneath
 // the sticky assignment-name header, so scrolling only moves student rows.
