@@ -16,13 +16,18 @@ const COURSES = {
     WD2: { courseId: '05254G2S', label: 'Web Design 2' }
 };
 
-// Mondays the Sprint is given (and graded) -- only Mondays that class meets.
-// Sprints start the Monday after each class's Full Practice Test.
-const SPRING_MONDAYS = ['2027-01-25', '2027-02-01', '2027-02-08', '2027-02-22', '2027-03-01', '2027-03-08',
-    '2027-03-15', '2027-03-22', '2027-04-12', '2027-04-19', '2027-04-26', '2027-05-03', '2027-05-10', '2027-05-17'];
+// Mondays the Sprint is given (and graded) -- only Mondays that class meets,
+// starting the Monday after each class's Full Practice Test. Web Design 2
+// skips its Monday test days (2/8 Adv HTML CFA, 3/1 Ch 16 CFA, 3/15 NOCTI
+// make-ups, 4/19 Ch 15 CFA); 5/24 is a B day, so only Web Design 2 meets.
+// The lesson plans have the same Sprints (WD2: wd2-repace-drafts/make_sprints.py;
+// WD1: make_wd1_spring.py for Jan-Mar -- the April-May WD1 lessons get theirs
+// when Year 1's last chapters are rebuilt).
 const SPRINT_MONDAYS = {
-    WD1: SPRING_MONDAYS,                       // 5/24 is a B day: A1 doesn't meet that Monday
-    WD2: [...SPRING_MONDAYS, '2027-05-24']
+    WD1: ['2027-01-25', '2027-02-01', '2027-02-08', '2027-02-22', '2027-03-01', '2027-03-08', '2027-03-15', '2027-03-22',
+          '2027-04-12', '2027-04-19', '2027-04-26', '2027-05-03', '2027-05-10', '2027-05-17'],
+    WD2: ['2027-01-25', '2027-02-01', '2027-02-22', '2027-03-08', '2027-03-22',
+          '2027-04-12', '2027-04-26', '2027-05-03', '2027-05-10', '2027-05-17', '2027-05-24']
 };
 const SPRINT_POINTS = 10;
 
