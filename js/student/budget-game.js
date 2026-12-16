@@ -88,6 +88,7 @@ async function init() {
     });
 
     await loadState();
+    checkWorkScenario();
 }
 
 // The navbar (includes/navbar.html) is itself sticky-top with a height that
@@ -179,6 +180,7 @@ function renderState(data) {
     if (data.housing) renderHousing(data.housing);
     if (data.credit) renderCredit(data);
     renderTransactions(data.transactions);
+    renderBossTrust(data.boss_trust);
     loadZelle();
     if (!isStaffPreview) {
         maybeShowPaycheckBanner(data.transactions);
@@ -584,6 +586,104 @@ function initZelle() {
         if (dec && confirm('Decline this request? They’ll see it was declined.')) zelleAct('decline', dec.dataset.zdecline);
         if (can) zelleAct('cancel', can.dataset.zcancel);
     });
+}
+
+// ============================================================================
+// WORKPLACE SCENARIOS (teacher 12/16): about 1 in 3 visits, a message pops up
+// from a boss, coworker or customer. Students type what they'd say (not
+// judged; they see how a professional might say it) and pick what they
+// decide; the decision changes checking and Boss Trust. Closing it means it
+// comes back next visit. Server: server/routes/budgetGame.js.
+// ============================================================================
+let workScenario = null;
+
+function renderBossTrust(v) {
+    const n = Math.max(0, Math.min(100, Number(v ?? 50)));
+    const bar = document.getElementById('bossTrustBar');
+    if (!bar) return;
+    bar.style.width = `${n}%`;
+    bar.textContent = n;
+    bar.className = 'progress-bar fw-bold ' + (n >= 70 ? 'bg-success' : n >= 40 ? 'bg-primary' : 'bg-danger');
+    document.getElementById('bossTrustText').textContent =
+        n >= 80 ? 'Your boss counts on you.' : n >= 60 ? 'Your boss trusts you.' : n >= 40 ? 'Your boss is still getting to know you.' : n >= 20 ? 'Your boss is watching you closely.' : 'Your job is at risk.';
+}
+
+async function checkWorkScenario() {
+    try {
+        const d = await apiFetch(`/api/student/budget-game/work-scenario?student_id=${encodeURIComponent(studentData.student_id)}&visit=1`);
+        if (d && d.scenario) showWorkScenario(d.scenario);
+    } catch { /* no scenario this time */ }
+}
+
+function workWordCount(text) {
+    return String(text || '').trim().split(/\s+/).filter(w => /[a-z0-9]/i.test(w)).length;
+}
+
+function showWorkScenario(sc) {
+    workScenario = sc;
+    document.getElementById('workModalTitle').innerHTML = `<i class="fas fa-mobile-screen-button me-2"></i>New message: ${esc(sc.from)}`;
+    document.getElementById('workModalBody').innerHTML = `
+        <div class="p-3 mb-3 rounded-3 border bg-light fs-5">${esc(sc.message)}</div>
+        <label class="form-label fw-bold" for="workResponse">1. ${esc(sc.ask)} <span class="fw-normal text-muted">Type exactly what you would say, in your own words (at least ${sc.min_words} words).</span></label>
+        <textarea class="form-control" id="workResponse" rows="4" maxlength="1000"></textarea>
+        <div class="small text-muted mt-1" id="workWords">0 words</div>
+        <div class="fw-bold mt-3 mb-2">2. What do you decide to do?</div>
+        ${sc.decisions.map((d, i) => `
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="workDecision" id="workDec${i}" value="${esc(d.key)}">
+            <label class="form-check-label" for="workDec${i}">${esc(d.label)}</label>
+          </div>`).join('')}
+        <div class="small mt-2" id="workMsg"></div>
+        <div class="small text-muted mt-2"><i class="fas fa-circle-info me-1"></i>Not ready? Close this and it will pop up again next time you open The Paycheck.</div>`;
+    document.getElementById('workModalFooter').innerHTML =
+        `<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Answer later</button>
+         <button type="button" class="btn btn-primary fw-bold" id="workSubmit"><i class="fas fa-paper-plane me-1"></i>Send my answer</button>`;
+    const box = document.getElementById('workResponse');
+    box.addEventListener('input', () => {
+        const n = workWordCount(box.value);
+        document.getElementById('workWords').textContent = `${n} word${n === 1 ? '' : 's'}${n < sc.min_words ? ` (${sc.min_words - n} more to go)` : ''}`;
+    });
+    document.getElementById('workSubmit').addEventListener('click', submitWorkScenario);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('workModal')).show();
+}
+
+async function submitWorkScenario() {
+    const msg = document.getElementById('workMsg');
+    const response = document.getElementById('workResponse').value;
+    const decision = document.querySelector('input[name="workDecision"]:checked')?.value;
+    msg.className = 'small mt-2 text-danger fw-bold';
+    if (workWordCount(response) < workScenario.min_words) { msg.textContent = `Type at least ${workScenario.min_words} words: exactly what you would say.`; return; }
+    if (!decision) { msg.textContent = 'Pick what you decide to do.'; return; }
+    const btn = document.getElementById('workSubmit');
+    btn.disabled = true;
+    try {
+        const r = await apiFetch('/api/student/budget-game/work-scenario/answer', {
+            method: 'POST',
+            body: JSON.stringify({ student_id: studentData.student_id, log_id: workScenario.log_id, response, decision })
+        });
+        const moneyTxt = r.money === 0 ? 'No change to your pay' : `${r.money > 0 ? '+' : ''}${money(r.money)} ${r.money > 0 ? 'added to' : 'taken from'} checking`;
+        const trustTxt = r.trust_change === 0 ? 'Boss Trust stayed the same' : `Boss Trust ${r.trust_change > 0 ? '+' : ''}${r.trust_change} (now ${r.boss_trust})`;
+        document.getElementById('workModalTitle').innerHTML = '<i class="fas fa-briefcase me-2"></i>What happened';
+        document.getElementById('workModalBody').innerHTML = `
+            <p class="fs-5 mb-2">${esc(r.outcome)}</p>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="badge ${r.money > 0 ? 'bg-success' : r.money < 0 ? 'bg-danger' : 'bg-secondary'} fs-6">${moneyTxt}</span>
+              <span class="badge ${r.trust_change > 0 ? 'bg-success' : r.trust_change < 0 ? 'bg-danger' : 'bg-secondary'} fs-6">${trustTxt}</span>
+            </div>
+            <div class="fw-bold">What you said:</div>
+            <div class="p-2 mb-3 rounded border bg-light">${esc(r.said)}</div>
+            <div class="fw-bold">How a professional might say it:</div>
+            <div class="p-2 mb-3 rounded border border-success">${esc(r.pro)}</div>
+            <div class="mb-1"><b>Remember:</b> ${esc(r.tip)}</div>
+            <div class="small text-muted">Workplace Readiness skill: ${esc(r.skill)}</div>`;
+        document.getElementById('workModalFooter').innerHTML = '<button type="button" class="btn btn-primary fw-bold" data-bs-dismiss="modal">Back to work</button>';
+        workScenario = null;
+        renderBossTrust(r.boss_trust);
+        loadState();
+    } catch (e) {
+        btn.disabled = false;
+        msg.textContent = e.message || 'Could not save your answer. Try again.';
+    }
 }
 
 document.addEventListener('DOMContentLoaded', init);

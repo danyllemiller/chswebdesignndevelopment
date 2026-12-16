@@ -138,6 +138,20 @@
   </div>
   <div class="mb-4"></div>
 
+  <!-- Boss Trust (teacher 12/16): goes up and down with what students decide in workplace scenarios -->
+  <div class="card shadow-sm mb-4" id="bossTrustCard">
+    <div class="card-body py-3">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="fw-bold"><i class="fas fa-user-tie me-2 text-primary"></i>Boss Trust</div>
+        <div class="progress flex-grow-1" style="height: 1.25rem; min-width: 12rem;" role="progressbar" aria-label="Boss Trust" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar fw-bold" id="bossTrustBar" style="width: 50%">50</div>
+        </div>
+        <div class="small text-muted" id="bossTrustText"></div>
+      </div>
+      <div class="small text-muted mt-1">Messages from your boss, coworkers and customers pop up some days when you open The Paycheck. What you decide moves this meter and can change your pay.</div>
+    </div>
+  </div>
+
   <div class="card shadow-sm mb-4">
     <div class="card-header bg-white fw-bold"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i>Bills <span class="small text-muted fw-normal">· pay before next payday</span></div>
     <div class="card-body">
@@ -281,9 +295,23 @@
 
 </div>
 
+<!-- Workplace scenario pop-up (teacher 12/16): js/student/budget-game.js, server/lib/workScenarios.js -->
+<div class="modal fade" id="workModal" tabindex="-1" aria-labelledby="workModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" id="workModalTitle"><i class="fas fa-mobile-screen-button me-2"></i>New message at work</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Answer later"></button>
+      </div>
+      <div class="modal-body" id="workModalBody"></div>
+      <div class="modal-footer" id="workModalFooter"></div>
+    </div>
+  </div>
+</div>
+
 <div id="footer-placeholder"></div>
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
 
-<script type="module" src="/js/student/budget-game.js?v=14"></script>
+<script type="module" src="/js/student/budget-game.js?v=15"></script>
 </body>
 </html>

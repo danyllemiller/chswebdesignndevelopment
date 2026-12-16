@@ -77,11 +77,27 @@
               <th>Overdrafts</th>
               <th>Life Events</th>
               <th>Net Worth</th>
+              <th>Boss Trust</th>
             </tr>
           </thead>
           <tbody id="leaderboardBody">
-            <tr><td colspan="9" class="text-center p-5 text-muted"><div class="spinner-border text-primary mb-3"></div><br>Loading…</td></tr>
+            <tr><td colspan="10" class="text-center p-5 text-muted"><div class="spinner-border text-primary mb-3"></div><br>Loading…</td></tr>
           </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container mb-4">
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <h3 class="gochi text-primary mb-1"><i class="fas fa-briefcase me-2"></i>Workplace Scenarios: What Students Said</h3>
+      <p class="text-muted small mb-3">About 1 in 3 times a student opens The Paycheck, a message pops up from a boss, coworker or customer. They type what they would say (not graded; they then see how a professional might say it) and pick what they decide. The decision changes their checking and Boss Trust (starts at 50). Newest first, last 300.</p>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover table-bordered bg-white mb-0">
+          <thead class="table-primary"><tr><th>When</th><th>Student</th><th>The message</th><th>What they said</th><th>What they decided</th><th>Pay</th><th>Trust</th></tr></thead>
+          <tbody id="workLogBody"><tr><td colspan="7" class="text-center text-muted p-3">Loading…</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -106,6 +122,6 @@
 <div id="footer-placeholder"></div>
 
 <script src="/js/bootstrap.bundle.js"></script>
-<script type="module" src="/js/admin/budget-game-leaderboard.js?v=2"></script>
+<script type="module" src="/js/admin/budget-game-leaderboard.js?v=3"></script>
 </body>
 </html>

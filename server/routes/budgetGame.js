@@ -16,6 +16,7 @@ const path = require('path');
 const { withConnection } = require('../db');
 const { requireSelfOrStaff, requireStaff, isStaffSession } = require('../helpers');
 const bcrypt = require('bcrypt');
+const { WORK_SCENARIOS } = require('../lib/workScenarios');
 const { QUARTER_BOUNDARIES } = require('../tardyLogic');
 
 const STORE_IMAGE_ROOT = path.join(__dirname, '..', '..', 'images', 'budget-game-store');
@@ -1288,6 +1289,7 @@ router.get('/student/budget-game/state', requireSelfOrStaff(), async (req, res) 
                 savings: Number(state.savings_balance),
                 invested: Number(state.invested_balance),
                 net_worth: round2(Number(state.checking_balance) + Number(state.savings_balance) + Number(state.invested_balance)),
+                boss_trust: state.boss_trust == null ? 50 : Number(state.boss_trust),
                 bills: bills.map(b => ({
                     key: b.key, kind: b.kind, label: b.label, amount: b.amount, past_due: b.past_due, missed: b.missed,
                     state: b.state, paid: b.paid, due_now: b.due_now, fix_fee: b.fix_fee, first_payment_next: !!b.first_payment_next,
@@ -1913,10 +1915,12 @@ router.get('/admin/budget-game/leaderboard', requireStaff, async (req, res) => {
     try {
         const rows = await withConnection(async (connection) => {
             await ensureTables(connection);
+            await ensureWorkTable(connection);
 
             const [rows] = await connection.execute(
                 `SELECT s.student_id, s.first_name, s.last_name, s.section_id,
                         COALESCE(gs.checking_balance, 0) + COALESCE(gs.savings_balance, 0) + COALESCE(gs.invested_balance, 0) AS net_worth,
+                        MAX(COALESCE(gs.boss_trust, 50)) AS boss_trust,
                         SUM(CASE WHEN t.type = 'paycheck' THEN 1 ELSE 0 END) AS paychecks,
                         SUM(CASE WHEN t.type = 'paycheck' THEN t.amount ELSE 0 END) AS income_total,
                         SUM(CASE WHEN t.type = 'zelle_in' THEN t.amount ELSE 0 END) AS zelle_in,
@@ -1950,6 +1954,7 @@ router.get('/admin/budget-game/leaderboard', requireStaff, async (req, res) => {
             return {
                 student_id: r.student_id, first_name: r.first_name, last_name: r.last_name, section_id: r.section_id,
                 net_worth: round2(Number(r.net_worth)),
+                boss_trust: Number(r.boss_trust),
                 paychecks, bills_paid: Number(r.bills_paid), bills_rate: round2(billsRate),
                 income_total: round2(income), net_saved: round2(netSaved), savings_rate: round2(savingsRate),
                 overdrafts: Number(r.overdrafts), life_events: Number(r.life_events), life_events_negative: Number(r.life_events_negative),
@@ -2352,6 +2357,146 @@ router.get('/admin/budget-game/zelle', requireStaff, async (req, res) => {
     } catch (err) {
         console.error('[budget-game] admin send & request error:', err);
         res.status(500).json({ error: 'Could not load the Send & Request log.' });
+    }
+});
+
+// ============================================================================
+// WORKPLACE SCENARIOS (teacher 12/16/2026). Scenario text and outcomes:
+// server/lib/workScenarios.js. About 1 in 3 visits to The Paycheck, a message
+// pops up from a boss, coworker or customer. The student types what they'd
+// say (not judged: they see how a professional might say it afterwards) and
+// picks what they decide to do; the decision changes checking and their Boss
+// Trust meter (0-100, everyone starts at 50). Closing it without answering
+// keeps it waiting: it pops up again every visit until it's answered.
+// ============================================================================
+const WORK_CHANCE = 1 / 3;
+const WORK_MIN_WORDS = 12;
+const WORK_BY_KEY = Object.fromEntries(WORK_SCENARIOS.map(w => [w.key, w]));
+let workTableReady = false;
+async function ensureWorkTable(connection) {
+    if (workTableReady) return;
+    await connection.execute('ALTER TABLE budget_game_state ADD COLUMN IF NOT EXISTS boss_trust INT NOT NULL DEFAULT 50');
+    await connection.execute(`
+      CREATE TABLE IF NOT EXISTS budget_game_work_events (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        student_id VARCHAR(50) NOT NULL,
+        scenario_key VARCHAR(40) NOT NULL,
+        status VARCHAR(10) NOT NULL DEFAULT 'pending',
+        response TEXT NULL,
+        decision_key VARCHAR(40) NULL,
+        money DECIMAL(10,2) NULL,
+        trust_change INT NULL,
+        trust_after INT NULL,
+        shown_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        answered_at TIMESTAMP NULL DEFAULT NULL,
+        KEY idx_student (student_id, status)
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci`);
+    workTableReady = true;
+}
+
+const workForStudent = (row) => {
+    const w = WORK_BY_KEY[row.scenario_key];
+    return w && { log_id: row.id, from: w.from, message: w.message, ask: w.ask, skill: w.skill, min_words: WORK_MIN_WORDS,
+        decisions: w.decisions.map(d => ({ key: d.key, label: d.label })) };
+};
+
+// GET /student/budget-game/work-scenario?student_id=&visit=1 -- the waiting
+// scenario, or (visit=1, about 1 in 3 page opens) a new one. Staff never get one.
+router.get('/student/budget-game/work-scenario', requireSelfOrStaff(), async (req, res) => {
+    const { student_id } = req.query;
+    if (isStaffSession(req)) return res.json({ scenario: null });
+    try {
+        const out = await withConnection(async (connection) => {
+            await ensureTables(connection);
+            await ensureWorkTable(connection);
+            const [[state]] = await connection.execute('SELECT boss_trust FROM budget_game_state WHERE student_id = ?', [student_id]);
+            if (!state) return { scenario: null };
+            const [[waiting]] = await connection.execute(
+                "SELECT id, scenario_key FROM budget_game_work_events WHERE student_id = ? AND status = 'pending' ORDER BY id DESC LIMIT 1", [student_id]);
+            if (waiting && WORK_BY_KEY[waiting.scenario_key]) return { scenario: workForStudent(waiting), boss_trust: Number(state.boss_trust) };
+            if (req.query.visit !== '1' || Math.random() >= WORK_CHANCE) return { scenario: null, boss_trust: Number(state.boss_trust) };
+            // A scenario they haven't answered yet; once they've seen them all, anything but their last 5.
+            const [done] = await connection.execute(
+                "SELECT scenario_key FROM budget_game_work_events WHERE student_id = ? AND status = 'answered' ORDER BY id DESC", [student_id]);
+            const doneKeys = done.map(r => r.scenario_key);
+            let pool = WORK_SCENARIOS.filter(w => !doneKeys.includes(w.key));
+            if (!pool.length) pool = WORK_SCENARIOS.filter(w => !doneKeys.slice(0, 5).includes(w.key));
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            const [ins] = await connection.execute(
+                'INSERT INTO budget_game_work_events (student_id, scenario_key) VALUES (?, ?)', [student_id, pick.key]);
+            return { scenario: workForStudent({ id: ins.insertId, scenario_key: pick.key }), boss_trust: Number(state.boss_trust) };
+        });
+        res.json(out);
+    } catch (err) {
+        console.error('[budget-game] work scenario error:', err);
+        res.json({ scenario: null });
+    }
+});
+
+// POST /student/budget-game/work-scenario/answer -- { student_id, log_id, response, decision }
+router.post('/student/budget-game/work-scenario/answer', requireSelfOrStaff(), async (req, res) => {
+    const { student_id, log_id, decision } = req.body || {};
+    if (isStaffSession(req)) return res.status(403).json({ error: 'Staff preview is read-only.' });
+    const response = String(req.body?.response || '').replace(/\s+/g, ' ').trim().slice(0, 1000);
+    const words = response ? response.split(' ').filter(w => /[a-z0-9]/i.test(w)).length : 0;
+    if (words < WORK_MIN_WORDS) return res.status(400).json({ error: `Type at least ${WORK_MIN_WORDS} words: exactly what you would say. (You have ${words}.)` });
+    try {
+        const out = await withConnection(async (connection) => {
+            await ensureWorkTable(connection);
+            const [[row]] = await connection.execute(
+                "SELECT * FROM budget_game_work_events WHERE id = ? AND student_id = ?", [Number(log_id) || 0, student_id]);
+            if (!row || row.status !== 'pending') return { status: 400, body: { error: 'That message was already answered.' } };
+            const w = WORK_BY_KEY[row.scenario_key];
+            const d = w && w.decisions.find(x => x.key === decision);
+            if (!d) return { status: 400, body: { error: 'Pick what you decide to do.' } };
+            await connection.beginTransaction();
+            try {
+                const [[state]] = await connection.execute(
+                    'SELECT checking_balance, boss_trust FROM budget_game_state WHERE student_id = ? FOR UPDATE', [student_id]);
+                const [claim] = await connection.execute(
+                    "UPDATE budget_game_work_events SET status = 'answered' WHERE id = ? AND status = 'pending'", [row.id]);
+                if (!claim.affectedRows) { await connection.rollback(); return { status: 400, body: { error: 'That message was already answered.' } }; }
+                const checking = round2(Number(state.checking_balance) + d.money);
+                const trust = Math.max(0, Math.min(100, Number(state.boss_trust) + d.trust));
+                await connection.execute('UPDATE budget_game_state SET checking_balance = ?, boss_trust = ? WHERE student_id = ?', [checking, trust, student_id]);
+                await connection.execute(
+                    'UPDATE budget_game_work_events SET response = ?, decision_key = ?, money = ?, trust_change = ?, trust_after = ?, answered_at = NOW() WHERE id = ?',
+                    [response, d.key, d.money, trust - Number(state.boss_trust), trust, row.id]);
+                await logTxn(connection, student_id, 'work_event', `At work (${w.from}): ${d.outcome}`, d.money, checking);
+                await connection.commit();
+                return { status: 200, body: { success: true, outcome: d.outcome, money: d.money, trust_change: trust - Number(state.boss_trust), boss_trust: trust,
+                    said: response, pro: w.pro, tip: w.tip, skill: w.skill } };
+            } catch (e) { await connection.rollback().catch(() => {}); throw e; }
+        });
+        res.status(out.status).json(out.body);
+    } catch (err) {
+        console.error('[budget-game] work answer error:', err);
+        res.status(500).json({ error: 'Could not save your answer. Try again.' });
+    }
+});
+
+// GET /admin/budget-game/work-scenarios -- what students said and decided (teacher), newest first.
+router.get('/admin/budget-game/work-scenarios', requireStaff, async (req, res) => {
+    try {
+        const rows = await withConnection(async (connection) => {
+            await ensureWorkTable(connection);
+            const [rows] = await connection.execute(
+                `SELECT e.id, e.scenario_key, e.response, e.decision_key, e.money, e.trust_change, e.trust_after, e.answered_at,
+                        CONCAT(s.first_name, ' ', s.last_name) AS student, s.section_id
+                   FROM budget_game_work_events e
+                   LEFT JOIN students s ON s.student_id = e.student_id
+                  WHERE e.status = 'answered'
+                  ORDER BY e.answered_at DESC LIMIT 300`);
+            return rows.map(r => {
+                const w = WORK_BY_KEY[r.scenario_key];
+                return { ...r, skill: w?.skill || '', message: w?.message || r.scenario_key,
+                    decision: w?.decisions.find(d => d.key === r.decision_key)?.label || r.decision_key };
+            });
+        });
+        res.json({ rows });
+    } catch (err) {
+        console.error('[budget-game] admin work scenarios error:', err);
+        res.status(500).json({ error: 'Could not load the workplace scenario answers.' });
     }
 });
 
