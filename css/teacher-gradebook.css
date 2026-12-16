@@ -236,3 +236,18 @@ table.table-spreadsheet tbody tr:nth-child(even) { background-color: #ffffff; }
    fills the window: its max-height is divided by the same 0.8 (CSS above,
    and exactly in js/admin/gradebook.js fitGradebookPane()). */
 #gbMain { zoom: 0.8; }
+
+/* Title + filters + toolbar stay at the top while the page scrolls (teacher 12/16).
+   White background and padding (not margin) so the table never shows through the gap.
+   js/admin/gradebook.js fitGradebookPane() sets its top (under the yellow Save Changes
+   bar when that's showing) and makes the table's box fill the window under it. */
+#gbHeader {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    background: #fff;
+    padding: 0.5rem 0 1rem;
+}
+@media print {
+    #gbHeader { position: static; padding: 0 0 0.5rem; }
+}

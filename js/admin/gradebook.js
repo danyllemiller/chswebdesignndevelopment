@@ -2199,20 +2199,32 @@ let score = "", display = '', bg = "";
     tooltipTriggerList.map(function (tooltipTriggerEl) { return new bootstrap.Tooltip(tooltipTriggerEl); });
 }
 
-// The grade table's box is as tall as the window, even though #gbMain is drawn
-// at 80% (css/teacher-gradebook.css) and the teacher may also use per-page
-// zoom (js/page-zoom.js): divide the window height by both scales.
+// The grade table's box fills the window under the sticky title + toolbar
+// (#gbHeader, teacher 12/16), even though #gbMain is drawn at 80%
+// (css/teacher-gradebook.css) and the teacher may also use per-page zoom
+// (js/page-zoom.js): heights measured on screen are divided by both scales.
+// When the yellow Save Changes bar shows, the header sticks just under it.
 function fitGradebookPane() {
     const pane = document.querySelector('.gradebook-container .table-responsive');
     if (!pane) return;
     const main = document.getElementById('gbMain');
     const scale = (main && parseFloat(getComputedStyle(main).zoom)) || 1;
     const pageZoom = parseFloat(document.documentElement.style.zoom) || 1;
-    pane.style.maxHeight = Math.max(300, (window.innerHeight - 4) / (scale * pageZoom)) + 'px';
+    const header = document.getElementById('gbHeader');
+    const bar = document.getElementById('pendingChangesBar');
+    const barH = bar ? bar.getBoundingClientRect().height : 0;
+    const headH = header ? header.getBoundingClientRect().height : 0;
+    if (header) header.style.top = (barH / (scale * pageZoom)) + 'px';
+    pane.style.maxHeight = Math.max(300, (window.innerHeight - 4 - barH - headH) / (scale * pageZoom)) + 'px';
 }
 window.addEventListener('resize', fitGradebookPane);
 window.addEventListener('DOMContentLoaded', fitGradebookPane);
 new MutationObserver(fitGradebookPane).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+if (window.ResizeObserver) {
+    // The toolbar can wrap to more lines, and the Save Changes bar comes and goes.
+    const ro = new ResizeObserver(() => fitGradebookPane());
+    ['gbHeader', 'pendingChangesBar'].forEach(id => { const el = document.getElementById(id); if (el) ro.observe(el); });
+}
 
 // Pins the Due Date / Possible Points / Class Average rows directly beneath
 // the sticky assignment-name header, so scrolling only moves student rows.
