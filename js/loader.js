@@ -427,6 +427,7 @@ async function loadIncludes() {
         } catch (e) { console.error("ERROR loading footer-nav:", e); }
     }
 
+    const NO_SITE_FOOTER = /^\/(admin|student|exams|pre-assessments|survey)\/|^\/(admin|admin-files|admin-notebooks|go-admin|cs-interactive|cs-notebook)\.html$/;
     const footEl = document.getElementById('footer-placeholder');
     if (footEl) {
         try {
@@ -435,6 +436,10 @@ async function loadIncludes() {
             if (resp.ok) {
                 const html = await resp.text();
                 footEl.innerHTML = html;
+                // The big blue footer is only for public pages (teacher 12/16): admin,
+                // student, test, pre-test and survey pages drop it for more room, but
+                // still run its scripts (Sprint reminder, activity time, Answer Key, rocket).
+                if (NO_SITE_FOOTER.test(location.pathname)) footEl.querySelector('footer')?.remove();
                 const scripts = footEl.querySelectorAll('script');
                 scripts.forEach(oldScript => {
                     const newScript = document.createElement('script');
