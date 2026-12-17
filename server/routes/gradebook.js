@@ -220,7 +220,10 @@ const CS_UNITS = [1, 2, 3, 4, 5, 6, 7];
 // Each semester's final days, by section. A semester not listed yet has none: its Final stays locked except for
 // the early unlock (or an override) until its days are added here.
 const CS_FINAL_DAYS_BY_SEMESTER = {
-    '2026-fall': { A3: '2026-12-14', B6: '2026-12-15', A5: '2026-12-16', B4: '2026-12-17', B8: '2026-12-17' }
+    '2026-fall': { A3: '2026-12-14', B6: '2026-12-15', A5: '2026-12-16', B4: '2026-12-17', B8: '2026-12-17' },
+    // Spring finals week 5/31-6/3/2027 (teacher 12/17; 5/31 is Memorial Day): A days Tue 6/1 + Thu 6/3, B day Wed 6/2.
+    // A period's final opens on its first finals day and stays open after it.
+    '2027-spring': { A3: '2027-06-01', A5: '2027-06-01', B4: '2027-06-02', B6: '2027-06-02', B8: '2027-06-02' }
 };
 const csFinalDays = () => CS_FINAL_DAYS_BY_SEMESTER[semester.current().id] || {};
 const CS_FINAL_EARLY_PCT = 80;
