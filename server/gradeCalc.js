@@ -191,10 +191,11 @@ async function computeStudentGrade(connection, studentId, sectionId, opts = {}) 
     // otherwise-strong grade down to an F. Treat these exactly like the
     // CS-activity exemption below: missing until real evidence exists,
     // never a punishing zero just for a due date passing.
-    const [projectRows] = await connection.execute(
-        'SELECT exam_id FROM chapter_projects WHERE course_id = ?',
-        [courseCode]
-    );
+    // Every course's project ids, not only this course's: when a chapter moves to the other Web Design year
+    // (12/17 restructure: JS Intro -> WD1, Advanced CSS -> WD2), a past semester rebuilt from its frozen exams
+    // table still lists the project under the old course, and it must be treated the same way it was then.
+    // Exam ids are unique across courses, so this changes nothing for the live gradebook.
+    const [projectRows] = await connection.execute('SELECT exam_id FROM chapter_projects');
     // WD chapter projects are the exception (teacher 2026-11-19): with nothing
     // turned in they still count as missing (0) once past due. Only one the
     // student turned in (or was reviewed on) that has no grade yet is
