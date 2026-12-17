@@ -20,7 +20,7 @@ const accommodations = require('../lib/accommodations');
 const { AREAS, areaFor } = require('../lib/noctiAreas');
 
 // 12/11/2026: Advanced Studies only for now; add 'B2' (Web Design 2) after the 12/18 finals.
-const SECTIONS = ['AS-B2', 'DEMO-B2'];
+const SECTIONS = ['B2', 'AS-B2', 'DEMO-B2'];   // B2 added 12/17 after the WD2 semester final
 const TEST_SECONDS = 3 * 60 * 60;
 const TOTAL = AREAS.reduce((n, a) => n + a.count, 0); // 143
 const STALE_SECONDS = 90;      // no check-in for this long = the sitting ended at the last check-in
