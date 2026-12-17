@@ -98,6 +98,13 @@
     </div>`;
   }
 
+  // A task that holds a web address (like a final's link, 12/17/2026) shows it as a link; tests open in a new tab.
+  function linkTask(t) {
+    const s = esc(t);
+    if (/^\/[\w\-./]+\.html$/.test(String(t).trim())) return `<a href="${s}" target="_blank" rel="noopener">${s}</a>`;
+    return s.replace(/https:\/\/[^\s<"']+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+  }
+
   function render(data) {
     const head = `<div class="agenda-head">
         <div><div class="small opacity-75 fw-bold">${esc(data.label)}</div>
@@ -128,7 +135,7 @@
       ${c.hook ? `<div class="hook"><div class="label">Hook, Line &amp; Sinker</div><div><b>Hook:</b> ${esc(c.hook)}</div>${c.hookLine ? `<div><b>Line:</b> ${esc(c.hookLine)}</div>` : ''}${c.hookSinker ? `<div><b>Sinker:</b> ${esc(c.hookSinker)}</div>` : ''}</div>` : ''}
       ${objectives.length ? `<div><div class="label">Today's objective</div><ul class="mb-0">${objectives.map(o => `<li>${objLine(o)}</li>`).join('')}</ul></div>` : ''}
       ${c.doNowPrompt ? `<div><div class="label">Do Now${c.doNowType ? ` · ${esc(c.doNowType)}` : ''}</div><div class="donow">${esc(c.doNowPrompt)}</div></div>` : ''}
-      ${tasks.length ? `<div><div class="label">${esc(c.tasksTitle || 'Today\'s tasks')}</div><ol class="tasks mb-0">${tasks.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+      ${tasks.length ? `<div><div class="label">${esc(c.tasksTitle || 'Today\'s tasks')}</div><ol class="tasks mb-0">${tasks.map(t => `<li>${linkTask(t)}</li>`).join('')}</ol></div>` : ''}
       ${c.exitTicket ? `<div><div class="label">Exit ticket</div><div class="exit">Before you leave, ${esc(c.exitTicket)}</div></div>` : ''}
       ${(c.also || []).map(a => {
         const at = Array.isArray(a.tasksList) ? a.tasksList : [];
