@@ -104,8 +104,8 @@ function walk(v) {
             const shown = Number((/^Chapter\s+(\d+)/i.exec(head) || [])[1]);
             const sameNum = shown === ch.num && !(ch.part && !/part/i.test(head));   // same number: keep the head as written
             if (!sameNum) parts[0] = W.agendaLabel(ch.id);
-            // the day part ("Ch 12 class 1 · part 1 of 2") names old numbers too
-            for (let i = 1; i < parts.length; i++) parts[i] = renumberText(parts[i]);
+            // The day part ("Ch 13 class 1 · part 1 of 2") comes from the Jotability lesson label, and those
+            // were renumbered to the new chapters on 12/17, so it is left exactly as Jotability sent it.
             if (parts.join(' · ') === label) continue;
             c.chapterLabel = parts.join(' · ');
             log.push(`agenda ${r.course} block ${r.block_num}: "${label}" -> "${c.chapterLabel}"`);
