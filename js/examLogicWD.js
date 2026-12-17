@@ -595,6 +595,7 @@ async function buildNoctiQuestions(noctiMix) {
 function practicalCardHtml() {
     const p = examConfig.practical || {};
     const tpl = document.getElementById(p.templateId || 'final-practical');
+    const folderName = escapeHtml(p.siteFolder || 'sierra-sprouts');
     return `
     <div class="card shadow border-success mx-auto mb-4 text-start" id="practical-card" style="max-width: 900px;">
         <div class="card-header bg-success text-white fw-bold fs-5">Part 2: Practical (${Number(p.points) || 0} points)</div>
@@ -605,11 +606,11 @@ function practicalCardHtml() {
                 <h5 class="fw-bold mb-2">📤 Turn in Part 2</h5>
                 <ol class="small mb-2">
                     <li>In VS Code, click <strong>File &rarr; Save All</strong>.</li>
-                    <li>Click the box below (<strong>Choose Files</strong> / <strong>Browse</strong>), open your <mark>thumb drive</mark>, click your <mark>sierra-sprouts</mark> folder once, then click <strong>Upload</strong>. If the browser asks to upload the files, click <strong>Upload</strong> again.</li>
+                    <li>Click the box below (<strong>Choose Files</strong> / <strong>Browse</strong>), open your <mark>thumb drive</mark>, click your <mark>${folderName}</mark> folder once, then click <strong>Upload</strong>. If the browser asks to upload the files, click <strong>Upload</strong> again.</li>
                     <li>Click <strong>Turn In Part 2</strong>. It is scored automatically in a few seconds, and your score shows at the top of Part 2.</li>
                 </ol>
                 <p class="small fw-bold mb-2">You get <mark>3 turn-ins</mark>. Your best score counts, so you can fix things and turn it in again.</p>
-                <input type="file" id="practical-folder" class="form-control mb-2" webkitdirectory directory multiple aria-label="Your sierra-sprouts folder">
+                <input type="file" id="practical-folder" class="form-control mb-2" webkitdirectory directory multiple aria-label="Your ${folderName} folder">
                 <button type="button" id="practical-submit" class="btn btn-success fw-bold">Turn In Part 2</button>
                 <div id="practical-status" class="small mt-2"></div>
             </div>
@@ -671,11 +672,10 @@ function wirePractical() {
     if (!btn || !input || !status) return;
     btn.addEventListener('click', async () => {
         const files = [...(input.files || [])].filter(f => f.name !== '.DS_Store' && !f.name.startsWith('._') && f.name !== 'Thumbs.db');
-        if (!files.length) { status.innerHTML = '<span class="text-danger fw-bold">Choose your sierra-sprouts folder first (step 2).</span>'; return; }
+        if (!files.length) { status.innerHTML = `<span class="text-danger fw-bold">Choose your ${escapeHtml(p.siteFolder || 'sierra-sprouts')} folder first (step 2).</span>`; return; }
         const names = files.map(f => f.webkitRelativePath || f.name);
-        const missing = [];
-        if (!names.some(n => /template\.html$/i.test(n))) missing.push('template.html');
-        if (!names.some(n => /css\/style\.css$/i.test(n))) missing.push('css/style.css');
+        const missing = (p.requiredFiles || ['template.html', 'css/style.css'])
+            .filter(req => !names.some(n => n.toLowerCase() === req || n.toLowerCase().endsWith('/' + req)));
         if (missing.length && !confirm(`I don't see ${missing.join(' or ')} in that folder. Turn it in anyway?`)) return;
         btn.disabled = true;
         const prev = await fetchPracticalResult();
@@ -851,6 +851,15 @@ async function initExam(config) {
     } catch (err) {
         console.error("Exam Engine: Roster lookup failed:", err);
         window.location.replace(`/login.html?redirect=${encodeURIComponent(window.location.pathname)}`);
+        return;
+    }
+
+    // A final with config.opensOn (WD1 Semester 2 final, 12/17/2026) stays closed until that day (local date).
+    // Demo sections (DEMO-...) can open it any time, for testing.
+    if (config.opensOn && new Date().toLocaleDateString('en-CA') < config.opensOn && !/^DEMO-/i.test(String(sClass))) {
+        const when = new Date(config.opensOn + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+        const box = document.getElementById('exam-container');
+        if (box) box.innerHTML = `<div class="alert alert-info text-center fw-bold mx-auto my-5 p-4" style="max-width: 700px;">🔒 ${escapeHtml(chapterTitle || 'This final')} opens on ${escapeHtml(when)}.<br><span class="fw-normal">Come back on finals day.</span></div>`;
         return;
     }
 

@@ -1102,3 +1102,6 @@ function applyOverrides(result, overrides) {
 }
 
 module.exports = { checkSite, findSiteFolder, applyOverrides, validateHtml, validateCss, JOBS, ITEM_KEYS, ITEM_PTS, _test: { parseSelector, matchSelector, buildCss, computed, normColor, expand } };
+// The parsing and CSS engine, shared with server/lib/spokeCheck.js (WD1 Semester 2 final, June 2027).
+module.exports.engine = { parseDocument, norm, lc, short, similarity, isEl, all, byTag, first, attr, text, blockText, relPath, isRelative,
+    normColor, buildCss, computed, bgOf, fontHas, isZero, pxVal, hasWidth, synth, matchSelector, SIDES, validateHtml, validateCss, listFiles, readText, scoreItem };

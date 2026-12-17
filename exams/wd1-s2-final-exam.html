@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Final Exam: Web Design 1 Semester 2 Final (NOCTI-style)</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport"/>
+
+  <link rel="shortcut icon" href="/images/favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon/web-app-manifest-192x192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/favicon/web-app-manifest-512x512.png">
+
+  <link href="/css/bootstrap.min.css" rel="stylesheet"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+  <link href="https://fonts.googleapis.com/css2?family=Edu+NSW+ACT+Foundation:wght@400..700" rel="stylesheet"/>
+
+  <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
+  <link href="/css/dacPrint.css" media="print" rel="stylesheet" type="text/css"/>
+  <script src="/js/bootstrap.bundle.js"></script>
+  <script src="/js/jquery.js"></script>
+  <script src="/js/loader.js?v=38"></script>
+
+  <script type="module" src="/js/auth-guard.js?v=2"></script>
+  <style>
+    .sb { border:2px solid #343a40; border-radius:6px; background:#fff; font-size:.85rem; max-width:640px; }
+    .sb > div { border-bottom:2px dashed #6c757d; padding:.5rem .75rem; }
+    .sb > div:last-child { border-bottom:0; }
+    .sb .lbl { font-weight:700; text-transform:uppercase; font-size:.7rem; color:#6c757d; letter-spacing:.04em; }
+    .swatch { display:inline-block; width:1.1rem; height:1.1rem; border:1px solid #333; border-radius:3px; vertical-align:middle; margin-right:.3rem; }
+  </style>
+</head>
+<body>
+  <div class="container-fluid sticky-top px-0 no-print">
+    <div id="nav-placeholder"></div>
+  </div>
+
+  <section class="container-ultrawide my-5">
+    <div class="row">
+      <div class="col-lg-9">
+        <div id="exam-container" class="mt-4">
+            <div class="text-center p-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 fw-bold">Loading Secure Environment...</p>
+            </div>
+        </div>
+      </div>
+    </div>
+  </section>
+<!-- Part 2 instructions: js/examLogicWD.js shows these only AFTER Part 1 is submitted (same as the WD2 final, 12/15/2026). -->
+<template id="final-practical">
+  <div class="p-3 rounded border border-warning border-3 mb-3" style="background:#fff8e1;">
+    <h5 class="fw-bold mb-2">🎯 Part 2 to-do list</h5>
+    <ol class="mb-1">
+      <li>Plug in your <strong>thumb drive</strong>. Download <strong><a href="/studentFiles/spokeSprocket.zip">spokeSprocket.zip</a></strong>. Open <mark>Downloads</mark>, right-click the zip &rarr; <strong>Extract All</strong> &rarr; <strong>Browse</strong> &rarr; click your <mark>thumb drive</mark> (under <strong>This PC</strong>, like <em>USB Drive (D:)</em>) &rarr; <strong>Select Folder</strong> &rarr; <strong>Extract</strong>. Now you have <mark>thumb drive &rarr; spoke-sprocket</mark>. <strong>Save to your thumb drive, never the Desktop.</strong></li>
+      <li>In VS Code: <strong>File &rarr; Open Folder</strong> &rarr; your <mark>thumb drive</mark> &rarr; <mark>spoke-sprocket</mark> &rarr; <strong>Select Folder</strong>.</li>
+      <li><strong>Job 1</strong>: make <code>index.html</code> (23 points).</li>
+      <li><strong>Job 2</strong>: make <code>css/style.css</code> (25 points).</li>
+      <li>Turn in the whole <mark>spoke-sprocket</mark> folder in the green box at the bottom.</li>
+    </ol>
+    <p class="small mb-0">⏱ Plan on about 60 minutes. Out of time? Turn in what you have, and finish on <strong>Thursday 6/3</strong>: open this final again and Part 2 is waiting here. You get <strong>3 turn-ins</strong> and your best score counts, so keep one for Thursday. Stuck on one step for more than 10 minutes? Write a <code>&lt;!-- TODO --&gt;</code> comment and go to the next step: points come from each step.</p>
+  </div>
+
+  <h5 class="fw-bold mt-3">The client: Spoke &amp; Sprocket Bike Co-op</h5>
+  <p class="small">Spoke &amp; Sprocket is a community bike shop in Carson City. Neighbors bring their bikes, borrow the tools, and learn to fix them with a volunteer mechanic. Today you build their home page and the one CSS file every page of their site will use.</p>
+  <div class="sb mb-3">
+    <div style="background:#1D3557;color:#FFFFFF"><span class="lbl" style="color:#cfd9e6">header</span><br>[logo.svg, 120 px wide] &nbsp; <strong style="font-family:'Trebuchet MS',sans-serif;font-size:1.1rem">Spoke &amp; Sprocket Bike Co-op</strong> (h1)<br><em>Fix it yourself. Ride it together.</em> (tagline, a paragraph)</div>
+    <div style="background:#A8DADC"><span class="lbl" style="color:#1D3557">nav</span><br><strong style="color:#1D3557">Home &nbsp;|&nbsp; Repairs &nbsp;|&nbsp; Classes &nbsp;|&nbsp; Contact</strong> &nbsp;(navy links, rust on hover)</div>
+    <div style="background:#F4F1EA;min-height:80px"><span class="lbl">main</span><br><strong style="font-family:'Trebuchet MS',sans-serif;color:#B5452B">Welcome to the Shop</strong> (h2, rust)<br>The client's paragraph<br>[workshop.jpg in a figure, with its caption under it]<br><strong style="font-family:'Trebuchet MS',sans-serif">What We Do</strong> (h3) and a bulleted list of 3 services</div>
+    <div style="background:#1D3557;color:#FFFFFF;text-align:center"><span class="lbl" style="color:#cfd9e6">footer</span><br><small>&copy; 2027 Spoke &amp; Sprocket Bike Co-op, Carson City, NV</small></div>
+  </div>
+  <ul class="small">
+    <li><span class="swatch" style="background:#1D3557"></span><strong>Navy</strong> <code>#1D3557</code>: header and footer background, nav links</li>
+    <li><span class="swatch" style="background:#B5452B"></span><strong>Rust</strong> <code>#B5452B</code>: h2 text, nav link hover</li>
+    <li><span class="swatch" style="background:#A8DADC"></span><strong>Sky blue</strong> <code>#A8DADC</code>: nav bar background</li>
+    <li><span class="swatch" style="background:#F4F1EA"></span><strong>Chalk</strong> <code>#F4F1EA</code>: page background</li>
+    <li><span class="swatch" style="background:#222222"></span><strong>Charcoal</strong> <code>#222222</code>: body text</li>
+    <li><span class="swatch" style="background:#FFFFFF"></span><strong>White</strong> <code>#FFFFFF</code>: text on navy</li>
+    <li><strong>Headings (h1, h2, h3):</strong> Trebuchet MS, sans-serif &nbsp;&middot;&nbsp; <strong>Everything else:</strong> Arial, sans-serif</li>
+    <li><strong>Copy, don't retype:</strong> the site name, tagline, paragraph, caption, list and footer are in <code>content.txt</code>. Typos in the client's words lose points.</li>
+  </ul>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 1: The Home Page (23 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>thumb drive &rarr; spoke-sprocket</mark>. Make <code>index.html</code> there.</p>
+      <ol class="mb-0">
+        <li>Start with the HTML5 document type, an <code>&lt;html&gt;</code> tag with the language set to English, and a <code>&lt;head&gt;</code> with the <code>charset</code>, the <code>viewport</code> and a <code>&lt;title&gt;</code>.</li>
+        <li>In the <code>&lt;head&gt;</code>, link the stylesheet you'll make in Job 2 (<code>css/style.css</code>).</li>
+        <li>Build the <strong>header</strong> from the storyboard: <code>images/logo.svg</code> shown 120 pixels wide with alt text, the site name in an <code>&lt;h1&gt;</code>, and the tagline.</li>
+        <li>Build the <strong>nav</strong> with 4 links: <code>index.html</code>, <code>repairs.html</code>, <code>classes.html</code>, <code>contact.html</code>. (Those pages don't exist yet. That's OK: link them anyway.)</li>
+        <li>Build the <strong>main</strong> area: the <code>&lt;h2&gt;</code> and the client's paragraph; <code>images/workshop.jpg</code> in a <code>&lt;figure&gt;</code> with alt text, its width and height, and the caption in a <code>&lt;figcaption&gt;</code>; then the <code>&lt;h3&gt;</code> and the 3 services as a bulleted list.</li>
+        <li>Add the <strong>footer</strong> with the &copy; line.</li>
+        <li>Check it: the page opens in a browser, the logo and photo show, and the W3C validator (validator.w3.org &rarr; Validate by File Upload) finds 0 errors.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card border-primary shadow-sm mb-3">
+    <div class="card-header bg-primary text-white fw-bold">Job 2: One CSS File (25 points)</div>
+    <div class="card-body small">
+      <p class="mb-2">📁 Work in: <mark>thumb drive &rarr; spoke-sprocket &rarr; css</mark>. Make <code>style.css</code> there. <strong>No <code>style=""</code> attributes and no <code>&lt;style&gt;</code> tags:</strong> every rule goes in this one file.</p>
+      <ol class="mb-0">
+        <li><code>body</code>: Arial, chalk background, charcoal text, and no margin around the page.</li>
+        <li><code>h1</code>, <code>h2</code>, <code>h3</code>: Trebuchet MS. <code>h2</code> is rust.</li>
+        <li><code>header</code> and <code>footer</code>: navy background, white text. <code>nav</code>: sky blue background.</li>
+        <li>Nav links: navy before and after they're visited, rust on hover. Write the link-state rules (<code>:hover</code>, <code>:link</code>, <code>:visited</code>) in the order that makes them work. Add <code>nav a:focus</code> so the link you reach by pressing <strong>Tab</strong> gets an <strong>underline</strong>.</li>
+        <li>Images: never wider than the box they're in, and they keep their shape when they shrink.</li>
+        <li><code>figcaption</code>: italic, and a little smaller than the body text. Use a relative unit (<code>em</code> or <code>rem</code>), not pixels.</li>
+        <li>Check it with the W3C CSS validator (jigsaw.w3.org/css-validator &rarr; By file upload).</li>
+      </ol>
+    </div>
+  </div>
+</template>
+<script>
+    // Web Design 1 Semester 2 final (finals week 5/31-6/3/2027; A1 meets Tue 6/1 and Thu 6/3). Teacher 12/15/2026:
+    // NOCTI-aligned, questions from all of Year 1, plus a practical like the WD2 final.
+    // Part 1: 50 questions (34 multiple choice, 10 true/false, 6 matching) from Year 1 = bank chapters 1-6, 8 (Media)
+    //   and 9 (JS Intro), each tagged to a NOCTI 4750 area (js/nocti-areas.js). No timer; one save carries over to 6/3.
+    //   Up to 3 attempts, best kept. Closed until 6/1 (demo sections can open it early).
+    // Part 2: Spoke & Sprocket Jobs 1-2 (48 pts), opens after Part 1; scored by server/scripts/wd2-practical-scorer.js.
+    window.onload = () => {
+        initAdaptiveExam({
+            chapterTitle: "Web Design 1 Semester 2 Final: Part 1 (NOCTI-style)",
+            examId: "WD1-S2-Final-Exam",
+            finalMix: [],
+            noctiMix: [
+                { chapters: [1], areas: ['ib'], n: 3 },           // Internet Basics (Ch 1)
+                { chapters: [3], areas: ['pd'], n: 3 },           // Planning & Design (Ch 3 Blueprint)
+                { chapters: [4], areas: ['pd'], n: 3 },           // Planning & Design (Ch 4 UI/UX)
+                { chapters: [5], areas: ['mk'], n: 6 },           // Markup (Ch 5 HTML)
+                { chapters: [6], areas: ['st'], n: 6 },           // Styling (Ch 6 CSS)
+                { chapters: [9], areas: ['sc'], n: 4 },           // Scripting (Ch 8 JS Intro)
+                { chapters: [8], areas: ['mm'], n: 4 },           // Multimedia (Ch 7 Media)
+                { chapters: [1, 2], areas: ['wm'], n: 3 },        // Web Marketing & Business (Ch 1-2)
+                { chapters: [1, 2], areas: ['am'], n: 2 },        // Administration & Maintenance (Ch 1-2)
+                { type: 'tf', chapters: [1], areas: ['ib'], n: 1 },
+                { type: 'tf', chapters: [2], n: 1 },
+                { type: 'tf', chapters: [3], n: 1 },
+                { type: 'tf', chapters: [4], n: 1 },
+                { type: 'tf', chapters: [5], n: 2 },
+                { type: 'tf', chapters: [6], n: 2 },
+                { type: 'tf', chapters: [8], n: 1 },
+                { type: 'tf', chapters: [9], n: 1 },
+                { type: 'matching', chapters: [1], n: 1 },
+                { type: 'matching', chapters: [3, 4], n: 1 },
+                { type: 'matching', chapters: [5], n: 1 },
+                { type: 'matching', chapters: [6], n: 1 },
+                { type: 'matching', chapters: [8], n: 1 },
+                { type: 'matching', chapters: [9], n: 1 }
+            ],
+            maxAttempts: 3,
+            progressDate: "2027-06-01",
+            opensOn: "2027-06-01",
+            introNote: `
+<h5 class="fw-bold text-dark mb-2">📋 How this final works (read all of it before you click Begin)</h5>
+<p class="mb-2">This final has <strong>2 parts</strong>, built like the NOCTI Web Design test you'll take in Web Design 2. You have <strong>today and Thursday 6/3</strong> to finish both parts.</p>
+<table class="table table-sm table-bordered bg-white mb-3">
+  <thead class="table-light"><tr><th></th><th>What it is</th><th>Points</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Part 1</strong></td><td>50 questions: multiple choice, true/false and matching, like your chapter tests. They come from <strong>all 8 chapters</strong> of Web Design 1.</td><td>50</td></tr>
+    <tr><td><strong>Part 2</strong></td><td>The practical: build a home page and its CSS file for a client.</td><td>48</td></tr>
+  </tbody>
+</table>
+<h6 class="fw-bold text-dark">Part 1: the questions</h6>
+<ol class="mb-3">
+  <li>Click <strong>Begin Assessment</strong> at the bottom of this box. Your Digital Notebook opens next to the test: you can use your own notes.</li>
+  <li><strong>Stay on the test screen.</strong> The first time you leave it (another tab, another app), you get a warning. <strong>The second time, your test turns in automatically</strong> with only the answers you have.</li>
+  <li>Click an answer, then <strong>Next</strong>. Use <strong>Previous</strong> or the question numbers at the top to go back. Not sure? Click <strong>Flag for Review</strong> and come back to it.</li>
+  <li><strong>Matching questions:</strong> drag each item onto its match, like on your chapter tests. Each matching question is worth 1 point, and every pair you get right earns part of it.</li>
+  <li><strong>There's no timer.</strong> Your answers save every time you click one.</li>
+  <li><strong>Bell rings before you're done?</strong> Just close the tab. On Thursday 6/3, open this final again and you pick up right where you stopped.</li>
+  <li>On the last question, click <strong>Submit Test</strong>, then <strong>Submit Assessment</strong>. Check for unanswered questions first: a blank one counts as wrong.</li>
+  <li>You get <strong>up to 3 tries</strong> at Part 1. Your <strong>best</strong> score counts.</li>
+</ol>
+<h6 class="fw-bold text-dark">Part 2: the practical</h6>
+<ol class="mb-3">
+  <li>Part 2 opens <strong>on this page as soon as you submit Part 1</strong>, above your Part 1 score. Click <strong>📥 Download PDF Report</strong> for Part 1 first and save it to your <strong>thumb drive</strong> if you want a copy.</li>
+  <li>Once Part 1 is submitted, the lockout is off. You <strong>can</strong> use VS Code, File Explorer, a browser and the W3C validators.</li>
+  <li>You'll download <strong>spokeSprocket.zip</strong>, unzip it to your <strong>thumb drive</strong> (never the Desktop), and open the <mark>spoke-sprocket</mark> folder in VS Code. <strong>Job 1:</strong> make <code>index.html</code>. <strong>Job 2:</strong> make <code>css/style.css</code>. Every step is listed in Part 2.</li>
+  <li>Turn in the whole <mark>spoke-sprocket</mark> folder in the <strong>green Turn In box</strong> at the bottom of Part 2. It is <strong>scored automatically in a few seconds</strong>, and your score shows at the top of Part 2. You get <strong>3 turn-ins</strong>; your best score counts.</li>
+  <li>Not done when the bell rings? Turn in what you have. On Thursday, open this final again: Part 2 is waiting.</li>
+</ol>
+<p class="mb-0">✋ Stuck or something looks broken? Raise your hand. Don't close the test to ask a classmate.</p>`,
+            practical: { examId: "WD1-S2-Final-Practical", points: 48, folder: "wd1-s2-final-practical", templateId: "final-practical",
+                         siteFolder: "spoke-sprocket", requiredFiles: ["index.html", "css/style.css"] }
+        });
+    };
+  </script>
+
+<div id="footer-placeholder"></div>
+
+<a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
+<script src="/js/nocti-areas.js?v=2"></script>
+<script src="/js/wd-chapters.js?v=2"></script>
+<script src="/js/examLogicWD.js?v=37"></script>
+</body>
+</html>
