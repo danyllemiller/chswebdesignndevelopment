@@ -48,13 +48,29 @@ function newestSite(base) {
             const p = path.join(dir, e.name);
             if (e.isFile() && e.name.toLowerCase() === 'template.html') {
                 let t = fs.statSync(p).mtimeMs;
-                try { t = Math.max(t, fs.statSync(path.join(dir, 'css', 'style.css')).mtimeMs); } catch (_) { /* no css yet */ }
+                for (const f of cssIn(dir)) { try { t = Math.max(t, fs.statSync(f).mtimeMs); } catch (_) { /* gone */ } }
                 found.push({ dir, t });
             } else if (e.isDirectory() && !/^(node_modules|\.git|__MACOSX)$/i.test(e.name)) walk(p, depth + 1);
         }
     })(base, 0);
     found.sort((a, b) => b.t - a.t);
-    return found.length ? found[0].dir : null;
+    if (found.length) return found[0].dir;
+    // No template.html turned in (12/17: a student turned in only style.css): score the folder that holds
+    // their .html/.css files anyway, so the CSS still earns its Job 2 points.
+    const loose = [];
+    (function walk(dir, depth) {
+        if (depth > 4) return;
+        let entries;
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+        const work = entries.filter(e => e.isFile() && /\.(html?|css)$/i.test(e.name)).length + cssIn(dir).length;
+        if (work) loose.push({ dir, work, sierra: /sierra/i.test(path.basename(dir)) ? 1 : 0 });
+        for (const e of entries) if (e.isDirectory() && !/^(node_modules|\.git|__MACOSX|css|images)$/i.test(e.name)) walk(path.join(dir, e.name), depth + 1);
+    })(base, 0);
+    loose.sort((a, b) => b.sierra - a.sierra || b.work - a.work);
+    return loose.length ? loose[0].dir : null;
+}
+function cssIn(dir) { // the .css files in dir/css
+    try { return fs.readdirSync(path.join(dir, 'css')).filter(n => /\.css$/i.test(n)).map(n => path.join(dir, 'css', n)); } catch (_) { return []; }
 }
 
 function scoreStudent(sid, exam = 'WD2-Final-Practical') {

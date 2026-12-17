@@ -671,11 +671,30 @@ function checkSite(uploadsDir, opts = {}) {
         const src = readText(path.join(root, `${name}.html`));
         P[name] = src === null ? null : { name, src, doc: parseDocument(src, { decodeEntities: true, lowerCaseTags: true, lowerCaseAttributeNames: true }) };
     }
-    let cssText = readText(path.join(root, 'css', 'style.css'));
-    if (MODE.final && cssText) cssText = cssText.replace(/#fbf1ee\b/gi, '#FBF7EE');
-    const css = buildCss(cssText);
     const tplName = P.template ? 'template' : P.index ? 'index' : PAGES.find(n => P[n]);
     const T = P[tplName];
+    // The stylesheet: the one the pages link (if it's in the folder), else css/style.css, else the one
+    // .css file turned in. Students who name it styles.css or keep it beside the pages lose only the
+    // "named css/style.css" part of j1_link; every CSS item still checks their real rules (teacher 12/17:
+    // Tiffany's styles.css scored 2/25 because only css/style.css was read).
+    const cssFiles = result.files.filter(f => !f.dir && /\.css$/i.test(f.rel)).map(f => f.rel);
+    const cssMatch = h => { const r = lc(relPath(h || '')); return cssFiles.find(f => lc(f) === r) || null; };
+    let cssRel = null;
+    for (const n of [tplName, ...PAGES]) {
+        const pg = n && P[n];
+        if (!pg || cssRel) continue;
+        for (const l of byTag(pg.doc, 'link')) if (/stylesheet/i.test(String(attr(l, 'rel') || '')) && !cssRel) cssRel = cssMatch(attr(l, 'href'));
+    }
+    if (!cssRel) cssRel = cssMatch('css/style.css');
+    if (!cssRel) {
+        const inCss = cssFiles.filter(f => /^css\//i.test(f));
+        const named = cssFiles.filter(f => /(^|\/)styles?\.css$/i.test(f)).sort((a, b) => a.split('/').length - b.split('/').length);
+        cssRel = inCss.length === 1 ? inCss[0] : named[0] || (cssFiles.length === 1 ? cssFiles[0] : null);
+    }
+    const cssName = cssRel || 'css/style.css';
+    let cssText = cssRel ? readText(path.join(root, cssRel)) : null;
+    if (MODE.final && cssText) cssText = cssText.replace(/#fbf1ee\b/gi, '#FBF7EE');
+    const css = buildCss(cssText);
     const tplNote = tplName === 'template' ? [] : [`template.html is missing, so ${tplName}.html was checked for the template items.`];
 
     // ---- Job 1
@@ -700,14 +719,16 @@ function checkSite(uploadsDir, opts = {}) {
         ];
         set('j1_head', parts, tplNote, !!tplNote.length);
     }
-    const linksCss = page => page && byTag(page.doc, 'link').some(l => /stylesheet/i.test(String(attr(l, 'rel') || '')) && relPath(attr(l, 'href')) === 'css/style.css');
+    const linksCss = page => !!cssRel && !!page && byTag(page.doc, 'link').some(l => /stylesheet/i.test(String(attr(l, 'rel') || '')) && cssMatch(attr(l, 'href')) === cssRel);
     {
         const link = T && byTag(T.doc, 'link').find(l => /stylesheet/i.test(String(attr(l, 'rel') || '')));
         const href = link ? attr(link, 'href') : null;
         set('j1_link', [
-            { label: '<link rel="stylesheet" href="css/style.css">', ok: !!T && linksCss(T), weight: 2 },
-            { label: 'css/style.css exists', ok: cssText !== null }
-        ], [...tplNote, ...(href && relPath(href) !== 'css/style.css' ? [`The link points to "${href}".`] : [])], !!tplNote.length);
+            { label: '<link rel="stylesheet"> to the stylesheet with a relative path', ok: !!T && linksCss(T), weight: 2 },
+            { label: 'named css/style.css', ok: cssRel === 'css/style.css' }
+        ], [...tplNote,
+            ...(cssRel && cssRel !== 'css/style.css' ? [`The stylesheet is "${cssRel}" (asked for css/style.css); its rules were still checked.`] : []),
+            ...(href && !cssMatch(href) ? [`The link points to "${href}", which isn't in the folder.`] : [])], !!tplNote.length);
     }
     {
         const d = T && T.doc, header = first(d, 'header');
@@ -756,12 +777,12 @@ function checkSite(uploadsDir, opts = {}) {
         const inline = pages.filter(n => all(P[n].doc, e => attr(e, 'style') !== null).length);
         const styleTags = pages.filter(n => byTag(P[n].doc, 'style').length);
         set('j2_one', [
-            { label: 'every page links css/style.css', ok: pages.length > 0 && !notLinked.length, weight: 2 },
+            { label: `every page links ${cssName}`, ok: pages.length > 0 && !notLinked.length, weight: 2 },
             { label: 'no style="" attributes', ok: pages.length > 0 && !inline.length },
             { label: 'no <style> tags', ok: pages.length > 0 && !styleTags.length }
         ], [...(notLinked.length ? [`Not linked: ${notLinked.map(n => n + '.html').join(', ')}`] : []), ...(inline.length ? [`style="" in: ${inline.map(n => n + '.html').join(', ')}`] : []), ...(styleTags.length ? [`<style> in: ${styleTags.map(n => n + '.html').join(', ')}`] : [])]);
     }
-    const cssNotes = cssText === null ? ['css/style.css was not found, so no styles could be checked.'] : css.error ? [`style.css has an error at line ${css.error.line} (${css.error.message}); the rule there was skipped, like a browser does.`] : [];
+    const cssNotes = cssText === null ? ['No .css file was found, so no styles could be checked.'] : css.error ? [`${cssName} has an error at line ${css.error.line} (${css.error.message}); the rule there was skipped, like a browser does.`] : [];
     // Pick real elements from the student's own pages to test.
     const pageWith = tag => PAGES.map(n => P[n]).find(p => p && first(p.doc, tag));
     const elIn = (tag, preferPage) => { const p = preferPage && P[preferPage] && first(P[preferPage].doc, tag) ? P[preferPage] : pageWith(tag); return p ? first(p.doc, tag) : null; };
@@ -859,7 +880,7 @@ function checkSite(uploadsDir, opts = {}) {
             { label: 'header row dark green with cream text', ok: thBg === C.darkGreen && thC === C.cream }
         ], [...cssNotes, `table: ${collapse || 'separate'} · th ${colorName(thBg)} with ${colorName(thC)} text · borders: th ${cellBorder(th) ? 'yes' : 'no'}, td ${cellBorder(td) ? 'yes' : 'no'}`]);
     }
-    const vc = cssText === null ? [{ line: null, message: 'css/style.css not found.' }] : validateCss(cssText);
+    const vc = cssText === null ? [{ line: null, message: 'No .css file found.' }] : validateCss(cssText);
     set('j2_valid', [{ label: 'No CSS errors', ok: vc.length === 0 }], [...vc.map(e => `${e.line ? `Line ${e.line}: ` : ''}${e.message}`), 'Local check of the common W3C CSS errors (not the full validator).']);
     result.validation['style.css'] = vc;
 
