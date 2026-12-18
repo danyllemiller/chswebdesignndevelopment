@@ -493,6 +493,21 @@ function shuffleArray(arr) {
 // Falls back to plain random selection for any chapter whose questions have
 // no section tag yet (see ch1-ch2-question-sections.sql), so every chapter
 // besides 1 and 2 keeps today's exact behavior until it's tagged too.
+// One chapter taught from more than one question bank (Chapter 16 = Databases + Emerging Tech): split `count`
+// evenly between the banks (an odd one goes to a random bank), keep each bank's own section coverage, and fill
+// any bank that runs short from the others.
+function pickAcrossBanks(pool, count, banks) {
+    const want = banks.map(() => Math.floor(count / banks.length));
+    shuffleArray(banks.map((_, i) => i)).slice(0, count % banks.length).forEach(i => { want[i]++; });
+    const picked = [];
+    banks.forEach((b, i) => picked.push(...pickWithSectionCoverage(pool.filter(q => q._bank === b), want[i])));
+    if (picked.length < count) {
+        const taken = new Set(picked.map(q => q._bank + ':' + q.id));
+        picked.push(...shuffleArray(pool.filter(q => !taken.has(q._bank + ':' + q.id))).slice(0, count - picked.length));
+    }
+    return shuffleArray(picked.slice(0, count));
+}
+
 function pickWithSectionCoverage(pool, count) {
     const sections = [...new Set(pool.map(q => q.section).filter(Boolean))];
     if (sections.length === 0) {
@@ -749,13 +764,12 @@ async function initExam(config) {
     // original all-MC behavior for every other chapter untouched.
     const types = config.finalMix ? null : (config.questionTypes || null);
     // config.chapters: one chapter taught from more than one question bank (teacher 12/18/2026: Chapter 16 is ONE
-    // chapter, Databases + Emerging Tech = internal banks 14 and 15). Each question is tagged with its bank so
-    // pickWithSectionCoverage always draws from every bank; the grade ids still come from config.chapter.
+    // chapter, Databases + Emerging Tech = internal banks 14 and 15). Each question remembers its bank (_bank) so
+    // pickAcrossBanks can split every question type evenly between them; the grade ids still come from config.chapter.
     const bankChapters = (Array.isArray(config.chapters) && config.chapters.length) ? config.chapters.map(Number) : [currentChapter];
     const fromBanks = async (fn) => {
         const lists = await Promise.all(bankChapters.map(c => fn(c)));
-        return lists.flatMap((list, i) => bankChapters.length > 1
-            ? list.map(q => ({ ...q, section: q.section || `bank-${bankChapters[i]}` })) : list);
+        return lists.flatMap((list, i) => list.map(q => ({ ...q, _bank: bankChapters[i] })));
     };
     const pool = config.finalMix ? [] : await fromBanks(fetchExamQuestionsFromAPI);
 
@@ -800,9 +814,9 @@ async function initExam(config) {
             ...reviewTaken,
             // pickWithSectionCoverage so a tagged chapter (Ch1, Ch2) always gets at least one MC from every
             // learning-target section; untagged chapters fall back to plain random, same as before.
-            ...pickWithSectionCoverage(mcPool, currentMcCount),
-            ...(bankChapters.length > 1 ? pickWithSectionCoverage(tfPool, types.tf || 0) : tfPool.slice(0, types.tf || 0)),
-            ...(bankChapters.length > 1 ? pickWithSectionCoverage(matchingPool, types.matching || 0) : matchingPool.slice(0, types.matching || 0)),
+            ...(bankChapters.length > 1 ? pickAcrossBanks(mcPool, currentMcCount, bankChapters) : pickWithSectionCoverage(mcPool, currentMcCount)),
+            ...(bankChapters.length > 1 ? pickAcrossBanks(tfPool, types.tf || 0, bankChapters) : tfPool.slice(0, types.tf || 0)),
+            ...(bankChapters.length > 1 ? pickAcrossBanks(matchingPool, types.matching || 0, bankChapters) : matchingPool.slice(0, types.matching || 0)),
             ...imageLabelPool.slice(0, types.image_label || 0)
         ]);
     } else {
