@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="utf-8"/>
-    <title>Chapter 16: The "Brain" | CHS Web Design</title>
+    <title>Chapter 16: The "Brain" &amp; the "Future" | CHS Web Design</title>
     <meta content="width=device-width, initial-scale=1" name="viewport"/>
 
     <link rel="shortcut icon" href="/images/favicon/favicon.ico">
@@ -38,8 +38,8 @@
     <header class="text-center" style="background: linear-gradient(135deg, var(--primary-color), var(--tertiary-color)); border-radius: 0 0 20px 20px; padding: 3rem 2rem; margin-bottom: 2rem; box-shadow: 0 4px 15px rgba(0, 0, 153, 0.2);">
         <div class="container">
             <span class="badge mb-2 px-3 py-2 fw-bold rounded-pill shadow-sm" style="background-color: var(--code-color); color: #ffffff;">Unit 8</span>
-            <h1 class="display-5 fw-bold mb-0 text-white" style="color: #ffffff !important;">Chapter 16: The "Brain"</h1>
-            <p class="lead mt-2 opacity-100 text-white" style="color: #ffffff !important;">(Databases &amp; SQL)</p>
+            <h1 class="display-5 fw-bold mb-0 text-white" style="color: #ffffff !important;">Chapter 16: The "Brain" &amp; the "Future"</h1>
+            <p class="lead mt-2 opacity-100 text-white" style="color: #ffffff !important;">(Databases &amp; SQL, then Emerging Tech: AI, AR/VR, IoT)</p>
         </div>
     </header>
 
@@ -107,7 +107,7 @@
         <!-- Compelling Question Section -->
         <div class="compelling-question shadow-sm mb-5">
             <h5 class="fw-bold mb-2" style="color: var(--primary-color);"><i class="fas fa-lightbulb me-2" style="color: var(--file-name-color);"></i>Compelling Question:</h5>
-            "How does a 'Digital Brain' store, organize, and retrieve millions of pieces of information instantly, and what is the developer's ethical responsibility toward that data?"
+            "How does a 'Digital Brain' store, organize, and retrieve millions of pieces of information instantly, and what is the developer's ethical responsibility toward that data, and toward the AI, AR and IoT tools that will use it next?"
         </div>
 
         <!-- Learning Targets Section -->
@@ -119,8 +119,13 @@
                     <li><i class="fas fa-sync me-2" style="color: var(--code-color);"></i> <strong style="color: var(--primary-color);">Technical:</strong> I can explain the CRUD lifecycle (Create, Read, Update, Delete) and its application in data management. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 5.4.1)</span></li>
                     <li><i class="fas fa-code me-2" style="color: var(--code-color);"></i> <strong style="color: var(--primary-color);">Technical:</strong> I can write basic SQL queries using commands such as SELECT, FROM, WHERE, INSERT, and ORDER BY. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 5.4.1)</span></li>
                     <li><i class="fas fa-key me-2" style="color: var(--code-color);"></i> <strong style="color: var(--primary-color);">Technical:</strong> I can define primary keys and relationships between tables to ensure data integrity. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 5.4.1)</span></li>
+                    <li><i class="fas fa-robot me-2" style="color: var(--code-color);"></i> <strong style="color: var(--primary-color);">Technical:</strong> I can define and differentiate between Artificial Intelligence (AI), Augmented Reality (AR), and the Internet of Things (IoT). <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 7.2.1)</span></li>
+                    <li><i class="fas fa-brain me-2" style="color: var(--code-color);"></i> <strong style="color: var(--primary-color);">Technical:</strong> I can analyze the impact of machine learning and large language models (LLMs) on modern web development workflows. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 7.2.1)</span></li>
+                    <li><i class="fas fa-vr-cardboard me-2" style="color: var(--code-color);"></i> <strong style="color: var(--primary-color);">Technical:</strong> I can describe the hardware and software requirements for immersive web experiences (WebXR). <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 7.2.1)</span></li>
+                    <li><i class="fas fa-shield-halved me-2" style="color: var(--code-color);"></i> <strong style="color: var(--primary-color);">Technical:</strong> I can explain the security and privacy risks associated with a hyper-connected IoT ecosystem. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 3.2.8)</span></li>
                     <li><i class="fas fa-briefcase me-2" style="color: var(--tertiary-color);"></i> <strong style="color: var(--primary-color);">Employability:</strong> I can demonstrate analytical reasoning and cognitive flexibility to design efficient database schemas that minimize data redundancy. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.2.3)</span></li>
                     <li><i class="fas fa-briefcase me-2" style="color: var(--tertiary-color);"></i> <strong style="color: var(--primary-color);">Employability:</strong> I can demonstrate probity and professional decorum by identifying the ethical implications of data storage and privacy laws (e.g., GDPR/CCPA). <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.2, 1.1.4)</span></li>
+                    <li><i class="fas fa-briefcase me-2" style="color: var(--tertiary-color);"></i> <strong style="color: var(--primary-color);">Employability:</strong> I can demonstrate probity and ethical adherence by evaluating the algorithmic bias and intellectual property concerns in AI-generated content. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.2)</span></li>
                 </ul>
             </div>
         </div>
@@ -141,7 +146,9 @@
                 <ul class="mb-0">
                     <li class="mb-2">Architect a complex Relational Schema involving multiple tables and foreign keys to eliminate data redundancy, demonstrating advanced analytical reasoning. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 5.4.1, WRS 1.2.3)</span></li>
                     <li class="mb-2">Write advanced SQL queries involving JOIN operations to retrieve related data from separate tables with systematic resolution. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 5.4.1, WRS 1.2.3)</span></li>
-                    <li>Evaluate a database design for security vulnerabilities (like SQL Injection) and propose solutions, demonstrating strict probity and ethical adherence. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.2)</span></li>
+                    <li class="mb-2">Evaluate a database design for security vulnerabilities (like SQL Injection) and propose solutions, demonstrating strict probity and ethical adherence. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.2)</span></li>
+                    <li class="mb-2">Develop a prototype or detailed technical proposal for a web application that integrates an AI API or WebXR components, demonstrating advanced analytical reasoning and systematic resolution. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 7.2.1, WRS 1.2.3)</span></li>
+                    <li class="mb-2">Critically analyze the ethical implications of "Black Box" algorithms on marginalized communities, demonstrating profound cultural competency and empathy. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.2, 1.1.5)</span></li>
                 </ul>
             </div>
         </div>
@@ -175,7 +182,10 @@
                     <li class="mb-2">Use WHERE clauses and ORDER BY to filter and sort specific datasets based on user requirements, applying analytical reasoning. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 5.4.1, WRS 1.2.3)</span></li>
                     <li class="mb-2">Define a Primary Key for a table and explain why it must be unique to maintain data integrity. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 5.4.1)</span></li>
                     <li class="mb-2">Differentiate between SQL and NoSQL based on data structure (Tables vs. Documents).</li>
-                    <li class="mb-0">Demonstrate intrinsic motivation and punctuality by completing daily database labs on schedule. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.1)</span></li>
+                    <li class="mb-2">Explain the Request/Response cycle of an AI API (like Gemini or OpenAI) and how it differs from a traditional REST API. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 7.2.1)</span></li>
+                    <li class="mb-2">Identify the ethical risks of AI (Hallucinations, Bias, Plagiarism) and apply probity when using AI tools for coding assistance. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.2)</span></li>
+                    <li class="mb-2">Describe the practical applications of IoT in smart cities and homes, focusing on the professional decorum required to protect user privacy. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.4)</span></li>
+                    <li class="mb-0">Demonstrate intrinsic motivation and punctuality by completing daily database labs and emerging-tech worksheets on schedule. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(WRS 1.1.1)</span></li>
                 </ul>
             </div>
         </div>
@@ -205,7 +215,8 @@
                 <p class="fw-bold mb-2 mt-2" style="color: var(--primary-color);">I can define common terminology and identify syntax:</p>
                 <ul class="mb-0">
                     <li class="mb-2">Database, SQL, NoSQL, CRUD, Table, Row (Record), Column (Field), Primary Key, Schema, SELECT, FROM, WHERE, INSERT. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 5.4.1)</span></li>
-                    <li>Identify the importance of punctuality (WRS 1.1.1), probity in data privacy (WRS 1.1.2), professional decorum (WRS 1.1.4), inclusive collaboration (WRS 1.1.5), and applying analytical reasoning to data organization (WRS 1.2.3).</li>
+                    <li class="mb-2">Artificial Intelligence, Machine Learning, LLM, Prompt Engineering, Augmented Reality (AR), Virtual Reality (VR), WebXR, IoT, Algorithmic Bias, and Edge Computing. <span class="badge border" style="background-color: #f8f9fa; color: #6c757d;">(NV 7.2.1)</span></li>
+                    <li>Identify the importance of punctuality (WRS 1.1.1), probity in data privacy and AI ethics (WRS 1.1.2), professional decorum (WRS 1.1.4), inclusive collaboration (WRS 1.1.5), and applying analytical reasoning to data organization and future tech trends (WRS 1.2.3).</li>
                 </ul>
             </div>
         </div>
@@ -275,7 +286,7 @@
     </div>
 
     <!-- Scale UI Animation Logic JS -->
-    <script src="/js/wd-chapters.js?v=2"></script>
+    <script src="/js/wd-chapters.js?v=3"></script>
     <script src="/js/prof-scales.js?v=3"></script>
 
    

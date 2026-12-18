@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Worksheet: Chapter 16 Mastery (The "Brain")</title>
+  <title>Worksheet: Chapter 16 Mastery (The "Brain" &amp; the "Future")</title>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
 
   <link rel="shortcut icon" href="/images/favicon/favicon.ico">
@@ -40,12 +40,12 @@
         <!-- TOP NAVIGATION ONLY -->
         <nav class="mb-4 d-flex justify-content-between small fw-bold no-print">
             <a href="/studyGuides/the-final-boss-going-live.html" class="text-decoration-none text-primary">&laquo; Previous Chapter</a>
-            <a href="/studyGuides/the-game-never-ends.html" class="text-decoration-none text-primary">Next Chapter &raquo;</a>
+            <a href="/year2/the-brain-databases.html" class="text-decoration-none text-primary">Back to Chapter 16</a>
         </nav>
 
         <hgroup class="mb-5 border-bottom pb-3 mt-4 text-center">
           <h1 class="display-4 fw-bold text-primary">Mastery Worksheet: Chapter 16</h1>
-          <p class="lead text-muted fs-4">Reviewing Databases, SQL, and Data Persistence.</p>
+          <p class="lead text-muted fs-4">Reviewing Databases, SQL, and Data Persistence, then AI, AR/VR, IoT and Emerging Architectures.</p>
         </hgroup>
 
         <div class="content-section">
@@ -69,6 +69,21 @@
               </li>
               <li class="list-group-item bg-transparent">
                   <input class="form-check-input me-2" type="checkbox" id="obj5"><label for="obj5">I can describe security protocols including password hashing and protection against SQL Injection.</label>
+              </li>
+              <li class="list-group-item bg-transparent">
+                  <input class="form-check-input me-2" type="checkbox" id="obj6"><label for="obj6">I can identify emerging web technologies (Web 3.0, SPAs, Frameworks).</label>
+              </li>
+              <li class="list-group-item bg-transparent">
+                  <input class="form-check-input me-2" type="checkbox" id="obj7"><label for="obj7">I can describe the role of APIs, JSON, and async fetching in modern apps.</label>
+              </li>
+              <li class="list-group-item bg-transparent">
+                  <input class="form-check-input me-2" type="checkbox" id="obj8"><label for="obj8">I can analyze IoT hardware (Sensors) and describe its security vulnerabilities.</label>
+              </li>
+              <li class="list-group-item bg-transparent">
+                  <input class="form-check-input me-2" type="checkbox" id="obj9"><label for="obj9">I can evaluate the societal impacts and ethical concerns of AI and automation.</label>
+              </li>
+              <li class="list-group-item bg-transparent">
+                  <input class="form-check-input me-2" type="checkbox" id="obj10"><label for="obj10">I can contrast immersive realities including Augmented (AR) and Virtual (VR).</label>
               </li>
             </ul>
           </div>
@@ -199,10 +214,138 @@
             <button onclick="checkSection('sec-5')" class="btn btn-sm btn-primary no-print mt-3">Check Section 5</button>
           </article>
 
-          <!-- TASK 6: NOTES & REFLECTION -->
+          <h3 class="gochi text-primary text-center mt-5">The "Future": Emerging Tech</h3>
+
+          <!-- TASK 6: APP ARCHITECTURE -->
+          <article class="row mt-5 quest-section" id="sec-6">
+            <h2 class="section-title mt-0 text-primary">Task 6: Modern App Foundations</h2>
+            <p class="small text-muted">Identify the architectural concept based on its technical behavior.</p>
+            <div class="table-responsive">
+                <table class="table table-sm small align-middle">
+                    <thead><tr class="bg-light"><th>Description</th><th>Identity</th></tr></thead>
+                    <tbody>
+                        <tr><td>A web app that updates parts of a single page without refreshing:</td><td><input type="text" class="form-control form-control-sm user-input" data-answer="single page application" placeholder="..."></td></tr>
+                        <tr><td>The language used to build the interactive logic and API fetching:</td><td><input type="text" class="form-control form-control-sm user-input" data-answer="javascript" placeholder="..."></td></tr>
+                        <tr><td>A 'LEGO kit' of pre-written code/components to speed up development:</td><td><input type="text" class="form-control form-control-sm user-input" data-answer="framework" placeholder="..."></td></tr>
+                        <tr><td>A visual blueprint of layout and function before any code is written:</td><td><input type="text" class="form-control form-control-sm user-input" data-answer="wireframe" placeholder="..."></td></tr>
+                        <tr><td>The automated process of merging code and launching it live:</td><td><input type="text" class="form-control form-control-sm user-input" data-answer="ci/cd" placeholder="..."></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <button onclick="checkSection('sec-6')" class="btn btn-sm btn-primary no-print mt-2">Check Section 6</button>
+          </article>
+
+          <!-- TASK 7: API MESSENGER (WAITERS & JSON) -->
+          <article class="row mt-5 quest-section" id="sec-7">
+            <h2 class="section-title mt-0 text-primary">Task 7: The API Messenger</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="fw-bold small d-block">10. What acts as the 'Digital ID Badge' for API authentication?</label>
+                    <input type="text" class="form-control user-input" data-answer="api key" placeholder="...">
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold small d-block">11. Which HTTP method is standard for 'Retrieving' or reading data?</label>
+                    <input type="text" class="form-control user-input" data-answer="get" placeholder="...">
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold small d-block">12. Data from an API is usually delivered in this key-value format:</label>
+                    <input type="text" class="form-control user-input" data-answer="json" placeholder="...">
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold small d-block">13. Which keyword is used to 'pause' async code until data arrives?</label>
+                    <input type="text" class="form-control user-input" data-answer="await" placeholder="...">
+                </div>
+            </div>
+            <div class="mt-4 p-3 bg-dark text-warning rounded shadow-sm font-monospace small">
+                // In the waiter analogy: <br>
+                Menu = <input type="text" class="user-input bg-transparent border-0 border-bottom text-warning text-center" data-answer="documentation" style="width: 150px;" placeholder="..."> <br>
+                Kitchen = Server / Database
+            </div>
+            <button onclick="checkSection('sec-7')" class="btn btn-sm btn-primary no-print mt-3">Check Section 7</button>
+          </article>
+
+          <!-- TASK 8: INTELLIGENCE & ETHICS -->
+          <article class="row mt-5 quest-section" id="sec-8">
+            <h2 class="section-title mt-0 text-primary">Task 8: AI &amp; Ethical Compass</h2>
+            <div class="mb-4">
+                <label class="fw-bold small d-block">14. Machine Learning improves its performance based on exposure to:</label>
+                <input type="text" class="form-control user-input w-50" data-answer="data" placeholder="...">
+            </div>
+            <div class="mb-4">
+                <label class="fw-bold small d-block">15. Which AI application filters spam by looking for junk characteristics?</label>
+                <input type="text" class="form-control user-input w-50" data-answer="pattern recognition" placeholder="...">
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 border rounded h-100 bg-white">
+                        <label class="x-small fw-bold">Algorithmic Bias:</label>
+                        <p class="x-small text-muted">Prejudiced results usually caused by flaws in the...</p>
+                        <input type="text" class="form-control form-control-sm user-input" data-answer="training dataset" placeholder="...">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 border rounded h-100 bg-white">
+                        <label class="x-small fw-bold">Chatbot:</label>
+                        <p class="x-small text-muted">AI-driven interface designed to simulate...</p>
+                        <input type="text" class="form-control form-control-sm user-input" data-answer="conversation" placeholder="...">
+                    </div>
+                </div>
+            </div>
+            <button onclick="checkSection('sec-8')" class="btn btn-sm btn-primary no-print mt-3">Check Section 8</button>
+          </article>
+
+          <!-- TASK 9: HARDWARE & REALITY -->
+          <article class="row mt-5 quest-section" id="sec-9">
+            <h2 class="section-title mt-0 text-danger" style="border-color: #E07A5F;">Task 9: IoT &amp; New Realities</h2>
+            <p class="small text-muted">Identify the technology or risk from the chapter.</p>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="fw-bold small">IoT devices use what to collect information?</label>
+                    <input type="text" class="form-control user-input" data-answer="sensors" placeholder="...">
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold small">A major IoT security flaw for consumers:</label>
+                    <input type="text" class="form-control user-input" data-answer="weak default passwords" placeholder="...">
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold small">Overlays digital graphics onto real-world camera views:</label>
+                    <input type="text" class="form-control user-input" data-answer="augmented reality" placeholder="...">
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold small">Completely immerses a user in a simulated world:</label>
+                    <input type="text" class="form-control user-input" data-answer="virtual reality" placeholder="...">
+                </div>
+            </div>
+            <div class="bg-site-secondary border border-primary p-3 rounded shadow-sm mt-4">
+                <h6 class="fw-bold">Interface Rule:</h6>
+                <p class="small mb-2">Interfaces designed for speech/voice (Alexa) or touch vibration are:</p>
+                <input type="text" class="user-input border-bottom border-0 w-25 bg-transparent text-primary fw-bold" data-answer="headless" placeholder="...">
+            </div>
+            <button onclick="checkSection('sec-9')" class="btn btn-sm btn-primary no-print mt-3">Check Section 9</button>
+          </article>
+
+          <!-- TASK 10: AI PERSONALIZATION & VOICE SEARCH -->
+          <article class="row mt-5 quest-section" id="sec-10">
+            <h2 class="section-title mt-0 text-primary">Task 10: AI-Driven UX &amp; Voice Search</h2>
+            <div class="mb-4">
+                <label class="fw-bold small d-block">16. An AI/ML system that suggests products based on other users' behavior patterns is called a:</label>
+                <input type="text" class="form-control user-input w-50" data-answer="recommendation engine" placeholder="...">
+            </div>
+            <div class="mb-4">
+                <label class="fw-bold small d-block">17. Hidden code (like JSON-LD) that labels page information so a digital assistant can find and read it accurately is called:</label>
+                <input type="text" class="form-control user-input w-50" data-answer="structured data" placeholder="...">
+            </div>
+            <div class="mb-0">
+                <label class="fw-bold small d-block">18. Voice search queries tend to be longer and more natural because users are asking a digital assistant full:</label>
+                <input type="text" class="form-control user-input w-50" data-answer="questions" placeholder="...">
+            </div>
+            <button onclick="checkSection('sec-10')" class="btn btn-sm btn-primary no-print mt-3">Check Section 10</button>
+          </article>
+
+          <!-- TASK 11: NOTES & REFLECTION -->
           <div class="quest-section mb-5">
             <h2 class="section-title mt-0">My Notes &amp; Reflection</h2>
-            <p class="small text-muted">Explain why "Competitive Cody" requires a Server-Side Database instead of just using Local Storage for his Cosmic Comet high score. Mention shared persistence in your answer.</p>
+            <p class="small text-muted"><strong>Part A:</strong> Explain why "Competitive Cody" requires a Server-Side Database instead of just using Local Storage for his Cosmic Comet high score. Mention shared persistence in your answer.<br><strong>Part B:</strong> Explain how a Single Page Application (SPA) combined with APIs creates a superior experience for "Connected Chloe" compared to an old-school multi-page website. Mention "page flashing" and "real-time data" in your answer.</p>
             <textarea class="form-control user-input-text" rows="10" placeholder="Write your reflections here for the 'Copy Everything' report..."></textarea>
           </div>
 

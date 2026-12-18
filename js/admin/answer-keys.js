@@ -8,7 +8,7 @@ import { apiFetch } from '../modules/api-client.js';
 
 // Web Design chapters in the new 8 + 8 order (js/wd-chapters.js, 12/2026): 1-8 Web Design I, 9-16 Web Design II & AS.
 // `ch` stays the internal id the key files use (wd-7 = Advanced CSS, now Chapter 10); `shown` is the number students see.
-import '../wd-chapters.js?v=2';
+import '../wd-chapters.js?v=3';
 const WD_CHAPTERS = globalThis.WD_CHAPTERS.list
     .filter(c => c.id !== 20)
     .map(c => [c.id, c.title + (c.part ? ` (${c.partTitle})` : ''), `/${c.folder}/${c.slug}.html`, c.num, c.year]);

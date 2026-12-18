@@ -31,10 +31,13 @@
     { num: 13, id: 12, year: 2, folder: 'year2', slug: 'the-manager-cms-platforms',              short: 'The "Manager" (CMS)',          title: 'The "Manager" (CMS Platforms)' },
     { num: 14, id: 13, year: 2, folder: 'year2', slug: 'the-network-intro-to-apis',              short: 'The "Network" (APIs)',         title: 'The "Network" (Intro to APIs)' },
     { num: 15, id: 16, year: 2, folder: 'year2', slug: 'the-final-boss-going-live',              short: 'The "Launch"',                 title: 'The "Launch" (Deployment)' },
-    // Chapter 16 = old 14 (Databases) + old 15 (Emerging Tech), taught after the NOCTI test.
-    { num: 16, id: 14, year: 2, folder: 'year2', slug: 'the-brain-databases',                    short: 'The "Brain" & the "Future"',   title: 'The "Brain" & the "Future" (Databases & Emerging Tech)', part: 1, partTitle: 'Part 1: Databases' },
-    { num: 16, id: 15, year: 2, folder: 'year2', slug: 'the-game-never-ends',                    short: 'The "Brain" & the "Future"',   title: 'The "Brain" & the "Future" (Databases & Emerging Tech)', part: 2, partTitle: 'Part 2: Emerging Tech' }
+    // Chapter 16 = old 14 (Databases) + old 15 (Emerging Tech), taught after the NOCTI test. ONE chapter (teacher
+    // 12/18/2026): one page, one notebook, one Pre-Scale/Pre-Assessment/test (ids Ch14-...), drawing from both
+    // question banks (wd_questions 14 + 15). Internal id 15 is only an alias of it (see ALIASES below).
+    { num: 16, id: 14, year: 2, folder: 'year2', slug: 'the-brain-databases',                    short: 'The "Brain" & the "Future"',   title: 'The "Brain" & the "Future" (Databases & Emerging Tech)', banks: [14, 15] }
   ];
+  // Old ids/slugs that now belong to another chapter: the Emerging Tech half (internal 15) is part of Chapter 16.
+  var ALIASES = [{ id: 15, slug: 'the-game-never-ends', to: 14 }];
 
   var byId = {}, bySlug = {}, byNum = {};
   CHAPTERS.forEach(function (c, i) {
@@ -43,6 +46,7 @@
     bySlug[c.slug] = c;
     if (!byNum[c.num]) byNum[c.num] = c;
   });
+  ALIASES.forEach(function (a) { byId[a.id] = byId[a.to]; bySlug[a.slug] = byId[a.to]; });
 
   var api = {
     list: CHAPTERS,
@@ -66,7 +70,7 @@
     /**
      * The chapter an agenda or lesson label means, old numbers or new:
      * "Chapter 9: The Brains" (before 12/2026) -> JS Intro, "Chapter 9: The "Muscles"" -> Advanced HTML,
-     * "Chapter 16, Part 2: Emerging Tech" -> internal 15. The words after the number decide between the
+     * "Chapter 16, Part 2: Emerging Tech" -> Chapter 16 (one chapter since 12/18/2026). The words after the number decide between the
      * chapter shown with that number now and the one that had it before; with no telling words, an
      * exact "Part" or the old numbering wins (labels saved before the switch say nothing new).
      */
@@ -94,7 +98,7 @@
       });
       return best;
     },
-    /** The agenda's label for a chapter: "Chapter 9: The "Muscles" (Adv HTML)", "Chapter 16, Part 1: Databases". */
+    /** The agenda's label for a chapter: "Chapter 9: The "Muscles" (Adv HTML)", "Chapter 16: The "Brain" & the "Future"". */
     agendaLabel: function (id) {
       var c = byId[Number(id)]; if (!c) return 'Chapter ' + id;
       return c.part ? 'Chapter ' + c.num + ', ' + c.partTitle : 'Chapter ' + c.num + ': ' + c.short;

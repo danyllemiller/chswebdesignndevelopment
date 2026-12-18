@@ -2,7 +2,7 @@
 import { getLoggedInUser } from '../modules/user-session.js';
 import { apiFetch } from '../modules/api-client.js';
 import { escapeHtml, parsePts } from '../modules/utils.js';
-import '../wd-chapters.js?v=2';
+import '../wd-chapters.js?v=3';
 import { COURSE_WEIGHTS, periodToCourseKey } from '../modules/grade-weights.js?v=5';
 import { computeGradeStats, computeBadges } from '../modules/achievements.js?v=20261211';
 

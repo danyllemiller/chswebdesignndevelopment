@@ -14,7 +14,7 @@
   <link href="/css/dacStyleSheets.css?v=2.3" rel="stylesheet"/>
 
   <script src="/js/loader.js?v=38"></script>
-  <script src="/js/wd-chapters.js?v=2"></script>
+  <script src="/js/wd-chapters.js?v=3"></script>
   <script type="module" src="/js/auth-guard.js?v=3"></script>
 
   <style>
@@ -480,21 +480,19 @@ const WD_MAP = [
   ], milestones: [
     { id: 'ch13_milestone', title: 'Project: Real-Time Data App', pts: 100 },
   ]},
-  { ch: 14, title: 'The "Brain" (Databases)', labs: [
-    { id: 'ch14_lab1', title: 'Lab 1: The CRUD App Audit',       pts: 25 },
-    { id: 'ch14_lab2', title: 'Lab 2: The Schema Architect Lab', pts: 25 },
-    { id: 'ch14_lab3', title: 'Lab 3: The Data Detective Lab',   pts: 25 },
-    { id: 'ch14_lab4', title: 'Lab 4: Secure Data Entry Lab',    pts: 25 },
+  // Chapter 16 = Databases + Emerging Tech, ONE chapter since 12/18/2026: one Pre-Scale/Pre-Assessment/test
+  // (Ch14-...); the Emerging Tech worksheets keep their ch15_lab ids. Internal 15 is only an alias.
+  { ch: 14, title: 'The "Brain" & the "Future"', labs: [
+    { id: 'ch14_lab1', title: 'Worksheet: CRUD & Describing the Database',      pts: 25 },
+    { id: 'ch14_lab2', title: "Fix the Code: Cody's Leaderboard Tables",        pts: 25 },
+    { id: 'ch14_lab3', title: "Fix the Code: Cody's Leaderboard Queries",       pts: 25 },
+    { id: 'ch14_lab4', title: 'Worksheet: Security, Liability & the Law',       pts: 25 },
+    { id: 'ch15_lab1', title: 'Worksheet: Prompt Engineering',                  pts: 25 },
+    { id: 'ch15_lab2', title: 'Worksheet: Ethics Case Study',                   pts: 25 },
+    { id: 'ch15_lab3', title: 'Worksheet: AR Integration Plan',                 pts: 25 },
+    { id: 'ch15_lab4', title: "Fix the Code: The Smart Pill Bottle's Settings", pts: 25 },
   ], milestones: [
-    { id: 'ch14_milestone', title: 'The Library Database', pts: 100 },
-  ]},
-  { ch: 15, title: 'The "Future" (The Game Never Ends)', labs: [
-    { id: 'ch15_lab1', title: 'Lab 1: Prompt Engineering Lab', pts: 25 },
-    { id: 'ch15_lab2', title: 'Lab 2: Ethics Case Study',      pts: 25 },
-    { id: 'ch15_lab3', title: 'Lab 3: AR Integration Plan',    pts: 25 },
-    { id: 'ch15_lab4', title: 'Lab 4: IoT Security Audit',     pts: 25 },
-  ], milestones: [
-    { id: 'ch15_milestone', title: 'Capstone: Future-Cast Expo', pts: 100 },
+    { id: 'ch14_milestone', title: 'The Library Database (independent-study option)', pts: 100 },
   ]},
   { ch: 16, title: 'The "Final Boss" (Going Live)', labs: [
     { id: 'ch16_lab1', title: 'Lab 1: Manual FTP Upload',      pts: 25 },

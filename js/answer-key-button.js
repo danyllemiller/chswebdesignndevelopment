@@ -43,7 +43,6 @@
         '/year2/the-manager-cms-platforms.html': 'wd2&ch=12',
         '/year2/the-network-intro-to-apis.html': 'wd2&ch=13',
         '/year2/the-brain-databases.html': 'wd2&ch=14',
-        '/year2/the-game-never-ends.html': 'wd2&ch=15',
         '/year2/the-final-boss-going-live.html': 'wd2&ch=16'
     };
     const target = CHAPTERS[location.pathname];

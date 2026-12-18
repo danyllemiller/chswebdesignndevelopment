@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
-  <title>Summative Assessment: Chapter 16 - The "Brain"</title>
+  <title>Summative Assessment: Chapter 16 - The "Brain" &amp; the "Future"</title>
   <meta content="width=device-width, initial-scale=1" name="viewport"/>
 
   <link rel="shortcut icon" href="/images/favicon/favicon.ico">
@@ -46,18 +46,19 @@
   <script>
     window.onload = () => {
         initAdaptiveExam({
-            chapter: 14,              // <--- CHANGE THIS (e.g., 1, 2, 3...)
+            chapter: 14,              // grade ids Ch14-Exam (internal 14 = Chapter 16)
+            chapters: [14, 15],       // ONE Chapter 16 (12/18/2026): Databases bank 14 + Emerging Tech bank 15
             type: 'web',             // <--- 'web' or 'cs'
-            chapterTitle: "Chapter 16: The \"Brain\" (Databases)",
+            chapterTitle: "Chapter 16: The \"Brain\" & the \"Future\" (Databases & Emerging Tech)",
             webhookUrl: "/api/submit-exam",
-            questionTypes: { mc: 16, tf: 5, matching: 4 }
+            questionTypes: { mc: 17, tf: 5, matching: 3 }
         });
     };
   </script>
   
 <div id="footer-placeholder"></div>
 <a href="#" class="back-to-top text-decoration-none" title="Back to Top">🚀</a>
-<script src="/js/wd-chapters.js?v=2"></script>
-<script src="/js/examLogicWD.js?v=37"></script>
+<script src="/js/wd-chapters.js?v=3"></script>
+<script src="/js/examLogicWD.js?v=38"></script>
 </body>
 </html>

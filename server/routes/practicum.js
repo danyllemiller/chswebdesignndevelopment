@@ -143,10 +143,10 @@ const TASKS = {
     },
     'ch15-typos': {
         examId: 'AS-Task-ch15-typos',
-        title: 'Fix 5 typos on WD2 Chapter 15',
+        title: 'Fix 5 typos on WD2 Chapter 16 (Emerging Tech)',
         points: 10,
         verify() {
-            const page = readSite('year2/the-game-never-ends.html');
+            const page = readSite('year2/the-brain-databases.html');   // Emerging Tech merged into Chapter 16 12/18/2026
             if (!page) return false;
             return ['recieve', 'accross', 'privacey', 'woudl', 'shoudl'].every(typo => !page.includes(typo))
                 && ['receive', 'across', 'privacy', 'would', 'should'].every(word => new RegExp('\\b' + word + '\\b').test(page));

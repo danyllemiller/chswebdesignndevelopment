@@ -436,18 +436,18 @@ SELECT game_title, COUNT(*) FROM HighScores;
               test: ({ runs }) => runs.length >= 4 && runs.slice(0, 4).every(r => !r.error) }
         ]
     },
-    // ---- Chapter 15: The Game Never Ends (Visionary Victor). type 'json': a smart device's settings. ----
+    // ---- Chapter 16 (Emerging Tech half; internal 15): Visionary Victor. type 'json': a smart device's settings. ----
     'ch15-iot-config': {
-        chapter: 15, chapterTitle: 'Chapter 15: The Game Never Ends', chapterUrl: '/year2/the-game-never-ends.html',
-        title: "The Smart Pill Bottle's Settings", points: 25, replaces: 'Milestone 4', dropbox: 'Guided Notebook Day 5',
+        chapter: 15, chapterTitle: 'Chapter 16: The "Brain" & the "Future"', chapterUrl: '/year2/the-brain-databases.html#emerging-tech',
+        title: "The Smart Pill Bottle's Settings", points: 25, dropbox: 'Guided Notebook Day 12',
         filename: 'pill-bottle-settings.json', type: 'json',
-        intro: `<p><b>From Visionary Victor's Future-Cast Expo:</b> "A clinic wants to use the <b>MedMinder smart pill bottle</b>: it tells a nurse's app when a patient misses a dose. Before I recommend it, audit its settings file. Right now it would be easy to hack, and the attacker could see which patients take which medicine."</p>
-            <p class="mb-1"><b>What you need to know (Ch 15 page: The Security Nightmare):</b></p>
+        intro: `<p><b>From Visionary Victor:</b> "A clinic wants to use the <b>MedMinder smart pill bottle</b>: it tells a nurse's app when a patient misses a dose. Before I recommend it, audit its settings file. Right now it would be easy to hack, and the attacker could see which patients take which medicine."</p>
+            <p class="mb-1"><b>What you need to know (Chapter 16 page: The Security Nightmare):</b></p>
             <ul class="mb-0">
               <li><b>Weak default passwords:</b> <code>admin</code> / <code>password</code> logins get guessed by scripts in minutes. Use a long, unique password and two-factor login.</li>
               <li><b>No automatic updates:</b> a device that never gets patches stays hackable forever.</li>
               <li><b>Large attack surface:</b> every device on the same network as the clinic's computers is another way in. Put it on its own IoT network and don't leave remote access on all the time.</li>
-              <li>Patient data should be <b>encrypted</b> (https, encrypted storage) and never <b>sold</b>. That's data minimization from Chapter 14.</li>
+              <li>Patient data should be <b>encrypted</b> (https, encrypted storage) and never <b>sold</b>. That's data minimization from the databases half of this chapter.</li>
               <li>Keep it valid JSON: double quotes, <code>true</code>/<code>false</code> with no quotes, commas between items.</li>
             </ul>`,
         code: `{

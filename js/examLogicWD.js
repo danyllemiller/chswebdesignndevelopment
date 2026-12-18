@@ -748,15 +748,24 @@ async function initExam(config) {
     // draw for this chapter's exam (EOP-style rework). Omitting it keeps the
     // original all-MC behavior for every other chapter untouched.
     const types = config.finalMix ? null : (config.questionTypes || null);
-    const pool = config.finalMix ? [] : await fetchExamQuestionsFromAPI(currentChapter);
+    // config.chapters: one chapter taught from more than one question bank (teacher 12/18/2026: Chapter 16 is ONE
+    // chapter, Databases + Emerging Tech = internal banks 14 and 15). Each question is tagged with its bank so
+    // pickWithSectionCoverage always draws from every bank; the grade ids still come from config.chapter.
+    const bankChapters = (Array.isArray(config.chapters) && config.chapters.length) ? config.chapters.map(Number) : [currentChapter];
+    const fromBanks = async (fn) => {
+        const lists = await Promise.all(bankChapters.map(c => fn(c)));
+        return lists.flatMap((list, i) => bankChapters.length > 1
+            ? list.map(q => ({ ...q, section: q.section || `bank-${bankChapters[i]}` })) : list);
+    };
+    const pool = config.finalMix ? [] : await fromBanks(fetchExamQuestionsFromAPI);
 
     if (config.finalMix) {
         examQuestions = config.noctiMix ? await buildNoctiQuestions(config.noctiMix) : await buildFinalQuestions(config.finalMix);
     } else if (types) {
         const mcPool = shuffleArray(pool.filter(q => q.type === 'mc' || !q.type));
         const tfPool = shuffleArray(pool.filter(q => q.type === 'tf'));
-        const matchingPool = (types.matching > 0) ? shuffleArray(await fetchMatchingQuestionsFromAPI(currentChapter)) : [];
-        const imageLabelPool = (types.image_label > 0) ? shuffleArray(await fetchImageLabelingQuestionsFromAPI(currentChapter)) : [];
+        const matchingPool = (types.matching > 0) ? shuffleArray(await fromBanks(fetchMatchingQuestionsFromAPI)) : [];
+        const imageLabelPool = (types.image_label > 0) ? shuffleArray(await fromBanks(fetchImageLabelingQuestionsFromAPI)) : [];
 
         // Cumulative review (teacher 2026-11-12: "chapter 2 test has some chapter 1 questions, chapter 3 test has
         // chapter 1 and 2 questions, chapter 4 test has chapter 1-3 questions AND mostly chapter 4 questions").
@@ -769,7 +778,8 @@ async function initExam(config) {
         let priorChapters = [];
         if (me) {
             priorChapters = globalThis.WD_CHAPTERS.list
-                .filter(c => c.year === me.year && c.order < me.order && c.num < me.num).map(c => c.id);
+                .filter(c => c.year === me.year && c.order < me.order && c.num < me.num).map(c => c.id)
+                .filter(id => !bankChapters.includes(id));
         } else {
             const courseStart = currentChapter >= 9 ? 9 : 1;
             for (let c = courseStart; c < currentChapter; c++) priorChapters.push(c);
@@ -791,8 +801,8 @@ async function initExam(config) {
             // pickWithSectionCoverage so a tagged chapter (Ch1, Ch2) always gets at least one MC from every
             // learning-target section; untagged chapters fall back to plain random, same as before.
             ...pickWithSectionCoverage(mcPool, currentMcCount),
-            ...tfPool.slice(0, types.tf || 0),
-            ...matchingPool.slice(0, types.matching || 0),
+            ...(bankChapters.length > 1 ? pickWithSectionCoverage(tfPool, types.tf || 0) : tfPool.slice(0, types.tf || 0)),
+            ...(bankChapters.length > 1 ? pickWithSectionCoverage(matchingPool, types.matching || 0) : matchingPool.slice(0, types.matching || 0)),
             ...imageLabelPool.slice(0, types.image_label || 0)
         ]);
     } else {
