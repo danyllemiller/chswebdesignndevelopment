@@ -40,26 +40,32 @@ const fmt = d => (d instanceof Date ? ymd(d) : String(d || '').slice(0, 10));
 
 // Semester start days from the school calendar (re-read when it changes)
 const CSV = path.join(__dirname, '..', '..', 'special-dates.csv');
-let sem = { mtime: 0, starts: [] };
-function semesterStarts() {
+let sem = { mtime: 0, starts: [], breaks: [] };
+function readCalendar() {
     try {
         const { mtimeMs } = fs.statSync(CSV);
         if (mtimeMs !== sem.mtime) {
             const rows = fs.readFileSync(CSV, 'utf8').split('\n').slice(1)
                 .map(l => l.split(',').map(x => (x || '').trim())).filter(r => /^\d{4}-\d\d-\d\d$/.test(r[0]));
-            const starts = [];
+            const starts = [], breaks = [];
             rows.forEach((r, i) => {
                 if (/first day of school/i.test(r[2] || '')) starts.push(r[0]);
                 if (/end s1\b/i.test(r[2] || '')) {
                     const next = rows.slice(i + 1).find(x => !/^(OFF|S|none)$/i.test(x[1]));
-                    if (next) starts.push(next[0]);
+                    if (next) { starts.push(next[0]); breaks.push([r[0], next[0]]); }
                 }
             });
-            sem = { mtime: mtimeMs, starts: starts.sort() };
+            sem = { mtime: mtimeMs, starts: starts.sort(), breaks };
         }
     } catch (e) { /* no calendar: nobody counts as late */ }
-    return sem.starts;
+    return sem;
 }
+const semesterStarts = () => readCalendar().starts;
+
+// Whether a day (YYYY-MM-DD) falls in the break between semesters: from the "End S1" day up to (not including)
+// the next semester's first day. A student put on the roster then is joining the coming semester, not the one
+// that just ended (2026-12-21: the spring CS roster uploaded over winter break).
+const inSemesterBreak = day => readCalendar().breaks.some(([end, next]) => day >= end && day < next);
 
 // Whether joining on this day (YYYY-MM-DD) is more than two weeks into its semester
 function isLateJoin(day) {
@@ -122,6 +128,12 @@ async function excuseBeforeJoining(c, studentId) {
         const [[st]] = await c.execute('SELECT section_id FROM students WHERE student_id = ? AND COALESCE(archived, 0) = 0', [sid]);
         if (!st) continue;
         for (const [course, joined] of Object.entries(courses)) {
+            // Joined over the break between semesters: they're starting the coming semester, so no EX for the
+            // semester that just ended. Computer Science reuses the same assignments every semester (only the
+            // due dates move), so an EX written now would still excuse them once spring's due dates are set.
+            // The fall items stay hidden from their missing lists anyway (dueAfterJoin), and from the first day
+            // of spring only spring's work counts (lib/semester.js).
+            if (inSemesterBreak(joined)) continue;
             const [rows] = await c.execute(
                 `SELECT e.exam_id, e.total_points, e.due_date, e.period_due_dates FROM exams e
                  WHERE e.course_id = ? AND NOT EXISTS (SELECT 1 FROM responses r WHERE r.student_id = ? AND r.exam_id = e.exam_id)`,
@@ -145,4 +157,4 @@ async function excuseBeforeJoining(c, studentId) {
     return added;
 }
 
-module.exports = { ensureTable, lateMap, clearCache, isLateJoin, semesterStarts, dueAfterJoin, recordJoins, excuseBeforeJoining, STILL_OWED };
+module.exports = { ensureTable, lateMap, clearCache, isLateJoin, semesterStarts, inSemesterBreak, dueAfterJoin, recordJoins, excuseBeforeJoining, STILL_OWED };

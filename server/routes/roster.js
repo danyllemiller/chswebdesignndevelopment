@@ -362,6 +362,14 @@ async function ensureAdditionalSections(connection) {
     await connection.execute("ALTER TABLE student_additional_sections ADD COLUMN IF NOT EXISTS source VARCHAR(10) NOT NULL DEFAULT 'manual'");
 }
 
+// Active Intervention periods (the Student Support course, INTV)
+async function interventionSections(connection) {
+    const [rows] = await connection.execute(
+        `SELECT cs.section_id FROM class_sections cs JOIN courses c ON c.course_id = cs.course_id
+         WHERE (c.course_name LIKE 'Intervention%' OR cs.course_id LIKE '34009%') AND COALESCE(cs.archived, 0) = 0`);
+    return new Set(rows.map(r => String(r.section_id)));
+}
+
 router.post('/admin/upload-roster', async (req, res) => {
     let students = req.body;
     if (!students) return res.status(400).json({ error: 'Roster payload is required.' });
@@ -393,10 +401,11 @@ router.post('/admin/upload-roster', async (req, res) => {
     try {
         const result = await withConnection(async (connection) => {
         const [catalogRows] = await connection.execute('SELECT section_id, course_id, archived FROM class_sections');
-        const validSectionIds = new Set(), sectionsByCourse = new Map();
+        const validSectionIds = new Set(), activeSectionIds = new Set(), sectionsByCourse = new Map();
         for (const r of catalogRows) {
             const sid = String(r.section_id).trim(), cid = String(r.course_id || '').trim();
             validSectionIds.add(sid);
+            if (!Number(r.archived)) activeSectionIds.add(sid);
             if (cid && !Number(r.archived)) sectionsByCourse.set(cid, [...(sectionsByCourse.get(cid) || []), sid]);
         }
         // The school's system gives every class period its own ID (10003GF-301,
@@ -405,14 +414,23 @@ router.post('/admin/upload-roster', async (req, res) => {
         // school's ID on each student, so a school ID's period is where most of
         // the students carrying it are now (2026-10-26: every ID in the teacher's
         // roster file was "unknown" and the upload never left the page).
+        // Active students first; then archived ones still in an open period, because the semester before's
+        // students are archived by the time the next semester's roster comes (2026-12-21).
         const [learnedRows] = await connection.execute(
-            `SELECT course_id, section_id, COUNT(*) AS n FROM students
-             WHERE COALESCE(archived, 0) = 0 AND course_id IS NOT NULL AND course_id <> ''
-             GROUP BY course_id, section_id ORDER BY n DESC`);
-        const learned = new Map();
+            `SELECT course_id, section_id, COALESCE(archived, 0) AS arch, COUNT(*) AS n FROM students
+             WHERE course_id IS NOT NULL AND course_id <> ''
+             GROUP BY course_id, section_id, arch ORDER BY arch ASC, n DESC`);
+        // Each semester the school changes the letter before the period number (fall 10003GF-301, spring
+        // 10003GS-301; 2026-12-21 the spring CS file was all "unknown course IDs"). It's the same period, so
+        // an ID is also matched with that letter set aside.
+        const twinKey = (cid) => /^(.+)[FS](-\d+)$/i.test(cid) ? cid.replace(/^(.+)[FS](-\d+)$/i, '$1?$2').toUpperCase() : null;
+        const learned = new Map(), learnedTwin = new Map();
         for (const r of learnedRows) {
             const cid = String(r.course_id).trim(), sid = String(r.section_id).trim();
-            if (!learned.has(cid) && validSectionIds.has(sid)) learned.set(cid, sid);
+            if (!(Number(r.arch) ? activeSectionIds : validSectionIds).has(sid)) continue;
+            if (!learned.has(cid)) learned.set(cid, sid);
+            const tk = twinKey(cid);
+            if (tk && !learnedTwin.has(tk)) learnedTwin.set(tk, sid);
         }
 
         // A period named in the file wins; then a course ID only one period uses;
@@ -423,6 +441,7 @@ router.post('/admin/upload-roster', async (req, res) => {
             if (s.section_id && validSectionIds.has(s.section_id)) resolved.push(s);
             else if (secs && secs.length === 1) resolved.push({ ...s, section_id: secs[0] });
             else if (s.course_id && learned.has(s.course_id)) resolved.push({ ...s, section_id: learned.get(s.course_id) });
+            else if (s.course_id && learnedTwin.has(twinKey(s.course_id))) resolved.push({ ...s, section_id: learnedTwin.get(twinKey(s.course_id)) });
             else if (secs) shared.add(`${s.course_id} (${secs.join(', ')})`);
             else invalid.add(s.course_id || s.section_id || '(empty)');
         }
@@ -448,7 +467,8 @@ router.post('/admin/upload-roster', async (req, res) => {
                 `SELECT student_id FROM students
                  WHERE (archived IS NULL OR archived = 0) AND school_year = ?
                    AND (role IS NULL OR LOWER(role) <> 'teacher') AND section_id <> 'Teacher'
-                   AND section_id NOT IN (SELECT section_id FROM class_sections WHERE course_id LIKE 'TEST%')`,
+                   AND section_id NOT IN (SELECT section_id FROM class_sections WHERE course_id LIKE 'TEST%')
+                   AND section_id NOT IN (SELECT section_id FROM class_sections WHERE permanent = 1)`,
                 [year]
             );
             const uploadedIds = new Set(resolved.map((s) => s.student_id));
@@ -462,6 +482,25 @@ router.post('/admin/upload-roster', async (req, res) => {
         // Web Design is always the main class (lib/webDesignFirst.js), including a Web Design class that was
         // added by hand on the roster page and isn't in the school's file.
         const wd = await webDesignSections(connection);
+        // Web Design and Intervention classes are never taken away by a roster file (teacher 2026-12-21): a
+        // file that only has some classes (the spring Computer Science one) would otherwise drop every Web
+        // Design and Intervention student, and move a Web Design student it lists into Computer Science.
+        const intv = await interventionSections(connection);
+        const keepable = (sid) => wd.has(sid) || intv.has(sid);
+        const keptClasses = (id) => {
+            const r = before.get(id);
+            if (!r || Number(r.archived) === 1) return [];
+            return [...new Set([r.section_id, ...extraRows.filter((x) => x.student_id === id).map((x) => x.section_id)]
+                .map((x) => String(x || '')).filter(keepable))];
+        };
+        const keptMissing = [];
+        missingIds = missingIds.filter((id) => {
+            const keep = keptClasses(id);
+            if (!keep.length) return true;
+            const cur = String(before.get(id).section_id || '');
+            keptMissing.push({ id, cur, main: pickMain(keep, cur, wd), keep });
+            return false;
+        });
         const mainFor = (s, cur) => pickMain([...new Set([...s.sections,
             ...extraRows.filter((x) => x.student_id === s.student_id && x.source === 'manual' && wd.has(x.section_id)).map((x) => x.section_id)])], cur, wd);
 
@@ -477,10 +516,16 @@ router.post('/admin/upload-roster', async (req, res) => {
             if (!e) byStudent.set(s.student_id, { ...s, sections: [s.section_id], courseOf: { [s.section_id]: s.course_id } });
             else if (!e.sections.includes(s.section_id)) { e.sections.push(s.section_id); e.courseOf[s.section_id] = s.course_id; }
         }
+        // The Web Design / Intervention classes a listed student is already in stay in their list too (only
+        // the file's own classes count as joining: fileSections).
+        for (const s of byStudent.values()) {
+            s.fileSections = [...s.sections];
+            for (const k of keptClasses(s.student_id)) if (!s.sections.includes(k)) s.sections.push(k);
+        }
 
         // What this upload changes, in words the roster page can show before anything happens.
         const nameOf = (r) => `${r.first_name || ''} ${r.last_name || ''}`.trim() || r.student_id;
-        const plan = { added: [], returning: [], moved: [], multi: [], leaving: [], dropped: [] };
+        const plan = { added: [], returning: [], moved: [], multi: [], leaving: [], dropped: [], kept: [] };
         for (const s of byStudent.values()) {
             const was = before.get(s.student_id), main = mainFor(s, was?.section_id);
             const extra = s.sections.filter((x) => x !== main), who = nameOf(s);
@@ -493,6 +538,15 @@ router.post('/admin/upload-roster', async (req, res) => {
             if (extra.length) plan.multi.push({ name: who, sections: s.sections });
         }
         for (const id of missingIds) { const r = before.get(id); plan.dropped.push({ name: r ? nameOf(r) : id, section: r?.section_id || '' }); }
+        // Not on the file but in Web Design / Intervention: they stay, and only leave the classes the file
+        // doesn't list them in (last semester's Computer Science period, main or extra, however it was added).
+        const leavingOthers = (id, keep) => extraRows.filter((x) => x.student_id === id && !keep.includes(x.section_id));
+        for (const k of keptMissing) {
+            const who = nameOf(before.get(k.id));
+            plan.kept.push({ name: who, sections: k.keep });
+            if (k.main !== k.cur) plan.moved.push({ name: who, from: k.cur, to: k.main });
+            for (const x of leavingOthers(k.id, k.keep)) plan.leaving.push({ name: who, section: x.section_id });
+        }
         if (dryRun) return { status: 200, body: { success: true, dryRun: true, plan } };
 
         await connection.beginTransaction();
@@ -529,6 +583,25 @@ router.post('/admin/upload-roster', async (req, res) => {
             if (extra.length) multiClass++;
         }
 
+        // Not on the file but in Web Design / Intervention: never archived. A main class the file doesn't
+        // list them in (last semester's Computer Science period) gives way to their Web Design / Intervention one.
+        let kept = 0;
+        for (const k of keptMissing) {
+            kept++;
+            if (k.main !== k.cur) {
+                const [[mate]] = await connection.execute(
+                    `SELECT course_id FROM students WHERE section_id = ? AND COALESCE(archived, 0) = 0 AND course_id IS NOT NULL AND course_id <> ''
+                     GROUP BY course_id ORDER BY COUNT(*) DESC LIMIT 1`, [k.main]);
+                const fallback = catalogRows.find((r) => String(r.section_id) === k.main);
+                await connection.execute('UPDATE students SET section_id = ?, course_id = ? WHERE student_id = ?',
+                    [k.main, mate?.course_id || (fallback && fallback.course_id) || null, k.id]);
+                await connection.execute('DELETE FROM student_additional_sections WHERE student_id = ? AND section_id = ?', [k.id, k.main]);
+            }
+            for (const x of leavingOthers(k.id, k.keep)) {
+                await connection.execute('DELETE FROM student_additional_sections WHERE student_id = ? AND section_id = ?', [k.id, x.section_id]);
+            }
+        }
+
         // Anyone active before this upload but absent from the new file is
         // no longer on the current roster -- archived (not deleted), which
         // hides them and keeps every record intact.
@@ -547,10 +620,10 @@ router.post('/admin/upload-roster', async (req, res) => {
         // count from today), then the EX marks for anything that came due before a late join (lib/lateEnrollment.js)
         try {
             const returning = new Set([...byStudent.values()].filter(s => Number(before.get(s.student_id)?.archived) === 1).map(s => String(s.student_id)));
-            await recordJoins(connection, [...byStudent.values()].flatMap(s => s.sections.map(section_id => ({ student_id: s.student_id, section_id }))), { returning, source: 'upload' });
+            await recordJoins(connection, [...byStudent.values()].flatMap(s => s.fileSections.map(section_id => ({ student_id: s.student_id, section_id }))), { returning, source: 'upload' });
             await excuseBeforeJoining(connection);
         } catch (e) { console.error('[late-enrollment] roster upload', e); }
-        return { status: 200, body: { success: true, count: cleaned.length, created, updated, archived, multiClass } };
+        return { status: 200, body: { success: true, count: cleaned.length, created, updated, archived, kept, multiClass } };
         } catch (txErr) {
             await connection.rollback();
             throw txErr;

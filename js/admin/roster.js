@@ -522,7 +522,7 @@ async function finishRosterUpload(students) {
         const res = await send(false);
         if (!res.ok) return failed(res);
         const d = await res.json();
-        showStatus(`Roster uploaded — ${d.created || 0} added, ${d.updated || 0} updated, ${d.archived || 0} archived (not on this file).${d.multiClass ? ` ${d.multiClass} student(s) are in more than one class and stay in all of them.` : ''}`, 'success');
+        showStatus(`Roster uploaded — ${d.created || 0} added, ${d.updated || 0} updated, ${d.archived || 0} archived (not on this file).${d.kept ? ` ${d.kept} Web Design / Intervention student(s) not on the file stayed.` : ''}${d.multiClass ? ` ${d.multiClass} student(s) are in more than one class and stay in all of them.` : ''}`, 'success');
         fetchRoster();
     });
 }
@@ -534,12 +534,13 @@ function showRosterPreview(plan, apply) {
     };
     const group = (title, items, fmt, cls) => items.length ? `<div class="mb-3"><div class="fw-bold ${cls}">${title} (${items.length})</div>${list(items, fmt)}</div>` : '';
     const who = (x) => escapeHtml(x.name), classes = (a) => a.map(escapeHtml).join(', ');
-    const changes = plan.added.length + plan.returning.length + plan.dropped.length + plan.moved.length + plan.leaving.length;
+    const changes = plan.added.length + plan.returning.length + plan.dropped.length + plan.moved.length + plan.leaving.length + (plan.kept || []).length;
     document.getElementById('rosterPreviewBody').innerHTML =
         (changes ? '' : '<p class="mb-3">This file matches the current roster: nobody will be added, dropped or moved.</p>')
         + group('Will be added', plan.added, x => `${who(x)} · ${classes(x.sections)}`, 'text-success')
         + group('Coming back (were archived)', plan.returning, x => `${who(x)} · ${classes(x.sections)}`, 'text-success')
         + group('Will be dropped because they’re not on this file (archived: their grades and work are kept)', plan.dropped, x => `${who(x)}${x.section ? ' · ' + escapeHtml(x.section) : ''}`, 'text-danger')
+        + group('Not on this file, but staying: they’re in Web Design or Intervention, which a roster file never takes away', plan.kept || [], x => `${who(x)} · ${classes(x.sections)}`, 'text-success')
         + group('Changing their main class', plan.moved, x => `${who(x)} · ${escapeHtml(x.from)} → ${escapeHtml(x.to)}`, 'text-primary')
         + group('Leaving an extra class', plan.leaving, x => `${who(x)} · ${escapeHtml(x.section)}`, 'text-primary')
         + group('In more than one class (they stay in all of them)', plan.multi, x => `${who(x)} · ${classes(x.sections)}`, '')
