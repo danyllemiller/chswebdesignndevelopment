@@ -35,6 +35,7 @@ const { computeStudentGrade } = require('../gradeCalc');
 const accommodations = require('../lib/accommodations');
 const lateEnrollment = require('../lib/lateEnrollment');
 const semester = require('../lib/semester');
+const semesterArchive = require('../lib/semesterArchive');
 
 const REVIEW_DAYS = [
     { date: '2027-01-05', section: 'A1', fill: true },
@@ -79,8 +80,17 @@ const CRITERIA = [
 const SCALE = { 0: 'Not shown', 1: 'Not yet', 2: 'Getting there', 3: 'Meets expectations', 4: 'Exceeds expectations' };
 const RAISE_PCT = 15;
 const PAY_RULE = 'Overall 3 or 4: a 15% raise. Overall 2: your pay stays the same. Overall 0 or 1: back to Intern.';
-// This semester's first day (server/lib/semester.js), read each time so it moves on its own in January
-const semesterStart = () => semester.current().start || '2026-08-18';
+// The semester being reviewed. The reviews moved into January (teacher 12/14), after spring starts on 1/5, so
+// the talking points stay on the FALL semester's record (its first day up to the first day of spring) instead of
+// following semester.current(), which would show only a few days of spring work. Next time the reviews run,
+// point this at that semester ('2027-spring', ...).
+const REVIEWED_SEMESTER = '2026-fall';
+const reviewed = () => { try { return semesterArchive.window(REVIEWED_SEMESTER); } catch (e) { return { start: '2026-08-18', end: '2027-01-05' }; } };
+const semesterStart = () => reviewed().start || '2026-08-18';
+const semesterEnd = () => reviewed().end || '9999-12-31';   // exclusive: the next semester's first day
+const dayBefore = d => { const x = new Date(`${d}T12:00:00`); x.setDate(x.getDate() - 1); return getLocalDateStr(x); };
+// The last day the record counts: today, or the reviewed semester's last day once it has ended
+const recordThrough = today => (today < semesterEnd() ? today : dayBefore(semesterEnd()));
 
 // Written self-review questions. {title}/{rate} are filled with the student's job.
 const SELF_QUESTIONS = [
@@ -232,17 +242,18 @@ async function employeeRecord(c, studentId) {
         `SELECT SUM(status = 'present') AS present, SUM(status = 'tardy') AS tardy,
                 SUM(status = 'absent'${excCol.length ? ' AND excused_at IS NULL' : ''}) AS absent,
                 ${excCol.length ? "SUM(status = 'absent' AND excused_at IS NOT NULL)" : '0'} AS called_in
-         FROM attendance WHERE student_id = ? AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= ?`, [id, semesterStart()]);
+         FROM attendance WHERE student_id = ? AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= ? AND date < ?`, [id, semesterStart(), semesterEnd()]);
     // On-time is saved with each clock-in grade (responses.on_time, server/routes/timeclock.js);
     // timesheets.in_answer holds the answer to the clock-in question.
     const [[tc]] = await c.execute(
         `SELECT COUNT(*) AS shifts, SUM(on_time = 1) AS on_time FROM responses
-         WHERE student_id = ? AND (exam_id LIKE 'TC-WD1-%' OR exam_id LIKE 'TC-WD2-%' OR exam_id LIKE 'TC-AS-%') AND on_time IS NOT NULL`, [id]);
+         WHERE student_id = ? AND (exam_id LIKE 'TC-WD1-%' OR exam_id LIKE 'TC-WD2-%' OR exam_id LIKE 'TC-AS-%') AND on_time IS NOT NULL
+           AND RIGHT(exam_id, 10) >= ? AND RIGHT(exam_id, 10) < ?`, [id, semesterStart(), semesterEnd()]);
     const [[since]] = await c.execute(`SELECT DATE_FORMAT(MIN(date), '%c/%e') AS d FROM attendance WHERE REPLACE(section_id, 'AS-', '') IN ('A1', 'B2')`);
     const [[pay]] = await c.execute(
         `SELECT COUNT(*) AS checks, COALESCE(SUM(sp.regular_hours), 0) AS hours, COALESCE(SUM(sp.gross_pay), 0) AS gross
          FROM student_paystubs sp JOIN payroll_runs pr ON pr.id = sp.payroll_run_id
-         WHERE sp.student_id = ? AND pr.period_start >= '2026-08-01'`, [id]);
+         WHERE sp.student_id = ? AND pr.period_start >= ? AND pr.period_start < ?`, [id, semesterStart(), semesterEnd()]);
     const n = v => Number(v || 0);
     return {
         title: job?.title || 'Web Developer', rate: n(job?.hourly_rate),
@@ -279,12 +290,12 @@ const isDiagnostic = (examId, title) => /-pre$/i.test(examId || '') || /pre-scal
 // or project self-review; a grade's own timestamp changes on every regrade, so
 // it's never used to judge late. Graded by hand with nothing turned in = done,
 // not judged.
-async function workRecord(c, id, sectionId, today) {
+async function workRecord(c, id, sectionId, today, examsTable = 'exams') {
     const courseId = await resolveCourseId(c, sectionId);
     const out = { due: 0, onTime: 0, late: [], missing: [], byHand: 0, excused: 0, tests: [], projects: [] };
     if (!courseId) return out;
     const [exams] = await c.execute(
-        `SELECT exam_id, TRIM(title) AS title, category, due_date, period_due_dates, total_points FROM exams
+        `SELECT exam_id, TRIM(title) AS title, category, due_date, period_due_dates, total_points FROM ${examsTable}
          WHERE course_id = ? AND exam_id NOT LIKE 'TC-%' AND exam_id NOT LIKE '%perf_review'`, [courseId]);
     const [resp] = await c.execute('SELECT exam_id, score, total_points FROM responses WHERE student_id = ?', [id]);
     const [att] = await c.execute('SELECT exam_id, MIN(timestamp) AS first FROM exam_attempts WHERE student_id = ? GROUP BY exam_id', [id]);
@@ -310,7 +321,7 @@ async function workRecord(c, id, sectionId, today) {
         const base = pdd[sectionId] || pdd[String(sectionId).replace(/^AS-/, '')] || ymd(e.due_date);
         if (!base) continue;
         const due = lateEnrollment.dueAfterJoin(accommodations.dueFor(base, e.exam_id, extraDays), joined);
-        if (!due || due < semesterStart() || due >= today) continue;
+        if (!due || due < semesterStart() || due >= today || due >= semesterEnd()) continue;
         if (r && String(r.score).toUpperCase() === 'EX') { out.excused++; continue; }
         out.due++;
         const first = firstBy.get(e.exam_id);
@@ -333,7 +344,7 @@ async function talkingPoints(c, studentId, sectionId) {
     const one = async (sql, params) => (await c.execute(sql, params))[0][0] || {};
 
     // Attendance and the time clock
-    const days = (await classDays(c, [id], semesterStart(), today)).get(id) || [];
+    const days = (await classDays(c, [id], semesterStart(), recordThrough(today))).get(id) || [];
     const ncns = days.filter(isNcns);
     const calledIn = days.filter(r => r.status === 'absent' && r.excused);
     const tardy = days.filter(r => r.status === 'tardy');
@@ -341,10 +352,11 @@ async function talkingPoints(c, studentId, sectionId) {
     let run = 0, longest = 0;
     for (const r of days) { if (isNcns(r)) longest = Math.max(longest, ++run); else run = 0; }
     const passes = await one(
-        `SELECT COUNT(*) AS n FROM tardy_passes WHERE student_id = ? AND created_at >= ? AND REPLACE(period, 'AS-', '') IN ('A1', 'B2')`, [id, semesterStart()]);
+        `SELECT COUNT(*) AS n FROM tardy_passes WHERE student_id = ? AND created_at >= ? AND created_at < ? AND REPLACE(period, 'AS-', '') IN ('A1', 'B2')`, [id, semesterStart(), semesterEnd()]);
     const [tc] = await c.execute(
         `SELECT RIGHT(exam_id, 10) AS d, score, on_time FROM responses
-         WHERE student_id = ? AND (exam_id LIKE 'TC-WD1-%' OR exam_id LIKE 'TC-WD2-%' OR exam_id LIKE 'TC-AS-%')`, [id]);
+         WHERE student_id = ? AND (exam_id LIKE 'TC-WD1-%' OR exam_id LIKE 'TC-WD2-%' OR exam_id LIKE 'TC-AS-%')
+           AND RIGHT(exam_id, 10) >= ? AND RIGHT(exam_id, 10) < ?`, [id, semesterStart(), semesterEnd()]);
     const clocked = tc.filter(r => Number(r.score) > 0).sort((a, b) => a.d.localeCompare(b.d));
     const clockDates = new Set(tc.filter(r => r.score !== null && r.score !== '').map(r => r.d));
     const judged = clocked.filter(r => r.on_time !== null);
@@ -355,12 +367,25 @@ async function talkingPoints(c, studentId, sectionId) {
     const missedClockIns = inClass.filter(r => !clockDates.has(r.d)).map(r => r.d);
     const [autoOut] = await c.execute(
         `SELECT DATE_FORMAT(date, '%Y-%m-%d') AS d FROM timesheets WHERE student_id = ? AND auto_clocked_out = 1
-           AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= ? ORDER BY date`, [id, semesterStart()]);
+           AND REPLACE(section_id, 'AS-', '') IN ('A1', 'B2') AND date >= ? AND date < ? ORDER BY date`, [id, semesterStart(), semesterEnd()]);
 
     // Work
-    const work = await workRecord(c, id, sectionId, today);
+    // The reviewed semester's own copy of the gradebook (frozen when it ended), because spring reuses and
+    // re-dates some rows; the grade is computed the same way the Semester Archive does it.
+    const frozen = semesterArchive.frozenTable(REVIEWED_SEMESTER);
+    const [[hasFrozen]] = await c.execute(
+        'SELECT COUNT(*) AS n FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', [frozen]);
+    const examsTable = hasFrozen.n ? frozen : 'exams';
+    const work = await workRecord(c, id, sectionId, today, examsTable);
     let grade = null;
-    try { grade = await computeStudentGrade(c, id, sectionId); } catch (e) { grade = null; }
+    try {
+        const r = reviewed();
+        const ended = today >= semesterEnd();
+        grade = await computeStudentGrade(c, id, sectionId, {
+            sem: { start: r.start, end: r.end, prev: r.prev }, examsTable,
+            today: ended ? new Date(`${semesterEnd()}T00:00:00`) : new Date(),
+        });
+    } catch (e) { grade = null; }
     const avgPct = arr => (arr.length ? Math.round((arr.reduce((a, b) => a + b, 0) / arr.length) * 100) : null);
 
     // Teamwork, communication, growth
@@ -370,14 +395,14 @@ async function talkingPoints(c, studentId, sectionId) {
     const selfGot = await one(
         `SELECT COUNT(*) AS n, AVG(score / max_score) AS avg FROM project_evaluations
          WHERE student_id = ? AND evaluator_student_id = ? AND evaluator_type = 'self' AND max_score > 0`, [id, id]);
-    const help = await one('SELECT COUNT(*) AS n FROM help_requests WHERE student_id = ? AND created_at >= ?', [id, semesterStart()]);
+    const help = await one('SELECT COUNT(*) AS n FROM help_requests WHERE student_id = ? AND created_at >= ? AND created_at < ?', [id, semesterStart(), semesterEnd()]);
     const reports = await one(
-        `SELECT SUM(kind = 'bug') AS bugs, SUM(kind <> 'bug') AS requests FROM site_reports WHERE student_id = ? AND created_at >= ?`, [id, semesterStart()]);
-    const msgs = await one(`SELECT COUNT(*) AS n FROM messages WHERE student_id = ? AND sender = 'student' AND created_at >= ?`, [id, semesterStart()]);
-    const journal = await one(`SELECT COUNT(*) AS n FROM wd_journal WHERE student_id = ? AND content IS NOT NULL AND content <> '' AND entry_date >= ?`, [id, semesterStart()]);
+        `SELECT SUM(kind = 'bug') AS bugs, SUM(kind <> 'bug') AS requests FROM site_reports WHERE student_id = ? AND created_at >= ? AND created_at < ?`, [id, semesterStart(), semesterEnd()]);
+    const msgs = await one(`SELECT COUNT(*) AS n FROM messages WHERE student_id = ? AND sender = 'student' AND created_at >= ? AND created_at < ?`, [id, semesterStart(), semesterEnd()]);
+    const journal = await one(`SELECT COUNT(*) AS n FROM wd_journal WHERE student_id = ? AND content IS NOT NULL AND content <> '' AND entry_date >= ? AND entry_date < ?`, [id, semesterStart(), semesterEnd()]);
     const sprints = await one(
-        `SELECT COUNT(*) AS n, AVG(correct / total) AS avg FROM wrs_sprint_attempts WHERE student_id = ? AND is_preview = 0 AND total > 0`, [id]);
-    const selfRate = await one('SELECT COUNT(*) AS n, AVG(level) AS avg FROM self_assessments WHERE student_id = ?', [id]);
+        `SELECT COUNT(*) AS n, AVG(correct / total) AS avg FROM wrs_sprint_attempts WHERE student_id = ? AND is_preview = 0 AND total > 0 AND started_at < ?`, [id, semesterEnd()]);
+    const selfRate = await one('SELECT COUNT(*) AS n, AVG(level) AS avg FROM self_assessments WHERE student_id = ? AND updated_at < ?', [id, semesterEnd()]);
     const retakes = await one('SELECT COUNT(*) AS n FROM retake_clearances WHERE student_id = ?', [id]);
     const N = v => Number(v || 0);
 
@@ -411,7 +436,7 @@ async function talkingPoints(c, studentId, sectionId) {
     // Quality of Work & Tools
     if (grade && grade.percent !== null && grade.percent !== undefined) {
         const g = Math.round(Number(grade.percent) * 10) / 10;
-        areas.quality.push(fact(pctTone(g, 80, 70), `Current grade: ${g}%${grade.letterGrade ? ` (${grade.letterGrade})` : ''}`));
+        areas.quality.push(fact(pctTone(g, 80, 70), `Semester 1 grade: ${g}%${grade.letterGrade ? ` (${grade.letterGrade})` : ''}`));
     }
     const testAvg = avgPct(work.tests), projAvg = avgPct(work.projects);
     if (testAvg !== null) areas.quality.push(fact(pctTone(testAvg, 80, 70), `Chapter test average: ${testAvg}% (${s(work.tests.length, 'test')})`));
