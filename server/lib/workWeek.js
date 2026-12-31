@@ -10,6 +10,10 @@
 // Shifts before WORK_WEEK_START keep the old rules: real minutes, a bonus for an on-time clock-in and
 // an on-time clock-out.
 const WORK_WEEK_START = '2027-01-05';
+// Real money from the first 40-hour paycheck (pay periods from 1/1/2027): the Budget Game's real prices
+// (server/routes/budgetGame.js) and a $10 on-time bonus a punch (was $5; teacher OK 12/31/2026).
+const NEW_PAY_FROM = '2027-01-01';
+const onTimeBonusFor = periodStart => (String(periodStart || '').slice(0, 10) >= NEW_PAY_FROM ? 10 : 5);
 const WORKDAY_MINUTES = 480;
 const ON_TIME_WINDOW = 5;        // minutes after the bell (in) or before it (out) that still count as on time
 const SECOND_HALF_OPENS = 10;    // a clock-in this many minutes before the halfway point, or later, is the second half
@@ -99,4 +103,4 @@ async function makeShiftRules(connection, rows) {
     return { paidMinutes, bonus, plan: planOf };
 }
 
-module.exports = { inWorkWeek, WORK_WEEK_START, WORKDAY_MINUTES, SECOND_HALF_OPENS, planFor, dayPlan, describe, makeShiftRules, toMin, hhmm };
+module.exports = { NEW_PAY_FROM, onTimeBonusFor, inWorkWeek, WORK_WEEK_START, WORKDAY_MINUTES, SECOND_HALF_OPENS, planFor, dayPlan, describe, makeShiftRules, toMin, hhmm };

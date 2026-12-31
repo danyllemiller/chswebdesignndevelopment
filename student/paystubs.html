@@ -206,7 +206,8 @@ if (!user) { location.href = '/login.html'; }
 
 let myMissingAssignments = [];
 
-const ON_TIME_BONUS = 5.00;
+// On-time bonus a punch: $5, $10 from the 1/1/2027 paycheck on (server/lib/workWeek.js onTimeBonusFor)
+const onTimeBonusFor = d => (String(d || '').slice(0, 10) >= '2027-01-01' ? 10 : 5);
 
 function pad(n) { return n < 10 ? '0' + n : String(n); }
 
@@ -329,7 +330,8 @@ function renderEstimatedCard(period, shifts) {
     else { if (t.in_answer === 'On Time') bonusCount++; if (t.out_answer === 'On Time') bonusCount++; }
   }
   const hours     = totalMins / 60;
-  const gross     = hours * currentRate + bonusCount * ON_TIME_BONUS;
+  const bonusRate = onTimeBonusFor(period.start);
+  const gross     = hours * currentRate + bonusCount * bonusRate;
   const fedTax    = gross * 0.10;
   const ssTax     = gross * 0.062;
   const medTax    = gross * 0.0145;
@@ -338,7 +340,7 @@ function renderEstimatedCard(period, shifts) {
   const stub = {
     period_start: period.start, period_end: period.end,
     role_title: currentRole, hourly_rate: currentRate,
-    regular_hours: hours.toFixed(4), bonus_count: bonusCount, bonus_rate: ON_TIME_BONUS,
+    regular_hours: hours.toFixed(4), bonus_count: bonusCount, bonus_rate: bonusRate,
     gross_pay: gross.toFixed(2), fed_tax: fedTax.toFixed(2), ss_tax: ssTax.toFixed(2),
     med_tax: medTax.toFixed(2), total_deductions: totalDed.toFixed(2), net_pay: net.toFixed(2), ytd_gross: '—'
   };

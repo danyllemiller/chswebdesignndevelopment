@@ -312,8 +312,9 @@ function renderHousing(h) {
                 : 'Empty. Nobody lives here, and you still pay its Property Tax &amp; HOA.';
             const btns = (p.status !== 'rented' ? `<button class="btn btn-primary btn-sm fw-bold" data-housing="rent_out" data-id="${p.id}"${off}>Rent It Out (${money(p.tenant_rent)}/payday)</button>` : `<button class="btn btn-outline-secondary btn-sm" data-housing="stop_renting" data-id="${p.id}"${off}>Stop Renting It</button>`)
                 + (p.status !== 'live' ? ` <button class="btn btn-outline-primary btn-sm" data-housing="move_in" data-id="${p.id}"${off}>Move In</button>` : '');
-            return `<div class="housing-row"><span><b>${esc(p.label)}</b> &mdash; ${what}</span><span>${btns}</span></div>`;
-        }).join('') + `<p class="small text-muted mb-0 mt-2">Renting out a home: your tenant pays you every payday, but you still pay its Property Tax &amp; HOA (${money(h.tax_hoa)}), and repairs and empty months come out of your pocket. If you rent out the home you live in, you move into an apartment and pay Rent again.</p>`
+            const tax = p.tax_hoa !== undefined ? ` Property Tax &amp; HOA: ${money(p.tax_hoa)} every payday.` : '';
+            return `<div class="housing-row"><span><b>${esc(p.label)}</b> &mdash; ${what}${tax}</span><span>${btns}</span></div>`;
+        }).join('') + `<p class="small text-muted mb-0 mt-2">Renting out a home: your tenant pays you every payday, but you still pay its Property Tax &amp; HOA, and repairs and empty months come out of your pocket. If you rent out the home you live in, you move into an apartment and pay Rent again.</p>`
         : `<div class="small text-muted">You don't own a home yet. Homes are in <a href="/student/budget-game-mall.html">The Mall</a> under Housing. Once you own one, you can live in it or rent it out to a tenant.</div>`;
 }
 
@@ -443,8 +444,8 @@ async function transfer(direction) {
 
 // ============================================================================
 // SEND & REQUEST MONEY (teacher 12/16): pay a Web Design friend from checking,
-// or ask them for money. Every payment takes the payer's own password; $50 a
-// day sent. Server: server/routes/budgetGame.js (budget_game_zelle).
+// or ask them for money. Every payment takes the payer's own password; $500 a
+// day sent (the server's ZELLE_DAILY_LIMIT). Server: server/routes/budgetGame.js (budget_game_zelle).
 // ============================================================================
 let zelleLookupTimer = null;
 const zelleMode = () => document.querySelector('input[name="zelleMode"]:checked')?.value || 'send';

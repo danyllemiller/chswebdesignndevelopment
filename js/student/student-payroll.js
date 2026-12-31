@@ -31,7 +31,8 @@ const PAY_SCALES = {
     "Accountant": 32.00
 };
 const DEFAULT_ROLE = "Web Developer";
-const ON_TIME_BONUS = 5.00; // Flat bonus per on-time punch
+// On-time bonus a punch: $5, $10 from the 1/1/2027 paycheck on (server/lib/workWeek.js onTimeBonusFor)
+const onTimeBonusFor = d => (String(d || '').slice(0, 10) >= '2027-01-01' ? 10 : 5);
 
 // Global State
 let currentRole = DEFAULT_ROLE;
@@ -231,7 +232,7 @@ async function buildPayrollUI(student_id) {
                                             </tr>
                                             <tr>
                                                 <td>Performance Bonus</td>
-                                                <td class="text-center">$${ON_TIME_BONUS.toFixed(2)}</td>
+                                                <td class="text-center" id="stubBonusRate">$5.00</td>
                                                 <td class="text-center" id="stubBonusQty">0</td>
                                                 <td class="text-end" id="stubBonusTotal">$0.00</td>
                                             </tr>
@@ -340,7 +341,7 @@ async function buildPayrollUI(student_id) {
             // after the bell, out no earlier than 5 min before the end, not an
             // auto clock-out). in_answer/out_answer hold question answers now.
             const bonus = Number(data.bonus) || 0;
-            const gross = (dur !== null ? dur / 60 * currentRate : 0) + (bonus * ON_TIME_BONUS);
+            const gross = (dur !== null ? dur / 60 * currentRate : 0) + (bonus * onTimeBonusFor(data.date));
 
             data.calcMins = dur;
             data.calcGross = gross;
@@ -425,7 +426,8 @@ function showPaystubModal() {
     document.getElementById('stubRegHours').innerText = (period.totals.mins / 60).toFixed(2);
     document.getElementById('stubRegTotal').innerText = `$${(period.totals.mins / 60 * currentRate).toFixed(2)}`;
     document.getElementById('stubBonusQty').innerText = period.totals.bonusCount;
-    document.getElementById('stubBonusTotal').innerText = `$${(period.totals.bonusCount * ON_TIME_BONUS).toFixed(2)}`;
+    document.getElementById('stubBonusRate').innerText = `$${onTimeBonusFor(period.info.startStr).toFixed(2)}`;
+    document.getElementById('stubBonusTotal').innerText = `$${(period.totals.bonusCount * onTimeBonusFor(period.info.startStr)).toFixed(2)}`;
     document.getElementById('stubGrossPay').innerText = `$${gross.toFixed(2)}`;
     document.getElementById('stubFedTax').innerText = `-$${fedTax.toFixed(2)}`;
     document.getElementById('stubSSTax').innerText = `-$${ssTax.toFixed(2)}`;

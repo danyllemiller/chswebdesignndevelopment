@@ -10,7 +10,7 @@ const accommodations = require('../lib/accommodations');
 const lateEnrollment = require('../lib/lateEnrollment');
 const semester = require('../lib/semester');
 
-const ON_TIME_BONUS = 5.00;
+// On-time bonus a punch: $5, $10 from the 1/1/2027 paycheck on (workWeek.onTimeBonusFor)
 // Backfill baseline for students.role_history -- safely before any shift
 // this school year, so date-based rate lookups always have a row to fall
 // back on even for a student who's never had an explicit role change.
@@ -445,7 +445,8 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
         const regularPay = earningsLines.reduce((sum, l) => sum + l.hours * l.rate, 0);
         const extras = extrasMap[s.student_id] || [];
         const extraPay = Number(extras.reduce((sum, e) => sum + Number(e.amount), 0).toFixed(2));
-        const gross = Number((regularPay + bonusCount * ON_TIME_BONUS + extraPay).toFixed(2));
+        const bonusRate = workWeek.onTimeBonusFor(period_start);
+        const gross = Number((regularPay + bonusCount * bonusRate + extraPay).toFixed(2));
         const fedTax = Number((gross * 0.10).toFixed(2));
         const ssTax = Number((gross * 0.062).toFixed(2));
         const medTax = Number((gross * 0.0145).toFixed(2));
@@ -464,7 +465,7 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
             section_id: s.section_id, course_id: s.effective_course_id,
             role_title: currentRole.title, hourly_rate: Number(currentRole.hourly_rate),
             shifts: shifts.length, regular_hours: regularHours, bonus_count: bonusCount,
-            bonus_rate: ON_TIME_BONUS, gross_pay: gross, fed_tax: fedTax, ss_tax: ssTax,
+            bonus_rate: bonusRate, gross_pay: gross, fed_tax: fedTax, ss_tax: ssTax,
             med_tax: medTax, total_deductions: totalDed, net_pay: net, ytd_gross: ytdGross,
             timesheet_ids: timesheetIds, earnings_lines: earningsLines,
             tardy_count: tardyMap[s.student_id] || 0,
@@ -841,7 +842,7 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
                   extra_pay = VALUES(extra_pay), extra_net = VALUES(extra_net),
                   generated_at = CURRENT_TIMESTAMP
             `, [runId, s.student_id, s.role_title, s.hourly_rate, s.regular_hours.toFixed(4),
-                s.bonus_count, ON_TIME_BONUS, s.gross_pay, s.fed_tax, s.ss_tax, s.med_tax,
+                s.bonus_count, s.bonus_rate, s.gross_pay, s.fed_tax, s.ss_tax, s.med_tax,
                 s.total_deductions, s.net_pay, s.ytd_gross, JSON.stringify(s.earnings_lines), s.tardy_count,
                 s.extra_lines.length ? JSON.stringify(s.extra_lines) : null, s.extra_pay, s.extra_net]);
 

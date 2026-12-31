@@ -16,7 +16,8 @@
 // Workplace Readiness Skill it practices), from, message, ask (the typing
 // prompt), decisions [{ key, label, money, trust, outcome }], pro (how a
 // professional might say it), tip (one line to remember).
-// money: dollars into (+) or out of (-) checking. trust: Boss Trust points.
+// money: dollars into (+) or out of (-) checking, in play money: the game pays it x 15 since the real
+// prices (12/31/2026), unless fixed: true (the story names the amount, like the $10 drawer). trust: Boss Trust points.
 
 const WORK_SCENARIOS = [
   {
@@ -210,7 +211,7 @@ const WORK_SCENARIOS = [
     ask: 'What do you tell your manager?',
     decisions: [
       { key: 'turn_in', label: 'Turn it in to your manager', money: 0, trust: 6, outcome: 'A customer called looking for it the next day. Your manager told the whole team you were honest.' },
-      { key: 'keep', label: 'Keep it. Finders keepers.', money: 20, trust: -12, outcome: 'The register camera saw you pick it up. You had to pay it back and got a written warning.' }
+      { key: 'keep', label: 'Keep it. Finders keepers.', money: 20, fixed: true, trust: -12, outcome: 'The register camera saw you pick it up. You had to pay it back and got a written warning.' }
     ],
     pro: '"I found a $20 bill on the floor by register 2 while I was closing. Here it is, in case someone calls about it."',
     tip: 'Anything you find at work belongs to the business or a customer. Turn it in.'
@@ -277,7 +278,7 @@ const WORK_SCENARIOS = [
     ask: 'What do you tell your manager?',
     decisions: [
       { key: 'report', label: 'Tell your manager what you think happened', money: 0, trust: 3, outcome: 'Your manager checked the receipts, found the mistake, and showed you how to count change back.' },
-      { key: 'cover', label: 'Put $10 of your own money in the drawer', money: -10, trust: -2, outcome: 'It hid the mistake, so you never learned what went wrong, and you lost $10.' }
+      { key: 'cover', label: 'Put $10 of your own money in the drawer', money: -10, fixed: true, trust: -2, outcome: 'It hid the mistake, so you never learned what went wrong, and you lost $10.' }
     ],
     pro: '"My drawer is $10 short. I think I gave a customer too much change around 6. Can you help me check the receipts?"',
     tip: 'Report money problems honestly so they can be fixed.'

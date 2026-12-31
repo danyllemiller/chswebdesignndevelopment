@@ -16,7 +16,8 @@ const PAY_SCALES = {
     "UI/UX Designer": 38.52
 };
 const DEFAULT_ROLE = "Web Developer";
-const ON_TIME_BONUS = 5.00;
+// On-time bonus a punch: $5, $10 from the 1/1/2027 paycheck on (server/lib/workWeek.js onTimeBonusFor)
+const onTimeBonusFor = d => (String(d || '').slice(0, 10) >= '2027-01-01' ? 10 : 5);
 // 5 Star points mirror server/routes/paystubs.js: floor(WD-only NET pay / 10),
 // where net = gross minus 10% fed + 6.2% SS + 1.45% Medicare. Only Web Design
 // (A1/B2) shifts earn them; CS shifts never do. Final points are set on payday.
@@ -681,7 +682,7 @@ async function loadTimesheets(filteredStudents) {
 
                 let totalMins = 0;
                 let totalGross = 0;
-                let totalBonuses = 0;
+                let totalBonuses = 0, totalBonusPay = 0;
                 let starGross = 0;
 
                 shifts.forEach(ts => {
@@ -700,8 +701,9 @@ async function loadTimesheets(filteredStudents) {
 
                     totalMins += shiftMins;
                     totalBonuses += shiftBonusCount;
+                    totalBonusPay += shiftBonusCount * onTimeBonusFor(ts.date);
                     const hours = shiftMins / 60;
-                    const shiftPay = (hours * hourlyRate) + (shiftBonusCount * ON_TIME_BONUS);
+                    const shiftPay = (hours * hourlyRate) + (shiftBonusCount * onTimeBonusFor(ts.date));
                     totalGross += shiftPay;
                     if (isStarShift(ts.sectionId)) starGross += shiftPay;
                 });
@@ -734,7 +736,7 @@ async function loadTimesheets(filteredStudents) {
                             <div class="fw-bold text-dark fs-6">${durationText}</div>
                         </td>
                         <td class="text-center align-middle border-end">
-                            <span class="fw-bold text-success">+$${(totalBonuses * ON_TIME_BONUS).toFixed(2)}</span>
+                            <span class="fw-bold text-success">+$${totalBonusPay.toFixed(2)}</span>
                             <div class="x-small text-muted">(${totalBonuses}x Bonuses)</div>
                         </td>
                         <td class="text-center align-middle fw-bold text-success fs-5 bg-light">
@@ -825,7 +827,7 @@ async function loadTimesheets(filteredStudents) {
                         : getExpectedDuration(currentDate, (ts && ts.sectionId) || student.period);
                 }
 
-                dailyPay = (durationMins / 60 * hourlyRate) + (shiftBonusCount * ON_TIME_BONUS);
+                dailyPay = (durationMins / 60 * hourlyRate) + (shiftBonusCount * onTimeBonusFor(currentDate));
             }
 
             const dailyStars = ts && isStarShift(ts.sectionId) ? (dailyPay * NET_PAY_RATE / 10) : null;
@@ -1035,7 +1037,7 @@ async function viewStudentHistory(studentId) {
                     totalMins += durationMins;
                 }
 
-                const dailyPay = (durationMins / 60 * hourlyRate) + (shiftBonusCount * ON_TIME_BONUS);
+                const dailyPay = (durationMins / 60 * hourlyRate) + (shiftBonusCount * onTimeBonusFor(ts.date));
                 totalGross += dailyPay;
 
                 const friendlyDate = new Date(String(ts.date).split('T')[0] + "T12:00:00").toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
@@ -1288,13 +1290,14 @@ async function generateW2Forms() {
             let bonuses = 0;
             if (ts.statusIn === "On Time" || ts.statusIn === "Overtime") bonuses++;
             if (!ts.autoClockedOut && (ts.statusOut === "On Time" || ts.statusOut === "Overtime")) bonuses++;
+            if (ts.serverBonus !== null) bonuses = ts.serverBonus;
             if (ts.clockInTime) {
                 shiftMins = ts.clockOutTime
-                    ? Math.round((ts.clockOutTime - ts.clockInTime) / 60000)
+                    ? (ts.paidMinutes !== null ? Math.round(ts.paidMinutes) : Math.round((ts.clockOutTime - ts.clockInTime) / 60000))
                     : getExpectedDuration(ts.date, ts.sectionId || student.period);
             }
             summary[sid].totalMins += shiftMins;
-            summary[sid].totalGross += (shiftMins / 60 * hourlyRate) + (bonuses * ON_TIME_BONUS);
+            summary[sid].totalGross += (shiftMins / 60 * hourlyRate) + (bonuses * onTimeBonusFor(ts.date));
             summary[sid].shifts++;
         });
 

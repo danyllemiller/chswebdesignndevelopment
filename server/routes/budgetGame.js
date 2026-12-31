@@ -18,6 +18,7 @@ const { requireSelfOrStaff, requireStaff, isStaffSession } = require('../helpers
 const bcrypt = require('bcrypt');
 const { WORK_SCENARIOS } = require('../lib/workScenarios');
 const { QUARTER_BOUNDARIES } = require('../tardyLogic');
+const workWeek = require('../lib/workWeek');
 
 const STORE_IMAGE_ROOT = path.join(__dirname, '..', '..', 'images', 'budget-game-store');
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } });
@@ -51,28 +52,28 @@ const STORE_ITEMS_TABLE_SQL = `
     item_key VARCHAR(60) NOT NULL UNIQUE,
     category VARCHAR(30) NOT NULL,
     label VARCHAR(100) NOT NULL,
-    price DECIMAL(6,2) NOT NULL,
+    price DECIMAL(12,2) NOT NULL,
     image_url VARCHAR(255) DEFAULT NULL,
     sort_order INT DEFAULT 0,
     active TINYINT(1) DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
 
-// Starting catalog -- same items/prices the store always had, now rows in a
+// Starting catalog (real Carson City prices since 12/31/2026; the live prices are the table's), rows in a
 // real table instead of hardcoded, so a teacher can add real student-submitted
 // photos (or whole new items) from admin/tools/budget-game-store.html without
 // a code deploy. Only seeded once, on an empty table, so it never stomps on
 // items a teacher has since added, edited, or deactivated.
 const SEED_STORE_ITEMS = [
-    { item_key: 'milk', category: 'groceries', label: 'Milk', price: 1.00, sort_order: 1 },
-    { item_key: 'bread', category: 'groceries', label: 'Bread', price: 0.75, sort_order: 2 },
-    { item_key: 'fruit', category: 'groceries', label: 'Fresh Fruit', price: 1.25, sort_order: 3 },
-    { item_key: 'frozen_meal', category: 'groceries', label: 'Frozen Meal', price: 2.00, sort_order: 4 },
-    { item_key: 'snacks', category: 'groceries', label: 'Snacks', price: 1.50, sort_order: 5 },
-    { item_key: 'tshirt', category: 'clothes', label: 'T-Shirt', price: 3.00, sort_order: 1 },
-    { item_key: 'jeans', category: 'clothes', label: 'Jeans', price: 6.00, sort_order: 2 },
-    { item_key: 'shoes', category: 'clothes', label: 'Shoes', price: 8.00, sort_order: 3 },
-    { item_key: 'jacket', category: 'clothes', label: 'Jacket', price: 10.00, sort_order: 4 }
+    { item_key: 'milk', category: 'groceries', label: 'Milk', price: 4.29, sort_order: 1 },
+    { item_key: 'bread', category: 'groceries', label: 'Bread', price: 3.79, sort_order: 2 },
+    { item_key: 'fruit', category: 'groceries', label: 'Fresh Fruit', price: 6.49, sort_order: 3 },
+    { item_key: 'frozen_meal', category: 'groceries', label: 'Frozen Meal', price: 5.49, sort_order: 4 },
+    { item_key: 'snacks', category: 'groceries', label: 'Snacks', price: 4.99, sort_order: 5 },
+    { item_key: 'tshirt', category: 'clothes', label: 'T-Shirt', price: 18.00, sort_order: 1 },
+    { item_key: 'jeans', category: 'clothes', label: 'Jeans', price: 55.00, sort_order: 2 },
+    { item_key: 'shoes', category: 'clothes', label: 'Shoes', price: 85.00, sort_order: 3 },
+    { item_key: 'jacket', category: 'clothes', label: 'Jacket', price: 120.00, sort_order: 4 }
 ];
 
 const CARDS_TABLE_SQL = `
@@ -204,18 +205,18 @@ let stateColumnsReady = false;
 // idempotent check instead (same INSERT ... WHERE NOT EXISTS pattern
 // everywhere else in this codebase self-migrates new rows).
 const VEHICLE_ITEMS = [
-    { item_key: 'used_sedan', category: 'vehicles', label: 'Used Sedan', price: 180.00, sort_order: 1 },
-    { item_key: 'motorcycle', category: 'vehicles', label: 'Motorcycle', price: 90.00, sort_order: 2 },
-    { item_key: 'pickup_truck', category: 'vehicles', label: 'Pickup Truck', price: 220.00, sort_order: 3 }
+    { item_key: 'used_sedan', category: 'vehicles', label: 'Used Sedan', price: 16000.00, sort_order: 1 },
+    { item_key: 'motorcycle', category: 'vehicles', label: 'Motorcycle', price: 7500.00, sort_order: 2 },
+    { item_key: 'pickup_truck', category: 'vehicles', label: 'Pickup Truck', price: 32000.00, sort_order: 3 }
 ];
 
 // Cheapest to priciest, same real-world ordering a renter-turned-buyer
 // would actually shop in.
 const PROPERTY_ITEMS = [
-    { item_key: 'trailer', category: 'housing', label: 'Trailer', price: 400.00, sort_order: 1 },
-    { item_key: 'condo', category: 'housing', label: 'Condo', price: 600.00, sort_order: 2 },
-    { item_key: 'townhome', category: 'housing', label: 'Townhome', price: 800.00, sort_order: 3 },
-    { item_key: 'single_family_home', category: 'housing', label: 'Single-Family Home', price: 1200.00, sort_order: 4 }
+    { item_key: 'trailer', category: 'housing', label: 'Trailer', price: 135000.00, sort_order: 1 },
+    { item_key: 'condo', category: 'housing', label: 'Condo', price: 300000.00, sort_order: 2 },
+    { item_key: 'townhome', category: 'housing', label: 'Townhome', price: 400000.00, sort_order: 3 },
+    { item_key: 'single_family_home', category: 'housing', label: 'Single-Family Home', price: 525000.00, sort_order: 4 }
 ];
 
 async function ensureTables(connection) {
@@ -245,6 +246,10 @@ async function ensureTables(connection) {
     if (!propertyColumnsReady) {
         await connection.execute(`ALTER TABLE budget_game_properties ADD COLUMN IF NOT EXISTS status VARCHAR(10) NOT NULL DEFAULT 'live',
             ADD COLUMN IF NOT EXISTS tenant_name VARCHAR(60) NULL`);
+        // Real prices (12/31/2026): what each car and home cost, and each loan's paydays a year
+        await connection.execute('ALTER TABLE budget_game_properties ADD COLUMN IF NOT EXISTS price_paid DECIMAL(12,2) NULL');
+        await connection.execute('ALTER TABLE budget_game_vehicles ADD COLUMN IF NOT EXISTS price_paid DECIMAL(12,2) NULL');
+        await connection.execute('ALTER TABLE budget_game_loans ADD COLUMN IF NOT EXISTS pays_per_year TINYINT NOT NULL DEFAULT 12');
         propertyColumnsReady = true;
     }
     const [[{ cnt }]] = await connection.execute('SELECT COUNT(*) AS cnt FROM budget_game_store_items');
@@ -352,16 +357,14 @@ function saveStoreImage(category, itemKey, file) {
 // finalized paycheck yet (nothing to average), so Bills never shows $0 due
 // before their first real payday.
 async function computeBillsForStudent(connection, studentId) {
-    const [[row]] = await connection.execute(
-        // extra_net: a one-time bonus on a check (the 12/15 Christmas Bonus) isn't
-        // income you can count on, so it never raises rent (server/routes/paystubs.js).
-        `SELECT AVG(sp.net_pay - COALESCE(sp.extra_net, 0)) AS avg_pay
-         FROM student_paystubs sp JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
-         WHERE sp.student_id = ? AND pr.is_finalized = 1`,
-        [studentId]
-    );
-    const avgPay = row && row.avg_pay !== null ? Number(row.avg_pay) : null;
-    const rentAmount = avgPay ? round2(avgPay / 3) : 6.00;
+    // This pay period's prices: real ones from the first 40-hour paycheck on (see PRICES)
+    const [[st0]] = await connection.execute('SELECT last_synced_paystub_id FROM budget_game_state WHERE student_id = ?', [studentId]);
+    const isNew = await paystubIsNew(connection, st0 ? st0.last_synced_paystub_id : null);
+    const P = priceSet(isNew);
+    // A one-time bonus on a check (the 12/15 Christmas Bonus) isn't income you can count on, so it
+    // never raises rent; with real prices, rent averages the 40-hour paychecks only (averagePay).
+    const avgPay = await averagePay(connection, studentId, isNew);
+    const rentAmount = avgPay ? round2(avgPay / 3) : P.rentFallback;
 
     // Living in a place you bought (category 'housing') replaces Rent with
     // Property Tax & HOA, not an addition to it -- you don't pay rent on a
@@ -380,12 +383,12 @@ async function computeBillsForStudent(connection, studentId) {
     const bills = [];
     const add = (key, kind, label, amount, extra = {}) => bills.push({ key, kind, label, amount: round2(amount), ...extra });
     const taxLabel = p => `Property Tax & HOA (${p.label}, ${p === h.home ? 'your home' : p.status === 'rented' ? 'rented out' : 'empty'})`;
-    if (h.home) add(`tax_${h.home.id}`, 'tax', taxLabel(h.home), PROPERTY_TAX_HOA, { property_id: h.home.id, asset_label: h.home.label });
+    if (h.home) add(`tax_${h.home.id}`, 'tax', taxLabel(h.home), taxFor(P, h.home.item_key), { property_id: h.home.id, asset_label: h.home.label });
     else if (status.rent && status.rent.status === 'family') add('rent', 'family', 'Chip in at home (staying with family after the eviction)', rentAmount / 2);
     else add('rent', 'rent', `Rent${share}`, rentAmount / ways);
-    h.props.filter(p => p !== h.home).forEach(p => add(`tax_${p.id}`, 'tax', taxLabel(p), PROPERTY_TAX_HOA, { property_id: p.id, asset_label: p.label }));
-    add('utilities', 'utilities', `Utilities${share}`, 2.00 / ways);
-    add('phone', 'phone', 'Phone Bill', 2.00);
+    h.props.filter(p => p !== h.home).forEach(p => add(`tax_${p.id}`, 'tax', taxLabel(p), taxFor(P, p.item_key), { property_id: p.id, asset_label: p.label }));
+    add('utilities', 'utilities', `Utilities${share}`, P.utilities / ways);
+    add('phone', 'phone', 'Phone Bill', P.phone);
 
     // Owning a car isn't free -- only shows up once they've actually bought
     // one from the Mall (category 'vehicles'), same "the bill follows the
@@ -393,7 +396,7 @@ async function computeBillsForStudent(connection, studentId) {
     const [[vehicleRow]] = await connection.execute(
         'SELECT id FROM budget_game_vehicles WHERE student_id = ? LIMIT 1', [studentId]
     );
-    if (vehicleRow) add('auto_insurance', 'insurance', 'Auto Insurance', 5.00);
+    if (vehicleRow) add('auto_insurance', 'insurance', 'Auto Insurance', P.insurance);
 
     // Loans: the first payment is due the pay period after the one it was signed in
     const [loans] = await connection.execute(
@@ -417,7 +420,7 @@ async function computeBillsForStudent(connection, studentId) {
         b.missed = s ? s.missed : 0;
         b.paid = period !== null && (state.bills_paid_through_paystub_id === period || (!!s && s.paid_through === period));
         b.due_now = round2((b.paid ? 0 : b.amount) + b.past_due);
-        b.fix_fee = b.state === 'off' ? RECONNECT_FEE : b.state === 'canceled' ? REINSTATE_FEE : 0;
+        b.fix_fee = b.state === 'off' ? P.reconnect : b.state === 'canceled' ? P.reinstate : 0;
         b.paid_through = s ? s.paid_through : null;
     }
     // A bill that ended (the car's gone, you moved out) with money still owed stays until it's paid;
@@ -430,7 +433,7 @@ async function computeBillsForStudent(connection, studentId) {
     }
 
     return {
-        bills, period, rentAmount, housing: h,
+        bills, period, rentAmount, housing: h, prices: P, isNew,
         total: round2(bills.reduce((sum, b) => sum + b.amount, 0)),
         // "Pay All" covers everything except shut-off services (each has its own Turn Back On button)
         due_total: round2(bills.filter(b => b.state === 'ok' || b.state === 'ended').reduce((sum, b) => sum + b.due_now, 0))
@@ -440,13 +443,63 @@ async function computeBillsForStudent(connection, studentId) {
 // ---- Renting out homes and roommates ---------------------------------------
 // A tenant's rent depends on the home (a house rents for more than a
 // trailer); a roommate in a home you own pays a flat room rent. Home types
-// added later in the Store Manager rent for DEFAULT_TENANT_RENT and have one
+// added later in the Store Manager rent for PRICES tenantDefault and have one
 // spare room.
-const PROPERTY_TAX_HOA = 8.00;
-const TENANT_RENT = { trailer: 12, condo: 16, townhome: 20, single_family_home: 28 };
-const DEFAULT_TENANT_RENT = 16;
 const ROOMS = { apartment: 2, trailer: 1, condo: 1, townhome: 2, single_family_home: 3 };
-const ROOM_RENT = 8.00;
+
+// ---- Prices: play money until the 40-hour week, real Carson City prices after ----------
+// The teacher approved the real price list 12/31/2026 (with the 40-hour week, a Web Developer takes
+// home about $2,300 a paycheck instead of about $75). A pay period that starts on or after
+// NEW_PAY_FROM (the 1/1-1/15/2027 paycheck on) uses `new`: its bills, late fees, shut-off costs, life
+// events and rent from tenants and roommates. Anything from an older pay period (the 12/16-12/31
+// check included) settles at the old prices. Loans signed before keep their terms (pays_per_year),
+// and cars and homes bought before keep what they cost (price_paid). Store prices are in the table.
+// Bills are per paycheck: half of a monthly bill, since paychecks come twice a month.
+const NEW_PAY_FROM = workWeek.NEW_PAY_FROM;
+const PRICES = {
+    old: { utilities: 2, phone: 2, insurance: 5, tax: {}, taxDefault: 8, rentFallback: 6,
+           lateMin: 1, reconnect: 5, reinstate: 10, court: 10, repo: 10, foreclosure: 20, shutoff: { utilities: 4, phone: 3 },
+           tenant: { trailer: 12, condo: 16, townhome: 20, single_family_home: 28 }, tenantDefault: 16, room: 8 },
+    new: { utilities: 90, phone: 40, insurance: 95,
+           // Property Tax & HOA: a trailer's is mostly lot rent; a condo's and townhome's are HOA dues plus
+           // tax; a house is tax and insurance, no HOA
+           tax: { trailer: 300, condo: 250, townhome: 225, single_family_home: 175 }, taxDefault: 250,
+           rentFallback: 330,   // no paycheck yet: a third of an Intern's take-home
+           lateMin: 25, reconnect: 75, reinstate: 251 /* Nevada DMV */, court: 300, repo: 450, foreclosure: 1500,
+           shutoff: { utilities: 150, phone: 50 },
+           tenant: { trailer: 500, condo: 750, townhome: 950, single_family_home: 1200 }, tenantDefault: 750, room: 400 }
+};
+const priceSet = isNew => PRICES[isNew ? 'new' : 'old'];
+const ymdOf = v => v instanceof Date ? localYmd(v) : String(v || '').slice(0, 10);
+const isNewPeriod = periodStart => !!periodStart && ymdOf(periodStart) >= NEW_PAY_FROM;
+const taxFor = (P, itemKey) => P.tax[itemKey] ?? P.taxDefault;
+// The pay period a paystub is for, or (no paycheck yet) today's date, decides the prices
+async function paystubIsNew(connection, paystubId) {
+    if (paystubId === null || paystubId === undefined) return localYmd() >= NEW_PAY_FROM;
+    const [[r]] = await connection.execute(
+        'SELECT pr.period_start FROM student_paystubs sp JOIN payroll_runs pr ON pr.id = sp.payroll_run_id WHERE sp.id = ?', [paystubId]);
+    return r ? isNewPeriod(r.period_start) : localYmd() >= NEW_PAY_FROM;
+}
+// The next paycheck: the pay period after the last one payroll finalized (for "starting next payday")
+async function nextPayIsNew(connection) {
+    const [[r]] = await connection.execute('SELECT MAX(period_end) AS e FROM payroll_runs WHERE is_finalized = 1');
+    if (!r || !r.e) return localYmd() >= NEW_PAY_FROM;
+    return localYmd(new Date(new Date(`${ymdOf(r.e)}T12:00:00`).getTime() + 86400000)) >= NEW_PAY_FROM;
+}
+// A student's average take-home, one-time bonuses (extra_net) left out. With real prices it averages the
+// 40-hour paychecks only, so the old small checks don't pull rent or a loan limit down; until there is
+// one, every paycheck.
+async function averagePay(connection, studentId, isNew) {
+    const q = `SELECT AVG(sp.net_pay - COALESCE(sp.extra_net, 0)) AS avg_pay, COUNT(*) AS n
+               FROM student_paystubs sp JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
+               WHERE sp.student_id = ? AND pr.is_finalized = 1`;
+    if (isNew) {
+        const [[r]] = await connection.execute(`${q} AND pr.period_start >= ?`, [studentId, NEW_PAY_FROM]);
+        if (r && Number(r.n) > 0) return Number(r.avg_pay);
+    }
+    const [[r]] = await connection.execute(q, [studentId]);
+    return r && r.avg_pay !== null ? Number(r.avg_pay) : null;
+}
 const FIRST_NAMES = ['Jordan', 'Riley', 'Avery', 'Morgan', 'Casey', 'Quinn', 'Drew', 'Jamie', 'Reese', 'Skyler', 'Rowan', 'Emerson', 'Parker', 'Hayden', 'Sage', 'Dakota'];
 const LAST_NAMES = ['Rivera', 'Nguyen', 'Brooks', 'Patel', 'Kim', 'Okafor', 'Garcia', 'Sullivan', 'Chen', 'Hughes', 'Ramos', 'Foster'];
 const fakeName = (taken = []) => {
@@ -456,24 +509,24 @@ const fakeName = (taken = []) => {
     }
     return `${FIRST_NAMES[0]} ${LAST_NAMES[0]}`;
 };
-const tenantRentFor = itemKey => TENANT_RENT[itemKey] ?? DEFAULT_TENANT_RENT;
+const tenantRentFor = (itemKey, P) => P.tenant[itemKey] ?? P.tenantDefault;
 
 // Being a landlord isn't free money: rolled once per rented home per payday.
 const LANDLORD_EVENT_CHANCE = 0.2;
 const LANDLORD_EVENTS = [
-    { key: 'small_repair', message: 'A leaky faucet needed a plumber.', amount: -5.00, weight: 5 },
-    { key: 'big_repair', message: 'The water heater broke, and you paid for a new one.', amount: -12.00, weight: 3 },
-    { key: 'damage', message: "Your tenant damaged the carpet. Their deposit covered part of it, and you paid the rest.", amount: -6.00, weight: 2 },
-    { key: 'vacancy', message: 'Your tenant moved out, so it sat empty this pay period (no rent). Cleaning and advertising it cost $4, and a new tenant moves in next pay period.', amount: -4.00, weight: 3 },
-    { key: 'late_fee', message: 'Your tenant paid late and owed you a late fee.', amount: 3.00, weight: 2 }
+    { key: 'small_repair', message: 'A leaky faucet needed a plumber.', amount: -5.00, real: -150.00, weight: 5 },
+    { key: 'big_repair', message: 'The water heater broke, and you paid for a new one.', amount: -12.00, real: -1400.00, weight: 3 },
+    { key: 'damage', message: "Your tenant damaged the carpet. Their deposit covered part of it, and you paid the rest.", amount: -6.00, real: -400.00, weight: 2 },
+    { key: 'vacancy', message: 'Your tenant moved out, so it sat empty this pay period (no rent). Cleaning and advertising it cost {cost}, and a new tenant moves in next pay period.', amount: -4.00, real: -300.00, weight: 3 },
+    { key: 'late_fee', message: 'Your tenant paid late and owed you a late fee.', amount: 3.00, real: 75.00, weight: 2 }
 ];
 // Roommates help, until they don't: rolled once per roommate per payday.
 const ROOMMATE_EVENT_CHANCE = 0.15;
 const ROOMMATE_EVENTS = [
     { key: 'short', weight: 3 },
     { key: 'moved_out', weight: 2 },
-    { key: 'chipped_in', message: 'chipped in extra for groceries.', amount: 3.00, weight: 3 },
-    { key: 'broke_something', message: 'broke the microwave, and you split a new one.', amount: -4.00, weight: 2 }
+    { key: 'chipped_in', message: 'chipped in extra for groceries.', amount: 3.00, real: 60.00, weight: 3 },
+    { key: 'broke_something', message: 'broke the microwave, and you split a new one.', amount: -4.00, real: -60.00, weight: 2 }
 ];
 const pickWeighted = list => {
     let roll = Math.random() * list.reduce((sum, e) => sum + e.weight, 0);
@@ -495,8 +548,12 @@ async function housingFor(connection, studentId) {
 // One payday's housing: new roommates move in, tenants and roommates pay, and
 // sometimes something happens. Returns the new checking balance (allowed to
 // go negative, same as life events).
-async function housingTurn(connection, studentId, checking) {
-    const { rentAmount, housing: h } = await computeBillsForStudent(connection, studentId);
+async function housingTurn(connection, studentId, checking, isNew = false) {
+    const { housing: h } = await computeBillsForStudent(connection, studentId);
+    const P = priceSet(isNew);   // the prices of the paycheck being paid out
+    const avg = await averagePay(connection, studentId, isNew);
+    const rentAmount = avg ? round2(avg / 3) : P.rentFallback;
+    const evAmount = ev => (isNew && ev.real !== undefined ? ev.real : ev.amount);
     for (const m of h.roommates.filter(m => !m.active)) {
         await connection.execute('UPDATE budget_game_roommates SET active = 1 WHERE id = ?', [m.id]);
         m.active = 1;
@@ -504,7 +561,7 @@ async function housingTurn(connection, studentId, checking) {
     for (const p of h.props.filter(p => p.status === 'rented')) {
         const ev = Math.random() < LANDLORD_EVENT_CHANCE ? pickWeighted(LANDLORD_EVENTS) : null;
         if (!ev || ev.key !== 'vacancy') {
-            const rent = tenantRentFor(p.item_key);
+            const rent = tenantRentFor(p.item_key, P);
             checking = round2(checking + rent);
             await logTxn(connection, studentId, 'rent_income', `Rent from your tenant ${p.tenant_name || ''} (${p.label})`.replace('  ', ' '), rent, checking);
         } else {
@@ -512,17 +569,18 @@ async function housingTurn(connection, studentId, checking) {
             await connection.execute('UPDATE budget_game_properties SET tenant_name = ? WHERE id = ?', [tenant, p.id]);
         }
         if (ev) {
-            checking = round2(checking + ev.amount);
-            await logTxn(connection, studentId, 'landlord', `Your ${p.label}: ${ev.message}`, ev.amount, checking);
+            const amt = evAmount(ev);
+            checking = round2(checking + amt);
+            await logTxn(connection, studentId, 'landlord', `Your ${p.label}: ${ev.message.replace('{cost}', `$${Math.abs(amt).toFixed(2)}`)}`, amt, checking);
         }
     }
     const living = h.roommates.filter(m => m.active), ways = living.length + 1;
     for (const m of living) {
         const ev = Math.random() < ROOMMATE_EVENT_CHANCE ? pickWeighted(ROOMMATE_EVENTS) : null;
         if (h.home) {
-            const paid = ev && ev.key === 'short' ? round2(ROOM_RENT / 2) : ROOM_RENT;
+            const paid = ev && ev.key === 'short' ? round2(P.room / 2) : P.room;
             checking = round2(checking + paid);
-            await logTxn(connection, studentId, 'room_rent', paid < ROOM_RENT ? `${m.name} could only pay half their room rent this pay period` : `Room rent from your roommate ${m.name}`, paid, checking);
+            await logTxn(connection, studentId, 'room_rent', paid < P.room ? `${m.name} could only pay half their room rent this pay period` : `Room rent from your roommate ${m.name}`, paid, checking);
         } else if (ev && ev.key === 'short') {
             const covered = round2(rentAmount / ways);
             checking = round2(checking - covered);
@@ -532,8 +590,9 @@ async function housingTurn(connection, studentId, checking) {
             await connection.execute('DELETE FROM budget_game_roommates WHERE id = ?', [m.id]);
             await logTxn(connection, studentId, 'housing', `${m.name} moved out. You can find a new roommate on The Paycheck page.`, 0, checking);
         } else if (ev && ev.amount) {
-            checking = round2(checking + ev.amount);
-            await logTxn(connection, studentId, 'roommate', `${m.name} ${ev.message}`, ev.amount, checking);
+            const amt = evAmount(ev);
+            checking = round2(checking + amt);
+            await logTxn(connection, studentId, 'roommate', `${m.name} ${ev.message}`, amt, checking);
         }
     }
     return checking;
@@ -551,12 +610,10 @@ async function housingTurn(connection, studentId, checking) {
 // A shut-off or canceled bill stops charging but costs something else every payday until it's
 // turned back on. A credit score (300-850) follows every payday and decides whether a lender
 // says yes to a loan, and at what rate.
-const LATE_FEE_RATE = 0.10, LATE_FEE_MIN = 1.00;
-const RECONNECT_FEE = 5.00;       // phone or power back on
-const REINSTATE_FEE = 10.00;      // auto insurance back on (the DMV's reinstatement fee)
-const COURT_COSTS = 10.00;        // an eviction
-const REPO_FEE = 10.00;           // towing and storage
-const FORECLOSURE_FEE = 20.00;
+// Late fee 10% (at least PRICES lateMin); the reconnect fee (phone or power back on), the DMV's auto
+// insurance reinstatement fee, eviction court costs, repossession towing and storage, and the
+// foreclosure fee are in PRICES too.
+const LATE_FEE_RATE = 0.10;
 const AUCTION_SHARE = { car: 0.50, home: 0.60 };   // what a repossessed car or foreclosed home sells for
 const BILL_RULES = {
     rent:      { late: true, act: 3, action: 'evict' },
@@ -575,10 +632,10 @@ const WHAT_HAPPENS = {
     repo: b => `the lender repossesses your ${b.asset_label || 'car'}`,
     foreclose: b => `${b.kind === 'mortgage' ? 'the bank' : 'the county'} forecloses and takes your ${b.asset_label || 'home'}`
 };
-// Every payday a service is shut off, living without it costs something
+// Every payday a service is shut off, living without it costs something (PRICES shutoff)
 const SHUTOFF_COSTS = {
-    utilities: { amount: 4.00, message: 'Your power is shut off: your food spoiled, and you ate out instead.' },
-    phone:     { amount: 3.00, message: 'Your phone is shut off, so you bought a prepaid phone card to get by.' }
+    utilities: { message: 'Your power is shut off: your food spoiled, and you ate out instead.' },
+    phone:     { message: 'Your phone is shut off, so you bought a prepaid phone card to get by.' }
 };
 const CREDIT_START = 650;
 const CREDIT = { on_time: 10, missed: -15, shutoff: -20, evict: -50, repo: -70, foreclose: -100, collection_paid: 10, loan_paid: 20 };
@@ -590,19 +647,22 @@ const LOAN_TIERS = [
     { min: 670, car: 10, home: 6.75, down: 0.10 },
     { min: 580, car: 15, home: 7.75, down: 0.20 }
 ];
-const LOAN_PAYMENTS = { car: 24, home: 60 };   // paydays
-const LOAN_MAX_SHARE = 0.40;   // all loan payments together: at most 40% of an average paycheck
+// Paydays: 5 years for a car, 30 for a home, paid twice a month (since 12/31/2026; loans signed before
+// were 24 and 60 paydays at a month's interest each payday, and keep it: budget_game_loans.pays_per_year)
+const LOAN_PAYMENTS = { car: 120, home: 720 };
+const PAYS_PER_YEAR = 24;      // interest each payday: half a month's
+const LOAN_MAX_SHARE = 0.40;   // all loan payments together: at most 40% of an average paycheck (40-hour ones)
 
-const lateFee = amount => round2(Math.max(LATE_FEE_MIN, amount * LATE_FEE_RATE));
-const monthlyRate = apr => Number(apr) / 100 / 12;
-function loanPayment(principal, apr, n) {
-    const r = monthlyRate(apr);
+const lateFee = (amount, P) => round2(Math.max(P.lateMin, amount * LATE_FEE_RATE));
+const paydayRate = (apr, perYear) => Number(apr) / 100 / (Number(perYear) || 12);
+function loanPayment(principal, apr, n, perYear = PAYS_PER_YEAR) {
+    const r = paydayRate(apr, perYear);
     return r === 0 ? principal / n : principal * r / (1 - Math.pow(1 + r, -n));
 }
 // What it takes to pay off the k payments still to come, today (their interest is saved)
-function payoffOf(payment, apr, k) {
+function payoffOf(payment, apr, k, perYear = 12) {
     if (k <= 0) return 0;
-    const r = monthlyRate(apr);
+    const r = paydayRate(apr, perYear);
     return round2(r === 0 ? payment * k : payment * (1 - Math.pow(1 + r, -k)) / r);
 }
 // Payments a loan still has coming after what's past due and this period's (if unpaid)
@@ -632,11 +692,14 @@ const notice = (connection, studentId, text, checking) => logTxn(connection, stu
 // Repossession or foreclosure: the lender (or the county, for unpaid property tax) takes it and
 // sells it at auction. The sale pays what's owed; anything left over goes back to the owner, and
 // anything still owed goes to collections.
-async function takeBack(connection, studentId, { kind, assetId, itemKey, label, loan, owed, who }, checking) {
+async function takeBack(connection, studentId, { kind, assetId, itemKey, label, loan, owed, who, fee }, checking) {
     let price = loan ? Number(loan.price) : 0;
     if (!loan) {
+        // What it cost (a home bought at the old prices sells for what it cost then), else today's price
+        const [[own]] = await connection.execute(
+            `SELECT price_paid FROM ${kind === 'car' ? 'budget_game_vehicles' : 'budget_game_properties'} WHERE id = ?`, [assetId]);
         const [[row]] = await connection.execute('SELECT price FROM budget_game_store_items WHERE item_key = ?', [itemKey]);
-        price = row ? Number(row.price) : 0;
+        price = own && own.price_paid !== null ? Number(own.price_paid) : row ? Number(row.price) : 0;
     }
     const sold = round2(price * AUCTION_SHARE[kind]);
     let wasHome = false;
@@ -666,7 +729,7 @@ async function takeBack(connection, studentId, { kind, assetId, itemKey, label, 
     let text = kind === 'car'
         ? `REPOSSESSED: 3 paydays behind, so the lender took your ${label}.`
         : `FORECLOSED: ${who} took your ${label}.${wasHome ? " You're back to renting an apartment." : ''}`;
-    text += ` It sold at auction for $${sold.toFixed(2)}, and you owed $${owed.toFixed(2)} (with late fees and a $${(kind === 'car' ? REPO_FEE : FORECLOSURE_FEE).toFixed(2)} ${kind === 'car' ? 'towing' : 'foreclosure'} fee).`;
+    text += ` It sold at auction for $${sold.toFixed(2)}, and you owed $${owed.toFixed(2)} (with late fees and a $${Number(fee || 0).toFixed(2)} ${kind === 'car' ? 'towing' : 'foreclosure'} fee).`;
     if (left > 0) {
         checking = round2(checking + left);
         text += ` You get the $${left.toFixed(2)} left over.`;
@@ -689,6 +752,7 @@ async function assessMissedBills(connection, studentId, period, checking) {
     if (!claim.affectedRows) return checking;
     const book = await computeBillsForStudent(connection, studentId);
     if (book.period !== period) return checking;
+    const P = book.prices;   // the prices of the pay period that just ended
     let credit = 0, billed = 0, missedAny = false;
     const gone = new Set();   // homes and cars already taken this payday
     for (const b of book.bills) {
@@ -705,7 +769,7 @@ async function assessMissedBills(connection, studentId, period, checking) {
         if (b.paid) continue;
 
         const rule = BILL_RULES[b.kind] || { late: true };
-        const fee = rule.late ? lateFee(b.amount) : 0;
+        const fee = rule.late ? lateFee(b.amount, P) : 0;
         const missed = b.missed + 1;
         const pastDue = round2(b.past_due + b.amount + fee);
         if (b.kind === 'family') {
@@ -729,14 +793,14 @@ async function assessMissedBills(connection, studentId, period, checking) {
             credit += CREDIT.shutoff;
             await notice(connection, studentId,
                 b.kind === 'phone'
-                    ? `SHUT OFF: your phone is off (${missed} paydays behind). Until it's back, a prepaid phone card costs $${SHUTOFF_COSTS.phone.amount.toFixed(2)} every payday, and you can't call anyone for a ride to work. To turn it back on, pay the $${pastDue.toFixed(2)} you owe plus a $${RECONNECT_FEE.toFixed(2)} reconnect fee.`
+                    ? `SHUT OFF: your phone is off (${missed} paydays behind). Until it's back, a prepaid phone card costs $${P.shutoff.phone.toFixed(2)} every payday, and you can't call anyone for a ride to work. To turn it back on, pay the $${pastDue.toFixed(2)} you owe plus a $${P.reconnect.toFixed(2)} reconnect fee.`
                 : b.kind === 'utilities'
-                    ? `SHUT OFF: your power and water are off (${missed} paydays behind). Until they're back, living without them costs $${SHUTOFF_COSTS.utilities.amount.toFixed(2)} every payday. To turn them back on, pay the $${pastDue.toFixed(2)} you owe plus a $${RECONNECT_FEE.toFixed(2)} reconnect fee.`
-                    : `CANCELED: your auto insurance was canceled (${missed} paydays behind). Driving without insurance is against the law, so you can't drive to work until it's back. To get it back, pay the $${pastDue.toFixed(2)} you owe plus a $${REINSTATE_FEE.toFixed(2)} DMV reinstatement fee.`,
+                    ? `SHUT OFF: your power and water are off (${missed} paydays behind). Until they're back, living without them costs $${P.shutoff.utilities.toFixed(2)} every payday. To turn them back on, pay the $${pastDue.toFixed(2)} you owe plus a $${P.reconnect.toFixed(2)} reconnect fee.`
+                    : `CANCELED: your auto insurance was canceled (${missed} paydays behind). Driving without insurance is against the law, so you can't drive to work until it's back. To get it back, pay the $${pastDue.toFixed(2)} you owe plus a $${P.reinstate.toFixed(2)} DMV reinstatement fee.`,
                 checking);
         } else if (rule.action === 'evict') {
-            const owed = round2(pastDue + COURT_COSTS);
-            await toCollections(connection, studentId, 'eviction', `Eviction: unpaid rent, late fees and $${COURT_COSTS.toFixed(2)} court costs`, owed);
+            const owed = round2(pastDue + P.court);
+            await toCollections(connection, studentId, 'eviction', `Eviction: unpaid rent, late fees and $${P.court.toFixed(2)} court costs`, owed);
             await saveBillRow(connection, studentId, b, { missed: 0, past_due: 0, status: 'family', paid_through: null });
             const [left] = await connection.execute("DELETE FROM budget_game_roommates WHERE student_id = ? AND place = 'apartment'", [studentId]);
             credit += CREDIT.evict;
@@ -745,25 +809,25 @@ async function assessMissedBills(connection, studentId, period, checking) {
                 checking);
         } else if (rule.action === 'repo') {
             const [[loan]] = await connection.execute('SELECT * FROM budget_game_loans WHERE id = ?', [b.loan_id]);
-            const owed = round2(pastDue + payoffOf(Number(loan.payment), loan.apr, loan.n_payments - loan.payments_made - missed) + REPO_FEE);
-            checking = await takeBack(connection, studentId, { kind: 'car', assetId: loan.asset_id, label: loan.label, loan, owed }, checking);
+            const owed = round2(pastDue + payoffOf(Number(loan.payment), loan.apr, loan.n_payments - loan.payments_made - missed, loan.pays_per_year) + P.repo);
+            checking = await takeBack(connection, studentId, { kind: 'car', assetId: loan.asset_id, label: loan.label, loan, owed, fee: P.repo }, checking);
             gone.add(`v${loan.asset_id}`);
         } else if (rule.action === 'foreclose') {
             const pid = b.property_id;
             const taxB = book.bills.find(x => x.key === `tax_${pid}`);
             const mortB = book.bills.find(x => x.kind === 'mortgage' && x.property_id === pid);
-            let owed = FORECLOSURE_FEE + (taxB ? (taxB === b ? pastDue : taxB.due_now) : 0);
+            let owed = P.foreclosure + (taxB ? (taxB === b ? pastDue : taxB.due_now) : 0);
             let loan = null;
             if (mortB) {
                 [[loan]] = await connection.execute('SELECT * FROM budget_game_loans WHERE id = ?', [mortB.loan_id]);
                 owed += mortB === b
-                    ? pastDue + payoffOf(Number(loan.payment), loan.apr, loan.n_payments - loan.payments_made - missed)
-                    : mortB.due_now + payoffOf(Number(loan.payment), loan.apr, futurePayments(loan, mortB));
+                    ? pastDue + payoffOf(Number(loan.payment), loan.apr, loan.n_payments - loan.payments_made - missed, loan.pays_per_year)
+                    : mortB.due_now + payoffOf(Number(loan.payment), loan.apr, futurePayments(loan, mortB), loan.pays_per_year);
             }
             const [[prop]] = await connection.execute('SELECT item_key, label FROM budget_game_properties WHERE id = ?', [pid]);
             if (prop) {
                 checking = await takeBack(connection, studentId, {
-                    kind: 'home', assetId: pid, itemKey: prop.item_key, label: prop.label, loan, owed: round2(owed),
+                    kind: 'home', assetId: pid, itemKey: prop.item_key, label: prop.label, loan, owed: round2(owed), fee: P.foreclosure,
                     // With a mortgage, the lender pays the property tax from escrow, so the bank is the one that forecloses
                     who: mortB ? 'The bank' : 'The county (for unpaid property tax and HOA dues)'
                 }, checking);
@@ -822,10 +886,8 @@ async function loanOffer(connection, studentId, item) {
     }
     const tier = LOAN_TIERS.find(t => score >= t.min);
     if (!tier) return { ...base, approved: false, reason: `Denied: your credit score is ${score} (${creditBand(score)}). Lenders want at least 580. Pay every bill on time to bring it up.` };
-    const [[pay]] = await connection.execute(
-        `SELECT AVG(sp.net_pay - COALESCE(sp.extra_net, 0)) AS avg_pay FROM student_paystubs sp JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
-         WHERE sp.student_id = ? AND pr.is_finalized = 1`, [studentId]);   // one-time bonuses don't count as income for a loan
-    const avgPay = pay && pay.avg_pay !== null ? round2(Number(pay.avg_pay)) : 0;
+    // One-time bonuses don't count as income for a loan, and once there are 40-hour paychecks only they count
+    const avgPay = round2((await averagePay(connection, studentId, true)) || 0);
     if (!(avgPay > 0)) return { ...base, approved: false, reason: 'Denied: lenders need proof of income. Once your first paycheck comes in, try again.' };
     const apr = tier[kind], n = LOAN_PAYMENTS[kind];
     const down = round2(item.price * tier.down), principal = round2(item.price - down);
@@ -836,19 +898,20 @@ async function loanOffer(connection, studentId, item) {
     if (Number(owing) + payment > maxPay) {
         return { ...base, approved: false, reason: `Denied: the payment would be $${payment.toFixed(2)} a payday${Number(owing) > 0 ? `, on top of the $${Number(owing).toFixed(2)} you already pay on loans` : ''}. Lenders keep loan payments under ${LOAN_MAX_SHARE * 100}% of your average paycheck ($${avgPay.toFixed(2)}), so $${maxPay.toFixed(2)}.` };
     }
-    return { ...base, approved: true, apr, n, down, down_pct: Math.round(tier.down * 100), principal, payment,
+    return { ...base, approved: true, apr, n, pays_per_year: PAYS_PER_YEAR, down, down_pct: Math.round(tier.down * 100), principal, payment,
              total: round2(down + payment * n), interest: round2(payment * n - principal) };
 }
 
 // A car or home from the Mall: a vehicle row, or a property (the first one is where they live)
 async function addOwned(connection, studentId, item) {
     if (item.category === 'vehicles') {
-        const [r] = await connection.execute('INSERT INTO budget_game_vehicles (student_id, item_key, label) VALUES (?, ?, ?)', [studentId, item.key, item.label]);
+        const [r] = await connection.execute('INSERT INTO budget_game_vehicles (student_id, item_key, label, price_paid) VALUES (?, ?, ?, ?)',
+            [studentId, item.key, item.label, item.price ?? null]);
         return r.insertId;
     }
     const [[live]] = await connection.execute("SELECT id FROM budget_game_properties WHERE student_id = ? AND status = 'live' LIMIT 1", [studentId]);
-    const [r] = await connection.execute('INSERT INTO budget_game_properties (student_id, item_key, label, status) VALUES (?, ?, ?, ?)',
-        [studentId, item.key, item.label, live ? 'empty' : 'live']);
+    const [r] = await connection.execute('INSERT INTO budget_game_properties (student_id, item_key, label, status, price_paid) VALUES (?, ?, ?, ?, ?)',
+        [studentId, item.key, item.label, live ? 'empty' : 'live', item.price ?? null]);
     if (!live) await connection.execute("DELETE FROM budget_game_roommates WHERE student_id = ? AND place = 'apartment'", [studentId]);
     return r.insertId;
 }
@@ -866,35 +929,36 @@ const INVEST_MAX_RETURN = 0.15;
 // at all -- common inconveniences are weighted heavily, milestones are
 // deliberately rare so they still feel special when they land.
 const LIFE_EVENT_CHANCE = 0.3; // 30% chance per new paycheck that ANY event fires
+// amount: play money (pay periods before 1/1/2027); real: what it costs in Carson City (see PRICES)
 const LIFE_EVENTS = [
     // Common minor expenses
-    { key: 'dentist', label: 'Dentist Checkup', message: 'Time for your 6-month dentist checkup.', amount: -4.00, weight: 10 },
-    { key: 'flat_tire', label: 'Flat Tire', message: 'You got a flat tire and had to patch it.', amount: -6.00, weight: 10 },
-    { key: 'cracked_screen', label: 'Cracked Phone Screen', message: 'You dropped your phone and cracked the screen.', amount: -8.00, weight: 8 },
-    { key: 'parking_ticket', label: 'Parking Ticket', message: 'Oops -- you got a parking ticket.', amount: -3.00, weight: 10 },
-    { key: 'vet_bill', label: 'Vet Visit', message: 'Your pet needed a check-up at the vet.', amount: -5.00, weight: 8 },
-    { key: 'birthday_gift', label: "Friend's Birthday", message: "You bought a gift for a friend's birthday.", amount: -3.00, weight: 10 },
-    { key: 'oil_change', label: 'Oil Change', message: 'Your car needed an oil change.', amount: -4.00, weight: 9 },
-    { key: 'haircut', label: 'Haircut', message: 'You got a haircut.', amount: -3.00, weight: 9 },
-    { key: 'fast_food', label: 'Ate Out With Friends', message: 'You grabbed food with friends after school.', amount: -4.00, weight: 10 },
+    { key: 'dentist', label: 'Dentist Checkup', message: 'Time for your 6-month dentist checkup.', amount: -4.00, real: -150.00, weight: 10 },
+    { key: 'flat_tire', label: 'Flat Tire', message: 'You got a flat tire and had to patch it.', amount: -6.00, real: -35.00, weight: 10 },
+    { key: 'cracked_screen', label: 'Cracked Phone Screen', message: 'You dropped your phone and cracked the screen.', amount: -8.00, real: -200.00, weight: 8 },
+    { key: 'parking_ticket', label: 'Parking Ticket', message: 'Oops -- you got a parking ticket.', amount: -3.00, real: -40.00, weight: 10 },
+    { key: 'vet_bill', label: 'Vet Visit', message: 'Your pet needed a check-up at the vet.', amount: -5.00, real: -90.00, weight: 8 },
+    { key: 'birthday_gift', label: "Friend's Birthday", message: "You bought a gift for a friend's birthday.", amount: -3.00, real: -30.00, weight: 10 },
+    { key: 'oil_change', label: 'Oil Change', message: 'Your car needed an oil change.', amount: -4.00, real: -75.00, weight: 9 },
+    { key: 'haircut', label: 'Haircut', message: 'You got a haircut.', amount: -3.00, real: -30.00, weight: 9 },
+    { key: 'fast_food', label: 'Ate Out With Friends', message: 'You grabbed food with friends after school.', amount: -4.00, real: -25.00, weight: 10 },
     // Moderate, less frequent setbacks
-    { key: 'car_trouble', label: 'Car Trouble', message: 'Your car broke down and needed real repairs.', amount: -15.00, weight: 5 },
-    { key: 'doctor_visit', label: 'Doctor Visit', message: 'You got sick and had to see a doctor.', amount: -10.00, weight: 6 },
-    { key: 'lost_phone', label: 'Lost Your Phone', message: 'You lost your phone and had to replace it.', amount: -14.00, weight: 4 },
-    { key: 'speeding_ticket', label: 'Speeding Ticket', message: 'You got pulled over for speeding.', amount: -12.00, weight: 4 },
-    { key: 'home_repair', label: 'Something Broke at Home', message: 'Something broke at home and needed fixing.', amount: -12.00, weight: 5 },
+    { key: 'car_trouble', label: 'Car Trouble', message: 'Your car broke down and needed real repairs.', amount: -15.00, real: -800.00, weight: 5 },
+    { key: 'doctor_visit', label: 'Doctor Visit', message: 'You got sick and had to see a doctor.', amount: -10.00, real: -180.00, weight: 6 },
+    { key: 'lost_phone', label: 'Lost Your Phone', message: 'You lost your phone and had to replace it.', amount: -14.00, real: -450.00, weight: 4 },
+    { key: 'speeding_ticket', label: 'Speeding Ticket', message: 'You got pulled over for speeding.', amount: -12.00, real: -250.00, weight: 4 },
+    { key: 'home_repair', label: 'Something Broke at Home', message: 'Something broke at home and needed fixing.', amount: -12.00, real: -300.00, weight: 5 },
     // Windfalls
-    { key: 'birthday_cash', label: 'Birthday Cash', message: 'Grandma sent you some birthday cash!', amount: 10.00, weight: 8 },
-    { key: 'found_money', label: 'Found Money', message: 'You found cash in an old jacket pocket!', amount: 5.00, weight: 7 },
-    { key: 'tax_refund', label: 'Tax Refund', message: 'You got a small tax refund.', amount: 8.00, weight: 5 },
-    { key: 'garage_sale', label: 'Garage Sale', message: 'You sold some old stuff at a garage sale.', amount: 7.00, weight: 6 },
-    { key: 'raffle_win', label: 'Won a Raffle', message: 'You won a school raffle prize!', amount: 6.00, weight: 5 },
+    { key: 'birthday_cash', label: 'Birthday Cash', message: 'Grandma sent you some birthday cash!', amount: 10.00, real: 50.00, weight: 8 },
+    { key: 'found_money', label: 'Found Money', message: 'You found cash in an old jacket pocket!', amount: 5.00, real: 20.00, weight: 7 },
+    { key: 'tax_refund', label: 'Tax Refund', message: 'You got a small tax refund.', amount: 8.00, real: 300.00, weight: 5 },
+    { key: 'garage_sale', label: 'Garage Sale', message: 'You sold some old stuff at a garage sale.', amount: 7.00, real: 120.00, weight: 6 },
+    { key: 'raffle_win', label: 'Won a Raffle', message: 'You won a school raffle prize!', amount: 6.00, real: 50.00, weight: 5 },
     // Rare milestones -- bigger financial swing, more narrative weight
-    { key: 'got_married', label: 'Got Married!', message: 'Congratulations -- you got married! The wedding cost more than expected, but you also got some generous gifts.', amount: -10.00, weight: 1 },
-    { key: 'had_baby', label: 'Had a Baby!', message: "Congratulations -- you're a parent now! Time to budget for diapers and baby gear.", amount: -20.00, weight: 1 },
-    { key: 'bought_car', label: 'Bought a (Used) Car', message: 'You saved up and bought your first car!', amount: -25.00, weight: 1 },
-    { key: 'moved_out', label: 'Moved Into Your Own Place', message: 'You moved into your first apartment -- deposit and moving costs added up.', amount: -22.00, weight: 1 },
-    { key: 'got_raise', label: 'Got a Raise!', message: 'Your hard work paid off -- you got a raise!', amount: 15.00, weight: 1 }
+    { key: 'got_married', label: 'Got Married!', message: 'Congratulations -- you got married! The wedding cost more than expected, but you also got some generous gifts.', amount: -10.00, real: -3000.00, weight: 1 },
+    { key: 'had_baby', label: 'Had a Baby!', message: "Congratulations -- you're a parent now! Time to budget for diapers and baby gear.", amount: -20.00, real: -1500.00, weight: 1 },
+    { key: 'bought_car', label: 'Bought a (Used) Car', message: 'You saved up and bought your first car!', amount: -25.00, real: -2000.00, weight: 1 },
+    { key: 'moved_out', label: 'Moved Into Your Own Place', message: 'You moved into your first apartment -- deposit and moving costs added up.', amount: -22.00, real: -2500.00, weight: 1 },
+    { key: 'got_raise', label: 'Got a Raise!', message: 'Your hard work paid off -- you got a raise!', amount: 15.00, real: 500.00, weight: 1 }
 ];
 const LIFE_EVENT_TOTAL_WEIGHT = LIFE_EVENTS.reduce((sum, e) => sum + e.weight, 0);
 
@@ -932,7 +996,7 @@ async function syncRealPay(connection, studentId) {
     };
 
     const [paystubs] = await connection.execute(
-        `SELECT sp.id, sp.net_pay, sp.role_title, sp.extra_lines, pr.period_end
+        `SELECT sp.id, sp.net_pay, sp.role_title, sp.extra_lines, pr.period_start, pr.period_end
          FROM student_paystubs sp
          JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
          WHERE sp.student_id = ? AND pr.is_finalized = 1
@@ -968,11 +1032,13 @@ async function syncRealPay(connection, studentId) {
     }
 
     for (const stub of newOnes) {
+        const stubNew = isNewPeriod(stub.period_start), P = priceSet(stubNew);   // this paycheck's prices
         for (const r of shutOff) {
             const cost = SHUTOFF_COSTS[r.kind];
             if (!cost) continue;
-            checking = round2(checking - cost.amount);
-            await logTxn(connection, studentId, 'shutoff', cost.message, -cost.amount, checking);
+            const amt = P.shutoff[r.kind];
+            checking = round2(checking - amt);
+            await logTxn(connection, studentId, 'shutoff', cost.message, -amt, checking);
         }
         const pay = Number(stub.net_pay);
         if (pay > 0) {
@@ -991,12 +1057,13 @@ async function syncRealPay(connection, studentId) {
             // the actual lesson, same as it would be for real.
             if (Math.random() < LIFE_EVENT_CHANCE) {
                 const event = pickLifeEvent();
-                checking = round2(checking + event.amount);
-                await logTxn(connection, studentId, 'life_event', `${event.label} -- ${event.message}`, event.amount, checking);
+                const amt = stubNew ? event.real : event.amount;
+                checking = round2(checking + amt);
+                await logTxn(connection, studentId, 'life_event', `${event.label} -- ${event.message}`, amt, checking);
             }
         }
         // Tenants and roommates pay every pay period, worked or not
-        checking = await housingTurn(connection, studentId, checking);
+        checking = await housingTurn(connection, studentId, checking, stubNew);
         if (savings > 0) {
             const interest = round2(savings * SAVINGS_INTEREST_RATE);
             if (interest > 0) {
@@ -1060,7 +1127,13 @@ const GAS_PRICES_TABLE_SQL = `
     price DECIMAL(5,3) NOT NULL,
     fetched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`;
-const COMMUTE_MILES = 4;                 // round trip, in game miles
+const COMMUTE_MILES_OLD = 4;             // round trip, in game miles (before the 40-hour week)
+// From the 40-hour week (1/5/2027, real prices): about 8 miles each way across Carson City, charged
+// for each workday, so an 85-minute class (2 workdays, server/lib/workWeek.js) is 2 round trips; the
+// bus is the real JAC fare, $1 each way.
+const COMMUTE_MILES = 16;
+const BUS_FARE = 2.00;
+const commuteIsReal = () => localYmd() >= workWeek.WORK_WEEK_START;
 const SEDAN_MPG = 28;
 const MPG_BY_ITEM = { motorcycle: 55, used_sedan: SEDAN_MPG, pickup_truck: 20 };
 const GAS_FALLBACK = 3.50;               // only until the first real price comes in
@@ -1082,10 +1155,10 @@ function mpgFor(vehicle) {
     if (/truck|suv|van/i.test(name)) return 20;
     return SEDAN_MPG;
 }
-function gasTrip(mpg, price) {
-    const gallons = COMMUTE_MILES / mpg;
+function gasTrip(mpg, price, miles = COMMUTE_MILES_OLD) {
+    const gallons = miles / mpg;
     return { gallons: Math.round(gallons * 1000) / 1000, cost: round2(gallons * price),
-             math: `${COMMUTE_MILES} miles ÷ ${mpg} mpg = ${gallons.toFixed(2)} gal × $${price.toFixed(3)}/gal` };
+             math: `${miles} miles ÷ ${mpg} mpg = ${gallons.toFixed(2)} gal × $${price.toFixed(3)}/gal` };
 }
 
 let gasCheckedAt = 0;
@@ -1143,33 +1216,40 @@ async function getBusFare(connection) {
     return fare;
 }
 
-async function commuteOptions(connection, studentId) {
+async function commuteOptions(connection, studentId, period) {
     const gas = await getGasPrice(connection);
-    const bus = await getBusFare(connection);
+    const real = commuteIsReal();
+    const plan = real ? await workWeek.dayPlan(connection, period, localYmd()) : null;
+    const trips = plan ? plan.days : 1, miles = real ? COMMUTE_MILES : COMMUTE_MILES_OLD;
+    const xTrips = trips > 1 ? ` × ${trips} workdays` : '';
+    // One day's cost: each workday is a round trip
+    const day = t => ({ ...t, cost: round2(t.cost * trips), math: `${t.math}${xTrips}` });
+    const busFare = real ? { fare: round2(BUS_FARE * trips), math: `The JAC bus: $1 each way, $${BUS_FARE.toFixed(2)} a workday${xTrips}` } : null;
+    const bus = real ? { ...busFare, real: true } : await getBusFare(connection);
     const [vehicles] = await connection.execute(
         'SELECT id, item_key, label FROM budget_game_vehicles WHERE student_id = ? ORDER BY id', [studentId]);
-    const sedan = gasTrip(SEDAN_MPG, gas.price);
+    const sedan = day(gasTrip(SEDAN_MPG, gas.price, miles));
     // Behind on bills: canceled insurance means no driving; a shut-off phone means no calling for a ride
     const [cut] = await connection.execute(
         "SELECT bill_key FROM budget_game_bill_status WHERE student_id = ? AND ((bill_key = 'auto_insurance' AND status = 'canceled') OR (bill_key = 'phone' AND status = 'off'))",
         [studentId]);
     const uninsured = cut.some(r => r.bill_key === 'auto_insurance'), noPhone = cut.some(r => r.bill_key === 'phone');
     const options = vehicles.map(v => {
-        const trip = gasTrip(mpgFor(v), gas.price);
+        const trip = day(gasTrip(mpgFor(v), gas.price, miles));
         return uninsured
             ? { mode: 'drive', vehicle_id: v.id, label: `Drove my ${v.label}`, cost: trip.cost, disabled: true,
                 math: 'Your auto insurance was canceled, and driving without it is against the law. Get it back on The Paycheck page.' }
             : { mode: 'drive', vehicle_id: v.id, label: `Drove my ${v.label}`, cost: trip.cost, math: trip.math };
     });
-    options.push({ mode: 'bus', label: 'Bus pass', cost: bus.fare,
-                   math: `Same price all school year: half a car's gas the week school started ($${bus.price.toFixed(3)}/gal)` });
+    options.push({ mode: 'bus', label: real ? 'Bus (JAC)' : 'Bus pass', cost: bus.fare,
+                   math: real ? bus.math : `Same price all school year: half a car's gas the week school started ($${bus.price.toFixed(3)}/gal)` });
     options.push({ mode: 'taxi', label: 'Taxi', cost: round2(sedan.cost * 2), math: `Double the gas for a car ($${sedan.cost.toFixed(2)} × 2)` });
     options.push(noPhone
         ? { mode: 'ride', label: 'Got a ride (friend or family)', cost: null, disabled: true,
             math: "Your phone is shut off, so you can't call anyone for a ride. Turn it back on in The Paycheck." }
         : { mode: 'ride', label: 'Got a ride (friend or family)', cost: null,
             math: `Could be free, $${sedan.cost.toFixed(2)} to chip in for gas, or $${round2(sedan.cost * 2).toFixed(2)} if it falls through and you take a taxi` });
-    return { gas, options, sedan, bus };
+    return { gas, options, sedan, bus, trips };
 }
 
 // GET /student/budget-game/commute?student_id=&period= -- what the clock-in step shows.
@@ -1185,7 +1265,7 @@ router.get('/student/budget-game/commute', requireSelfOrStaff(), async (req, res
             if (done) return { show: false, done: { mode: done.mode, detail: done.detail, cost: Number(done.cost) } };
             await syncRealPay(connection, student_id);
             const [[state]] = await connection.execute('SELECT checking_balance FROM budget_game_state WHERE student_id = ?', [student_id]);
-            const { gas, options } = await commuteOptions(connection, student_id);
+            const { gas, options } = await commuteOptions(connection, student_id, period);
             return { show: true, gas, options, checking: state ? Number(state.checking_balance) : 0 };
         });
         res.json(out);
@@ -1204,7 +1284,7 @@ router.post('/student/budget-game/commute', requireSelfOrStaff(), async (req, re
         const outcome = await withConnection(async (connection) => {
             await ensureTables(connection);
             await syncRealPay(connection, student_id);
-            const { gas, options, sedan, bus } = await commuteOptions(connection, student_id);
+            const { gas, options, sedan, bus } = await commuteOptions(connection, student_id, period);
             const blocked = options.find(o => o.mode === mode && o.disabled && (mode !== 'drive' || Number(o.vehicle_id) === Number(vehicle_id)));
             if (blocked) return { status: 400, body: { error: blocked.math } };
             let cost, detail, message;
@@ -1216,8 +1296,8 @@ router.post('/student/budget-game/commute', requireSelfOrStaff(), async (req, re
                 message = `Gas for today: ${opt.math} = $${cost.toFixed(2)}.`;
             } else if (mode === 'bus') {
                 cost = bus.fare;
-                detail = `Commute: bus pass, $${cost.toFixed(2)} (same fare all school year)`;
-                message = `Bus pass: $${cost.toFixed(2)}, the same fare all school year.`;
+                detail = bus.real ? `Commute: JAC bus, $${cost.toFixed(2)} (${bus.math.replace(/^The JAC bus: /, '')})` : `Commute: bus pass, $${cost.toFixed(2)} (same fare all school year)`;
+                message = bus.real ? `Bus: $${cost.toFixed(2)}. ${bus.math}.` : `Bus pass: $${cost.toFixed(2)}, the same fare all school year.`;
             } else if (mode === 'taxi') {
                 cost = round2(sedan.cost * 2);
                 detail = `Commute: taxi, $${cost.toFixed(2)} (double the gas for a car)`;
@@ -1303,22 +1383,22 @@ router.get('/student/budget-game/state', requireSelfOrStaff(), async (req, res) 
                     return {
                         id: l.id, kind: l.kind, label: l.label, apr: Number(l.apr), payment: Number(l.payment),
                         payments_made: l.payments_made, n_payments: l.n_payments, past_due: b ? b.past_due : 0,
-                        payoff: round2((b ? b.due_now : 0) + payoffOf(Number(l.payment), l.apr, futurePayments(l, b)))
+                        payoff: round2((b ? b.due_now : 0) + payoffOf(Number(l.payment), l.apr, futurePayments(l, b), l.pays_per_year))
                     };
                 }),
                 collections: collections.map(c => ({ id: c.id, kind: c.kind, label: c.label, amount: Number(c.amount), created_at: c.created_at })),
                 rules: {
-                    late_fee_pct: LATE_FEE_RATE * 100, late_fee_min: LATE_FEE_MIN, reconnect_fee: RECONNECT_FEE,
-                    reinstate_fee: REINSTATE_FEE, court_costs: COURT_COSTS, repo_fee: REPO_FEE, foreclosure_fee: FORECLOSURE_FEE,
-                    shutoff_costs: { utilities: SHUTOFF_COSTS.utilities.amount, phone: SHUTOFF_COSTS.phone.amount }
+                    late_fee_pct: LATE_FEE_RATE * 100, late_fee_min: book.prices.lateMin, reconnect_fee: book.prices.reconnect,
+                    reinstate_fee: book.prices.reinstate, court_costs: book.prices.court, repo_fee: book.prices.repo, foreclosure_fee: book.prices.foreclosure,
+                    shutoff_costs: { utilities: book.prices.shutoff.utilities, phone: book.prices.shutoff.phone }
                 },
                 housing: {
                     home: h.home ? { id: h.home.id, label: h.home.label } : null,
-                    rent: rentAmount, rooms: h.rooms, room_rent: ROOM_RENT, tax_hoa: PROPERTY_TAX_HOA,
+                    rent: rentAmount, rooms: h.rooms, room_rent: book.prices.room, tax_hoa: taxFor(book.prices, h.home ? h.home.item_key : null),
                     roommates: h.roommates.map(m => ({ id: m.id, name: m.name, pending: !m.active })),
                     properties: h.props.map(p => ({
                         id: p.id, label: p.label, status: p.status, tenant: p.tenant_name,
-                        tenant_rent: tenantRentFor(p.item_key), rooms: ROOMS[p.item_key] ?? 1
+                        tenant_rent: tenantRentFor(p.item_key, book.prices), tax_hoa: taxFor(book.prices, p.item_key), rooms: ROOMS[p.item_key] ?? 1
                     }))
                 },
                 store,
@@ -1469,8 +1549,8 @@ router.post('/student/budget-game/loan-payoff', requireSelfOrStaff(), async (req
             const book = await computeBillsForStudent(connection, student_id);
             const b = book.bills.find(x => x.loan_id === l.id);
             const left = futurePayments(l, b);
-            const cost = round2((b ? b.due_now : 0) + payoffOf(Number(l.payment), l.apr, left));
-            const saved = round2(Math.max(0, Number(l.payment) * left - payoffOf(Number(l.payment), l.apr, left)));
+            const cost = round2((b ? b.due_now : 0) + payoffOf(Number(l.payment), l.apr, left, l.pays_per_year));
+            const saved = round2(Math.max(0, Number(l.payment) * left - payoffOf(Number(l.payment), l.apr, left, l.pays_per_year)));
             const checking = Number(state.checking_balance);
             if (checking < cost) return { status: 400, body: { error: `Paying it off takes $${cost.toFixed(2)}, but you only have $${checking.toFixed(2)}.` } };
             const newChecking = round2(checking - cost);
@@ -1528,9 +1608,9 @@ router.post('/student/budget-game/finance', requireSelfOrStaff(), async (req, re
             if (checking < offer.down) return { status: 400, body: { error: `The down payment is $${offer.down.toFixed(2)}, but you only have $${checking.toFixed(2)} in checking.` } };
             const assetId = await addOwned(connection, student_id, item);
             await connection.execute(
-                `INSERT INTO budget_game_loans (student_id, kind, item_key, label, asset_id, price, down_payment, principal, apr, n_payments, payment, starts_after)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                [student_id, offer.kind, item.key, item.label, assetId, item.price, offer.down, offer.principal, offer.apr, offer.n, offer.payment, state.last_synced_paystub_id]);
+                `INSERT INTO budget_game_loans (student_id, kind, item_key, label, asset_id, price, down_payment, principal, apr, n_payments, payment, starts_after, pays_per_year)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                [student_id, offer.kind, item.key, item.label, assetId, item.price, offer.down, offer.principal, offer.apr, offer.n, offer.payment, state.last_synced_paystub_id, offer.pays_per_year]);
             const newChecking = round2(checking - offer.down);
             await connection.execute('UPDATE budget_game_state SET checking_balance = ? WHERE student_id = ?', [newChecking, student_id]);
             const what = offer.kind === 'car' ? 'a car loan' : 'a mortgage';
@@ -1659,6 +1739,7 @@ router.post('/student/budget-game/housing', requireSelfOrStaff(), async (req, re
             };
             const p = h.props.find(x => x.id === propertyId);
             if (['rent_out', 'stop_renting', 'move_in'].includes(action) && !p) return { status: 400, body: { error: 'That home isn\'t yours.' } };
+            const PN = priceSet(await nextPayIsNew(connection));   // "starting next payday": that paycheck's prices
 
             if (action === 'rent_out') {
                 if (p.status === 'rented') return { status: 400, body: { error: `Your ${p.label} is already rented out.` } };
@@ -1667,7 +1748,7 @@ router.post('/student/budget-game/housing', requireSelfOrStaff(), async (req, re
                 await connection.execute("UPDATE budget_game_properties SET status = 'rented', tenant_name = ? WHERE id = ?", [tenant, p.id]);
                 await note(`Rented out your ${p.label} to ${tenant}`);
                 return { status: 200, body: { success: true, message:
-                    `${tenant} is renting your ${p.label} and pays you $${tenantRentFor(p.item_key).toFixed(2)} every payday, starting next payday.`
+                    `${tenant} is renting your ${p.label} and pays you $${tenantRentFor(p.item_key, PN).toFixed(2)} every payday, starting next payday.`
                     + (p.status === 'live' ? ' You moved into an apartment, so Rent is back on your bills.' : '')
                     + (left ? ` Your roommate${left === 1 ? '' : 's'} moved out too.` : '') } };
             }
@@ -1701,7 +1782,7 @@ router.post('/student/budget-game/housing', requireSelfOrStaff(), async (req, re
                 await connection.execute('INSERT INTO budget_game_roommates (student_id, place, name) VALUES (?, ?, ?)', [student_id, h.place, name]);
                 await note(`${name} is moving in as your roommate`);
                 return { status: 200, body: { success: true, message: h.home
-                    ? `${name} moves into your ${h.home.label} next payday and pays you $${ROOM_RENT.toFixed(2)} room rent every payday. You'll split the utilities.`
+                    ? `${name} moves into your ${h.home.label} next payday and pays you $${PN.room.toFixed(2)} room rent every payday. You'll split the utilities.`
                     : `${name} moves in next payday. After that, you split the rent and utilities.` } };
             }
             // remove_roommate
@@ -1874,7 +1955,7 @@ router.post('/student/budget-game/checkout', requireSelfOrStaff(), async (req, r
             // come along); any more start empty, ready to rent out (addOwned).
             for (const it of items.filter(x => x.category === 'vehicles' || x.category === 'housing')) {
                 for (let i = 0; i < it.quantity; i++) {
-                    await addOwned(connection, student_id, { key: it.item_key, label: it.label, category: it.category });
+                    await addOwned(connection, student_id, { key: it.item_key, label: it.label, category: it.category, price: Number(it.price) });
                 }
             }
 
@@ -2078,7 +2159,7 @@ router.patch('/admin/budget-game/store-items/:id', requireStaff, upload.single('
 //   * Every payment and its note shows in both transaction logs and on the
 //     teacher's leaderboard page (Send & Request log).
 // ============================================================================
-const ZELLE_DAILY_LIMIT = 50;
+const ZELLE_DAILY_LIMIT = 500;   // was $50 until the real prices (12/31/2026)
 const ZELLE_MAX_OPEN_REQUESTS = 5;
 const WD_COURSES = ['05254G1S', '05254G2S', '05254EF-201'];
 let zelleTableReady = false;
@@ -2370,6 +2451,10 @@ router.get('/admin/budget-game/zelle', requireStaff, async (req, res) => {
 // keeps it waiting: it pops up again every visit until it's answered.
 // ============================================================================
 const WORK_CHANCE = 1 / 3;
+// Money in the scenarios is play money x 15 since the real prices (12/31/2026: staying 2 extra hours =
+// $105, time-and-a-half for a Web Developer), except a decision marked fixed: its story names the amount.
+const WORK_MONEY_SCALE = 15;
+const workMoney = d => (d.fixed ? d.money : d.money * WORK_MONEY_SCALE);
 const WORK_MIN_WORDS = 12;
 const WORK_BY_KEY = Object.fromEntries(WORK_SCENARIOS.map(w => [w.key, w]));
 let workTableReady = false;
@@ -2449,6 +2534,7 @@ router.post('/student/budget-game/work-scenario/answer', requireSelfOrStaff(), a
             const w = WORK_BY_KEY[row.scenario_key];
             const d = w && w.decisions.find(x => x.key === decision);
             if (!d) return { status: 400, body: { error: 'Pick what you decide to do.' } };
+            const money = workMoney(d);
             await connection.beginTransaction();
             try {
                 const [[state]] = await connection.execute(
@@ -2456,15 +2542,15 @@ router.post('/student/budget-game/work-scenario/answer', requireSelfOrStaff(), a
                 const [claim] = await connection.execute(
                     "UPDATE budget_game_work_events SET status = 'answered' WHERE id = ? AND status = 'pending'", [row.id]);
                 if (!claim.affectedRows) { await connection.rollback(); return { status: 400, body: { error: 'That message was already answered.' } }; }
-                const checking = round2(Number(state.checking_balance) + d.money);
+                const checking = round2(Number(state.checking_balance) + money);
                 const trust = Math.max(0, Math.min(100, Number(state.boss_trust) + d.trust));
                 await connection.execute('UPDATE budget_game_state SET checking_balance = ?, boss_trust = ? WHERE student_id = ?', [checking, trust, student_id]);
                 await connection.execute(
                     'UPDATE budget_game_work_events SET response = ?, decision_key = ?, money = ?, trust_change = ?, trust_after = ?, answered_at = NOW() WHERE id = ?',
-                    [response, d.key, d.money, trust - Number(state.boss_trust), trust, row.id]);
-                await logTxn(connection, student_id, 'work_event', `At work (${w.from}): ${d.outcome}`, d.money, checking);
+                    [response, d.key, money, trust - Number(state.boss_trust), trust, row.id]);
+                await logTxn(connection, student_id, 'work_event', `At work (${w.from}): ${d.outcome}`, money, checking);
                 await connection.commit();
-                return { status: 200, body: { success: true, outcome: d.outcome, money: d.money, trust_change: trust - Number(state.boss_trust), boss_trust: trust,
+                return { status: 200, body: { success: true, outcome: d.outcome, money, trust_change: trust - Number(state.boss_trust), boss_trust: trust,
                     said: response, pro: w.pro, tip: w.tip, skill: w.skill } };
             } catch (e) { await connection.rollback().catch(() => {}); throw e; }
         });
