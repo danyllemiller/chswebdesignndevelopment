@@ -41,6 +41,7 @@ router.get('/rank/leaderboard', requireLogin, async (req, res) => {
                        COUNT(*) AS shift_count
                 FROM timesheets
                 WHERE date >= DATE_SUB(CURDATE(), INTERVAL 90 DAY)
+                  AND COALESCE(in_answer, '') <> 'Second half'   -- the 40-hour week's halfway clock-back-in row
                 GROUP BY student_id
             `);
 

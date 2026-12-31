@@ -288,6 +288,10 @@ function adaptTimesheetRow(row, periodStr) {
         statusIn: clockInTime ? calcClockInStatus(clockInTime, dateStr, periodStr) : null,
         statusOut: clockOutTime ? calcClockOutStatus(clockOutTime, dateStr, periodStr) : null,
         autoClockedOut: !!row.auto_clocked_out,
+        // From the server: what payroll pays (workday minutes from 1/5/2027, the 40-hour week) and the
+        // on-time bonuses it counts (up to 4 in an 85-minute class: in, halfway out, back in, out)
+        paidMinutes: row.paid_minutes ?? null,
+        serverBonus: row.bonus ?? null,
         sectionId: row.section_id || periodStr || '',
         notebookIn: {
             question: "Clock-in knowledge check",
@@ -686,10 +690,11 @@ async function loadTimesheets(filteredStudents) {
 
                     if (ts.statusIn === "On Time" || ts.statusIn === "Overtime") shiftBonusCount++;
                     if (!ts.autoClockedOut && (ts.statusOut === "On Time" || ts.statusOut === "Overtime")) shiftBonusCount++;
+                    if (ts.serverBonus !== null) shiftBonusCount = ts.serverBonus;
 
                     if (ts.clockInTime) {
                         shiftMins = ts.clockOutTime
-                            ? Math.round((ts.clockOutTime - ts.clockInTime) / 60000)
+                            ? (ts.paidMinutes !== null ? Math.round(ts.paidMinutes) : Math.round((ts.clockOutTime - ts.clockInTime) / 60000))
                             : getExpectedDuration(ts.date, ts.sectionId || student.period);
                     }
 
@@ -776,7 +781,19 @@ async function loadTimesheets(filteredStudents) {
         const tsMap = {};
         rawTimesheets.forEach(row => {
             const pid = periodByStudentId[row.student_id] || '';
-            tsMap[row.student_id] = adaptTimesheetRow(row, row.section_id || pid);
+            const ts = adaptTimesheetRow(row, row.section_id || pid);
+            const prev = tsMap[row.student_id];
+            // 40-hour week: an 85-minute class has two rows (clocked out at halfway, back in). Show the day
+            // as one: first clock-in, last clock-out, paid minutes and bonuses added up.
+            if (prev && prev.sectionId === ts.sectionId) {
+                prev.clockOutTime = ts.clockOutTime;
+                prev.statusOut = ts.statusOut;
+                prev.autoClockedOut = ts.autoClockedOut;
+                prev.notebookOut = ts.notebookOut;
+                prev.paidMinutes = (prev.paidMinutes ?? 0) + (ts.paidMinutes ?? 0);
+                prev.serverBonus = (prev.serverBonus ?? 0) + (ts.serverBonus ?? 0);
+                prev.halves = 2;
+            } else tsMap[row.student_id] = ts;
         });
 
         let html = '';
@@ -800,10 +817,11 @@ async function loadTimesheets(filteredStudents) {
                 let shiftBonusCount = 0;
                 if (ts.statusIn === "On Time" || ts.statusIn === "Overtime") shiftBonusCount++;
                 if (!ts.autoClockedOut && (ts.statusOut === "On Time" || ts.statusOut === "Overtime")) shiftBonusCount++;
+                if (ts.serverBonus !== null) shiftBonusCount = ts.serverBonus;
 
                 if (ts.clockInTime) {
                     durationMins = ts.clockOutTime
-                        ? Math.round((ts.clockOutTime - ts.clockInTime) / 60000)
+                        ? (ts.paidMinutes !== null ? Math.round(ts.paidMinutes) : Math.round((ts.clockOutTime - ts.clockInTime) / 60000))
                         : getExpectedDuration(currentDate, (ts && ts.sectionId) || student.period);
                 }
 
@@ -1008,10 +1026,11 @@ async function viewStudentHistory(studentId) {
 
                 if (ts.statusIn === "On Time" || ts.statusIn === "Overtime") shiftBonusCount++;
                 if (!ts.autoClockedOut && (ts.statusOut === "On Time" || ts.statusOut === "Overtime")) shiftBonusCount++;
+                if (ts.serverBonus !== null) shiftBonusCount = ts.serverBonus;
 
                 if (ts.clockInTime) {
                     durationMins = ts.clockOutTime
-                        ? Math.round((ts.clockOutTime - ts.clockInTime) / 60000)
+                        ? (ts.paidMinutes !== null ? Math.round(ts.paidMinutes) : Math.round((ts.clockOutTime - ts.clockInTime) / 60000))
                         : getExpectedDuration(ts.date, ts.sectionId || student.period);
                     totalMins += durationMins;
                 }

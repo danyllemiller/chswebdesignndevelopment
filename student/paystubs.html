@@ -317,14 +317,16 @@ function timeToMinutes(v) {
 function renderEstimatedCard(period, shifts) {
   let totalMins = 0, bonusCount = 0;
   for (const t of shifts) {
-    const inMin = timeToMinutes(t.clock_in);
-    const outMin = timeToMinutes(t.clock_out);
-    if (inMin !== null && outMin !== null) {
-      const mins = outMin - inMin;
-      if (mins > 0) totalMins += mins;
+    // paid_minutes / bonus: the server's own paycheck rules (server/lib/workWeek.js). From 1/5/2027 (the
+    // 40-hour week) a class counts as 8-hour workdays, so paid minutes are far more than the real ones.
+    if (t.paid_minutes !== undefined && t.paid_minutes !== null) totalMins += Number(t.paid_minutes);
+    else {
+      const inMin = timeToMinutes(t.clock_in);
+      const outMin = timeToMinutes(t.clock_out);
+      if (inMin !== null && outMin !== null && outMin > inMin) totalMins += outMin - inMin;
     }
-    if (t.in_answer  === 'On Time') bonusCount++;
-    if (t.out_answer === 'On Time') bonusCount++;
+    if (t.bonus !== undefined) bonusCount += Number(t.bonus) || 0;
+    else { if (t.in_answer === 'On Time') bonusCount++; if (t.out_answer === 'On Time') bonusCount++; }
   }
   const hours     = totalMins / 60;
   const gross     = hours * currentRate + bonusCount * ON_TIME_BONUS;

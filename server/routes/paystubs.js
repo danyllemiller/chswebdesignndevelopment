@@ -4,6 +4,7 @@ const { withConnection } = require('../db');
 const { checkRehires } = require('../lib/jobStatus');
 const { ensureRateColumn } = require('../lib/payRate');
 const { resolveCourseId, getCurrentSchoolYear, requireSelfOrStaff, timeToMinutes } = require('../helpers');
+const workWeek = require('../lib/workWeek');
 const { computeStudentGrade } = require('../gradeCalc');
 const accommodations = require('../lib/accommodations');
 const lateEnrollment = require('../lib/lateEnrollment');
@@ -271,34 +272,11 @@ function resolveRoleForDate(historyRows, dateStr) {
 //        which is the system filling in for a student who never clocked out.
 // A day with no bell time resolved (summer, a period not on the schedule)
 // gets the benefit of the doubt, as the admin page does.
+// On-time bonuses for each shift: the same rule the real paycheck and My Paycheck's estimate use. The
+// rules live in server/lib/workWeek.js (two on-time punches per class before the 40-hour week, four in
+// an 85-minute class from 1/5/2027 on: in, out at halfway, back in, out).
 async function makeBonusCounter(connection, shifts) {
-    const { getDayTypes, getBellStartTime, getBellEndTime } = require('./timeclock');
-    const dayTypes = await getDayTypes(connection);
-    const bells = new Map();
-    const keyOf = (t) => {
-        const date = t.date instanceof Date ? formatDbDate(t.date) : String(t.date).split('T')[0];
-        const period = String(t.section_id || '').replace(/^(AS|DEMO)-/i, '').toUpperCase();
-        return { key: `${date}|${period}`, date, period };
-    };
-    const toMin = v => { if (!v) return null; const [h, m] = String(v).split(':').map(Number); return h * 60 + m; };
-    for (const t of shifts) {
-        const { key, date, period } = keyOf(t);
-        if (!bells.has(key)) {
-            bells.set(key, {
-                start: toMin(await getBellStartTime(connection, dayTypes, date, period)),
-                end: toMin(await getBellEndTime(connection, dayTypes, date, period))
-            });
-        }
-    }
-    return (t) => {
-        const bell = bells.get(keyOf(t).key) || { start: null, end: null };
-        const inMin = timeToMinutes(t.clock_in);
-        const outMin = timeToMinutes(t.clock_out);
-        let n = 0;
-        if (inMin !== null && (bell.start === null || Math.floor(inMin) <= bell.start + 5)) n++;
-        if (outMin !== null && !t.auto_clocked_out && (bell.end === null || Math.floor(outMin) >= bell.end - 5)) n++;
-        return n;
-    };
+    return (await workWeek.makeShiftRules(connection, shifts)).bonus;
 }
 
 // Shared by the preview (dry run) and run (persists) endpoints so preview
@@ -390,7 +368,10 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
     });
 
     const historyByStudent = await getRoleHistoryByStudent(connection, students.map(s => s.student_id));
-    const bonusFor = await makeBonusCounter(connection, relevantTimesheets);
+    // Paid minutes and on-time bonuses per shift (server/lib/workWeek.js: from 1/5/2027 a class counts as
+    // 8-hour workdays, the 40-hour week).
+    const shiftRules = await workWeek.makeShiftRules(connection, relevantTimesheets);
+    const bonusFor = shiftRules.bonus;
 
     const studentIds = students.map(s => s.student_id);
     let tardyMap = {};
@@ -451,12 +432,8 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
             const bucketKey = `${role.role_id}|${Number(role.hourly_rate).toFixed(2)}`;
             if (!buckets.has(bucketKey)) buckets.set(bucketKey, { role_title: role.title, rate: Number(role.hourly_rate), mins: 0 });
 
-            const inMin = timeToMinutes(t.clock_in);
-            const outMin = timeToMinutes(t.clock_out);
-            if (inMin !== null && outMin !== null) {
-                const mins = outMin - inMin;
-                if (mins > 0) buckets.get(bucketKey).mins += mins;
-            }
+            const mins = shiftRules.paidMinutes(t);
+            if (mins > 0) buckets.get(bucketKey).mins += mins;
             bonusCount += bonusFor(t);
         }
 
@@ -528,29 +505,29 @@ async function computeWdStarPoints(connection, studentId, periodStart, periodEnd
     let shifts = [];
     if (runId) {
         [shifts] = await connection.execute(
-            `SELECT clock_in, clock_out, section_id FROM timesheets WHERE student_id = ? AND paid_run_id = ?`,
+            `SELECT date, clock_in, clock_out, section_id, auto_clocked_out FROM timesheets WHERE student_id = ? AND paid_run_id = ?`,
             [studentId, runId]
         );
     }
     if (shifts.length === 0) {
         [shifts] = await connection.execute(
-            `SELECT clock_in, clock_out, section_id FROM timesheets WHERE student_id = ? AND date >= ? AND date <= ?`,
+            `SELECT date, clock_in, clock_out, section_id, auto_clocked_out FROM timesheets WHERE student_id = ? AND date >= ? AND date <= ?`,
             [studentId, periodStart, periodEnd]
         );
     }
     let wdMinutes = 0, totalMinutes = 0;
+    const rules = await workWeek.makeShiftRules(connection, shifts);   // paid minutes, as on the paycheck
     shifts.forEach(t => {
-        const inMin = timeToMinutes(t.clock_in);
-        const outMin = timeToMinutes(t.clock_out);
-        if (inMin === null || outMin === null) return;
-        const mins = outMin - inMin;
+        const mins = rules.paidMinutes(t);
         if (mins <= 0) return;
         totalMinutes += mins;
         if (WD_SECTION_IDS.has(String(t.section_id || '').replace(/^AS-/, ''))) wdMinutes += mins;
     });
     if (totalMinutes === 0 || wdMinutes === 0) return 0;
     const wdNet = Number(netPay) * (wdMinutes / totalMinutes);
-    return Math.floor(wdNet / 10);
+    // 40-hour week (from 1/5/2027): paychecks are about 30 times bigger, so a point is $100 of take-home, not $10
+    const from = periodStart instanceof Date ? periodStart.toISOString().slice(0, 10) : String(periodStart || '').slice(0, 10);
+    return Math.floor(wdNet / (from >= '2027-01-01' ? 100 : 10));
 }
 
 // GET /paystubs/my?student_id=X — all finalized paystubs for a student

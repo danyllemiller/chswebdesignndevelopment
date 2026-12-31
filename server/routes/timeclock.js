@@ -7,6 +7,7 @@ const { getCurrentSchoolYear, requireLogin, requireSelfOrStaff, isStaffSession }
 const { loadClockinDays } = require('../lib/clockinDays');
 const { isCfaQuestion } = require('../lib/wprCfaQuestions');
 const { markDelayDays } = require('../tardyLogic');
+const workWeek = require('../lib/workWeek');
 // A clock-in question that's on the WPR Baseline CFA stays hidden in a student's history and journal, so
 // they can't study it (or its answer) before the CFA (teacher 2026-11-05). Their points still show.
 const CFA_HIDDEN = 'Hidden: this question is on the WPR Baseline CFA.';
@@ -258,12 +259,30 @@ router.get('/timeclock/status', requireSelfOrStaff(), async (req, res) => {
                 : 'SELECT * FROM clockins WHERE student_id = ? AND DATE(timestamp) = ? ORDER BY timestamp DESC LIMIT 1';
             const params = period ? [student_id, period, today] : [student_id, today];
             const [rows] = await connection.execute(sql, params);
+            // 40-hour week (server/lib/workWeek.js): an 85-minute class is two workdays, with a clock-out at
+            // the halfway point and a clock-back-in. workday tells the page the times; half is which half.
+            const plan = period && today >= workWeek.WORK_WEEK_START ? await workWeek.dayPlan(connection, period, today) : null;
+            const workday = workWeek.describe(plan);
             if (rows.length === 0) {
                 const closed = period ? await clockinClosed(connection, period) : null;
-                return closed ? { mode: 'in', closed } : { mode: 'in' };
+                return closed ? { mode: 'in', closed, workday } : { mode: 'in', half: 1, workday };
             }
             const type = rows[0].type;
-            return { mode: type === 'out' ? 'done' : 'out', ...rows[0] };
+            let half = 1;
+            if (plan && plan.days === 2) {
+                const [shifts] = await connection.execute(
+                    'SELECT clock_in FROM timesheets WHERE student_id = ? AND date = ? AND section_id = ? ORDER BY id', [student_id, today, period]);
+                // Two rows = the second half. So is one that started at the halfway point (came in late).
+                const firstIn = shifts.length ? workWeek.toMin(shifts[0].clock_in) : null;
+                half = shifts.length >= 2 || (firstIn !== null && firstIn >= plan.halfway - workWeek.SECOND_HALF_OPENS) ? 2 : 1;
+                // A clock-out in the last 5 minutes of class ends the day (no halfway clock-out happened)
+                const now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+                if (type === 'out' && half === 1 && nowMin < plan.end - 5) {
+                    const closed = await clockinClosed(connection, period);
+                    return closed ? { ...rows[0], mode: 'done', workday, half } : { ...rows[0], mode: 'in', half: 2, workday };
+                }
+            }
+            return { ...rows[0], mode: type === 'out' ? 'done' : 'out', half, workday };
         });
         res.json(result);
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch status' }); }
@@ -609,7 +628,25 @@ router.post('/timeclock/save', requireSelfOrStaff(), async (req, res) => {
         await withConnection(async (connection) => {
             const question = prompt ? String(prompt).slice(0, 2000) : null;
             try { await ensureTimesheetQuestionCols(connection); } catch (e) { console.error('[timeclock] question columns:', e.message); }
-            if (mode === 'in') {
+            // 40-hour week: clocking back in after the halfway clock-out of an 85-minute class starts the
+            // second workday -- its own timesheet row, no question, no second clock-in grade (teacher 12/4).
+            let secondHalf = false;
+            if (mode === 'in' && today >= workWeek.WORK_WEEK_START) {
+                const plan = await workWeek.dayPlan(connection, period, today);
+                if (plan && plan.days === 2) {
+                    const [rowsToday] = await connection.execute(
+                        'SELECT id, clock_out FROM timesheets WHERE student_id = ? AND date = ? AND section_id = ? ORDER BY id', [student_id, today, period]);
+                    secondHalf = rowsToday.length === 1 && rowsToday[0].clock_out !== null;
+                }
+            }
+            if (secondHalf) {
+                await connection.execute(
+                    'INSERT INTO clockins (student_id, section_id, type, answer, is_correct, timestamp) VALUES (?, ?, ?, ?, NULL, NOW())',
+                    [student_id, period, 'in', 'Second half']);
+                await connection.execute(
+                    "INSERT INTO timesheets (student_id, date, section_id, clock_in, in_answer, in_question) VALUES (?, ?, ?, CURTIME(), 'Second half', 'Clocked back in after the halfway break (40-hour week)')",
+                    [student_id, today, period]);
+            } else if (mode === 'in') {
                 const courseKey = periodToCourseKeyServer(period);
                 const verdict = await verifyClockinAnswer(connection, courseKey, answer);
                 const isCorrectVal = verdict === NO_QUESTION ? null : verdict;
@@ -733,7 +770,8 @@ router.post('/timeclock/save', requireSelfOrStaff(), async (req, res) => {
                 // never block the clock-out itself if this fails.
                 try {
                     const courseKey = periodToCourseKeyServer(period);
-                    if (courseKey === 'WD1' || courseKey === 'WD2' || courseKey === 'AS') {
+                    const halfway = String(answer || '').trim() === 'Halfway';   // the 40-hour week's halfway clock-out: no reflection
+                    if (!halfway && (courseKey === 'WD1' || courseKey === 'WD2' || courseKey === 'AS')) {
                         await ensureWdJournalTable(connection);
                         await connection.execute(
                             `INSERT INTO wd_journal (student_id, entry_date, session, prompt, content)
@@ -795,6 +833,7 @@ router.get('/student/clockin-history', requireSelfOrStaff(), async (req, res) =>
                  LEFT JOIN wd_journal ji ON ji.student_id = t.student_id AND ji.entry_date = t.date AND ji.session = 'in'
                  LEFT JOIN wd_journal jo ON jo.student_id = t.student_id AND jo.entry_date = t.date AND jo.session = 'out'
                  WHERE t.student_id = ? AND t.clock_in IS NOT NULL
+                   AND COALESCE(t.in_answer, '') <> 'Second half'   -- the 40-hour week's halfway clock-back-in: no question
                  ORDER BY t.date DESC, t.id DESC LIMIT 250`,
                 [student_id]
             );
@@ -981,3 +1020,4 @@ module.exports.periodToCourseKeyServer = periodToCourseKeyServer;
 module.exports.getDayTypes = getDayTypes;
 module.exports.getBellStartTime = getBellStartTime;
 module.exports.getBellEndTime = getBellEndTime;
+module.exports.getBellScheduleKeyForDate = getBellScheduleKeyForDate;

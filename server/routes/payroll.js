@@ -86,15 +86,16 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
         // bonus: on-time bonuses this shift earns (0-2), by the same rule the
         // real paycheck uses (paystubs.js makeBonusCounter), so My Paycheck's
         // estimate matches what payroll pays (teacher 2026-12-04).
-        const { rows, paidSections, bonusFor } = await withConnection(async (connection) => {
+        const { rows, paidSections, bonusFor, paidMinutesFor, planFor } = await withConnection(async (connection) => {
             const [rows] = await connection.execute('SELECT * FROM timesheets WHERE student_id = ?', [student_id]);
             const paidSections = new Set();
             for (const sec of new Set(rows.map(r => r.section_id || ''))) {
                 if (PAID_COURSE_IDS.has(await resolveCourseId(connection, sec))) paidSections.add(sec);
             }
-            const { makeBonusCounter } = require('./paystubs');
-            const bonusFor = await makeBonusCounter(connection, rows);
-            return { rows, paidSections, bonusFor };
+            // Paid minutes and on-time bonuses by the rules the real paycheck uses (server/lib/workWeek.js:
+            // from 1/5/2027 a class counts as 8-hour workdays, the 40-hour week).
+            const rules = await require('../lib/workWeek').makeShiftRules(connection, rows);
+            return { rows, paidSections, bonusFor: rules.bonus, paidMinutesFor: rules.paidMinutes, planFor: rules.plan };
         });
 
         const timesheets = rows.map(row => {
@@ -113,6 +114,9 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
                 clock_in_display: formatTimeOfDay(row.clock_in),
                 clock_out_display: formatTimeOfDay(row.clock_out),
                 duration_minutes: (inMin !== null && outMin !== null) ? Math.round(outMin - inMin) : null,
+                // what payroll pays for it: real minutes before the 40-hour week, workday minutes from 1/5/2027
+                paid_minutes: (inMin !== null && outMin !== null) ? Number(paidMinutesFor(row).toFixed(2)) : null,
+                workdays: (planFor(row) && fmtDate(row.date) >= require('../lib/workWeek').WORK_WEEK_START) ? planFor(row).days : null,
                 paid: paidSections.has(row.section_id || ''),
                 bonus: bonusFor(row)
             };
@@ -174,14 +178,21 @@ router.get('/admin/payroll/roster', async (req, res) => {
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch payroll roster' }); }
 });
 
+// Each shift's paid minutes and on-time bonuses by the paycheck's own rules (server/lib/workWeek.js: from
+// 1/5/2027 a class counts as 8-hour workdays), so the Payroll page's estimates match the real run.
+async function withPayRules(connection, rows) {
+    const rules = await require('../lib/workWeek').makeShiftRules(connection, rows);
+    return rows.map(r => ({ ...r, paid_minutes: (r.clock_in && r.clock_out) ? Number(rules.paidMinutes(r).toFixed(2)) : null, bonus: rules.bonus(r) }));
+}
+
 router.get('/admin/payroll/timesheets-daily', async (req, res) => {
     const { date } = req.query;
     if (!date) return res.status(400).json({ error: 'date is required' });
     try {
-        const rows = await withConnection((connection) => connection.execute(
-            'SELECT * FROM timesheets WHERE date = ? ORDER BY student_id',
-            [date]
-        ).then(([rows]) => rows));
+        const rows = await withConnection(async (connection) => {
+            const [rows] = await connection.execute('SELECT * FROM timesheets WHERE date = ? ORDER BY student_id, id', [date]);
+            return withPayRules(connection, rows);
+        });
         res.json({ timesheets: rows.map(r => ({ ...r, date: fmtDate(r.date) })) });
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch daily timesheets' }); }
 });
@@ -190,10 +201,10 @@ router.get('/admin/payroll/timesheets-period', async (req, res) => {
     const { from, to } = req.query;
     if (!from || !to) return res.status(400).json({ error: 'from and to are required' });
     try {
-        const rows = await withConnection((connection) => connection.execute(
-            'SELECT * FROM timesheets WHERE date >= ? AND date <= ? ORDER BY student_id, date ASC',
-            [from, to]
-        ).then(([rows]) => rows));
+        const rows = await withConnection(async (connection) => {
+            const [rows] = await connection.execute('SELECT * FROM timesheets WHERE date >= ? AND date <= ? ORDER BY student_id, date ASC, id ASC', [from, to]);
+            return withPayRules(connection, rows);
+        });
         res.json({ timesheets: rows.map(r => ({ ...r, date: fmtDate(r.date) })) });
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch period timesheets' }); }
 });

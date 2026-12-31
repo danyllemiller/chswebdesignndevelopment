@@ -333,7 +333,9 @@ async function buildPayrollUI(student_id) {
             // this page was showing "Null"/"NaN" instead of real hours. A
             // shift with no duration yet (still clocked in, or a data gap)
             // stays null rather than being coerced into a fake 0.
-            const dur = data.duration_minutes;
+            // paid_minutes: what payroll pays, from the server's own rule. From 1/5/2027 (the 40-hour week) a
+            // class counts as 8-hour workdays, so it's far more than the real minutes; before, the same.
+            const dur = data.paid_minutes ?? data.duration_minutes;
             // Counted by the server with the paycheck's own rule (in by 5 min
             // after the bell, out no earlier than 5 min before the end, not an
             // auto clock-out). in_answer/out_answer hold question answers now.
@@ -372,13 +374,17 @@ function renderCurrentPeriod() {
     const period = payPeriods[currentPeriodIndex];
     if (!period) return;
     document.getElementById('currentPeriodLabel').innerText = `${period.info.startStr} - ${period.info.endStr}`;
-    document.getElementById('totalHoursDisplay').innerText = `${Math.floor(period.totals.mins / 60)}h ${period.totals.mins % 60}m`;
+    const tm = Math.round(period.totals.mins);
+    document.getElementById('totalHoursDisplay').innerText = `${Math.floor(tm / 60)}h ${tm % 60}m`;
     document.getElementById('totalPayDisplay').innerText = `$${period.totals.gross.toFixed(2)}`;
     
     let tableHtml = '';
     period.shifts.forEach(data => {
         const friendlyDate = new Date(String(data.date).split('T')[0] + "T12:00:00").toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        const timeLogged = data.calcMins !== null ? `${Math.floor(data.calcMins/60)}h ${data.calcMins%60}m` : '--';
+        const cm = data.calcMins !== null ? Math.round(data.calcMins) : null;
+        // 40-hour week (from 1/5/2027): say how many 8-hour workdays the shift counts as
+        const wd = data.workdays && cm !== null ? Math.round(cm / 480 * 10) / 10 : null;
+        const timeLogged = cm !== null ? `${Math.floor(cm / 60)}h ${cm % 60}m${wd ? `<div class="small text-muted fw-normal">${wd} workday${wd === 1 ? '' : 's'}</div>` : ''}` : '--';
         tableHtml += `<tr class="text-center">
             <td class="fw-bold text-start">${friendlyDate}</td>
             <td>${data.clock_in_display || '--'}</td>

@@ -436,6 +436,39 @@ async function openTimeclockModal(locked = false) {
 // late (still accurate -- the recorded clock time reflects when they
 // actually responded) than not at all. The once-per-day flag still
 // prevents it from repeating once shown.
+// 40-hour week (from 1/5/2027, server/lib/workWeek.js): an 85-minute class is two 8-hour workdays.
+// Halfway through, students clock out (no reflection) and clock right back in (no question); the
+// server sends the times as statusData.workday { days, start, end, halfway } and which half it is.
+function tcNowMinutes() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+function tcHm(s) { const [h, m] = String(s || '0:0').split(':').map(Number); return h * 60 + m; }
+function tcTime12(s) { const [h, m] = String(s).split(':').map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`; }
+function tcIsHalfwayOut(statusData) {
+    const w = statusData && statusData.workday;
+    return !!(w && w.days === 2 && w.halfway && statusData.half !== 2 && tcNowMinutes() < tcHm(w.end) - 5);
+}
+// Shows the halfway clock-out or the clock-back-in form. Returns true when it did.
+function renderWorkdayForm(mode, statusData, label, optsContainer, btn) {
+    const w = statusData && statusData.workday;
+    if (!w) return false;
+    if (mode === 'in' && statusData.half === 2) {
+        currentQuestion = null;
+        currentPromptText = 'Clock back in for workday 2';
+        label.innerHTML = `Workday 2<span class="d-block small text-muted fw-normal mt-1">Clock back in for the second half of class (${tcTime12(w.halfway)}–${tcTime12(w.end)}). No question this time.</span>`;
+        optsContainer.innerHTML = `<input type="hidden" id="tc-in-fallback" value="Second half">`;
+        btn.innerText = 'Clock Back In';
+        return true;
+    }
+    if (mode === 'out' && tcIsHalfwayOut(statusData)) {
+        currentPromptText = 'Halfway clock-out';
+        label.innerHTML = `Halfway: workday 1 is done<span class="d-block small text-muted fw-normal mt-1">Clock out at ${tcTime12(w.halfway)}, then clock right back in for workday 2. Each half is one 8-hour workday on your paycheck, and each on-time punch earns the on-time bonus.</span>`;
+        optsContainer.innerHTML = `<input type="hidden" id="tc-out-answer" value="Halfway">`;
+        btn.innerText = 'Clock Out (halfway)';
+        btn.disabled = false;
+        return true;
+    }
+    return false;
+}
+
 function checkAutoPopup() {
     // A prior fix stopped the auto-popup's visibilitychange from being
     // miscounted as a tab-switch violation (window.__timeclockModalOpen,
@@ -465,6 +498,18 @@ function checkAutoPopup() {
         const modalEl = document.getElementById('timeclock-modal');
         if (tcLock && modalEl && modalEl.classList.contains('show')) return; // already locked open
         openTimeclockModal(true).catch(e => { console.error('Timeclock locked pop-up error:', e); logTimeclockError('checkAutoPopup:lock', e); });
+        return;
+    }
+
+    // 40-hour week: at the halfway point of an 85-minute class, pop up the halfway clock-out once
+    const tw = window.timeclock.workday;
+    if (mode === 'out' && tw && tw.days === 2 && tw.halfway && window.timeclock.half !== 2
+        && tcNowMinutes() >= tcHm(tw.halfway) - 1 && tcNowMinutes() < tcHm(tw.end) - 5) {
+        const flag = `tc_auto_shown_half_${who}_${wherePeriod}_${todayStr}`;
+        if (!sessionStorage.getItem(flag)) {
+            sessionStorage.setItem(flag, '1');
+            openTimeclockModal().catch(e => { console.error('Timeclock halfway pop-up error:', e); logTimeclockError('checkAutoPopup:half', e); });
+        }
         return;
     }
 
@@ -588,6 +633,8 @@ async function checkStatusInner() {
         // Normalize mode: API returns raw 'type' field ('in'/'out') or {mode} if already normalized
         const mode = statusData.mode || (statusData.type === 'out' ? 'done' : statusData.type === 'in' ? 'out' : 'in');
         window.timeclock.currentMode = mode;
+        window.timeclock.workday = statusData.workday || null;
+        window.timeclock.half = statusData.half || 1;
         window.timeclock.closed = !!statusData.closed; // clock-in closed for today: never lock the pop-up over a form they can't submit
         document.getElementById('tc-retry-btn')?.classList.add('d-none');
         document.getElementById('tc-submit-btn')?.classList.remove('d-none');
@@ -610,6 +657,8 @@ async function checkStatusInner() {
             successMsg.textContent = statusData.closed || "Today's class has ended, so clock-in is closed. See you next class!";
             return;
         }
+
+        if (renderWorkdayForm(mode, statusData, label, optsContainer, btn)) return;
 
         if (mode === 'in') {
             const category = `${getCourseKey()}_IN`;
@@ -769,8 +818,16 @@ async function finalizeTimeclockSubmit(mode, answer, isCorrect) {
         // same plain getDay() idiom already used for day gating elsewhere
         // (server/routes/timeclock.js, server/helpers.js's testing-window check).
         const dow = new Date().getDay(); // 0=Sun..6=Sat
-        if (mode === 'out' && (dow === 4 || dow === 5)) { setLock(null); showPulseStep(); return; } // saved: the pulse can be skipped
-        if (mode === 'in' && await showCommuteStep()) return; // its Continue button finishes the clock-in
+        const halfwayPunch = answer === 'Halfway' || answer === 'Second half';   // 40-hour week: the halfway clock-out and clock-back-in
+        if (mode === 'out' && !halfwayPunch && (dow === 4 || dow === 5)) { setLock(null); showPulseStep(); return; } // saved: the pulse can be skipped
+        if (mode === 'in' && !halfwayPunch && await showCommuteStep()) return; // its Continue button finishes the clock-in
+        if (mode === 'out' && answer === 'Halfway') {
+            // Straight into workday 2: reopen the pop-up as the clock-back-in once it has closed
+            finishTimeclock();
+            await checkStatus();
+            setTimeout(() => openTimeclockModal().catch(err => logTimeclockError('halfway:reopen', err)), 450);
+            return;
+        }
         finishTimeclock();
     } catch (e) {
         console.error("Timeclock submit error:", e); logTimeclockError('handleTimeclockSubmit', e);
@@ -1100,6 +1157,8 @@ async function handleManualOpen(forcedMode) {
         const statusData = await apiFetch(`/api/timeclock/status?student_id=${studentData.student_id}${periodParam}`);
         const mode = statusData.mode || (statusData.type === 'out' ? 'done' : statusData.type === 'in' ? 'out' : 'in');
         window.timeclock.currentMode = mode;
+        window.timeclock.workday = statusData.workday || null;
+        window.timeclock.half = statusData.half || 1;
 
         if (mode === 'done') {
             form.style.display = 'none';
@@ -1128,6 +1187,8 @@ async function handleManualOpen(forcedMode) {
             successMsg.textContent = statusData.closed;
             return;
         }
+
+        if (renderWorkdayForm(mode, statusData, label, optsContainer, btn)) return;
 
         if (mode === 'in') {
             const category = `${getCourseKey()}_IN`;
