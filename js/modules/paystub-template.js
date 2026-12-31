@@ -95,14 +95,17 @@ export function renderPaystubHtml(stub, missingAssignments) {
     if (earningsLines.length === 0) {
         earningsLines = [{ role_title: stub.role_title, rate: stub.hourly_rate, hours: stub.regular_hours }];
     }
-    // Overtime lines (home classwork outside school hours, server/lib/overtime.js) are their own rows at
-    // 1.5x the rate; "Regular Pay" names the role only when there's more than one regular line.
-    const regularCount = earningsLines.filter(l => !l.overtime).length;
+    // Home classwork outside school hours (server/lib/overtime.js) is its own rows: "Home Hours" at the
+    // regular rate (filling the 40-hour week) and "Overtime" at 1.5x (past 40). "Regular Pay" names the
+    // role only when there's more than one regular line.
+    const regularCount = earningsLines.filter(l => !l.overtime && !l.home).length;
     const regularPayRows = earningsLines.map(l => `
         <tr>
           <td>${l.overtime
-            ? `Overtime <span class="text-muted fw-normal">(1.5×, ${Number(l.home_minutes) || 0} min of classwork at home)</span>`
-            : `Regular Pay${regularCount > 1 ? ` <span class="text-muted fw-normal">(${escHtml(l.role_title)})</span>` : ''}`}</td>
+            ? `Overtime <span class="text-muted fw-normal">(1.5×, past 40 hrs/week, ${Math.round(Number(l.home_minutes) || 0)} min at home)</span>`
+            : l.home
+              ? `Home Hours <span class="text-muted fw-normal">(${Math.round(Number(l.home_minutes) || 0)} min of classwork at home)</span>`
+              : `Regular Pay${regularCount > 1 ? ` <span class="text-muted fw-normal">(${escHtml(l.role_title)})</span>` : ''}`}</td>
           <td class="text-center">${fmtMoney(l.rate)}</td>
           <td class="text-center">${Number(l.hours).toFixed(2)}</td>
           <td class="text-end">${fmtMoney(Number(l.hours) * Number(l.rate))}</td>

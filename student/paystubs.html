@@ -199,7 +199,7 @@
 <script type="module">
 import { getLoggedInUser } from '/js/modules/user-session.js';
 import { apiFetch } from '/js/modules/api-client.js';
-import { renderPaystubHtml } from '/js/modules/paystub-template.js?v=6';
+import { renderPaystubHtml } from '/js/modules/paystub-template.js?v=7';
 
 const user = getLoggedInUser();
 if (!user) { location.href = '/login.html'; }
@@ -236,6 +236,7 @@ let currentStudentName = '';
 let currentRole        = 'Web Developer';
 let currentRate        = 35.00;
 let otMultiplier       = 1.5;   // overtime pay (server/lib/overtime.js); the server sends its own
+let minutesPerHomeHour = 6;     // real minutes at home per paid hour (server/lib/overtime.js)
 
 // One-time pay on this check (e.g. the 12/15 Christmas Bonus, Aug 31 Back Pay), called out on the card.
 function extraNote(stub) {
@@ -278,7 +279,7 @@ function renderFinalCard(stub) {
           <div class="col-6 col-sm-3">
             <div class="stat-label">Hours</div>
             <div class="stat-val text-primary">${Number(stub.regular_hours).toFixed(2)}</div>
-            ${Number(stub.overtime_hours) > 0 ? `<div class="small text-muted">+ ${Number(stub.overtime_hours).toFixed(2)} overtime</div>` : ''}
+            ${Number(stub.home_hours) + Number(stub.overtime_hours) > 0 ? `<div class="small text-muted">+ ${(Number(stub.home_hours) + Number(stub.overtime_hours)).toFixed(2)} at home${Number(stub.overtime_hours) > 0 ? ` (${Number(stub.overtime_hours).toFixed(2)} overtime)` : ''}</div>` : ''}
           </div>
           <div class="col-6 col-sm-3">
             <div class="stat-label">Bonuses</div>
@@ -317,7 +318,8 @@ function timeToMinutes(v) {
   return h * 60 + (m || 0) + (s || 0) / 60;
 }
 
-// otDays: overtime days in this period, [{ date, home_minutes, ot_minutes }] (server/lib/overtime.js)
+// otDays: home days paid in this period, [{ day, home_minutes, regular_hours, ot_hours }] (server/lib/overtime.js):
+// home hours fill the 40-hour week at the regular rate, past 40 is overtime at 1.5x
 function renderEstimatedCard(period, shifts, otDays = []) {
   let totalMins = 0, bonusCount = 0;
   for (const t of shifts) {
@@ -334,10 +336,11 @@ function renderEstimatedCard(period, shifts, otDays = []) {
   }
   const hours     = totalMins / 60;
   const bonusRate = onTimeBonusFor(period.start);
-  const otHours   = otDays.reduce((a, d) => a + Number(d.ot_minutes || 0), 0) / 60;
+  const otHours   = otDays.reduce((a, d) => a + Number(d.ot_hours || 0), 0);
+  const homeHours = otDays.reduce((a, d) => a + Number(d.regular_hours || 0), 0);
   const homeMins  = otDays.reduce((a, d) => a + Number(d.home_minutes || 0), 0);
   const otRate    = currentRate * otMultiplier;
-  const gross     = hours * currentRate + otHours * otRate + bonusCount * bonusRate;
+  const gross     = hours * currentRate + homeHours * currentRate + otHours * otRate + bonusCount * bonusRate;
   const fedTax    = gross * 0.10;
   const ssTax     = gross * 0.062;
   const medTax    = gross * 0.0145;
@@ -350,7 +353,8 @@ function renderEstimatedCard(period, shifts, otDays = []) {
     gross_pay: gross.toFixed(2), fed_tax: fedTax.toFixed(2), ss_tax: ssTax.toFixed(2),
     med_tax: medTax.toFixed(2), total_deductions: totalDed.toFixed(2), net_pay: net.toFixed(2), ytd_gross: '—',
     earnings_lines: [{ role_title: currentRole, rate: currentRate, hours: hours.toFixed(4) },
-      ...(otHours > 0 ? [{ role_title: 'Overtime', overtime: true, rate: otRate.toFixed(2), hours: otHours.toFixed(4), home_minutes: homeMins }] : [])]
+      ...(homeHours > 0 ? [{ role_title: 'Home Hours', home: true, rate: currentRate.toFixed(2), hours: homeHours.toFixed(4), home_minutes: homeHours * minutesPerHomeHour }] : []),
+      ...(otHours > 0 ? [{ role_title: 'Overtime', overtime: true, rate: otRate.toFixed(2), hours: otHours.toFixed(4), home_minutes: otHours * minutesPerHomeHour }] : [])]
   };
   return `
     <div class="period-card estimated mb-4">
@@ -370,7 +374,7 @@ function renderEstimatedCard(period, shifts, otDays = []) {
       </div>
       <div class="period-body">
         <div class="row g-2 text-center mb-3">
-          <div class="col-6 col-sm-3"><div class="stat-label">Hours</div><div class="stat-val text-primary">${hours.toFixed(2)}</div>${otHours > 0 ? `<div class="small text-muted">+ ${otHours.toFixed(2)} overtime</div>` : ''}</div>
+          <div class="col-6 col-sm-3"><div class="stat-label">Hours</div><div class="stat-val text-primary">${hours.toFixed(2)}</div>${homeHours + otHours > 0 ? `<div class="small text-muted">+ ${(homeHours + otHours).toFixed(2)} at home${otHours > 0 ? ` (${otHours.toFixed(2)} overtime)` : ''}</div>` : ''}</div>
           <div class="col-6 col-sm-3"><div class="stat-label">Bonuses</div><div class="stat-val text-success">${bonusCount}</div></div>
           <div class="col-6 col-sm-3"><div class="stat-label">Deductions</div><div class="stat-val text-danger">−${fmtMoney(totalDed)}</div></div>
           <div class="col-6 col-sm-3"><div class="stat-label">Est. Net</div><div class="stat-val text-success">${fmtMoney(net)}</div></div>
@@ -438,6 +442,7 @@ async function loadPeriodsTab() {
     const tsData  = await apiFetch(`/api/payroll/timesheets?student_id=${encodeURIComponent(user.student_id)}`);
     const shifts  = (tsData.timesheets || []).filter(t => t.paid !== false);
     if (tsData.ot_multiplier) otMultiplier = Number(tsData.ot_multiplier);
+    if (tsData.minutes_per_ot_hour) minutesPerHomeHour = Number(tsData.minutes_per_ot_hour);
 
     // Group timesheets (and overtime days: classwork at home, outside school hours) by pay period
     const periodMap = {};
@@ -448,7 +453,8 @@ async function loadPeriodsTab() {
       return periodMap[key];
     };
     shifts.forEach(t => periodFor(t.date).shifts.push(t));
-    (tsData.overtime || []).forEach(d => periodFor(d.date).ot.push(d));
+    // a workweek's home hours are paid on the paycheck that holds its Sunday
+    (tsData.home_weeks || []).forEach(w => w.days.forEach(d => { if (d.home_minutes > 0) periodFor(w.end).ot.push(d); }));
 
     // Sort periods newest first
     const allPeriods = Object.values(periodMap).sort((a, b) => b.period.end.localeCompare(a.period.end));

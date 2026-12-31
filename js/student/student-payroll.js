@@ -233,6 +233,12 @@ async function buildPayrollUI(student_id) {
                                                 <td class="text-center" id="stubRegHours">0.00</td>
                                                 <td class="text-end" id="stubRegTotal">$0.00</td>
                                             </tr>
+                                            <tr id="stubHomeRow" class="d-none">
+                                                <td>Home Hours <span class="fw-normal text-muted">(classwork at home)</span></td>
+                                                <td class="text-center" id="stubHomeRate">$0.00</td>
+                                                <td class="text-center" id="stubHomeHours">0.00</td>
+                                                <td class="text-end" id="stubHomeTotal">$0.00</td>
+                                            </tr>
                                             <tr id="stubOtRow" class="d-none">
                                                 <td>Overtime <span class="fw-normal text-muted" id="stubOtNote"></span></td>
                                                 <td class="text-center" id="stubOtRate">$0.00</td>
@@ -332,7 +338,7 @@ async function buildPayrollUI(student_id) {
         paidShifts.forEach(data => {
             const pp = getPayPeriodForDate(data.date);
             if (!periodsMap[pp.id]) {
-                periodsMap[pp.id] = { info: pp, shifts: [], totals: { mins: 0, gross: 0, bonusCount: 0, otMins: 0, otGross: 0, homeMins: 0 } };
+                periodsMap[pp.id] = { info: pp, shifts: [], totals: { mins: 0, gross: 0, bonusCount: 0, otMins: 0, otGross: 0, homeMins: 0, homeRegMins: 0, homeGross: 0 } };
             }
 
             // duration_minutes/clock_in_display/clock_out_display come
@@ -361,28 +367,42 @@ async function buildPayrollUI(student_id) {
             periodsMap[pp.id].totals.bonusCount += bonus;
         });
 
-        // Overtime: Web Design classwork at home, outside school hours (server/lib/overtime.js). Every
-        // 6 minutes of active classwork = 1 overtime hour at 1.5x the hourly rate.
+        // Home hours: Web Design classwork at home, outside school hours (server/lib/overtime.js). Every
+        // 6 minutes of active classwork = 1 hour. Each workweek (Mon-Sun), class + home hours fill 40 at the
+        // regular rate; home hours past 40 are overtime at 1.5x. A week is paid on the paycheck that holds
+        // its Sunday, so its home days are listed under that pay period.
         const otMult = Number(result.ot_multiplier) || 1.5;
-        (result.overtime || []).forEach(d => {
-            const pp = getPayPeriodForDate(d.date);
-            if (!periodsMap[pp.id]) {
-                periodsMap[pp.id] = { info: pp, shifts: [], totals: { mins: 0, gross: 0, bonusCount: 0, otMins: 0, otGross: 0, homeMins: 0 } };
-            }
-            const otMins = Number(d.ot_minutes) || 0;
-            const gross = otMins / 60 * currentRate * otMult;
-            periodsMap[pp.id].shifts.push({ date: d.date, overtime: true, home_minutes: d.home_minutes, calcMins: otMins, calcGross: gross });
-            const t = periodsMap[pp.id].totals;
-            t.otMins += otMins; t.otGross += gross; t.homeMins += Number(d.home_minutes) || 0; t.gross += gross;
+        const weekHours = Number(result.week_hours) || 40;
+        const shortDay = d => new Date(String(d) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' });
+        (result.home_weeks || []).forEach(w => {
+            const pp = getPayPeriodForDate(w.end);
+            w.days.forEach(d => {
+                if (!(d.home_minutes > 0) && !(d.unpaid_minutes > 0)) return;
+                if (!periodsMap[pp.id]) {
+                    periodsMap[pp.id] = { info: pp, shifts: [], totals: { mins: 0, gross: 0, bonusCount: 0, otMins: 0, otGross: 0, homeMins: 0, homeRegMins: 0, homeGross: 0 } };
+                }
+                const t = periodsMap[pp.id].totals;
+                const regGross = d.regular_hours * currentRate, otGross = d.ot_hours * currentRate * otMult;
+                periodsMap[pp.id].shifts.push({ date: d.day, home: true, week: w, home_minutes: d.home_minutes, unpaid_minutes: d.unpaid_minutes,
+                    regular_hours: d.regular_hours, ot_hours: d.ot_hours, calcMins: (d.regular_hours + d.ot_hours) * 60, calcGross: regGross + otGross });
+                t.homeRegMins = (t.homeRegMins || 0) + d.regular_hours * 60; t.homeGross = (t.homeGross || 0) + regGross;
+                t.otMins += d.ot_hours * 60; t.otGross += otGross; t.homeMins += d.home_minutes; t.gross += regGross + otGross;
+            });
         });
         overtimeMultiplier = otMult;
         if (result.overtime_eligible) {
             const per = Number(result.minutes_per_ot_hour) || 6;
+            const now = (result.home_weeks || []).find(w => w.in_progress);
+            const weekLine = now ? `<div class="mt-1"><strong>This week</strong> (${shortDay(now.start)}–${shortDay(now.end)}):
+                 ${now.class_hours.toFixed(1)} h at work + ${(now.regular_hours + now.ot_hours).toFixed(1)} h at home
+                 = <strong>${(now.class_hours + now.regular_hours + now.ot_hours).toFixed(1)} of ${weekHours} hours</strong>${now.ot_hours > 0 ? `, ${now.ot_hours.toFixed(1)} h overtime` : ''}.</div>` : '';
             document.getElementById('overtimeInfo')?.insertAdjacentHTML('beforeend',
-                `<div class="alert alert-warning small mb-3"><strong><i class="fas fa-house-laptop me-1"></i>Overtime:</strong>
+                `<div class="alert alert-warning small mb-3"><strong><i class="fas fa-house-laptop me-1"></i>Home hours &amp; overtime:</strong>
                  every ${per} minutes of classwork you do on this site at home (before school, after school, weekends and days off)
-                 = 1 hour of overtime at 1.5&times; your hourly rate. Only active time counts: you have to be reading, typing or
-                 scrolling. Work in VS Code, Figma or on paper doesn't count. Starts ${new Date(String(result.overtime_start || '2027-01-05') + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}.</div>`);
+                 = 1 work hour. Your week is Monday to Sunday: home hours first fill up to ${weekHours} hours at your regular rate
+                 (so you can make up a day you missed), and every home hour past ${weekHours} is <strong>overtime at 1.5&times;</strong>.
+                 Only active time counts: you have to be reading, typing or scrolling. Work in VS Code, Figma or on paper doesn't count.
+                 A week is paid on the paycheck for the pay period its Sunday is in.${weekLine}</div>`);
         }
 
         payPeriods = Object.values(periodsMap).sort((a, b) => b.info.id - a.info.id);
@@ -408,20 +428,26 @@ function renderCurrentPeriod() {
     const period = payPeriods[currentPeriodIndex];
     if (!period) return;
     document.getElementById('currentPeriodLabel').innerText = `${period.info.startStr} - ${period.info.endStr}`;
-    const tm = Math.round(period.totals.mins + period.totals.otMins);
+    const homeAll = (period.totals.homeRegMins || 0) + period.totals.otMins;
+    const tm = Math.round(period.totals.mins + homeAll);
     document.getElementById('totalHoursDisplay').innerText = `${Math.floor(tm / 60)}h ${tm % 60}m`;
     const otNote = document.getElementById('totalHoursOtNote');
-    if (otNote) otNote.textContent = period.totals.otMins > 0 ? `includes ${(period.totals.otMins / 60).toFixed(2)} h overtime` : '';
+    if (otNote) otNote.textContent = homeAll > 0 ? `includes ${(homeAll / 60).toFixed(2)} h at home${period.totals.otMins > 0 ? ` (${(period.totals.otMins / 60).toFixed(2)} h overtime)` : ''}` : '';
     document.getElementById('totalPayDisplay').innerText = `$${period.totals.gross.toFixed(2)}`;
     
     let tableHtml = '';
     period.shifts.forEach(data => {
         const friendlyDate = new Date(String(data.date).split('T')[0] + "T12:00:00").toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        if (data.overtime) {
+        if (data.home) {
             const om = Math.round(data.calcMins);
+            const split = data.ot_hours > 0
+                ? `${data.regular_hours.toFixed(2)} h regular + <strong>${data.ot_hours.toFixed(2)} h overtime (1.5×)</strong>`
+                : `${data.regular_hours.toFixed(2)} h at your regular rate`;
+            const wk = new Date(data.week.start + 'T12:00:00').toLocaleDateString('en-US', { month: 'numeric', day: 'numeric' });
             tableHtml += `<tr class="text-center table-warning">
                 <td class="fw-bold text-start">${friendlyDate}</td>
-                <td colspan="4" class="text-start"><strong>Overtime</strong> · ${data.home_minutes} min of classwork at home (outside school hours), paid 1.5×</td>
+                <td colspan="4" class="text-start"><strong>Home hours</strong> · ${data.home_minutes} min of classwork at home → ${split}
+                  <div class="small text-muted">Week of ${wk}${data.week.in_progress ? ' (not over yet, so this can still change)' : ''}${data.unpaid_minutes > 0 ? ` · <span class="text-danger">${data.unpaid_minutes} min not paid (ask Ms. Miller)</span>` : ''}</div></td>
                 <td class="fw-bold text-dark">${Math.floor(om / 60)}h ${om % 60}m</td>
                 <td class="text-success fw-bold">$${data.calcGross.toFixed(2)}</td>
             </tr>`;
@@ -470,8 +496,12 @@ function showPaystubModal() {
     document.getElementById('stubPayDate').innerText = period.info.endStr;
     document.getElementById('stubRegHours').innerText = (period.totals.mins / 60).toFixed(2);
     document.getElementById('stubRegTotal').innerText = `$${(period.totals.mins / 60 * currentRate).toFixed(2)}`;
+    document.getElementById('stubHomeRow').classList.toggle('d-none', !((period.totals.homeRegMins || 0) > 0));
+    document.getElementById('stubHomeRate').innerText = `$${currentRate.toFixed(2)}`;
+    document.getElementById('stubHomeHours').innerText = ((period.totals.homeRegMins || 0) / 60).toFixed(2);
+    document.getElementById('stubHomeTotal').innerText = `$${(period.totals.homeGross || 0).toFixed(2)}`;
     document.getElementById('stubOtRow').classList.toggle('d-none', !(period.totals.otMins > 0));
-    document.getElementById('stubOtNote').innerText = `(1.5×, ${period.totals.homeMins} min of classwork at home)`;
+    document.getElementById('stubOtNote').innerText = '(1.5×, past 40 hrs/week)';
     document.getElementById('stubOtRate').innerText = `$${(currentRate * overtimeMultiplier).toFixed(2)}`;
     document.getElementById('stubOtHours').innerText = (period.totals.otMins / 60).toFixed(2);
     document.getElementById('stubOtTotal').innerText = `$${period.totals.otGross.toFixed(2)}`;

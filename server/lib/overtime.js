@@ -1,26 +1,34 @@
 // server/lib/overtime.js
-// Overtime for classwork done at home (teacher 12/31/2026). Web Design students (A1, B2, AS-B2 and the
-// DEMO- logins) earn overtime for active time on the class site OUTSIDE SCHOOL HOURS: before the first
-// bell, after the last bell, weekends and days off (special-dates.csv + the bell schedule).
+// Home hours and overtime for classwork done at home (teacher 12/31/2026). Web Design students (A1, B2,
+// AS-B2 and the DEMO- logins) get paid hours for active time on the class site OUTSIDE SCHOOL HOURS:
+// before the first bell, after the last bell, weekends and days off (special-dates.csv + bell schedule).
 //   - Only active time counts. js/activity-time.js counts a second only while the page is in front, the
 //     window has focus, and the student scrolled, typed, clicked or touched something in the last
 //     2 minutes; server/routes/activityTime.js caps a send at the real time since the last one.
-//   - 6 real minutes = 1 overtime hour, the same scale as class time (an 85-minute block pays two
-//     8-hour workdays), paid at 1.5x the hourly rate the student had that day. No weekly limit
-//     (teacher's choice).
+//   - 6 real minutes = 1 hour, the same scale as class time (an 85-minute block pays two 8-hour
+//     workdays). No weekly limit (teacher's choice).
+//   - The 40-hour week (teacher, later 12/31): a workweek is Monday-Sunday. Class hours + home hours fill
+//     up to 40 at the regular rate, so a student who missed a day makes those hours up at home; only home
+//     hours past 40 in the week are OVERTIME at 1.5x. Home hours are filled in day order, each day at the
+//     rate the student had that day. Class hours are never overtime.
+//   - A week is paid on the paycheck whose pay period holds its Sunday, because its total isn't known
+//     until the week ends (a week that ends after payday is on the next paycheck).
 //   - What counts: any classwork page (CLASSWORK below): chapters, guided notes, the Notes/Guided Notebook
 //     page, study guides, review games, quizzes, practice tests and tests, pre-assessments, WPR Sprint,
 //     WPR Full Practice, NOCTI practice, the WD journal, Files (turn-ins) and the performance self-review.
 //     Never the Budget Game, Paycheck, Zelle, grades, agenda, messages or Computer Science pages.
 //     Work done in VS Code, Figma or on paper isn't seen by the site, so it can't count.
+//   - The teacher can mark any page/day "Don't pay" on the Activity Time page (unpaid = 1) until that
+//     week's paycheck has run.
 //   - Starts Tue 1/5/2027, with the 40-hour week (server/lib/workWeek.js).
-// Paid on the paycheck as its own "Overtime" line (server/routes/paystubs.js). The Budget Game leaves
-// it out of "average paycheck" (rent, loan limits), like one-time bonuses.
+// Paid on the paycheck as "Home Hours" (regular rate) and "Overtime" lines (server/routes/paystubs.js).
+// The Budget Game leaves overtime out of "average paycheck" (rent, loan limits), like one-time bonuses.
 const { getLocalDateStr } = require('../tardyLogic');
 
 const OT_START = '2027-01-05';
-const REAL_MINUTES_PER_OT_HOUR = 6;
+const REAL_MINUTES_PER_OT_HOUR = 6;   // real minutes at home per paid hour
 const OT_MULTIPLIER = 1.5;
+const WEEK_HOURS = 40;
 const hoursFor = seconds => (Number(seconds) || 0) / 60 / REAL_MINUTES_PER_OT_HOUR;
 
 const CLASSWORK = [
@@ -33,6 +41,27 @@ const isClasswork = path => CLASSWORK.some(re => re.test(String(path || '')));
 const WD_PERIODS = new Set(['A1', 'B2']);
 const periodOf = s => String(s || '').replace(/^(AS|DEMO)-/i, '').trim().toUpperCase();
 
+// Dates as YYYY-MM-DD strings, counted in UTC so time zones never shift a day
+const parseYmd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const fmtYmd = t => { const d = new Date(t); return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`; };
+const addDays = (s, n) => fmtYmd(parseYmd(s) + n * 86400000);
+const mondayOf = s => { const dow = new Date(parseYmd(s)).getUTCDay(); return addDays(s, dow === 0 ? -6 : 1 - dow); };
+const toYmd = v => v instanceof Date ? getLocalDateStr(v) : String(v || '').slice(0, 10);
+// Semi-monthly pay period (1st-15th, 16th-end) holding a date
+function payPeriodOf(s) {
+    const [y, m, d] = String(s).split('-').map(Number);
+    const pad = n => String(n).padStart(2, '0');
+    if (d <= 15) return { start: `${y}-${pad(m)}-01`, end: `${y}-${pad(m)}-15` };
+    return { start: `${y}-${pad(m)}-16`, end: `${y}-${pad(m)}-${pad(new Date(Date.UTC(y, m, 0)).getUTCDate())}` };
+}
+// The workweeks (Monday-Sunday) whose Sunday is in from..to, never ones that end before OT_START
+function weeksEndingIn(from, to) {
+    const out = [];
+    let sun = addDays(mondayOf(from), 6);
+    for (; sun <= to; sun = addDays(sun, 7)) if (sun >= from && sun >= OT_START) out.push({ start: addDays(sun, -6), end: sun });
+    return out;
+}
+
 let tableReady = false;
 // Same collation rule as student_activity_time (server/routes/activityTime.js): the students table's.
 async function ensureTable(connection) {
@@ -43,8 +72,15 @@ async function ensureTable(connection) {
     await connection.execute(`CREATE TABLE IF NOT EXISTS student_overtime_time (
         student_id VARCHAR(20) NOT NULL, day DATE NOT NULL, path VARCHAR(190) NOT NULL, category VARCHAR(12) NOT NULL,
         seconds INT NOT NULL DEFAULT 0, title VARCHAR(190) NULL, first_at DATETIME NOT NULL, last_at DATETIME NOT NULL,
+        unpaid TINYINT(1) NOT NULL DEFAULT 0, unpaid_by VARCHAR(100) NULL, unpaid_at DATETIME NULL,
         PRIMARY KEY (student_id, day, path, category), KEY by_day (day)
     )${co ? ` DEFAULT CHARSET=${cs} COLLATE=${co}` : ''}`);
+    // "Don't pay" (teacher 12/31): added after the table first went live
+    const [have] = await connection.execute(`SHOW COLUMNS FROM student_overtime_time LIKE 'unpaid'`);
+    if (have.length === 0) {
+        await connection.execute(`ALTER TABLE student_overtime_time ADD COLUMN unpaid TINYINT(1) NOT NULL DEFAULT 0,
+            ADD COLUMN unpaid_by VARCHAR(100) NULL, ADD COLUMN unpaid_at DATETIME NULL`);
+    }
     tableReady = true;
 }
 
@@ -103,35 +139,104 @@ async function record(connection, sid, entries, now = new Date()) {
     return total;
 }
 
-// Seconds of home classwork per student per day, from..to (never before OT_START):
-// Map student_id -> [{ day: 'YYYY-MM-DD', seconds }]
-async function byDay(connection, studentIds, from, to) {
-    const out = new Map();
-    const ids = (studentIds || []).map(String).filter(Boolean);
-    const start = String(from) > OT_START ? String(from) : OT_START;
-    if (!ids.length || String(to) < start) return out;
-    await ensureTable(connection);
+const idList = ids => [...new Set((ids || []).map(String).filter(Boolean))];
+
+// Paid class minutes per student per day (Web Design shifts only, by the paycheck's own rules,
+// server/lib/workWeek.js), whether or not a paycheck already paid them: Map sid -> Map day -> minutes
+async function classMinutesByDay(connection, studentIds, from, to) {
+    const out = new Map(), ids = idList(studentIds);
+    if (!ids.length) return out;
+    const workWeek = require('./workWeek');
     const [rows] = await connection.execute(
-        `SELECT student_id, DATE_FORMAT(day, '%Y-%m-%d') AS day, SUM(seconds) AS seconds FROM student_overtime_time
-         WHERE day BETWEEN ? AND ? AND student_id IN (${ids.map(() => '?').join(',')})
-         GROUP BY student_id, day ORDER BY day`, [start, String(to), ...ids]);
-    for (const r of rows) {
-        const id = String(r.student_id);
-        if (!out.has(id)) out.set(id, []);
-        out.get(id).push({ day: r.day, seconds: Number(r.seconds) });
+        `SELECT * FROM timesheets WHERE date BETWEEN ? AND ? AND clock_in IS NOT NULL AND clock_out IS NOT NULL
+           AND student_id IN (${ids.map(() => '?').join(',')})`, [from, to, ...ids]);
+    const wd = rows.filter(r => workWeek.inWorkWeek(r.section_id));
+    const rules = await workWeek.makeShiftRules(connection, wd);
+    for (const r of wd) {
+        const id = String(r.student_id), day = toYmd(r.date), mins = rules.paidMinutes(r);
+        if (!(mins > 0)) continue;
+        if (!out.has(id)) out.set(id, new Map());
+        out.get(id).set(day, (out.get(id).get(day) || 0) + mins);
     }
     return out;
 }
 
-// Every student's total seconds from..to: { student_id: seconds }
+// Home seconds per student per day: Map sid -> [{ day, seconds (paid), unpaid_seconds }], oldest first
+async function homeByDay(connection, studentIds, from, to) {
+    const out = new Map(), ids = idList(studentIds);
+    const start = String(from) > OT_START ? String(from) : OT_START;
+    if (!ids.length || String(to) < start) return out;
+    await ensureTable(connection);
+    const [rows] = await connection.execute(
+        `SELECT student_id, DATE_FORMAT(day, '%Y-%m-%d') AS day,
+                SUM(CASE WHEN unpaid = 0 THEN seconds ELSE 0 END) AS paid, SUM(CASE WHEN unpaid = 1 THEN seconds ELSE 0 END) AS unpaid
+         FROM student_overtime_time WHERE day BETWEEN ? AND ? AND student_id IN (${ids.map(() => '?').join(',')})
+         GROUP BY student_id, day ORDER BY day`, [start, String(to), ...ids]);
+    for (const r of rows) {
+        const id = String(r.student_id);
+        if (!out.has(id)) out.set(id, []);
+        out.get(id).push({ day: r.day, seconds: Number(r.paid), unpaid_seconds: Number(r.unpaid) });
+    }
+    return out;
+}
+
+// One student's workweek: class hours first, then home hours in day order fill up to 40 at the
+// regular rate; the rest is overtime.
+function classifyWeek(week, classByDay, homeDays) {
+    let classMinutes = 0;
+    for (const [day, m] of classByDay || []) if (day >= week.start && day <= week.end) classMinutes += m;
+    const classHours = classMinutes / 60;
+    let room = Math.max(0, WEEK_HOURS - classHours);
+    const days = (homeDays || []).filter(d => d.day >= week.start && d.day <= week.end).map(d => {
+        const h = hoursFor(d.seconds), regular = Math.min(h, room);
+        room -= regular;
+        return { day: d.day, home_minutes: Math.round(d.seconds / 60), unpaid_minutes: Math.round(d.unpaid_seconds / 60),
+            regular_hours: Number(regular.toFixed(4)), ot_hours: Number((h - regular).toFixed(4)) };
+    });
+    const sum = k => Number(days.reduce((a, d) => a + d[k], 0).toFixed(4));
+    return { start: week.start, end: week.end, pay_period: payPeriodOf(week.end),
+        class_hours: Number(classHours.toFixed(4)), regular_hours: sum('regular_hours'), ot_hours: sum('ot_hours'),
+        home_minutes: days.reduce((a, d) => a + d.home_minutes, 0), unpaid_minutes: days.reduce((a, d) => a + d.unpaid_minutes, 0), days };
+}
+
+// Every student's weeks: Map sid -> [classifyWeek(...)] for the given weeks
+async function weeksFor(connection, studentIds, weeks) {
+    const out = new Map(), ids = idList(studentIds);
+    if (!ids.length || !weeks.length) return out;
+    const from = weeks[0].start, to = weeks[weeks.length - 1].end;
+    const [cls, home] = [await classMinutesByDay(connection, ids, from, to), await homeByDay(connection, ids, from, to)];
+    for (const id of ids) out.set(id, weeks.map(w => classifyWeek(w, cls.get(id), home.get(id))));
+    return out;
+}
+// The weeks paid on the paycheck for this pay period (their Sunday is in it)
+const weeksPaidIn = (connection, studentIds, periodStart, periodEnd) =>
+    weeksFor(connection, studentIds, weeksEndingIn(String(periodStart).slice(0, 10), String(periodEnd).slice(0, 10)));
+// Every week from the start through the week holding `today` (for the student and teacher pages)
+const weeksThrough = (connection, studentIds, from, today) => {
+    const first = mondayOf(String(from) > OT_START ? String(from) : OT_START), last = addDays(mondayOf(today), 6);
+    const weeks = [];
+    for (let s = first; s <= last; s = addDays(s, 7)) weeks.push({ start: s, end: addDays(s, 6) });
+    return weeksFor(connection, studentIds, weeks);
+};
+
+// Has the paycheck for the week holding this day already run? -> { pay_date } or null
+async function weekPaid(connection, day) {
+    const sun = addDays(mondayOf(day), 6), pp = payPeriodOf(sun);
+    const [[r]] = await connection.execute(
+        `SELECT DATE_FORMAT(pay_date, '%Y-%m-%d') AS pay_date FROM payroll_runs WHERE period_start = ? AND period_end = ?`, [pp.start, pp.end]);
+    return r ? { pay_date: r.pay_date, period: pp } : null;
+}
+
+// Every student's home seconds from..to (paid and not): { student_id: { seconds, unpaid_seconds } }
 async function totals(connection, from, to) {
     const start = String(from) > OT_START ? String(from) : OT_START;
     if (String(to) < start) return {};
     await ensureTable(connection);
     const [rows] = await connection.execute(
-        'SELECT student_id, SUM(seconds) AS seconds FROM student_overtime_time WHERE day BETWEEN ? AND ? GROUP BY student_id', [start, String(to)]);
-    return Object.fromEntries(rows.map(r => [String(r.student_id), Number(r.seconds)]));
+        `SELECT student_id, SUM(CASE WHEN unpaid = 0 THEN seconds ELSE 0 END) AS paid, SUM(CASE WHEN unpaid = 1 THEN seconds ELSE 0 END) AS unpaid
+         FROM student_overtime_time WHERE day BETWEEN ? AND ? GROUP BY student_id`, [start, String(to)]);
+    return Object.fromEntries(rows.map(r => [String(r.student_id), { seconds: Number(r.paid), unpaid_seconds: Number(r.unpaid) }]));
 }
 
-module.exports = { OT_START, totals, REAL_MINUTES_PER_OT_HOUR, OT_MULTIPLIER, hoursFor, isClasswork, isWdStudent,
-    isOutsideSchoolHours, record, byDay, ensureTable };
+module.exports = { OT_START, REAL_MINUTES_PER_OT_HOUR, OT_MULTIPLIER, WEEK_HOURS, hoursFor, isClasswork, isWdStudent,
+    isOutsideSchoolHours, record, ensureTable, weeksPaidIn, weeksThrough, weekPaid, totals, payPeriodOf, mondayOf, addDays };

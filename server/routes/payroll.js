@@ -5,6 +5,7 @@ const { resolveCourseId, getCurrentSchoolYear, isStaffSession, requireSelfOrStaf
 const { runAutoClockout } = require('../jobs/autoClockout');
 const { ensureRateColumn, currentRateSql } = require('../lib/payRate');
 const overtimeLib = require('../lib/overtime');
+const { getLocalDateStr } = require('../tardyLogic');
 
 // WD1/WD2/AS are the paid "job simulation" courses this employee-portal
 // payroll UI models; CS clocks in/out too (server/routes/timeclock.js), but
@@ -87,10 +88,11 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
         // bonus: on-time bonuses this shift earns (0-2), by the same rule the
         // real paycheck uses (paystubs.js makeBonusCounter), so My Paycheck's
         // estimate matches what payroll pays (teacher 2026-12-04).
-        const { rows, paidSections, bonusFor, paidMinutesFor, planFor, otDays, otEligible } = await withConnection(async (connection) => {
+        const { rows, paidSections, bonusFor, paidMinutesFor, planFor, homeWeeks, otEligible } = await withConnection(async (connection) => {
             const [rows] = await connection.execute('SELECT * FROM timesheets WHERE student_id = ?', [student_id]);
             // Overtime days: Web Design classwork outside school hours (server/lib/overtime.js)
-            const otDays = (await overtimeLib.byDay(connection, [student_id], overtimeLib.OT_START, '2099-12-31')).get(String(student_id)) || [];
+            // Home hours by workweek (Mon-Sun): class + home hours fill 40 at the regular rate, past 40 is overtime
+            const homeWeeks = (await overtimeLib.weeksThrough(connection, [student_id], overtimeLib.OT_START, getLocalDateStr())).get(String(student_id)) || [];
             const paidSections = new Set();
             for (const sec of new Set(rows.map(r => r.section_id || ''))) {
                 if (PAID_COURSE_IDS.has(await resolveCourseId(connection, sec))) paidSections.add(sec);
@@ -98,7 +100,7 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
             // Paid minutes and on-time bonuses by the rules the real paycheck uses (server/lib/workWeek.js:
             // from 1/5/2027 a class counts as 8-hour workdays, the 40-hour week).
             const rules = await require('../lib/workWeek').makeShiftRules(connection, rows);
-            return { rows, paidSections, bonusFor: rules.bonus, paidMinutesFor: rules.paidMinutes, planFor: rules.plan, otDays,
+            return { rows, paidSections, bonusFor: rules.bonus, paidMinutesFor: rules.paidMinutes, planFor: rules.plan, homeWeeks,
                 otEligible: await overtimeLib.isWdStudent(connection, String(student_id)) };
         });
 
@@ -126,10 +128,13 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
             };
         });
         // overtime: [{ date, home_minutes, ot_minutes }] -- ot_minutes are paid at 1.5x the hourly rate
-        const overtime = otDays.map(d => ({ date: d.day, home_minutes: Math.round(d.seconds / 60),
-            ot_minutes: Number((overtimeLib.hoursFor(d.seconds) * 60).toFixed(2)) }));
-        res.json({ timesheets, overtime, overtime_eligible: otEligible, overtime_start: overtimeLib.OT_START,
-            ot_multiplier: overtimeLib.OT_MULTIPLIER, minutes_per_ot_hour: overtimeLib.REAL_MINUTES_PER_OT_HOUR });
+        // home_weeks: [{ start, end, pay_period, class_hours, regular_hours, ot_hours, home_minutes, unpaid_minutes,
+        //   in_progress, days: [{ day, home_minutes, unpaid_minutes, regular_hours, ot_hours }] }]
+        const today = getLocalDateStr();
+        const home_weeks = homeWeeks.filter(w => w.home_minutes > 0 || w.unpaid_minutes > 0 || w.end >= today)
+            .map(w => ({ ...w, in_progress: w.end >= today }));
+        res.json({ timesheets, home_weeks, overtime_eligible: otEligible, overtime_start: overtimeLib.OT_START,
+            week_hours: overtimeLib.WEEK_HOURS, ot_multiplier: overtimeLib.OT_MULTIPLIER, minutes_per_ot_hour: overtimeLib.REAL_MINUTES_PER_OT_HOUR });
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch timesheets' }); }
 });
 
@@ -212,9 +217,22 @@ router.get('/admin/payroll/timesheets-period', async (req, res) => {
         const rows = await withConnection(async (connection) => {
             const [rows] = await connection.execute('SELECT * FROM timesheets WHERE date >= ? AND date <= ? ORDER BY student_id, date ASC, id ASC', [from, to]);
             // overtime: seconds of Web Design classwork outside school hours, per student (server/lib/overtime.js)
-            return { rows: await withPayRules(connection, rows), overtime: await overtimeLib.totals(connection, from, to) };
+            // home: each student's home hours and overtime for the workweeks this pay period pays (their
+            // Sunday is in it), by server/lib/overtime.js
+            await overtimeLib.ensureTable(connection);
+            const [who] = await connection.execute('SELECT DISTINCT student_id FROM student_overtime_time WHERE day BETWEEN ? AND ?',
+                [overtimeLib.addDays(String(from), -6), to]);
+            const weeks = await overtimeLib.weeksPaidIn(connection, who.map(r => r.student_id), from, to);
+            const home = {};
+            for (const [sid, ws] of weeks) {
+                const t = ws.reduce((a, w) => ({ regular_hours: a.regular_hours + w.regular_hours, ot_hours: a.ot_hours + w.ot_hours,
+                    home_minutes: a.home_minutes + w.home_minutes, unpaid_minutes: a.unpaid_minutes + w.unpaid_minutes }),
+                    { regular_hours: 0, ot_hours: 0, home_minutes: 0, unpaid_minutes: 0 });
+                if (t.home_minutes > 0 || t.unpaid_minutes > 0) home[sid] = t;
+            }
+            return { rows: await withPayRules(connection, rows), home };
         });
-        res.json({ timesheets: rows.rows.map(r => ({ ...r, date: fmtDate(r.date) })), overtime: rows.overtime,
+        res.json({ timesheets: rows.rows.map(r => ({ ...r, date: fmtDate(r.date) })), home: rows.home,
             minutes_per_ot_hour: overtimeLib.REAL_MINUTES_PER_OT_HOUR, ot_multiplier: overtimeLib.OT_MULTIPLIER });
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch period timesheets' }); }
 });

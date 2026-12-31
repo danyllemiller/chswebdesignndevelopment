@@ -103,9 +103,9 @@ router.get('/admin/activity-time', requireStaff, async (req, res) => {
                 if (!by.has(id)) by.set(id, { student_id: id, name: `${r.first_name} ${r.last_name}`, secs: {}, days: Number(dayBy.get(id)?.days || 0), last_at: dayBy.get(id)?.last_at || null });
                 if (r.category) by.get(id).secs[r.category] = Number(r.secs);
             }
-            // Overtime: Web Design classwork outside school hours (server/lib/overtime.js)
-            const ot = await overtime.byDay(connection, [...by.keys()], from, to);
-            for (const [id, s] of by) s.ot_secs = (ot.get(id) || []).reduce((a, d) => a + d.seconds, 0);
+            // Home time: Web Design classwork outside school hours (server/lib/overtime.js); unpaid = "Don't pay"
+            const ot = await overtime.totals(connection, from, to);
+            for (const [id, s] of by) { s.ot_secs = ot[id]?.seconds || 0; s.ot_unpaid_secs = ot[id]?.unpaid_seconds || 0; }
             return { from, to, section, sections: sections.map(s => s.section_id), students: [...by.values()].sort((a, b) => a.name.localeCompare(b.name)) };
         });
         res.json(out);
@@ -125,13 +125,41 @@ router.get('/admin/activity-time/student', requireStaff, async (req, res) => {
                  FROM student_activity_time WHERE student_id = ? AND day BETWEEN ? AND ? ORDER BY day DESC, seconds DESC`, [sid, from, to]);
             await overtime.ensureTable(connection);
             const [ot] = await connection.execute(
-                `SELECT DATE_FORMAT(day, '%Y-%m-%d') AS day, path, title, category, seconds,
+                `SELECT DATE_FORMAT(day, '%Y-%m-%d') AS day, path, title, category, seconds, unpaid,
                         DATE_FORMAT(first_at, '%H:%i') AS first_at, DATE_FORMAT(last_at, '%H:%i') AS last_at
                  FROM student_overtime_time WHERE student_id = ? AND day BETWEEN ? AND ? ORDER BY day DESC, seconds DESC`, [sid, from, to]);
-            return { r, ot };
+            // The workweeks these dates touch: class + home hours, what's regular and what's overtime, and
+            // whether that week's paycheck has run (then "Don't pay" is locked)
+            const weeks = ot.length ? ((await overtime.weeksThrough(connection, [sid], from, to)).get(sid) || []) : [];
+            for (const w of weeks) w.paid = await overtime.weekPaid(connection, w.end);
+            return { r, ot, weeks: weeks.filter(w => w.home_minutes > 0 || w.unpaid_minutes > 0) };
         });
-        res.json({ from, to, rows: rows.r, overtime: rows.ot, minutes_per_ot_hour: overtime.REAL_MINUTES_PER_OT_HOUR });
+        res.json({ from, to, rows: rows.r, overtime: rows.ot, weeks: rows.weeks, week_hours: overtime.WEEK_HOURS,
+            minutes_per_ot_hour: overtime.REAL_MINUTES_PER_OT_HOUR, ot_multiplier: overtime.OT_MULTIPLIER });
     } catch (err) { console.error('[activity-time] student:', err.message); res.status(500).json({ error: 'Could not load activity time.' }); }
+});
+
+// POST /admin/activity-time/home-pay { student_id, day, path?, category?, pay: true|false }
+// "Don't pay" (teacher 12/31): home time the teacher doesn't believe (a page left open, a mouse jiggler).
+// One page (path + category) or the whole day. Locked once that week's paycheck has run.
+router.post('/admin/activity-time/home-pay', requireStaff, async (req, res) => {
+    const sid = String(req.body?.student_id || ''), day = String(req.body?.day || ''), pay = req.body?.pay !== false;
+    const path = req.body?.path ? String(req.body.path) : null, category = req.body?.category ? String(req.body.category) : null;
+    if (!sid || !isDay(day)) return res.status(400).json({ error: 'student_id and day are required' });
+    try {
+        const out = await withConnection(async (connection) => {
+            await overtime.ensureTable(connection);
+            const paid = await overtime.weekPaid(connection, day);
+            if (paid) return { status: 409, body: { error: `That week was already paid on the ${paid.pay_date} paycheck, so it can't change now.` } };
+            const who = String(req.session.user.username || req.session.user.student_id || 'teacher').slice(0, 100);
+            const [r] = await connection.execute(
+                `UPDATE student_overtime_time SET unpaid = ?, unpaid_by = ?, unpaid_at = NOW()
+                 WHERE student_id = ? AND day = ?${path ? ' AND path = ?' : ''}${category ? ' AND category = ?' : ''}`,
+                [pay ? 0 : 1, pay ? null : who, sid, day, ...(path ? [path] : []), ...(category ? [category] : [])]);
+            return { status: 200, body: { success: true, changed: r.affectedRows } };
+        });
+        res.status(out.status).json(out.body);
+    } catch (err) { console.error('[activity-time] home-pay:', err.message); res.status(500).json({ error: 'Not saved.' }); }
 });
 
 module.exports = router;

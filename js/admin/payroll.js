@@ -709,10 +709,12 @@ async function loadTimesheets(filteredStudents) {
                     totalGross += shiftPay;
                     if (isStarShift(ts.sectionId)) { starGross += shiftPay; starPts += shiftPay * NET_PAY_RATE / starDivisor(ts.date); }
                 });
-                // Overtime: Web Design classwork at home, outside school hours (server/lib/overtime.js)
-                const otSecs = Number((data.overtime || {})[student.id]) || 0;
-                const otHours = otSecs / 60 / (Number(data.minutes_per_ot_hour) || 6);
-                const otPay = otHours * hourlyRate * (Number(data.ot_multiplier) || 1.5);
+                // Home hours: Web Design classwork at home, outside school hours (server/lib/overtime.js), for the
+                // workweeks this paycheck pays (their Sunday is in the period). Up to 40 hrs/week at the regular
+                // rate, past 40 is overtime at 1.5x.
+                const home = (data.home || {})[student.id] || { regular_hours: 0, ot_hours: 0, home_minutes: 0, unpaid_minutes: 0 };
+                const otHours = Number(home.ot_hours) || 0, homeHours = Number(home.regular_hours) || 0;
+                const otPay = homeHours * hourlyRate + otHours * hourlyRate * (Number(data.ot_multiplier) || 1.5);
                 if (otPay > 0) { totalGross += otPay; starGross += otPay; starPts += otPay * NET_PAY_RATE / starDivisor(period.startStr); }
                 const starPoints = Math.floor(starPts);
                 const starCell = starGross > 0
@@ -741,7 +743,7 @@ async function loadTimesheets(filteredStudents) {
                         </td>
                         <td class="text-center align-middle bg-light border-end">
                             <div class="fw-bold text-dark fs-6">${durationText}</div>
-                            ${otHours > 0 ? `<div class="x-small text-muted" title="Classwork on the site outside school hours: ${Math.round(otSecs / 60)} min = ${otHours.toFixed(2)} overtime hours at 1.5x">+ ${otHours.toFixed(1)} h overtime (${Math.round(otSecs / 60)} min at home)</div>` : ''}
+                            ${homeHours + otHours > 0 || home.unpaid_minutes > 0 ? `<div class="x-small text-muted" title="Classwork on the site outside school hours, for the weeks this paycheck pays: up to 40 hrs/week at the regular rate, past 40 at 1.5x. Details: Activity Time page.">+ ${(homeHours + otHours).toFixed(1)} h at home${otHours > 0 ? ` (${otHours.toFixed(1)} h overtime)` : ''}${home.unpaid_minutes > 0 ? ` · ${home.unpaid_minutes} min not paid` : ''}</div>` : ''}
                         </td>
                         <td class="text-center align-middle border-end">
                             <span class="fw-bold text-success">+$${totalBonusPay.toFixed(2)}</span>
