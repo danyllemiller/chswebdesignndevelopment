@@ -7,6 +7,7 @@ const express = require('express');
 const router = express.Router();
 const { withConnection } = require('../db');
 const { requireStaff, requireLogin, isStaffSession } = require('../helpers');
+const semester = require('../lib/semester');
 
 const AGENDA_CONTENT_DDL = `CREATE TABLE IF NOT EXISTS agenda_content (
     course     VARCHAR(20) NOT NULL,
@@ -389,7 +390,15 @@ router.post('/agenda/sync/schedule', requireSyncKey, async (req, res) => {
                 const today = ymd(new Date());
                 const [[{ n: pastRows }]] = await connection.execute('SELECT COUNT(*) AS n FROM agenda_days WHERE course = ? AND track = ? AND event_date < ?', [course, track, today]);
                 const keepPast = Number(pastRows) > 0;
-                await connection.execute(keepPast ? 'DELETE FROM agenda_days WHERE course = ? AND track = ? AND event_date >= ?' : 'DELETE FROM agenda_days WHERE course = ? AND track = ?', keepPast ? [course, track, today] : [course, track]);
+                // A send covers the semester its last day is in, never a later one. Jotability sends
+                // Computer Science for the fall only (sem1), and that send must not wipe the spring
+                // CS days (2026-12-31). upTo is exclusive; null = no later semester on the calendar.
+                const lastSent = clean.reduce((m, [date]) => (date > m ? date : m), '');
+                const upTo = lastSent ? semester.semesterFor(lastSent).end : null;
+                const where = ['course = ?', 'track = ?'], args = [course, track];
+                if (keepPast) { where.push('event_date >= ?'); args.push(today); }
+                if (upTo) { where.push('event_date < ?'); args.push(upTo); }
+                await connection.execute(`DELETE FROM agenda_days WHERE ${where.join(' AND ')}`, args);
                 await connection.execute('DELETE FROM agenda_schedule WHERE course = ? AND track = ?', [course, track]);
                 for (const [date, block, also] of clean) {
                     if (keepPast && date < today) continue;
