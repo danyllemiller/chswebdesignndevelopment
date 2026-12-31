@@ -72,6 +72,8 @@ function computeNextPayDate(fromDateStr) {
 // missingAssignments: optional array of {title, due_date}.
 export function renderPaystubHtml(stub, missingAssignments) {
     const isEstimated = !stub.run_by;
+    // 5 Star points: 1 per $10 of take-home, 1 per $100 from the first 40-hour paycheck (1/1/2027)
+    const starPer = String(stub.period_start || '').slice(0, 10) >= '2027-01-01' ? 100 : 10;
     const employeeName = stub.employeeName
         || `${stub.first_name || ''} ${stub.last_name || ''}`.trim()
         || stub.student_id || '';
@@ -93,9 +95,14 @@ export function renderPaystubHtml(stub, missingAssignments) {
     if (earningsLines.length === 0) {
         earningsLines = [{ role_title: stub.role_title, rate: stub.hourly_rate, hours: stub.regular_hours }];
     }
+    // Overtime lines (home classwork outside school hours, server/lib/overtime.js) are their own rows at
+    // 1.5x the rate; "Regular Pay" names the role only when there's more than one regular line.
+    const regularCount = earningsLines.filter(l => !l.overtime).length;
     const regularPayRows = earningsLines.map(l => `
         <tr>
-          <td>Regular Pay${earningsLines.length > 1 ? ` <span class="text-muted fw-normal">(${escHtml(l.role_title)})</span>` : ''}</td>
+          <td>${l.overtime
+            ? `Overtime <span class="text-muted fw-normal">(1.5×, ${Number(l.home_minutes) || 0} min of classwork at home)</span>`
+            : `Regular Pay${regularCount > 1 ? ` <span class="text-muted fw-normal">(${escHtml(l.role_title)})</span>` : ''}`}</td>
           <td class="text-center">${fmtMoney(l.rate)}</td>
           <td class="text-center">${Number(l.hours).toFixed(2)}</td>
           <td class="text-end">${fmtMoney(Number(l.hours) * Number(l.rate))}</td>
@@ -238,8 +245,8 @@ export function renderPaystubHtml(stub, missingAssignments) {
         </div>
         <div class="row border border-top-0 border-2 border-dark p-2 align-items-center mx-0">
           <div class="col-6 small fw-bold text-muted">5 STAR POINTS EARNED</div>
-          <div class="col-6 text-end"><span class="fs-5 fw-bold" style="color:#b5480f;">${stub.wd_star_points ?? Math.floor(Number(stub.net_pay || 0) / 10)}</span>
-            <span class="text-muted small">(1 per $10 of Web Design pay)</span></div>
+          <div class="col-6 text-end"><span class="fs-5 fw-bold" style="color:#b5480f;">${stub.wd_star_points ?? Math.floor(Number(stub.net_pay || 0) / starPer)}</span>
+            <span class="text-muted small">(1 per $${starPer} of Web Design pay)</span></div>
         </div>
         <div class="text-center mt-3 text-muted" style="font-size:.65rem;">
           ${isEstimated ? 'ESTIMATED — ' : ''}SIMULATED EARNINGS STATEMENT FOR EDUCATIONAL PURPOSES ONLY. NO REAL CURRENCY IS EXCHANGED.

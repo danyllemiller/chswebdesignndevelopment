@@ -490,7 +490,9 @@ async function nextPayIsNew(connection) {
 // 40-hour paychecks only, so the old small checks don't pull rent or a loan limit down; until there is
 // one, every paycheck.
 async function averagePay(connection, studentId, isNew) {
-    const q = `SELECT AVG(sp.net_pay - COALESCE(sp.extra_net, 0)) AS avg_pay, COUNT(*) AS n
+    // One-time bonuses and overtime (home classwork, server/lib/overtime.js) are left out: rent and loan
+    // limits follow the regular paycheck, so studying at home never raises a student's rent.
+    const q = `SELECT AVG(sp.net_pay - COALESCE(sp.extra_net, 0) - COALESCE(sp.overtime_net, 0)) AS avg_pay, COUNT(*) AS n
                FROM student_paystubs sp JOIN payroll_runs pr ON sp.payroll_run_id = pr.id
                WHERE sp.student_id = ? AND pr.is_finalized = 1`;
     if (isNew) {

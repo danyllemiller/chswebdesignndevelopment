@@ -6,6 +6,7 @@ const router = express.Router();
 const { withConnection } = require('../db');
 const { requireLogin, requireStaff, isStaffSession } = require('../helpers');
 const { getLocalDateStr } = require('../tardyLogic');
+const overtime = require('../lib/overtime');
 
 const CATS = ['reading', 'notes', 'activity', 'test', 'project', 'other'];
 let tableReady = false;
@@ -46,6 +47,7 @@ router.post('/activity/time', requireLogin, async (req, res) => {
         await withConnection(async (connection) => {
             await ensureTable(connection);
             const day = getLocalDateStr();
+            const saved = [];
             for (const e of entries) {
                 const secs = Math.min(600, Math.round(e.secs * scale)); if (secs <= 0) continue;
                 await connection.execute(
@@ -53,7 +55,10 @@ router.post('/activity/time', requireLogin, async (req, res) => {
                      VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())
                      ON DUPLICATE KEY UPDATE seconds = LEAST(seconds + VALUES(seconds), 43200), title = COALESCE(VALUES(title), title), last_at = NOW()`,
                     [sid, day, e.path, e.cat, secs, e.title || null]);
+                saved.push({ ...e, secs });
             }
+            // Web Design classwork outside school hours is also overtime (server/lib/overtime.js)
+            try { await overtime.record(connection, sid, saved); } catch (err) { console.error('[activity-time] overtime:', err.message); }
         });
         res.status(204).end();
     } catch (err) { console.error('[activity-time] save:', err.message); res.status(500).json({ error: 'Not saved.' }); }
@@ -98,6 +103,9 @@ router.get('/admin/activity-time', requireStaff, async (req, res) => {
                 if (!by.has(id)) by.set(id, { student_id: id, name: `${r.first_name} ${r.last_name}`, secs: {}, days: Number(dayBy.get(id)?.days || 0), last_at: dayBy.get(id)?.last_at || null });
                 if (r.category) by.get(id).secs[r.category] = Number(r.secs);
             }
+            // Overtime: Web Design classwork outside school hours (server/lib/overtime.js)
+            const ot = await overtime.byDay(connection, [...by.keys()], from, to);
+            for (const [id, s] of by) s.ot_secs = (ot.get(id) || []).reduce((a, d) => a + d.seconds, 0);
             return { from, to, section, sections: sections.map(s => s.section_id), students: [...by.values()].sort((a, b) => a.name.localeCompare(b.name)) };
         });
         res.json(out);
@@ -115,9 +123,14 @@ router.get('/admin/activity-time/student', requireStaff, async (req, res) => {
                 `SELECT DATE_FORMAT(day, '%Y-%m-%d') AS day, path, title, category, seconds,
                         DATE_FORMAT(first_at, '%H:%i') AS first_at, DATE_FORMAT(last_at, '%H:%i') AS last_at
                  FROM student_activity_time WHERE student_id = ? AND day BETWEEN ? AND ? ORDER BY day DESC, seconds DESC`, [sid, from, to]);
-            return r;
+            await overtime.ensureTable(connection);
+            const [ot] = await connection.execute(
+                `SELECT DATE_FORMAT(day, '%Y-%m-%d') AS day, path, title, category, seconds,
+                        DATE_FORMAT(first_at, '%H:%i') AS first_at, DATE_FORMAT(last_at, '%H:%i') AS last_at
+                 FROM student_overtime_time WHERE student_id = ? AND day BETWEEN ? AND ? ORDER BY day DESC, seconds DESC`, [sid, from, to]);
+            return { r, ot };
         });
-        res.json({ from, to, rows });
+        res.json({ from, to, rows: rows.r, overtime: rows.ot, minutes_per_ot_hour: overtime.REAL_MINUTES_PER_OT_HOUR });
     } catch (err) { console.error('[activity-time] student:', err.message); res.status(500).json({ error: 'Could not load activity time.' }); }
 });
 

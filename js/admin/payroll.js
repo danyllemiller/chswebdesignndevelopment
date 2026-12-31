@@ -22,6 +22,8 @@ const onTimeBonusFor = d => (String(d || '').slice(0, 10) >= '2027-01-01' ? 10 :
 // where net = gross minus 10% fed + 6.2% SS + 1.45% Medicare. Only Web Design
 // (A1/B2) shifts earn them; CS shifts never do. Final points are set on payday.
 const NET_PAY_RATE = 1 - (0.10 + 0.062 + 0.0145);
+// From the first 40-hour paycheck (pay periods from 1/1/2027) a point is $100 of take-home, not $10
+const starDivisor = d => (String(d || '').slice(0, 10) >= '2027-01-01' ? 100 : 10);
 const STAR_SECTION_IDS = new Set(['A1', 'B2']);
 const isStarShift = (sectionId) => STAR_SECTION_IDS.has(String(sectionId || '').replace(/^AS-/, ''));
 
@@ -646,7 +648,7 @@ async function loadTimesheets(filteredStudents) {
                 <th class="py-3 text-center">Total Time</th>
                 <th class="py-3 text-center">Perf. Bonuses</th>
                 <th class="py-3 text-center">Period Gross Pay</th>
-                <th class="py-3 text-center border-end" title="Estimated: floor(Web Design net pay / 10). Finalized on payday.">Est. 5&#9733; Points</th>
+                <th class="py-3 text-center border-end" title="Estimated: floor(Web Design net pay / 100; / 10 before 2027). Finalized on payday.">Est. 5&#9733; Points</th>
             `;
         }
 
@@ -683,7 +685,7 @@ async function loadTimesheets(filteredStudents) {
                 let totalMins = 0;
                 let totalGross = 0;
                 let totalBonuses = 0, totalBonusPay = 0;
-                let starGross = 0;
+                let starGross = 0, starPts = 0;
 
                 shifts.forEach(ts => {
                     let shiftMins = 0;
@@ -705,9 +707,14 @@ async function loadTimesheets(filteredStudents) {
                     const hours = shiftMins / 60;
                     const shiftPay = (hours * hourlyRate) + (shiftBonusCount * onTimeBonusFor(ts.date));
                     totalGross += shiftPay;
-                    if (isStarShift(ts.sectionId)) starGross += shiftPay;
+                    if (isStarShift(ts.sectionId)) { starGross += shiftPay; starPts += shiftPay * NET_PAY_RATE / starDivisor(ts.date); }
                 });
-                const starPoints = Math.floor(starGross * NET_PAY_RATE / 10);
+                // Overtime: Web Design classwork at home, outside school hours (server/lib/overtime.js)
+                const otSecs = Number((data.overtime || {})[student.id]) || 0;
+                const otHours = otSecs / 60 / (Number(data.minutes_per_ot_hour) || 6);
+                const otPay = otHours * hourlyRate * (Number(data.ot_multiplier) || 1.5);
+                if (otPay > 0) { totalGross += otPay; starGross += otPay; starPts += otPay * NET_PAY_RATE / starDivisor(period.startStr); }
+                const starPoints = Math.floor(starPts);
                 const starCell = starGross > 0
                     ? `<span class="fw-bold text-warning fs-5">&#9733; ${starPoints}</span>`
                     : `<span class="text-muted small" title="Only Web Design shifts earn 5 Star points">&mdash;</span>`;
@@ -734,6 +741,7 @@ async function loadTimesheets(filteredStudents) {
                         </td>
                         <td class="text-center align-middle bg-light border-end">
                             <div class="fw-bold text-dark fs-6">${durationText}</div>
+                            ${otHours > 0 ? `<div class="x-small text-muted" title="Classwork on the site outside school hours: ${Math.round(otSecs / 60)} min = ${otHours.toFixed(2)} overtime hours at 1.5x">+ ${otHours.toFixed(1)} h overtime (${Math.round(otSecs / 60)} min at home)</div>` : ''}
                         </td>
                         <td class="text-center align-middle border-end">
                             <span class="fw-bold text-success">+$${totalBonusPay.toFixed(2)}</span>
@@ -768,7 +776,7 @@ async function loadTimesheets(filteredStudents) {
             <th class="py-3 w-25">Out: Reflection</th>
             <th class="py-3 text-center">Time Logged</th>
             <th class="py-3 text-center">Est. Daily Pay</th>
-            <th class="py-3 text-center border-end" title="Estimated: Web Design net pay / 10. Points are totaled and rounded down on payday.">Est. 5&#9733; Points</th>
+            <th class="py-3 text-center border-end" title="Estimated: Web Design net pay / 100 (/ 10 before 2027). Points are totaled and rounded down on payday.">Est. 5&#9733; Points</th>
         `;
     }
 
@@ -830,7 +838,7 @@ async function loadTimesheets(filteredStudents) {
                 dailyPay = (durationMins / 60 * hourlyRate) + (shiftBonusCount * onTimeBonusFor(currentDate));
             }
 
-            const dailyStars = ts && isStarShift(ts.sectionId) ? (dailyPay * NET_PAY_RATE / 10) : null;
+            const dailyStars = ts && isStarShift(ts.sectionId) ? (dailyPay * NET_PAY_RATE / starDivisor(currentDate)) : null;
             const starCell = dailyStars !== null && dailyPay > 0
                 ? `<span class="fw-bold text-warning">&#9733; ${dailyStars.toFixed(1)}</span>`
                 : `<span class="text-muted small"${ts && !isStarShift(ts.sectionId) ? ' title="Only Web Design shifts earn 5 Star points"' : ''}>&mdash;</span>`;

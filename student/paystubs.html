@@ -199,7 +199,7 @@
 <script type="module">
 import { getLoggedInUser } from '/js/modules/user-session.js';
 import { apiFetch } from '/js/modules/api-client.js';
-import { renderPaystubHtml } from '/js/modules/paystub-template.js?v=5';
+import { renderPaystubHtml } from '/js/modules/paystub-template.js?v=6';
 
 const user = getLoggedInUser();
 if (!user) { location.href = '/login.html'; }
@@ -235,6 +235,7 @@ function escHtml(s) {
 let currentStudentName = '';
 let currentRole        = 'Web Developer';
 let currentRate        = 35.00;
+let otMultiplier       = 1.5;   // overtime pay (server/lib/overtime.js); the server sends its own
 
 // One-time pay on this check (e.g. the 12/15 Christmas Bonus, Aug 31 Back Pay), called out on the card.
 function extraNote(stub) {
@@ -277,6 +278,7 @@ function renderFinalCard(stub) {
           <div class="col-6 col-sm-3">
             <div class="stat-label">Hours</div>
             <div class="stat-val text-primary">${Number(stub.regular_hours).toFixed(2)}</div>
+            ${Number(stub.overtime_hours) > 0 ? `<div class="small text-muted">+ ${Number(stub.overtime_hours).toFixed(2)} overtime</div>` : ''}
           </div>
           <div class="col-6 col-sm-3">
             <div class="stat-label">Bonuses</div>
@@ -315,7 +317,8 @@ function timeToMinutes(v) {
   return h * 60 + (m || 0) + (s || 0) / 60;
 }
 
-function renderEstimatedCard(period, shifts) {
+// otDays: overtime days in this period, [{ date, home_minutes, ot_minutes }] (server/lib/overtime.js)
+function renderEstimatedCard(period, shifts, otDays = []) {
   let totalMins = 0, bonusCount = 0;
   for (const t of shifts) {
     // paid_minutes / bonus: the server's own paycheck rules (server/lib/workWeek.js). From 1/5/2027 (the
@@ -331,7 +334,10 @@ function renderEstimatedCard(period, shifts) {
   }
   const hours     = totalMins / 60;
   const bonusRate = onTimeBonusFor(period.start);
-  const gross     = hours * currentRate + bonusCount * bonusRate;
+  const otHours   = otDays.reduce((a, d) => a + Number(d.ot_minutes || 0), 0) / 60;
+  const homeMins  = otDays.reduce((a, d) => a + Number(d.home_minutes || 0), 0);
+  const otRate    = currentRate * otMultiplier;
+  const gross     = hours * currentRate + otHours * otRate + bonusCount * bonusRate;
   const fedTax    = gross * 0.10;
   const ssTax     = gross * 0.062;
   const medTax    = gross * 0.0145;
@@ -342,7 +348,9 @@ function renderEstimatedCard(period, shifts) {
     role_title: currentRole, hourly_rate: currentRate,
     regular_hours: hours.toFixed(4), bonus_count: bonusCount, bonus_rate: bonusRate,
     gross_pay: gross.toFixed(2), fed_tax: fedTax.toFixed(2), ss_tax: ssTax.toFixed(2),
-    med_tax: medTax.toFixed(2), total_deductions: totalDed.toFixed(2), net_pay: net.toFixed(2), ytd_gross: '—'
+    med_tax: medTax.toFixed(2), total_deductions: totalDed.toFixed(2), net_pay: net.toFixed(2), ytd_gross: '—',
+    earnings_lines: [{ role_title: currentRole, rate: currentRate, hours: hours.toFixed(4) },
+      ...(otHours > 0 ? [{ role_title: 'Overtime', overtime: true, rate: otRate.toFixed(2), hours: otHours.toFixed(4), home_minutes: homeMins }] : [])]
   };
   return `
     <div class="period-card estimated mb-4">
@@ -362,7 +370,7 @@ function renderEstimatedCard(period, shifts) {
       </div>
       <div class="period-body">
         <div class="row g-2 text-center mb-3">
-          <div class="col-6 col-sm-3"><div class="stat-label">Hours</div><div class="stat-val text-primary">${hours.toFixed(2)}</div></div>
+          <div class="col-6 col-sm-3"><div class="stat-label">Hours</div><div class="stat-val text-primary">${hours.toFixed(2)}</div>${otHours > 0 ? `<div class="small text-muted">+ ${otHours.toFixed(2)} overtime</div>` : ''}</div>
           <div class="col-6 col-sm-3"><div class="stat-label">Bonuses</div><div class="stat-val text-success">${bonusCount}</div></div>
           <div class="col-6 col-sm-3"><div class="stat-label">Deductions</div><div class="stat-val text-danger">−${fmtMoney(totalDed)}</div></div>
           <div class="col-6 col-sm-3"><div class="stat-label">Est. Net</div><div class="stat-val text-success">${fmtMoney(net)}</div></div>
@@ -370,7 +378,7 @@ function renderEstimatedCard(period, shifts) {
         <button class="btn btn-outline-secondary btn-sm fw-bold" onclick="showStubModal(${JSON.stringify(stub).replace(/"/g,'&quot;')})">
           <i class="fas fa-file-invoice-dollar me-1"></i>View Estimated Statement
         </button>
-        <span class="ms-2 text-muted small">${shifts.length} shift${shifts.length !== 1 ? 's' : ''} this period</span>
+        <span class="ms-2 text-muted small">${shifts.length} shift${shifts.length !== 1 ? 's' : ''} this period${homeMins > 0 ? ` · ${homeMins} min of classwork at home` : ''}</span>
       </div>
     </div>`;
 }
@@ -429,15 +437,18 @@ async function loadPeriodsTab() {
     // classes), so a dual-enrolled student's CS time doesn't inflate the estimate
     const tsData  = await apiFetch(`/api/payroll/timesheets?student_id=${encodeURIComponent(user.student_id)}`);
     const shifts  = (tsData.timesheets || []).filter(t => t.paid !== false);
+    if (tsData.ot_multiplier) otMultiplier = Number(tsData.ot_multiplier);
 
-    // Group timesheets by pay period
+    // Group timesheets (and overtime days: classwork at home, outside school hours) by pay period
     const periodMap = {};
-    shifts.forEach(t => {
-      const pp  = getPayPeriodForDate(t.date);
+    const periodFor = date => {
+      const pp  = getPayPeriodForDate(date);
       const key = pp.start + '_' + pp.end;
-      if (!periodMap[key]) periodMap[key] = { period: pp, shifts: [] };
-      periodMap[key].shifts.push(t);
-    });
+      if (!periodMap[key]) periodMap[key] = { period: pp, shifts: [], ot: [] };
+      return periodMap[key];
+    };
+    shifts.forEach(t => periodFor(t.date).shifts.push(t));
+    (tsData.overtime || []).forEach(d => periodFor(d.date).ot.push(d));
 
     // Sort periods newest first
     const allPeriods = Object.values(periodMap).sort((a, b) => b.period.end.localeCompare(a.period.end));
@@ -453,9 +464,9 @@ async function loadPeriodsTab() {
         html += renderFinalCard(stub);
       }
       // Show estimated periods not yet finalized
-      for (const { period, shifts: s } of allPeriods) {
+      for (const { period, shifts: s, ot } of allPeriods) {
         const key = period.start + '_' + period.end;
-        if (!shownKeys.has(key)) html += renderEstimatedCard(period, s);
+        if (!shownKeys.has(key)) html += renderEstimatedCard(period, s, ot);
       }
     }
     document.getElementById('periodsContainer').innerHTML = html;
