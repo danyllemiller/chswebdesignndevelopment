@@ -287,7 +287,7 @@ function initSummerCountdown() {
     if (!document.getElementById('break-countdown-script')) {
         const s = document.createElement('script');
         s.id = 'break-countdown-script';
-        s.src = '/js/break-countdown.js?v=3';
+        s.src = '/js/break-countdown.js?v=4';
         document.head.appendChild(s);
     }
 
