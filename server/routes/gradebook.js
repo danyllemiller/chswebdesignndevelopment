@@ -204,6 +204,32 @@ async function checkWdChapterPrework(connection, studentId, examId, chNum) {
     return { ok: preScaleOk && preTestOk, scoreOk: true, projectOk: true, projectRequired: false, preScaleOk, preTestOk };
 }
 
+// CS chapter tabs in the CS workspace (js/cs-interactive.js), "Unit{n}-Chapters" (teacher 2026-12-11, live
+// spring 2027): a unit's chapters open after that unit's Pre-Scale AND Diagnostic Pre-Test, the same pre-work
+// the unit test needs (same queries as checkUnitPrerequisite below, so EX rows count). Its own override row
+// (daily code on the lock card) opens only the chapters; a unit-test override opens them too.
+async function checkCsChapterPrework(connection, studentId, unitNum) {
+    if (unitNum < 1 || unitNum > 7) return { ok: true, preScaleOk: true, preTestOk: true };
+    await ensureUnitPrereqOverridesTable(connection);
+    const [overrideRows] = await connection.execute(
+        'SELECT id FROM unit_prereq_overrides WHERE student_id = ? AND unit_exam_id IN (?, ?)',
+        [studentId, `Unit${unitNum}-Chapters`, `Unit${unitNum}-Exam`]
+    );
+    if (overrideRows.length > 0) return { ok: true, preScaleOk: true, preTestOk: true, override: true };
+    const [[preScaleRow]] = await connection.execute(
+        `SELECT (EXISTS(SELECT 1 FROM responses WHERE student_id = ? AND exam_id = ?)
+              OR EXISTS(SELECT 1 FROM self_assessments WHERE student_id = ? AND chapter_id = ? AND level > 0)) AS done`,
+        [studentId, `Unit${unitNum} Pre-Scale`, studentId, `unit${unitNum}`]
+    );
+    const [[preTestRow]] = await connection.execute(
+        'SELECT EXISTS(SELECT 1 FROM responses WHERE student_id = ? AND exam_id IN (?, ?)) AS done',
+        [studentId, `Unit${unitNum}-Pre`, `Unit${unitNum}-Pre-Score`]
+    );
+    const preScaleOk = Number(preScaleRow.done) === 1;
+    const preTestOk = Number(preTestRow.done) === 1;
+    return { ok: preScaleOk && preTestOk, preScaleOk, preTestOk };
+}
+
 // The CS Final ("Final-Exam", exams/cs-final-exam.html, the shared CFA) is locked until either
 // (teacher 2026-11-20):
 //   1. the student's own final day (CS_FINAL_DAYS_BY_SEMESTER, by section) has come -- from then on it is open
@@ -288,6 +314,8 @@ async function checkUnitPrerequisite(connection, studentId, examId) {
     const [[viewer]] = await connection.execute('SELECT section_id FROM students WHERE student_id = ? LIMIT 1', [studentId]);
     if (viewer && viewer.section_id === 'Teacher') return { ok: true };
     if (examId === 'Final-Exam') return checkCsFinalPrereq(connection, studentId);
+    const csCh = /^Unit(\d+)-Chapters$/.exec(examId || '');
+    if (csCh) return checkCsChapterPrework(connection, studentId, parseInt(csCh[1], 10));
     const wd = /^Ch(\d+)-Exam$/.exec(examId || '');
     if (wd) return checkWdChapterPrework(connection, studentId, examId, parseInt(wd[1], 10));
     const m = /^Unit(\d+)-Exam$/i.exec(examId || '');
@@ -1637,3 +1665,4 @@ router.post('/admin/save-due-dates', async (req, res) => {
 
 module.exports = router;
 module.exports.checkRetakeClearance = checkRetakeClearance;
+module.exports.checkUnitPrerequisite = checkUnitPrerequisite;

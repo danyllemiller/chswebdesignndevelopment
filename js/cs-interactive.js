@@ -221,6 +221,7 @@ let activeUnit = csCourseMap[0];
 let activeTab = { type: 'PRE_SCALE' };
 let pendingSection = null;   // a section of the chapter to open at (search results link ?goto=chapter&...&sec=)
 let currentStudentData = null;
+let chapterGateSeq = 0;      // the newest chapter-lock check (a slower, older one never draws over it)
 let worksheetsLibrary = {};
 
 const dom = {
@@ -1358,11 +1359,73 @@ else if (activeTab.type === 'PRE_TEST') {
             else if (activeTab.type === 'CHAPTER') {
                 if (dom.paneTitle) dom.paneTitle.innerText = `${activeUnit.name} - ${activeTab.data.title}`;
 
-                // Allow them to READ the chapter content
-                const url = `/compsci/${activeTab.data.file}`;
-                if (dom.curriculumFrame && pendingSection) { dom.curriculumFrame.src = `${url}#${pendingSection}`; pendingSection = null; }
-                else if (dom.curriculumFrame && !dom.curriculumFrame.src.includes(url)) dom.curriculumFrame.src = url;
-                if (dom.curriculumFrame) dom.curriculumFrame.classList.remove('d-none');
+                // Chapter lock (teacher 2026-12-11, from spring 2027): a unit's chapters open only after its
+                // Pre-Scale AND Diagnostic are done. The server has the final say (/api/exam/check-prerequisite
+                // with "Unit{n}-Chapters": override rows, EX rows, the teacher's account), so it's asked only
+                // when this page thinks something is missing. Fails open if the check can't be reached.
+                const unitNum = activeUnit.unitNum;
+                const gateSeq = ++chapterGateSeq;
+                let gate = null;
+                if (!(hasPreScale && hasPreTest) && !GLOBAL_BYPASS_CONFIG.bypassAll) {
+                    try {
+                        const r = await fetch(`/api/exam/check-prerequisite?student_id=${encodeURIComponent(student.student_id)}&exam_id=Unit${unitNum}-Chapters`, { cache: 'no-store' });
+                        if (r.ok) gate = await r.json();
+                    } catch (e) { console.warn('Chapter lock check failed (showing the chapter):', e); }
+                    if (gateSeq !== chapterGateSeq || activeTab.type !== 'CHAPTER') return;   // they clicked somewhere else meanwhile
+                }
+                if (gate && gate.ok === false) {
+                    const step = (n, done, target, label) => done
+                        ? `<div class="d-flex align-items-center gap-2 p-2 mb-2 border border-2 border-success rounded bg-light text-start"><span class="fs-4">✅</span><b>${n}. ${label}</b><span class="ms-auto fw-bold text-success">Done</span></div>`
+                        : `<button type="button" class="d-flex align-items-center gap-2 p-2 mb-2 w-100 border border-2 border-primary rounded bg-white text-start cs-chgate-go" data-go="${target}"><span class="fs-4">⬜</span><b>${n}. ${label}</b><span class="ms-auto fw-bold text-primary">Start &rarr;</span></button>`;
+                    if (dom.examOverlay) {
+                        dom.examOverlay.innerHTML = `
+                            <i class="fas fa-lock text-warning fa-4x mb-3 border p-3 rounded-circle bg-white shadow-sm"></i>
+                            <h3 class="fw-bold">Unit ${unitNum} chapters open after your pre-work</h3>
+                            <p class="text-muted px-4 mb-3">Do these 2 things first. They show Ms. Miller what you already know before we start. When both say <b>Done</b>, click this chapter again.</p>
+                            <div class="mx-auto px-3" style="max-width: 460px;">
+                                ${step(1, gate.preScaleOk, 'PRE_SCALE', 'Pre-Scale')}
+                                ${step(2, gate.preTestOk, 'PRE_TEST', 'Diagnostic (Pre-Test)')}
+                                <div class="text-end mt-2">
+                                    <a href="#" class="small text-muted cs-chgate-override-link">Override</a>
+                                    <div class="cs-chgate-override-box d-none mt-2">
+                                        <div class="input-group input-group-sm ms-auto" style="max-width: 220px;">
+                                            <input type="password" class="form-control text-center cs-chgate-code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="Teacher code">
+                                            <button class="btn btn-outline-secondary cs-chgate-code-go" type="button">Go</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>`;
+                        dom.examOverlay.classList.remove('d-none');
+                        dom.examOverlay.querySelectorAll('.cs-chgate-go').forEach(b => b.addEventListener('click', () => {
+                            const tab = dom.chapContainer && dom.chapContainer.querySelector(`.chapter-tab-btn[data-target="${b.dataset.go}"]`);
+                            if (tab) tab.click();
+                        }));
+                        const codeInput = dom.examOverlay.querySelector('.cs-chgate-code');
+                        dom.examOverlay.querySelector('.cs-chgate-override-link').addEventListener('click', e => {
+                            e.preventDefault();
+                            dom.examOverlay.querySelector('.cs-chgate-override-box').classList.remove('d-none');
+                            codeInput.focus();
+                        });
+                        const submitCode = async () => {
+                            try {
+                                const r = await fetch('/api/exam/unlock-prereq', {
+                                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({ student_id: student.student_id, unit_exam_id: `Unit${unitNum}-Chapters`, code: codeInput.value.trim() })
+                                });
+                                if (r.ok) return checkProgressAndGate(false);
+                            } catch (e) { /* fall through */ }
+                            codeInput.value = ''; codeInput.placeholder = 'Try again';
+                        };
+                        dom.examOverlay.querySelector('.cs-chgate-code-go').addEventListener('click', submitCode);
+                        codeInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitCode(); } });
+                    }
+                } else {
+                    // Allow them to READ the chapter content
+                    const url = `/compsci/${activeTab.data.file}`;
+                    if (dom.curriculumFrame && pendingSection) { dom.curriculumFrame.src = `${url}#${pendingSection}`; pendingSection = null; }
+                    else if (dom.curriculumFrame && !dom.curriculumFrame.src.includes(url)) dom.curriculumFrame.src = url;
+                    if (dom.curriculumFrame) dom.curriculumFrame.classList.remove('d-none');
+                }
 
                 // Workspace is accessible - user manually selects mode via toggle buttons
                 // Don't auto-show any view based on chapter - let user choose
