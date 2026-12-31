@@ -199,7 +199,7 @@
 <script type="module">
 import { getLoggedInUser } from '/js/modules/user-session.js';
 import { apiFetch } from '/js/modules/api-client.js';
-import { renderPaystubHtml } from '/js/modules/paystub-template.js?v=7';
+import { renderPaystubHtml } from '/js/modules/paystub-template.js?v=8';
 
 const user = getLoggedInUser();
 if (!user) { location.href = '/login.html'; }
@@ -279,7 +279,8 @@ function renderFinalCard(stub) {
           <div class="col-6 col-sm-3">
             <div class="stat-label">Hours</div>
             <div class="stat-val text-primary">${Number(stub.regular_hours).toFixed(2)}</div>
-            ${Number(stub.home_hours) + Number(stub.overtime_hours) > 0 ? `<div class="small text-muted">+ ${(Number(stub.home_hours) + Number(stub.overtime_hours)).toFixed(2)} at home${Number(stub.overtime_hours) > 0 ? ` (${Number(stub.overtime_hours).toFixed(2)} overtime)` : ''}</div>` : ''}
+            ${Number(stub.home_hours) + Number(stub.overtime_hours) + Number(stub.holiday_work_hours || 0) > 0 ? `<div class="small text-muted">+ ${(Number(stub.home_hours) + Number(stub.overtime_hours) + Number(stub.holiday_work_hours || 0)).toFixed(2)} at home${Number(stub.overtime_hours) > 0 ? ` (${Number(stub.overtime_hours).toFixed(2)} overtime)` : ''}</div>` : ''}
+            ${Number(stub.holiday_hours) > 0 ? `<div class="small text-muted">+ ${Number(stub.holiday_hours).toFixed(0)} holiday</div>` : ''}
           </div>
           <div class="col-6 col-sm-3">
             <div class="stat-label">Bonuses</div>
@@ -320,7 +321,8 @@ function timeToMinutes(v) {
 
 // otDays: home days paid in this period, [{ day, home_minutes, regular_hours, ot_hours }] (server/lib/overtime.js):
 // home hours fill the 40-hour week at the regular rate, past 40 is overtime at 1.5x
-function renderEstimatedCard(period, shifts, otDays = []) {
+// hols: paid school holidays in this period, [{ date, name, hours }] (8 hours each at the regular rate)
+function renderEstimatedCard(period, shifts, otDays = [], hols = []) {
   let totalMins = 0, bonusCount = 0;
   for (const t of shifts) {
     // paid_minutes / bonus: the server's own paycheck rules (server/lib/workWeek.js). From 1/5/2027 (the
@@ -339,8 +341,11 @@ function renderEstimatedCard(period, shifts, otDays = []) {
   const otHours   = otDays.reduce((a, d) => a + Number(d.ot_hours || 0), 0);
   const homeHours = otDays.reduce((a, d) => a + Number(d.regular_hours || 0), 0);
   const homeMins  = otDays.reduce((a, d) => a + Number(d.home_minutes || 0), 0);
+  const hwHours   = otDays.reduce((a, d) => a + Number(d.holiday_work_hours || 0), 0);
+  const holHours  = hols.reduce((a, h) => a + Number(h.hours || 0), 0);
   const otRate    = currentRate * otMultiplier;
-  const gross     = hours * currentRate + homeHours * currentRate + otHours * otRate + bonusCount * bonusRate;
+  const gross     = hours * currentRate + homeHours * currentRate + otHours * otRate + holHours * currentRate
+                  + hwHours * currentRate * 2 + bonusCount * bonusRate;
   const fedTax    = gross * 0.10;
   const ssTax     = gross * 0.062;
   const medTax    = gross * 0.0145;
@@ -353,8 +358,11 @@ function renderEstimatedCard(period, shifts, otDays = []) {
     gross_pay: gross.toFixed(2), fed_tax: fedTax.toFixed(2), ss_tax: ssTax.toFixed(2),
     med_tax: medTax.toFixed(2), total_deductions: totalDed.toFixed(2), net_pay: net.toFixed(2), ytd_gross: '—',
     earnings_lines: [{ role_title: currentRole, rate: currentRate, hours: hours.toFixed(4) },
+      ...(holHours > 0 ? [{ role_title: 'Holiday Pay', holiday: true, rate: currentRate.toFixed(2), hours: holHours.toFixed(4), names: hols.map(h => h.name).join(', ') }] : []),
       ...(homeHours > 0 ? [{ role_title: 'Home Hours', home: true, rate: currentRate.toFixed(2), hours: homeHours.toFixed(4), home_minutes: homeHours * minutesPerHomeHour }] : []),
-      ...(otHours > 0 ? [{ role_title: 'Overtime', overtime: true, rate: otRate.toFixed(2), hours: otHours.toFixed(4), home_minutes: otHours * minutesPerHomeHour }] : [])]
+      ...(otHours > 0 ? [{ role_title: 'Overtime', overtime: true, rate: otRate.toFixed(2), hours: otHours.toFixed(4), home_minutes: otHours * minutesPerHomeHour }] : []),
+      ...(hwHours > 0 ? [{ role_title: 'Holiday Work', holiday_work: true, rate: (currentRate * 2).toFixed(2), hours: hwHours.toFixed(4), home_minutes: hwHours * minutesPerHomeHour,
+          names: [...new Set(otDays.filter(d => d.holiday).map(d => d.holiday))].join(', ') }] : [])]
   };
   return `
     <div class="period-card estimated mb-4">
@@ -374,7 +382,7 @@ function renderEstimatedCard(period, shifts, otDays = []) {
       </div>
       <div class="period-body">
         <div class="row g-2 text-center mb-3">
-          <div class="col-6 col-sm-3"><div class="stat-label">Hours</div><div class="stat-val text-primary">${hours.toFixed(2)}</div>${homeHours + otHours > 0 ? `<div class="small text-muted">+ ${(homeHours + otHours).toFixed(2)} at home${otHours > 0 ? ` (${otHours.toFixed(2)} overtime)` : ''}</div>` : ''}</div>
+          <div class="col-6 col-sm-3"><div class="stat-label">Hours</div><div class="stat-val text-primary">${hours.toFixed(2)}</div>${homeHours + otHours + hwHours > 0 ? `<div class="small text-muted">+ ${(homeHours + otHours + hwHours).toFixed(2)} at home${otHours > 0 ? ` (${otHours.toFixed(2)} overtime)` : ''}</div>` : ''}${holHours > 0 ? `<div class="small text-muted">+ ${holHours} holiday</div>` : ''}</div>
           <div class="col-6 col-sm-3"><div class="stat-label">Bonuses</div><div class="stat-val text-success">${bonusCount}</div></div>
           <div class="col-6 col-sm-3"><div class="stat-label">Deductions</div><div class="stat-val text-danger">−${fmtMoney(totalDed)}</div></div>
           <div class="col-6 col-sm-3"><div class="stat-label">Est. Net</div><div class="stat-val text-success">${fmtMoney(net)}</div></div>
@@ -449,12 +457,14 @@ async function loadPeriodsTab() {
     const periodFor = date => {
       const pp  = getPayPeriodForDate(date);
       const key = pp.start + '_' + pp.end;
-      if (!periodMap[key]) periodMap[key] = { period: pp, shifts: [], ot: [] };
+      if (!periodMap[key]) periodMap[key] = { period: pp, shifts: [], ot: [], hol: [] };
       return periodMap[key];
     };
     shifts.forEach(t => periodFor(t.date).shifts.push(t));
     // a workweek's home hours are paid on the paycheck that holds its Sunday
     (tsData.home_weeks || []).forEach(w => w.days.forEach(d => { if (d.home_minutes > 0) periodFor(w.end).ot.push(d); }));
+    // holiday pay: 8 hours a school holiday, by its date
+    (tsData.holidays || []).forEach(h => periodFor(h.date).hol.push(h));
 
     // Sort periods newest first
     const allPeriods = Object.values(periodMap).sort((a, b) => b.period.end.localeCompare(a.period.end));
@@ -470,9 +480,9 @@ async function loadPeriodsTab() {
         html += renderFinalCard(stub);
       }
       // Show estimated periods not yet finalized
-      for (const { period, shifts: s, ot } of allPeriods) {
+      for (const { period, shifts: s, ot, hol } of allPeriods) {
         const key = period.start + '_' + period.end;
-        if (!shownKeys.has(key)) html += renderEstimatedCard(period, s, ot);
+        if (!shownKeys.has(key)) html += renderEstimatedCard(period, s, ot, hol);
       }
     }
     document.getElementById('periodsContainer').innerHTML = html;

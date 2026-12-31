@@ -20,12 +20,23 @@
 //     Work done in VS Code, Figma or on paper isn't seen by the site, so it can't count.
 //   - The teacher can mark any page/day "Don't pay" on the Activity Time page (unpaid = 1) until that
 //     week's paycheck has run.
+//   - Holidays (teacher, later 12/31): a school holiday on a weekday (MLK Day, Presidents' Day, Memorial Day, Labor
+//     Day, Nevada Day, Veterans Day: HOLIDAY_RE on the special-dates.csv label) pays every Web Design student
+//     8 hours of HOLIDAY PAY at their rate, paid on the paycheck for that date, and those 8 hours count toward the
+//     week's 40. Classwork at home ON the holiday is HOLIDAY WORK at 2x, on top of the holiday pay; it doesn't use
+//     up the 40. Breaks, staff days and other days off aren't holidays (students weren't supposed to be in class).
 //   - Starts Tue 1/5/2027, with the 40-hour week (server/lib/workWeek.js).
-// Paid on the paycheck as "Home Hours" (regular rate) and "Overtime" lines (server/routes/paystubs.js).
+// Paid on the paycheck as "Home Hours" (regular rate), "Overtime", "Holiday Pay" and "Holiday Work" lines
+// (server/routes/paystubs.js).
 // The Budget Game leaves overtime out of "average paycheck" (rent, loan limits), like one-time bonuses.
+const fs = require('fs');
+const pathMod = require('path');
 const { getLocalDateStr } = require('../tardyLogic');
 
 const OT_START = '2027-01-05';
+const HOLIDAY_HOURS = 8;
+const HOLIDAY_WORK_MULTIPLIER = 2;
+const HOLIDAY_RE = /(Martin Luther King|President|Memorial Day|Labor Day|Nevada Day|Veteran|Juneteenth|Independence Day)/i;
 const REAL_MINUTES_PER_OT_HOUR = 6;   // real minutes at home per paid hour
 const OT_MULTIPLIER = 1.5;
 const WEEK_HOURS = 40;
@@ -61,6 +72,28 @@ function weeksEndingIn(from, to) {
     for (; sun <= to; sun = addDays(sun, 7)) if (sun >= from && sun >= OT_START) out.push({ start: addDays(sun, -6), end: sun });
     return out;
 }
+
+// Paid holidays from special-dates.csv: Map date -> name (weekday, OFF, a holiday's name in the label, from OT_START)
+let holidayCache = null, holidayAt = 0;
+function allHolidays() {
+    if (holidayCache && Date.now() - holidayAt < 60000) return holidayCache;
+    const out = new Map();
+    try {
+        const text = fs.readFileSync(pathMod.join(__dirname, '../../special-dates.csv'), 'utf8');
+        for (const line of text.split(/\r?\n/)) {
+            const m = line.match(/^(\d{4}-\d{2}-\d{2}),([^,]*),(.*)$/);
+            if (!m) continue;
+            const [, date, type, label] = m, dow = new Date(parseYmd(date)).getUTCDay();
+            if (type.trim() !== 'OFF' || dow === 0 || dow === 6 || date < OT_START || !HOLIDAY_RE.test(label)) continue;
+            out.set(date, label.replace(/No School/gi, '').replace(/^[\s/]+|[\s/]+$/g, '').trim() || 'Holiday');
+        }
+    } catch (e) { /* no calendar: no holidays */ }
+    holidayCache = out; holidayAt = Date.now();
+    return out;
+}
+// [{ date, name, hours }] from..to
+const holidaysBetween = (from, to) => [...allHolidays()].filter(([d]) => d >= String(from).slice(0, 10) && d <= String(to).slice(0, 10))
+    .map(([date, name]) => ({ date, name, hours: HOLIDAY_HOURS }));
 
 let tableReady = false;
 // Same collation rule as student_activity_time (server/routes/activityTime.js): the students table's.
@@ -180,22 +213,27 @@ async function homeByDay(connection, studentIds, from, to) {
     return out;
 }
 
-// One student's workweek: class hours first, then home hours in day order fill up to 40 at the
-// regular rate; the rest is overtime.
+// One student's workweek: class hours and holiday pay first, then home hours in day order fill up to 40 at the
+// regular rate; the rest is overtime. Home hours on a holiday are holiday work (2x) and don't use up the 40.
 function classifyWeek(week, classByDay, homeDays) {
     let classMinutes = 0;
     for (const [day, m] of classByDay || []) if (day >= week.start && day <= week.end) classMinutes += m;
     const classHours = classMinutes / 60;
-    let room = Math.max(0, WEEK_HOURS - classHours);
+    const hol = allHolidays();
+    const holidays = holidaysBetween(week.start, week.end);
+    const holidayHours = holidays.length * HOLIDAY_HOURS;
+    let room = Math.max(0, WEEK_HOURS - classHours - holidayHours);
     const days = (homeDays || []).filter(d => d.day >= week.start && d.day <= week.end).map(d => {
-        const h = hoursFor(d.seconds), regular = Math.min(h, room);
+        const h = hoursFor(d.seconds), base = { day: d.day, home_minutes: Math.round(d.seconds / 60), unpaid_minutes: Math.round(d.unpaid_seconds / 60) };
+        if (hol.has(d.day)) return { ...base, holiday: hol.get(d.day), regular_hours: 0, ot_hours: 0, holiday_work_hours: Number(h.toFixed(4)) };
+        const regular = Math.min(h, room);
         room -= regular;
-        return { day: d.day, home_minutes: Math.round(d.seconds / 60), unpaid_minutes: Math.round(d.unpaid_seconds / 60),
-            regular_hours: Number(regular.toFixed(4)), ot_hours: Number((h - regular).toFixed(4)) };
+        return { ...base, regular_hours: Number(regular.toFixed(4)), ot_hours: Number((h - regular).toFixed(4)), holiday_work_hours: 0 };
     });
     const sum = k => Number(days.reduce((a, d) => a + d[k], 0).toFixed(4));
     return { start: week.start, end: week.end, pay_period: payPeriodOf(week.end),
-        class_hours: Number(classHours.toFixed(4)), regular_hours: sum('regular_hours'), ot_hours: sum('ot_hours'),
+        class_hours: Number(classHours.toFixed(4)), holiday_hours: holidayHours, holidays,
+        regular_hours: sum('regular_hours'), ot_hours: sum('ot_hours'), holiday_work_hours: sum('holiday_work_hours'),
         home_minutes: days.reduce((a, d) => a + d.home_minutes, 0), unpaid_minutes: days.reduce((a, d) => a + d.unpaid_minutes, 0), days };
 }
 
@@ -238,5 +276,6 @@ async function totals(connection, from, to) {
     return Object.fromEntries(rows.map(r => [String(r.student_id), { seconds: Number(r.paid), unpaid_seconds: Number(r.unpaid) }]));
 }
 
-module.exports = { OT_START, REAL_MINUTES_PER_OT_HOUR, OT_MULTIPLIER, WEEK_HOURS, hoursFor, isClasswork, isWdStudent,
+module.exports = { OT_START, REAL_MINUTES_PER_OT_HOUR, OT_MULTIPLIER, WEEK_HOURS, HOLIDAY_HOURS, HOLIDAY_WORK_MULTIPLIER,
+    holidaysBetween, hoursFor, isClasswork, isWdStudent,
     isOutsideSchoolHours, record, ensureTable, weeksPaidIn, weeksThrough, weekPaid, totals, payPeriodOf, mondayOf, addDays };

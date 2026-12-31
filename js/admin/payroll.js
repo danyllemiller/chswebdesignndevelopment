@@ -712,9 +712,12 @@ async function loadTimesheets(filteredStudents) {
                 // Home hours: Web Design classwork at home, outside school hours (server/lib/overtime.js), for the
                 // workweeks this paycheck pays (their Sunday is in the period). Up to 40 hrs/week at the regular
                 // rate, past 40 is overtime at 1.5x.
-                const home = (data.home || {})[student.id] || { regular_hours: 0, ot_hours: 0, home_minutes: 0, unpaid_minutes: 0 };
-                const otHours = Number(home.ot_hours) || 0, homeHours = Number(home.regular_hours) || 0;
-                const otPay = homeHours * hourlyRate + otHours * hourlyRate * (Number(data.ot_multiplier) || 1.5);
+                const home = (data.home || {})[student.id] || { regular_hours: 0, ot_hours: 0, holiday_work_hours: 0, home_minutes: 0, unpaid_minutes: 0 };
+                const otHours = Number(home.ot_hours) || 0, homeHours = Number(home.regular_hours) || 0, hwHours = Number(home.holiday_work_hours) || 0;
+                // Holiday pay: 8 hours for each school holiday in the period, every Web Design student
+                const holHours = isStarShift(student.period) ? (data.holidays || []).reduce((a, h) => a + Number(h.hours || 0), 0) : 0;
+                const otPay = homeHours * hourlyRate + otHours * hourlyRate * (Number(data.ot_multiplier) || 1.5)
+                    + hwHours * hourlyRate * (Number(data.holiday_work_multiplier) || 2) + holHours * hourlyRate;
                 if (otPay > 0) { totalGross += otPay; starGross += otPay; starPts += otPay * NET_PAY_RATE / starDivisor(period.startStr); }
                 const starPoints = Math.floor(starPts);
                 const starCell = starGross > 0
@@ -743,7 +746,8 @@ async function loadTimesheets(filteredStudents) {
                         </td>
                         <td class="text-center align-middle bg-light border-end">
                             <div class="fw-bold text-dark fs-6">${durationText}</div>
-                            ${homeHours + otHours > 0 || home.unpaid_minutes > 0 ? `<div class="x-small text-muted" title="Classwork on the site outside school hours, for the weeks this paycheck pays: up to 40 hrs/week at the regular rate, past 40 at 1.5x. Details: Activity Time page.">+ ${(homeHours + otHours).toFixed(1)} h at home${otHours > 0 ? ` (${otHours.toFixed(1)} h overtime)` : ''}${home.unpaid_minutes > 0 ? ` · ${home.unpaid_minutes} min not paid` : ''}</div>` : ''}
+                            ${homeHours + otHours + hwHours > 0 || home.unpaid_minutes > 0 ? `<div class="x-small text-muted" title="Classwork on the site outside school hours, for the weeks this paycheck pays: up to 40 hrs/week at the regular rate, past 40 at 1.5x, on a holiday 2x. Details: Activity Time page.">+ ${(homeHours + otHours + hwHours).toFixed(1)} h at home${otHours > 0 ? ` (${otHours.toFixed(1)} h overtime)` : ''}${hwHours > 0 ? ` (${hwHours.toFixed(1)} h holiday work, 2x)` : ''}${home.unpaid_minutes > 0 ? ` · ${home.unpaid_minutes} min not paid` : ''}</div>` : ''}
+                            ${holHours > 0 ? `<div class="x-small text-muted">+ ${holHours} h holiday pay</div>` : ''}
                         </td>
                         <td class="text-center align-middle border-end">
                             <span class="fw-bold text-success">+$${totalBonusPay.toFixed(2)}</span>

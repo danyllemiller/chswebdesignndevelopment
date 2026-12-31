@@ -133,7 +133,10 @@ router.get('/payroll/timesheets', requireSelfOrStaff(), async (req, res) => {
         const today = getLocalDateStr();
         const home_weeks = homeWeeks.filter(w => w.home_minutes > 0 || w.unpaid_minutes > 0 || w.end >= today)
             .map(w => ({ ...w, in_progress: w.end >= today }));
-        res.json({ timesheets, home_weeks, overtime_eligible: otEligible, overtime_start: overtimeLib.OT_START,
+        // holidays: paid school holidays so far (8 hours each, server/lib/overtime.js), Web Design students only
+        const holidays = otEligible ? overtimeLib.holidaysBetween(overtimeLib.OT_START, today) : [];
+        res.json({ timesheets, home_weeks, holidays, overtime_eligible: otEligible, overtime_start: overtimeLib.OT_START,
+            holiday_work_multiplier: overtimeLib.HOLIDAY_WORK_MULTIPLIER,
             week_hours: overtimeLib.WEEK_HOURS, ot_multiplier: overtimeLib.OT_MULTIPLIER, minutes_per_ot_hour: overtimeLib.REAL_MINUTES_PER_OT_HOUR });
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch timesheets' }); }
 });
@@ -226,13 +229,16 @@ router.get('/admin/payroll/timesheets-period', async (req, res) => {
             const home = {};
             for (const [sid, ws] of weeks) {
                 const t = ws.reduce((a, w) => ({ regular_hours: a.regular_hours + w.regular_hours, ot_hours: a.ot_hours + w.ot_hours,
+                    holiday_work_hours: a.holiday_work_hours + w.holiday_work_hours,
                     home_minutes: a.home_minutes + w.home_minutes, unpaid_minutes: a.unpaid_minutes + w.unpaid_minutes }),
-                    { regular_hours: 0, ot_hours: 0, home_minutes: 0, unpaid_minutes: 0 });
+                    { regular_hours: 0, ot_hours: 0, holiday_work_hours: 0, home_minutes: 0, unpaid_minutes: 0 });
                 if (t.home_minutes > 0 || t.unpaid_minutes > 0) home[sid] = t;
             }
             return { rows: await withPayRules(connection, rows), home };
         });
+        // holidays: paid school holidays in this period (8 hours each for every Web Design student)
         res.json({ timesheets: rows.rows.map(r => ({ ...r, date: fmtDate(r.date) })), home: rows.home,
+            holidays: overtimeLib.holidaysBetween(from, to), holiday_work_multiplier: overtimeLib.HOLIDAY_WORK_MULTIPLIER,
             minutes_per_ot_hour: overtimeLib.REAL_MINUTES_PER_OT_HOUR, ot_multiplier: overtimeLib.OT_MULTIPLIER });
     } catch (err) { console.error(err); res.status(500).json({ error: 'Failed to fetch period timesheets' }); }
 });

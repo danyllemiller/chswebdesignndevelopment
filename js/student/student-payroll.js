@@ -233,6 +233,18 @@ async function buildPayrollUI(student_id) {
                                                 <td class="text-center" id="stubRegHours">0.00</td>
                                                 <td class="text-end" id="stubRegTotal">$0.00</td>
                                             </tr>
+                                            <tr id="stubHolRow" class="d-none">
+                                                <td>Holiday Pay</td>
+                                                <td class="text-center" id="stubHolRate">$0.00</td>
+                                                <td class="text-center" id="stubHolHours">0.00</td>
+                                                <td class="text-end" id="stubHolTotal">$0.00</td>
+                                            </tr>
+                                            <tr id="stubHwRow" class="d-none">
+                                                <td>Holiday Work <span class="fw-normal text-muted">(2×)</span></td>
+                                                <td class="text-center" id="stubHwRate">$0.00</td>
+                                                <td class="text-center" id="stubHwHours">0.00</td>
+                                                <td class="text-end" id="stubHwTotal">$0.00</td>
+                                            </tr>
                                             <tr id="stubHomeRow" class="d-none">
                                                 <td>Home Hours <span class="fw-normal text-muted">(classwork at home)</span></td>
                                                 <td class="text-center" id="stubHomeRate">$0.00</td>
@@ -372,6 +384,7 @@ async function buildPayrollUI(student_id) {
         // regular rate; home hours past 40 are overtime at 1.5x. A week is paid on the paycheck that holds
         // its Sunday, so its home days are listed under that pay period.
         const otMult = Number(result.ot_multiplier) || 1.5;
+        const hwMult = Number(result.holiday_work_multiplier) || 2;
         const weekHours = Number(result.week_hours) || 40;
         const shortDay = d => new Date(String(d) + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' });
         (result.home_weeks || []).forEach(w => {
@@ -382,27 +395,42 @@ async function buildPayrollUI(student_id) {
                     periodsMap[pp.id] = { info: pp, shifts: [], totals: { mins: 0, gross: 0, bonusCount: 0, otMins: 0, otGross: 0, homeMins: 0, homeRegMins: 0, homeGross: 0 } };
                 }
                 const t = periodsMap[pp.id].totals;
-                const regGross = d.regular_hours * currentRate, otGross = d.ot_hours * currentRate * otMult;
+                const hw = Number(d.holiday_work_hours) || 0;
+                const regGross = d.regular_hours * currentRate, otGross = d.ot_hours * currentRate * otMult, hwGross = hw * currentRate * hwMult;
                 periodsMap[pp.id].shifts.push({ date: d.day, home: true, week: w, home_minutes: d.home_minutes, unpaid_minutes: d.unpaid_minutes,
-                    regular_hours: d.regular_hours, ot_hours: d.ot_hours, calcMins: (d.regular_hours + d.ot_hours) * 60, calcGross: regGross + otGross });
+                    regular_hours: d.regular_hours, ot_hours: d.ot_hours, holiday: d.holiday, holiday_work_hours: hw,
+                    calcMins: (d.regular_hours + d.ot_hours + hw) * 60, calcGross: regGross + otGross + hwGross });
                 t.homeRegMins = (t.homeRegMins || 0) + d.regular_hours * 60; t.homeGross = (t.homeGross || 0) + regGross;
-                t.otMins += d.ot_hours * 60; t.otGross += otGross; t.homeMins += d.home_minutes; t.gross += regGross + otGross;
+                t.hwMins = (t.hwMins || 0) + hw * 60; t.hwGross = (t.hwGross || 0) + hwGross;
+                t.otMins += d.ot_hours * 60; t.otGross += otGross; t.homeMins += d.home_minutes; t.gross += regGross + otGross + hwGross;
             });
+        });
+        // Holiday pay: 8 hours for each school holiday (MLK Day, Presidents' Day, Memorial Day), paid by its date
+        (result.holidays || []).forEach(h => {
+            const pp = getPayPeriodForDate(h.date);
+            if (!periodsMap[pp.id]) {
+                periodsMap[pp.id] = { info: pp, shifts: [], totals: { mins: 0, gross: 0, bonusCount: 0, otMins: 0, otGross: 0, homeMins: 0, homeRegMins: 0, homeGross: 0 } };
+            }
+            const t = periodsMap[pp.id].totals, gross = h.hours * currentRate;
+            periodsMap[pp.id].shifts.push({ date: h.date, holidayPay: true, name: h.name, calcMins: h.hours * 60, calcGross: gross });
+            t.holMins = (t.holMins || 0) + h.hours * 60; t.holGross = (t.holGross || 0) + gross; t.gross += gross;
         });
         overtimeMultiplier = otMult;
         if (result.overtime_eligible) {
             const per = Number(result.minutes_per_ot_hour) || 6;
             const now = (result.home_weeks || []).find(w => w.in_progress);
             const weekLine = now ? `<div class="mt-1"><strong>This week</strong> (${shortDay(now.start)}–${shortDay(now.end)}):
-                 ${now.class_hours.toFixed(1)} h at work + ${(now.regular_hours + now.ot_hours).toFixed(1)} h at home
-                 = <strong>${(now.class_hours + now.regular_hours + now.ot_hours).toFixed(1)} of ${weekHours} hours</strong>${now.ot_hours > 0 ? `, ${now.ot_hours.toFixed(1)} h overtime` : ''}.</div>` : '';
+                 ${now.class_hours.toFixed(1)} h at work${now.holiday_hours > 0 ? ` + ${now.holiday_hours} h holiday pay` : ''} + ${(now.regular_hours + now.ot_hours).toFixed(1)} h at home
+                 = <strong>${(now.class_hours + (now.holiday_hours || 0) + now.regular_hours + now.ot_hours).toFixed(1)} of ${weekHours} hours</strong>${now.ot_hours > 0 ? `, ${now.ot_hours.toFixed(1)} h overtime` : ''}${now.holiday_work_hours > 0 ? `, plus ${now.holiday_work_hours.toFixed(1)} h holiday work (2&times;)` : ''}.</div>` : '';
             document.getElementById('overtimeInfo')?.insertAdjacentHTML('beforeend',
                 `<div class="alert alert-warning small mb-3"><strong><i class="fas fa-house-laptop me-1"></i>Home hours &amp; overtime:</strong>
                  every ${per} minutes of classwork you do on this site at home (before school, after school, weekends and days off)
                  = 1 work hour. Your week is Monday to Sunday: home hours first fill up to ${weekHours} hours at your regular rate
                  (so you can make up a day you missed), and every home hour past ${weekHours} is <strong>overtime at 1.5&times;</strong>.
                  Only active time counts: you have to be reading, typing or scrolling. Work in VS Code, Figma or on paper doesn't count.
-                 A week is paid on the paycheck for the pay period its Sunday is in.${weekLine}</div>`);
+                 A week is paid on the paycheck for the pay period its Sunday is in.
+                 <strong>Holidays</strong> (MLK Day, Presidents' Day, Memorial Day): you get 8 hours of holiday pay without doing anything,
+                 and they count toward your ${weekHours}. Classwork at home on a holiday pays <strong>double (2&times;)</strong> on top of that.${weekLine}</div>`);
         }
 
         payPeriods = Object.values(periodsMap).sort((a, b) => b.info.id - a.info.id);
@@ -428,16 +456,36 @@ function renderCurrentPeriod() {
     const period = payPeriods[currentPeriodIndex];
     if (!period) return;
     document.getElementById('currentPeriodLabel').innerText = `${period.info.startStr} - ${period.info.endStr}`;
-    const homeAll = (period.totals.homeRegMins || 0) + period.totals.otMins;
+    const homeAll = (period.totals.homeRegMins || 0) + period.totals.otMins + (period.totals.hwMins || 0) + (period.totals.holMins || 0);
     const tm = Math.round(period.totals.mins + homeAll);
     document.getElementById('totalHoursDisplay').innerText = `${Math.floor(tm / 60)}h ${tm % 60}m`;
     const otNote = document.getElementById('totalHoursOtNote');
-    if (otNote) otNote.textContent = homeAll > 0 ? `includes ${(homeAll / 60).toFixed(2)} h at home${period.totals.otMins > 0 ? ` (${(period.totals.otMins / 60).toFixed(2)} h overtime)` : ''}` : '';
+    if (otNote) otNote.textContent = homeAll > 0 ? `includes ${(homeAll / 60).toFixed(2)} h at home or holiday${period.totals.otMins > 0 ? ` (${(period.totals.otMins / 60).toFixed(2)} h overtime)` : ''}` : '';
     document.getElementById('totalPayDisplay').innerText = `$${period.totals.gross.toFixed(2)}`;
     
     let tableHtml = '';
     period.shifts.forEach(data => {
         const friendlyDate = new Date(String(data.date).split('T')[0] + "T12:00:00").toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        if (data.holidayPay) {
+            tableHtml += `<tr class="text-center table-info">
+                <td class="fw-bold text-start">${friendlyDate}</td>
+                <td colspan="4" class="text-start"><strong>Holiday pay</strong> · ${data.name}: 8 hours at your regular rate</td>
+                <td class="fw-bold text-dark">8h 0m</td>
+                <td class="text-success fw-bold">$${data.calcGross.toFixed(2)}</td>
+            </tr>`;
+            return;
+        }
+        if (data.home && data.holiday_work_hours > 0) {
+            const om = Math.round(data.calcMins);
+            tableHtml += `<tr class="text-center table-info">
+                <td class="fw-bold text-start">${friendlyDate}</td>
+                <td colspan="4" class="text-start"><strong>Holiday work</strong> · ${data.home_minutes} min of classwork at home on ${data.holiday} → ${data.holiday_work_hours.toFixed(2)} h at <strong>2&times;</strong>
+                  ${data.unpaid_minutes > 0 ? `<div class="small text-danger">${data.unpaid_minutes} min not paid (ask Ms. Miller)</div>` : ''}</td>
+                <td class="fw-bold text-dark">${Math.floor(om / 60)}h ${om % 60}m</td>
+                <td class="text-success fw-bold">$${data.calcGross.toFixed(2)}</td>
+            </tr>`;
+            return;
+        }
         if (data.home) {
             const om = Math.round(data.calcMins);
             const split = data.ot_hours > 0
@@ -496,6 +544,14 @@ function showPaystubModal() {
     document.getElementById('stubPayDate').innerText = period.info.endStr;
     document.getElementById('stubRegHours').innerText = (period.totals.mins / 60).toFixed(2);
     document.getElementById('stubRegTotal').innerText = `$${(period.totals.mins / 60 * currentRate).toFixed(2)}`;
+    document.getElementById('stubHolRow').classList.toggle('d-none', !((period.totals.holMins || 0) > 0));
+    document.getElementById('stubHolRate').innerText = `$${currentRate.toFixed(2)}`;
+    document.getElementById('stubHolHours').innerText = ((period.totals.holMins || 0) / 60).toFixed(2);
+    document.getElementById('stubHolTotal').innerText = `$${(period.totals.holGross || 0).toFixed(2)}`;
+    document.getElementById('stubHwRow').classList.toggle('d-none', !((period.totals.hwMins || 0) > 0));
+    document.getElementById('stubHwRate').innerText = `$${(currentRate * 2).toFixed(2)}`;
+    document.getElementById('stubHwHours').innerText = ((period.totals.hwMins || 0) / 60).toFixed(2);
+    document.getElementById('stubHwTotal').innerText = `$${(period.totals.hwGross || 0).toFixed(2)}`;
     document.getElementById('stubHomeRow').classList.toggle('d-none', !((period.totals.homeRegMins || 0) > 0));
     document.getElementById('stubHomeRate').innerText = `$${currentRate.toFixed(2)}`;
     document.getElementById('stubHomeHours').innerText = ((period.totals.homeRegMins || 0) / 60).toFixed(2);

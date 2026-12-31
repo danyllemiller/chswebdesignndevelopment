@@ -218,7 +218,10 @@ async function ensurePaystubTables() {
         for (const [col, def] of [['extra_lines', 'TEXT NULL'], ['extra_pay', 'DECIMAL(10,2) NOT NULL DEFAULT 0'], ['extra_net', 'DECIMAL(10,2) NOT NULL DEFAULT 0'],
                                   ['overtime_hours', 'DECIMAL(10,4) NOT NULL DEFAULT 0'], ['overtime_pay', 'DECIMAL(10,2) NOT NULL DEFAULT 0'], ['overtime_net', 'DECIMAL(10,2) NOT NULL DEFAULT 0'],
                                   // home_*: home hours at the regular rate (the 40-hour week's make-up hours)
-                                  ['home_hours', 'DECIMAL(10,4) NOT NULL DEFAULT 0'], ['home_pay', 'DECIMAL(10,2) NOT NULL DEFAULT 0'], ['home_net', 'DECIMAL(10,2) NOT NULL DEFAULT 0']]) {
+                                  ['home_hours', 'DECIMAL(10,4) NOT NULL DEFAULT 0'], ['home_pay', 'DECIMAL(10,2) NOT NULL DEFAULT 0'], ['home_net', 'DECIMAL(10,2) NOT NULL DEFAULT 0'],
+                                  // holiday_*: 8 hours' holiday pay a school holiday; holiday_work_*: classwork at home on one (2x)
+                                  ['holiday_hours', 'DECIMAL(10,4) NOT NULL DEFAULT 0'], ['holiday_pay', 'DECIMAL(10,2) NOT NULL DEFAULT 0'], ['holiday_net', 'DECIMAL(10,2) NOT NULL DEFAULT 0'],
+                                  ['holiday_work_hours', 'DECIMAL(10,4) NOT NULL DEFAULT 0'], ['holiday_work_pay', 'DECIMAL(10,2) NOT NULL DEFAULT 0'], ['holiday_work_net', 'DECIMAL(10,2) NOT NULL DEFAULT 0']]) {
             const [have] = await connection.execute(`SHOW COLUMNS FROM student_paystubs LIKE '${col}'`);
             if (have.length === 0) await connection.execute(`ALTER TABLE student_paystubs ADD COLUMN ${col} ${def}`);
         }
@@ -423,6 +426,12 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
     // 40 at the regular rate, home hours past 40 are overtime. Pay periods don't overlap, so a week is
     // paid exactly once.
     const homeWeeks = await overtime.weeksPaidIn(connection, studentIds, period_start, period_end);
+    // Holiday pay: 8 hours for each school holiday in this period, every Web Design student (not one who joined
+    // the class after the holiday). Paid by the holiday's date, like class shifts.
+    const holidays = overtime.holidaysBetween(period_start, period_end);
+    const wdIds = new Set();
+    const lateJoins = holidays.length ? await lateEnrollment.lateMap(connection) : new Map();
+    if (holidays.length) for (const sid of studentIds) if (await overtime.isWdStudent(connection, String(sid))) wdIds.add(String(sid));
 
     return students.map(s => {
         const shifts = tsMap[s.student_id] || [];
@@ -458,27 +467,53 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
 
         // Home hours (regular rate, up to 40 a week) and overtime (1.5x, past 40): each day at the rate
         // the student had that day, one line per kind and rate
-        const homeBuckets = new Map();   // "home|rate" / "ot|rate" -> { kind, base, hours }
+        const homeBuckets = new Map();   // "kind|rate" -> { kind, base, hours, names }; kind: home, ot, holiday, hwork
+        const addHours = (kind, base, hours, name) => {
+            const key = `${kind}|${base.toFixed(2)}`;
+            if (!homeBuckets.has(key)) homeBuckets.set(key, { kind, base, hours: 0, names: [] });
+            const b = homeBuckets.get(key);
+            b.hours += hours;
+            if (name && !b.names.includes(name)) b.names.push(name);
+        };
+        if (wdIds.has(String(s.student_id))) {
+            const joined = (lateJoins.get(String(s.student_id)) || {})[s.effective_course_id];
+            for (const h of holidays) {
+                if (joined && joined > h.date) continue;
+                const role = resolveRoleForDate(history, h.date) || { title: s.role_title, hourly_rate: fallbackRate };
+                addHours('holiday', Number(role.hourly_rate), h.hours, h.name);
+            }
+        }
         for (const w of homeWeeks.get(String(s.student_id)) || []) {
             for (const d of w.days) {
                 const role = resolveRoleForDate(history, d.day) || { title: s.role_title, hourly_rate: fallbackRate };
                 const base = Number(role.hourly_rate);
+                if (d.holiday_work_hours > 0) addHours('hwork', base, d.holiday_work_hours, d.holiday);
                 for (const [kind, hours] of [['home', d.regular_hours], ['ot', d.ot_hours]]) {
-                    if (!(hours > 0)) continue;
-                    const key = `${kind}|${base.toFixed(2)}`;
-                    if (!homeBuckets.has(key)) homeBuckets.set(key, { kind, base, hours: 0 });
-                    homeBuckets.get(key).hours += hours;
+                    if (hours > 0) addHours(kind, base, hours);
                 }
             }
         }
+        const KINDS = {
+            holiday: { title: 'Holiday Pay', flag: 'holiday', mult: 1, order: 0 },
+            home: { title: 'Home Hours', flag: 'home', mult: 1, order: 1 },
+            ot: { title: 'Overtime', flag: 'overtime', mult: overtime.OT_MULTIPLIER, order: 2 },
+            hwork: { title: 'Holiday Work', flag: 'holiday_work', mult: overtime.HOLIDAY_WORK_MULTIPLIER, order: 3 }
+        };
         const homeLines = [...homeBuckets.values()].map(b => ({
-            role_title: b.kind === 'ot' ? 'Overtime' : 'Home Hours', [b.kind === 'ot' ? 'overtime' : 'home']: true, base_rate: b.base,
-            rate: Number((b.kind === 'ot' ? b.base * overtime.OT_MULTIPLIER : b.base).toFixed(2)),
-            hours: Number(b.hours.toFixed(4)), home_minutes: Math.round(b.hours * overtime.REAL_MINUTES_PER_OT_HOUR) }))
+            role_title: KINDS[b.kind].title, [KINDS[b.kind].flag]: true, base_rate: b.base,
+            rate: Number((b.base * KINDS[b.kind].mult).toFixed(2)), hours: Number(b.hours.toFixed(4)),
+            ...(b.kind === 'holiday' ? { names: b.names.join(', ') } : { home_minutes: Math.round(b.hours * overtime.REAL_MINUTES_PER_OT_HOUR) }),
+            ...(b.kind === 'hwork' ? { names: b.names.join(', ') } : {}), _order: KINDS[b.kind].order }))
             .filter(l => l.hours > 0)
-            .sort((a, b) => (a.overtime ? 1 : 0) - (b.overtime ? 1 : 0));
+            .sort((a, b) => a._order - b._order)
+            .map(({ _order, ...l }) => l);
         earningsLines.push(...homeLines);
         const otLines = homeLines.filter(l => l.overtime), makeupLines = homeLines.filter(l => l.home);
+        const holidayLines = homeLines.filter(l => l.holiday), hworkLines = homeLines.filter(l => l.holiday_work);
+        const sumHours = ls => ls.reduce((sum, l) => sum + l.hours, 0);
+        const sumPay = ls => Number(ls.reduce((sum, l) => sum + l.hours * l.rate, 0).toFixed(2));
+        const holidayHours = sumHours(holidayLines), holidayPay = sumPay(holidayLines);
+        const holidayWorkHours = sumHours(hworkLines), holidayWorkPay = sumPay(hworkLines);
         const overtimeHours = otLines.reduce((sum, l) => sum + l.hours, 0);
         const overtimePay = Number(otLines.reduce((sum, l) => sum + l.hours * l.rate, 0).toFixed(2));
         const homeHours = makeupLines.reduce((sum, l) => sum + l.hours, 0);
@@ -487,7 +522,7 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
         const extras = extrasMap[s.student_id] || [];
         const extraPay = Number(extras.reduce((sum, e) => sum + Number(e.amount), 0).toFixed(2));
         const bonusRate = workWeek.onTimeBonusFor(period_start);
-        const gross = Number((regularPay + homePay + overtimePay + bonusCount * bonusRate + extraPay).toFixed(2));
+        const gross = Number((regularPay + homePay + overtimePay + holidayPay + holidayWorkPay + bonusCount * bonusRate + extraPay).toFixed(2));
         const fedTax = Number((gross * 0.10).toFixed(2));
         const ssTax = Number((gross * 0.062).toFixed(2));
         const medTax = Number((gross * 0.0145).toFixed(2));
@@ -497,6 +532,8 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
         const extraNet = gross > 0 ? Number((extraPay * net / gross).toFixed(2)) : 0;
         const overtimeNet = gross > 0 ? Number((overtimePay * net / gross).toFixed(2)) : 0;
         const homeNet = gross > 0 ? Number((homePay * net / gross).toFixed(2)) : 0;
+        const holidayNet = gross > 0 ? Number((holidayPay * net / gross).toFixed(2)) : 0;
+        const holidayWorkNet = gross > 0 ? Number((holidayWorkPay * net / gross).toFixed(2)) : 0;
         const ytdGross = Number(((ytdMap[s.student_id] || 0) + gross).toFixed(2));
         // Header/summary role shown on the stub -- the role effective at
         // period end (most recent), since that's "who they are now" even
@@ -516,6 +553,8 @@ async function computePayrollForPeriod(connection, { period_start, period_end, c
             extra_ids: extras.map(e => e.id), extra_pay: extraPay, extra_net: extraNet,
             overtime_hours: overtimeHours, overtime_pay: overtimePay, overtime_net: overtimeNet,
             home_hours: homeHours, home_pay: homePay, home_net: homeNet,
+            holiday_hours: holidayHours, holiday_pay: holidayPay, holiday_net: holidayNet,
+            holiday_work_hours: holidayWorkHours, holiday_work_pay: holidayWorkPay, holiday_work_net: holidayWorkNet,
             home_minutes: homeLines.reduce((sum, l) => sum + l.home_minutes, 0)
         };
     });
@@ -597,7 +636,7 @@ router.get('/paystubs/my', requireSelfOrStaff(), async (req, res) => {
                 ORDER BY pr.period_end DESC
             `, [student_id]);
             for (const row of rows) {
-                row.wd_star_points = await computeWdStarPoints(connection, student_id, row.period_start, row.period_end, row.net_pay, row.payroll_run_id, Number(row.overtime_net || 0) + Number(row.home_net || 0));
+                row.wd_star_points = await computeWdStarPoints(connection, student_id, row.period_start, row.period_end, row.net_pay, row.payroll_run_id, Number(row.overtime_net || 0) + Number(row.home_net || 0) + Number(row.holiday_net || 0) + Number(row.holiday_work_net || 0));
             }
             return rows;
         });
@@ -787,7 +826,7 @@ router.get('/admin/payroll/run-detail/:id', async (req, res) => {
                 ORDER BY s.section_id, s.last_name, s.first_name
             `, [runId]);
             for (const row of rows) {
-                row.wd_star_points = await computeWdStarPoints(connection, row.student_id, row.period_start, row.period_end, row.net_pay, row.payroll_run_id, Number(row.overtime_net || 0) + Number(row.home_net || 0));
+                row.wd_star_points = await computeWdStarPoints(connection, row.student_id, row.period_start, row.period_end, row.net_pay, row.payroll_run_id, Number(row.overtime_net || 0) + Number(row.home_net || 0) + Number(row.holiday_net || 0) + Number(row.holiday_work_net || 0));
             }
             return rows;
         });
@@ -879,8 +918,9 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
                    bonus_count, bonus_rate, gross_pay, fed_tax, ss_tax, med_tax,
                    total_deductions, net_pay, ytd_gross, earnings_lines, tardy_count,
                    extra_lines, extra_pay, extra_net, overtime_hours, overtime_pay, overtime_net,
-                   home_hours, home_pay, home_net)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   home_hours, home_pay, home_net, holiday_hours, holiday_pay, holiday_net,
+                   holiday_work_hours, holiday_work_pay, holiday_work_net)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON DUPLICATE KEY UPDATE
                   role_title = VALUES(role_title), hourly_rate = VALUES(hourly_rate),
                   regular_hours = VALUES(regular_hours), bonus_count = VALUES(bonus_count),
@@ -892,13 +932,17 @@ async function runPayroll({ period_start, period_end, run_by, notes, course_ids 
                   extra_pay = VALUES(extra_pay), extra_net = VALUES(extra_net),
                   overtime_hours = VALUES(overtime_hours), overtime_pay = VALUES(overtime_pay),
                   overtime_net = VALUES(overtime_net), home_hours = VALUES(home_hours), home_pay = VALUES(home_pay),
-                  home_net = VALUES(home_net), generated_at = CURRENT_TIMESTAMP
+                  home_net = VALUES(home_net), holiday_hours = VALUES(holiday_hours), holiday_pay = VALUES(holiday_pay),
+                  holiday_net = VALUES(holiday_net), holiday_work_hours = VALUES(holiday_work_hours),
+                  holiday_work_pay = VALUES(holiday_work_pay), holiday_work_net = VALUES(holiday_work_net),
+                  generated_at = CURRENT_TIMESTAMP
             `, [runId, s.student_id, s.role_title, s.hourly_rate, s.regular_hours.toFixed(4),
                 s.bonus_count, s.bonus_rate, s.gross_pay, s.fed_tax, s.ss_tax, s.med_tax,
                 s.total_deductions, s.net_pay, s.ytd_gross, JSON.stringify(s.earnings_lines), s.tardy_count,
                 s.extra_lines.length ? JSON.stringify(s.extra_lines) : null, s.extra_pay, s.extra_net,
                 s.overtime_hours.toFixed(4), s.overtime_pay, s.overtime_net,
-                s.home_hours.toFixed(4), s.home_pay, s.home_net]);
+                s.home_hours.toFixed(4), s.home_pay, s.home_net, s.holiday_hours.toFixed(4), s.holiday_pay, s.holiday_net,
+                s.holiday_work_hours.toFixed(4), s.holiday_work_pay, s.holiday_work_net]);
 
             if (s.timesheet_ids.length > 0) {
                 await connection.execute(

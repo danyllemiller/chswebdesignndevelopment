@@ -98,10 +98,15 @@ export function renderPaystubHtml(stub, missingAssignments) {
     // Home classwork outside school hours (server/lib/overtime.js) is its own rows: "Home Hours" at the
     // regular rate (filling the 40-hour week) and "Overtime" at 1.5x (past 40). "Regular Pay" names the
     // role only when there's more than one regular line.
-    const regularCount = earningsLines.filter(l => !l.overtime && !l.home).length;
+    // "Holiday Pay" (8 hours a school holiday) and "Holiday Work" (classwork at home on one, 2x) too.
+    const regularCount = earningsLines.filter(l => !l.overtime && !l.home && !l.holiday && !l.holiday_work).length;
     const regularPayRows = earningsLines.map(l => `
         <tr>
-          <td>${l.overtime
+          <td>${l.holiday
+            ? `Holiday Pay <span class="text-muted fw-normal">(${escHtml(l.names || 'school holiday')})</span>`
+            : l.holiday_work
+            ? `Holiday Work <span class="text-muted fw-normal">(2×, ${Math.round(Number(l.home_minutes) || 0)} min at home on ${escHtml(l.names || 'a holiday')})</span>`
+            : l.overtime
             ? `Overtime <span class="text-muted fw-normal">(1.5×, past 40 hrs/week, ${Math.round(Number(l.home_minutes) || 0)} min at home)</span>`
             : l.home
               ? `Home Hours <span class="text-muted fw-normal">(${Math.round(Number(l.home_minutes) || 0)} min of classwork at home)</span>`

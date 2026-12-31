@@ -27,7 +27,7 @@
   <p class="text-muted small mb-3">Real minutes on the site. A minute counts only while the page is in front of the student and they scrolled, typed, clicked or touched something in the last 2 minutes.
     <b>Reading</b>: chapter pages. <b>Notes</b>: notes in the notebook and Guided Notes. <b>Activities</b>: activity work in the notebook. <b>Tests</b>: pre-tests, exams, quizzes. <b>Projects</b>: unit project pages.
     Collecting since October 26, 2026. Click a student to see every chapter and day.
-    <b>At home</b>: Web Design classwork outside school hours (before school, after school, weekends, days off), paid as work hours: every 6 minutes = 1 hour, filling the 40-hour week (Mon&ndash;Sun) at the regular rate, and overtime at 1.5&times; past 40. Click a student to see each day and use <b>Don't pay</b> on time you don't believe.</p>
+    <b>At home</b>: Web Design classwork outside school hours (before school, after school, weekends, days off), paid as work hours: every 6 minutes = 1 hour, filling the 40-hour week (Mon&ndash;Sun) at the regular rate, and overtime at 1.5&times; past 40. School holidays (MLK Day, Presidents' Day, Memorial Day) pay every Web Design student 8 hours, and classwork at home on one pays 2&times;. Click a student to see each day and use <b>Don't pay</b> on time you don't believe.</p>
   <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
     <label class="small fw-bold">Period<br><select id="section" class="form-select form-select-sm"></select></label>
     <label class="small fw-bold">From<br><input type="date" id="from" class="form-control form-control-sm"></label>
@@ -97,12 +97,12 @@ async function loadDetail(tr) {
     const otDays = new Map(); overtime.forEach(r => { if (!otDays.has(r.day)) otDays.set(r.day, []); otDays.get(r.day).push(r); });
     const payBtn = (r, day, locked) => locked ? '' : `<button type="button" class="btn btn-sm py-0 px-2 ${r && r.unpaid ? 'btn-outline-success' : 'btn-outline-danger'}" data-homepay="${r && r.unpaid ? '1' : '0'}" data-day="${esc(day)}"${r ? ` data-path="${esc(r.path)}" data-cat="${esc(r.category)}"` : ''}>${r ? (r.unpaid ? 'Pay it' : "Don't pay") : "Don't pay this day"}</button>`;
     const weekLines = weeks.map(w => {
-      const total = w.class_hours + w.regular_hours + w.ot_hours;
+      const total = w.class_hours + (w.holiday_hours || 0) + w.regular_hours + w.ot_hours;
       return `<div class="small mb-1"><b>Week of ${short(w.start)}</b> (paycheck for ${short(w.pay_period.start)}–${short(w.pay_period.end)}${w.paid ? `, paid ${short(w.paid.pay_date)}` : ''}):
-        ${w.class_hours.toFixed(1)} h class + ${(w.regular_hours + w.ot_hours).toFixed(1)} h at home = <b>${total.toFixed(1)} h</b> →
-        ${w.regular_hours.toFixed(1)} h at the regular rate${w.ot_hours > 0 ? `, <b>${w.ot_hours.toFixed(1)} h overtime</b>` : ''}${w.unpaid_minutes > 0 ? ` <span class="text-danger">(${w.unpaid_minutes} min not paid)</span>` : ''}</div>`;
+        ${w.class_hours.toFixed(1)} h class${w.holiday_hours > 0 ? ` + ${w.holiday_hours} h holiday pay (${w.holidays.map(h => esc(h.name)).join(', ')})` : ''} + ${(w.regular_hours + w.ot_hours).toFixed(1)} h at home = <b>${total.toFixed(1)} h</b> →
+        ${w.regular_hours.toFixed(1)} h at the regular rate${w.ot_hours > 0 ? `, <b>${w.ot_hours.toFixed(1)} h overtime</b>` : ''}${w.holiday_work_hours > 0 ? `, <b>${w.holiday_work_hours.toFixed(1)} h holiday work (2×)</b>` : ''}${w.unpaid_minutes > 0 ? ` <span class="text-danger">(${w.unpaid_minutes} min not paid)</span>` : ''}</div>`;
     }).join('');
-    const otCard = !overtime.length ? '' : `<div class="card shadow-sm mb-4 border-warning"><div class="card-header bg-warning-subtle fw-bold">${esc(name)} · classwork at home <span class="fw-normal small">(every 6 min = 1 work hour; ${weekHours} hours a week at the regular rate, then overtime at 1.5×)</span></div><div class="card-body">
+    const otCard = !overtime.length ? '' : `<div class="card shadow-sm mb-4 border-warning"><div class="card-header bg-warning-subtle fw-bold">${esc(name)} · classwork at home <span class="fw-normal small">(every 6 min = 1 work hour; ${weekHours} hours a week at the regular rate, then overtime at 1.5×; on a holiday, 2×)</span></div><div class="card-body">
       ${weekLines}<hr class="my-2">
       ${[...otDays.entries()].map(([d, rs]) => { const w = weekOf(d), locked = !!(w && w.paid);
         return `<div class="mb-3"><div class="fw-bold border-bottom pb-1 mb-1 d-flex flex-wrap gap-2 align-items-center">${dayName(d)} <span class="text-muted fw-normal">· ${mins(rs.reduce((a, r) => a + (r.unpaid ? 0 : r.seconds), 0))} paid</span>
